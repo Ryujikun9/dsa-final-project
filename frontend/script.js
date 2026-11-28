@@ -1,5 +1,5 @@
 (() => {
-  // Sample data (swap for a real weather API later) 
+  // Sample data (swap nalang sa real weather API) 
   const BARANGAYS = ['Barangay 1', 'Barangay 2', 'Barangay 3', 'Barangay 4', 'Barangay 5']; // put your own barangays here
   const WEEK = [ // [highC, lowC, rain %, condition, icon]
     [29,25,90,'Heavy rain','rain'],[31,25,60,'Light rain','rain'],[31,25,40,'Cloudy','cloud'],
