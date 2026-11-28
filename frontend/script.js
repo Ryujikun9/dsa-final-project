@@ -1,5 +1,5 @@
 (() => {
-  // ---------- Sample data (swap for a real weather API later) ----------
+  // Sample data (swap for a real weather API later) 
   const BARANGAYS = ['Barangay 1', 'Barangay 2', 'Barangay 3', 'Barangay 4', 'Barangay 5']; // put your own barangays here
   const WEEK = [ // [highC, lowC, rain %, condition, icon]
     [29,25,90,'Heavy rain','rain'],[31,25,60,'Light rain','rain'],[31,25,40,'Cloudy','cloud'],
@@ -8,7 +8,7 @@
   const NOW = { temp: 27, feels: 30, high: 29, low: 25 };
   const RANGE_MIN = 24, RANGE_MAX = 34; // scale for the week range bars
 
-  // ---------- Icons ----------
+  // Icons 
   const rays = (cx, cy, r1, r2, n, col, w) => Array.from({ length: n }, (_, i) => {
     const a = i * 2 * Math.PI / n, f = v => v.toFixed(2);
     return `<line x1="${f(cx + r1 * Math.cos(a))}" y1="${f(cy + r1 * Math.sin(a))}" x2="${f(cx + r2 * Math.cos(a))}" y2="${f(cy + r2 * Math.sin(a))}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -28,14 +28,14 @@
     reload: svg(`<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.5H15" ${stroke}/>`)
   };
 
-  // ---------- State & helpers ----------
+  // State & helpers 
   const state = { unit: 'C', barangay: '' };
   const $ = id => document.getElementById(id);
   const temp = c => (state.unit === 'C' ? c : Math.round(c * 9 / 5 + 32)) + '°';
   const fmtTime = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   const dayDate = i => { const d = new Date(); d.setDate(d.getDate() + i); return d; };
 
-  // ---------- Render ----------
+  // Render
   function renderNow() {
     const now = new Date();
     $('dateLine').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
@@ -75,7 +75,7 @@
 
   const renderAll = () => { renderNow(); renderNext3(); renderWeek(); };
 
-  // ---------- Interactions ----------
+  // Interactions
   document.querySelectorAll('.units button').forEach(btn => btn.addEventListener('click', () => {
     state.unit = btn.dataset.unit;
     document.querySelectorAll('.units button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
@@ -95,7 +95,7 @@
   const tabs = [...document.querySelectorAll('.tabs a')];
   tabs.forEach(a => a.addEventListener('click', () => tabs.forEach(t => { const on = t === a; t.classList.toggle('active', on); on ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'); })));
 
-  // ---------- Boot ----------
+  // Boot
   document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = ICONS[el.dataset.icon]);
   document.querySelectorAll('[data-ui]').forEach(el => el.innerHTML = UI[el.dataset.ui]);
   renderAll();
