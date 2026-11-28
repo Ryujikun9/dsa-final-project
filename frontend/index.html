@@ -1,19 +1,103 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Data Structures &amp; Algorithm</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Daily Sky – Today’s Weather</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- LEFT: current conditions (full-height band) -->
+  <aside class="band" id="today" aria-label="Current conditions">
+    <a class="brand" href="#today" aria-label="The Daily Sky">
+      <span class="logo" data-icon="partly"></span><span class="brand-name">The Daily Sky</span>
+    </a>
+
+    <div class="hero">
+      <div class="hero-top">
+        <p class="eyebrow" id="condLabel">Current conditions</p>
+        <div class="units" role="group" aria-label="Temperature unit">
+          <button type="button" data-unit="C" aria-pressed="true">°C</button>
+          <button type="button" data-unit="F" aria-pressed="false">°F</button>
+        </div>
+      </div>
+      <p class="date" id="dateLine"></p>
+      <div class="temp-row">
+        <p class="temp" id="temp"></p>
+        <div class="hero-icon" data-icon="rain" aria-hidden="true"></div>
+      </div>
+      <p class="cond">Heavy rain</p>
+      <p class="feels">Feels like <span id="feels"></span> &nbsp;·&nbsp; High <span id="hi"></span> &nbsp;·&nbsp; Low <span id="lo"></span></p>
+    </div>
+
+    <div class="details">
+      <h2 class="eyebrow">Today’s details</h2>
+      <dl class="stats">
+        <div class="stat"><dt>Wind</dt><dd><b>45</b><small>km/h</small></dd></div>
+        <div class="stat"><dt>Humidity</dt><dd><b>92</b><small>%</small></dd></div>
+        <div class="stat"><dt>Rain chance</dt><dd><b>90</b><small>% today</small></dd></div>
+        <div class="stat"><dt>UV index</dt><dd><b>2.1</b><small>daily max</small></dd></div>
+      </dl>
+    </div>
+
+    <div class="band-foot">
+      <p class="live"><i aria-hidden="true"></i>Latest forecast · conditions as of <time id="asOf"></time></p>
+      <p class="note">Forecasts can change. It’s important to stay updated.</p>
+    </div>
+  </aside>
+
+  <!-- RIGHT: forecast panel -->
+  <main class="panel" id="panel">
+    <div class="bar">
+      <nav class="tabs" aria-label="Sections">
+        <a href="#today" class="active" aria-current="page">Today</a>
+        <a href="#next3">Next 3 Days</a>
+        <a href="#week">7-Day Forecast</a>
+      </nav>
+      <div class="bar-right">
+        <div class="field">
+          <label class="eyebrow" for="barangay">Barangay</label>
+          <div class="select-wrap">
+            <span class="ico" data-ui="pin"></span>
+            <select id="barangay"></select>
+            <span class="ico chev" data-ui="chev"></span>
+          </div>
+        </div>
+        <button class="reload" id="reload" type="button" aria-label="Reload forecast"><span data-ui="reload"></span></button>
+      </div>
+    </div>
+    <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+
+    <section class="intro" id="intro">
+      <p class="eyebrow">Weather forecast</p>
+      <h1>Watch today’s weather</h1>
+      <p class="lede">Real-time conditions and short-term forecasts to help you plan the day and stay prepared.</p>
+    </section>
+
+    <section class="block" id="next3" aria-labelledby="next3-h">
+      <div class="block-head">
+        <div>
+          <h2 id="next3-h">The next 3 days</h2>
+          <p class="sub" id="next3Sub"></p>
+        </div>
+      </div>
+      <ol class="grid threedays" id="days3"></ol>
+    </section>
+
+    <section class="block" id="week" aria-labelledby="week-h">
+      <div class="block-head">
+        <h2 id="week-h">7-Day Forecast</h2>
+        <p class="eyebrow">High / Low</p>
+      </div>
+      <ol class="rows" id="weekRows"></ol>
+    </section>
+  </main>
+</div>
+<script src="script.js"></script>
+</body>
 </html>
