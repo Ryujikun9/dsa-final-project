@@ -65,6 +65,7 @@
 .wx-live{display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(227,232,238,.88)}
 .wx-live i{width:8px;height:8px;border-radius:50%;background:var(--teal);flex:none}
 .wx-note{font-size:11px;color:rgba(227,232,238,.5)}
+.wx-note a{color:inherit;text-underline-offset:2px}
 
 /* ---------- RIGHT: forecast panel ---------- */
 .wx-panel{padding:28px 48px 16px;overflow-y:auto;min-width:0}
@@ -106,7 +107,7 @@
 .wx-info{display:flex;align-items:center;gap:12px;font-size:13px;color:rgba(59,76,96,.93)}
 .wx-info em{font-style:normal;color:var(--blue)}
 
-/* 7-day table */
+/* Five-day table */
 .wx-rows>li{display:grid;grid-template-columns:100px 24px 110px 44px 36px minmax(60px,1fr) 40px;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line-soft)}
 .wx-rows .d{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:500}
 .wx-rows .d.today{font-weight:600}

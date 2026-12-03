@@ -19,8 +19,8 @@ A monorepo for the Barangay Disaster Risk Reduction and Management (DRRM) Geospa
 ### Prerequisites
 
 - **Node.js**: v18+ and `npm`
-- **Java (JDK)**: Compatible JDK installed (v21+)
-- **PostgreSQL**: Accessible PostgreSQL database or Supabase instance
+- **Java (JDK)**: JDK 25 or newer (the backend compiles for Java 25)
+- **Database**: Optional for local startup; backend defaults to an H2 file database. Set PostgreSQL credentials to use the team's shared database.
 
 ---
 
@@ -31,21 +31,16 @@ A monorepo for the Barangay Disaster Risk Reduction and Management (DRRM) Geospa
    cd frontend
    ```
 
-2. **Set up environment variables:**
-   ```bash
-   cp .env.example .env
-   ```
-   *Fill in your Supabase credentials and backend API URL in `.env`.*
-
-3. **Install dependencies:**
+2. **Install dependencies:**
    ```bash
    npm install
    ```
 
-4. **Run the development server:**
+3. **Run the development server:**
    ```bash
    npm run dev
    ```
+   The Vite development server proxies `/api` requests to the backend at `http://localhost:18081` by default. Set `WEATHER_BACKEND_URL` if the backend uses another address.
 
 ---
 
@@ -56,17 +51,23 @@ A monorepo for the Barangay Disaster Risk Reduction and Management (DRRM) Geospa
    cd backend
    ```
 
-2. **Set up environment variables:**
+2. **Optional local configuration:**
    ```bash
    cp .env.example .env
    ```
-   *Configure your PostgreSQL database connection details in `.env`.*
+   The default configuration uses a local H2 database. Open-Meteo supplies current conditions and a 7-day forecast without an API key. Change `drrm.weather.latitude` and `drrm.weather.longitude` in `application.properties` to use another location.
 
 3. **Run the Spring Boot application:**
    ```bash
    ./mvnw spring-boot:run
    ```
    *(On Windows Command Prompt, use `mvnw.cmd spring-boot:run`)*
+
+### Weather refresh schedule
+
+The backend fetches a weather snapshot when it starts and refreshes it every three hours while the backend process is running. The dashboard and weather report read the same cached snapshot from `GET /api/weather`; open pages check the backend every five minutes. Only the backend calls Open-Meteo.
+
+The optional refresh endpoint is `POST /api/weather/refresh`. To use an external scheduler later, set `WEATHER_CRON_SECRET` on the backend and send the same value in the `X-Cron-Secret` header. The endpoint requires a deployed, reachable backend; an external scheduler cannot reach a backend running only on `localhost`.
 
 ---
 

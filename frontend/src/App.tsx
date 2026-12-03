@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Users, MapPin, Radio } from 'lucide-react';
 import { BaseMap } from './components/map/BaseMap';
 import { MapLayerToggle } from './components/map/MapLayerToggle';
@@ -8,19 +8,10 @@ import { HotlineDirectory } from './components/sidebar/HotlineDirectory';
 import { EvacuationCapacityCard } from './components/telemetry/EvacuationCapacityCard';
 import type {
   MapLayerVisibility,
-  WeatherAdvisory,
+  WeatherReport,
   EmergencyHotline,
   NearestEvacuationCenter,
 } from './types/drrm';
-
-const INITIAL_WEATHER: WeatherAdvisory = {
-  temperatureC: 28,
-  condition: 'Heavy Rainshowers',
-  rainfallMm: 18.5,
-  windKph: 35,
-  alertLevel: 'ADVISORY',
-  alertMessage: 'Tropical Depression advisory: localized moderate to heavy rainfall expected over low-lying puroks.',
-};
 
 const INITIAL_HOTLINES: EmergencyHotline[] = [
   {
@@ -89,9 +80,55 @@ export const App: React.FC = () => {
     hazardZones: false,
   });
 
-  const [weather] = useState<WeatherAdvisory>(INITIAL_WEATHER);
+  const [weather, setWeather] = useState<WeatherReport | null>(null);
+  const [weatherLoading, setWeatherLoading] = useState(true);
+  const [weatherError, setWeatherError] = useState<string | null>(null);
   const [hotlines] = useState<EmergencyHotline[]>(INITIAL_HOTLINES);
   const [evacuationCenter] = useState<NearestEvacuationCenter>(INITIAL_NEAREST_EVACUATION);
+
+  useEffect(() => {
+    let active = true;
+    let requestInFlight = false;
+
+    const loadWeather = async () => {
+      if (requestInFlight) return;
+      requestInFlight = true;
+
+      try {
+        const response = await fetch('/api/weather', {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+        });
+        if (!response.ok) {
+          throw new Error(`Weather service returned ${response.status}.`);
+        }
+
+        const report: WeatherReport = await response.json();
+        if (!report.current || !report.today || !Array.isArray(report.forecast) || report.forecast.length < 7) {
+          throw new Error('Weather service returned an incomplete forecast.');
+        }
+
+        if (active) {
+          setWeather(report);
+          setWeatherError(null);
+        }
+      } catch (error) {
+        if (active) {
+          setWeatherError(error instanceof Error ? error.message : 'Weather service is unavailable.');
+        }
+      } finally {
+        requestInFlight = false;
+        if (active) setWeatherLoading(false);
+      }
+    };
+
+    void loadWeather();
+    const refreshTimer = window.setInterval(() => void loadWeather(), 5 * 60 * 1000);
+    return () => {
+      active = false;
+      window.clearInterval(refreshTimer);
+    };
+  }, []);
 
   const handleToggleLayer = (layerKey: keyof MapLayerVisibility) => {
     setLayers((prev) => ({
@@ -168,7 +205,13 @@ export const App: React.FC = () => {
 
           {/* Col 3 (Localized weather | slot 03) */}
           <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs flex flex-col justify-between">
-            <WeatherCard weather={weather} borderless slotBadge="slot 03" />
+            <WeatherCard
+              weather={weather}
+              loading={weatherLoading}
+              error={weatherError}
+              borderless
+              slotBadge="slot 03"
+            />
           </div>
         </section>
 

@@ -35,23 +35,24 @@
               <p class="wx-temp" data-wx="temp"></p>
               <div class="wx-hero-icon" data-wx-icon="rain" data-wx-theme="dark" aria-hidden="true"></div>
             </div>
-            <p class="wx-cond">Heavy rain</p>
+            <p class="wx-cond" data-wx="condition">Heavy rain</p>
             <p class="wx-feels">Feels like <span data-wx="feels"></span> &nbsp;·&nbsp; High <span data-wx="hi"></span> &nbsp;·&nbsp; Low <span data-wx="lo"></span></p>
           </div>
 
           <div class="wx-details">
             <p class="wx-eyebrow">Today’s details</p>
             <dl class="wx-stats">
-              <div><dt>Wind</dt><dd><b>45</b><small>km/h</small></dd></div>
-              <div><dt>Humidity</dt><dd><b>92</b><small>%</small></dd></div>
-              <div><dt>Rain chance</dt><dd><b>90</b><small>% today</small></dd></div>
-              <div><dt>UV index</dt><dd><b>2.1</b><small>daily max</small></dd></div>
+              <div><dt>Wind</dt><dd><b data-wx="wind">45</b><small data-wx="windUnit">km/h</small></dd></div>
+              <div><dt>Humidity</dt><dd><b data-wx="humidity">92</b><small>%</small></dd></div>
+              <div><dt>Rain chance</dt><dd><b data-wx="rainChance">90</b><small>% today</small></dd></div>
+              <div><dt>UV index</dt><dd><b data-wx="uv">—</b><small>unavailable</small></dd></div>
             </dl>
           </div>
 
           <div class="wx-band-foot">
             <p class="wx-live"><i aria-hidden="true"></i>Latest forecast · conditions as of <time data-wx="asOf"></time></p>
-            <p class="wx-note">Forecasts can change. It’s important to stay updated.</p>
+            <p class="wx-note" data-wx="note">Showing sample data until live weather connects.</p>
+            <p class="wx-note">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></p>
           </div>
         </aside>
 
@@ -100,6 +101,6 @@
     </div>
   </div>
   </main>
-  <script src="weather.js"></script>
+  <script type="module" src="./weather.js"></script>
 </body>
 </html>
