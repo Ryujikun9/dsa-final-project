@@ -69,6 +69,16 @@ The backend fetches a weather snapshot when it starts and refreshes it every thr
 
 The optional refresh endpoint is `POST /api/weather/refresh`. To use an external scheduler later, set `WEATHER_CRON_SECRET` on the backend and send the same value in the `X-Cron-Secret` header. The endpoint requires a deployed, reachable backend; an external scheduler cannot reach a backend running only on `localhost`.
 
+### Start both services locally on Windows
+
+From a PowerShell terminal opened at the repository root, run:
+
+```powershell
+.\start-local-weather.ps1
+```
+
+The launcher opens separate backend and frontend windows, chooses available local ports, and prints the weather report URL. It uses an in-memory H2 database for the local session and leaves the repository's `.env` untouched. Keep both windows open while using the page.
+
 ---
 
 ## Git Rules
