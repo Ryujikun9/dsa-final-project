@@ -1,0 +1,41 @@
+import L from 'leaflet';
+import { Marker, Polygon, Tooltip } from 'react-leaflet';
+import evacMarkerIcon from '../../../assets/dashboard/evac-marker.png';
+import { DANGER_ZONES, EVACUATION_MARKERS, SAFE_ZONES } from '../../../data/barangayMap';
+import type { MapLayerKey } from '../../../types/dashboard';
+
+const EVAC_ICON = L.icon({ iconUrl: evacMarkerIcon, iconSize: [45, 40], iconAnchor: [22, 36] });
+
+// Colors come from the .map-zone--* classes in index.css.
+const SAFE_STYLE = { className: 'map-zone map-zone--safe' };
+const DANGER_STYLE = { className: 'map-zone map-zone--danger' };
+
+interface ZoneLayersProps {
+  visible: Readonly<Record<MapLayerKey, boolean>>;
+}
+
+/** Safe zones, danger zones and evacuation markers drawn on the map when their layer is checked. */
+export function ZoneLayers({ visible }: ZoneLayersProps) {
+  return (
+    <>
+      {visible.safe &&
+        SAFE_ZONES.map((zone) => (
+          <Polygon key={zone.id} positions={zone.polygon} pathOptions={SAFE_STYLE}>
+            <Tooltip>{zone.name}</Tooltip>
+          </Polygon>
+        ))}
+      {visible.danger &&
+        DANGER_ZONES.map((zone) => (
+          <Polygon key={zone.id} positions={zone.polygon} pathOptions={DANGER_STYLE}>
+            <Tooltip>{zone.name}</Tooltip>
+          </Polygon>
+        ))}
+      {visible.evacuation &&
+        EVACUATION_MARKERS.map((marker) => (
+          <Marker key={marker.id} position={marker.position} icon={EVAC_ICON}>
+            <Tooltip>{marker.name}</Tooltip>
+          </Marker>
+        ))}
+    </>
+  );
+}
