@@ -1,0 +1,57 @@
+/** Route paths, defined once so links and the router stay in sync. */
+export const ROUTES = {
+  dashboard: '/dashboard',
+  /** Main Dashboard - After Typhoon, the event-dependent entry screen. */
+  dashboardTyphoon: '/dashboard/typhoon',
+  dashboardDuringTyphoon: '/dashboard/during-typhoon',
+  evacuation: '/evacuation-plans',
+  records: '/historical-records',
+  incidentReport: '/incident-report',
+  trackStatus: '/incident-report/track-status',
+  hotlines: '/hotlines',
+  infoCenter: '/information-center',
+  queue: '/queue',
+} as const;
+
+/**
+ * Overlays that open over either dashboard, under that dashboard's own path:
+ * /dashboard/demographics or /dashboard/typhoon/demographics, and so on.
+ */
+export const dashboardOverlayPath = (base: string, overlay: 'demographics' | 'barangay-map') => `${base}/${overlay}`;
+
+export type HotlineAgency = 'police' | 'medical' | 'fire' | 'rescue' | 'barangay';
+
+/** /hotlines/police, /hotlines/medical, ... */
+export const hotlinesPath = (agency: HotlineAgency) => `${ROUTES.hotlines}/${agency}`;
+
+export type InfoTopic = 'typhoon' | 'volcanic' | 'landslide' | 'flood' | 'earthquake' | 'fire';
+
+/** /information-center/typhoon, /information-center/flood, ... */
+export const infoGuidePath = (topic: InfoTopic) => `${ROUTES.infoCenter}/${topic}`;
+
+export type FirstAidId = 'wounded-bleeding' | 'hands-only-cpr' | 'choking' | 'bone-fracture-sprains' | 'thermal-burns';
+
+/** /information-center/first-aid/choking, ... */
+export const firstAidPath = (id: FirstAidId) => `${ROUTES.infoCenter}/first-aid/${id}`;
+
+/** Admin route paths (Desktop - Admin page). Every admin route starts with /admin. */
+export const ADMIN_ROUTES = {
+  root: '/admin',
+  dashboard: '/admin/dashboard',
+  /** Admin Dashboard - After Typhoon. */
+  dashboardTyphoon: '/admin/dashboard/typhoon',
+  dashboardDuringTyphoon: '/admin/dashboard/during-typhoon',
+  evacuation: '/admin/evacuation-plans',
+  records: '/admin/historical-records',
+  /** Reached from the after-typhoon dashboard's Now Serving arrow. */
+  queue: '/admin/queue',
+  incidentReport: '/admin/incident-report',
+  infoCenter: '/admin/information-center',
+  /** Reached from the Information Center's See More Hotlines. */
+  hotlines: '/admin/hotlines',
+  inventory: '/admin/inventory',
+  inventoryDashboard: '/admin/inventory/dashboard',
+  inventoryItems: '/admin/inventory/items',
+  inventoryBundles: '/admin/inventory/bundles',
+  inventoryLog: '/admin/inventory/log',
+} as const;
