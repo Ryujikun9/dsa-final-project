@@ -19,7 +19,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/inventory/bundles")
-@CrossOrigin(origins = "*")
+
 public class BundleController {
 
     private final BundleService bundleService;

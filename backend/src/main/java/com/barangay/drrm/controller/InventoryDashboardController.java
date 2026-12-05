@@ -21,7 +21,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/inventory")
-@CrossOrigin(origins = "*")
+
 public class InventoryDashboardController {
 
     private final InventoryService inventoryService;
