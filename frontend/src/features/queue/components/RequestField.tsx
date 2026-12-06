@@ -4,30 +4,31 @@ interface RequestFieldProps {
   label: string;
   placeholder: string;
   required?: boolean;
-  /** The taller "Request Relief Goods (Optional)" box. */
-  tall?: boolean;
+  /** The taller multi-line box (Request Relief Goods, Reason for Relief Request). */
+  multiline?: boolean;
   className?: string;
 }
 
 /**
- * Label and box in the Request popup. Display-only: the box can take focus
- * (blue border, as in the Figma states) but does not accept typing.
+ * Label and box in the Request popup (Figma Components 352:239).
+ * Uncontrolled: it takes focus (3px blue border and caret) and typing, but nothing is
+ * stored or validated (static UI).
  */
-export function RequestField({ label, placeholder, required, tall = false, className = '' }: RequestFieldProps) {
+export function RequestField({ label, placeholder, required, multiline = false, className = '' }: RequestFieldProps) {
+  const box =
+    'mt-2 w-full rounded-field border border-request-border bg-white px-4 text-sm text-black outline-none placeholder:text-request-placeholder focus:border-3 focus:border-primary focus:px-3.5';
+
   return (
-    <div className={`flex flex-col ${className}`}>
-      <span className="ml-2 text-lg text-black">
+    <label className={`flex flex-col ${className}`}>
+      <span className="ml-2 text-sm leading-4 text-black">
         {label}
         {required && <RequiredMark />}
       </span>
-      <div
-        tabIndex={0}
-        className={`mt-1.5 rounded-field border border-request-border bg-white px-4 text-lg text-request-placeholder outline-none focus:border-3 focus:border-primary focus:px-3.5 ${
-          tall ? 'h-24 pt-3.5' : 'flex h-14.5 items-center'
-        }`}
-      >
-        {placeholder}
-      </div>
-    </div>
+      {multiline ? (
+        <textarea placeholder={placeholder} className={`${box} h-19 resize-none pt-3 focus:pt-2.5`} />
+      ) : (
+        <input type="text" placeholder={placeholder} className={`${box} h-12`} />
+      )}
+    </label>
   );
 }

@@ -36,6 +36,7 @@
   --color-panel-grey: #d9d9d9;
   /* Hotlines page */
   --color-placeholder: #606266;
+  --color-search-placeholder: #757575;
   /* Evacuation Plans */
   --color-you: #16a34a;
   --color-map-label: #70757a;
@@ -61,9 +62,9 @@
   --color-request-border: #bebebe;
   --color-request-placeholder: #908e8e;
   --color-request-muted: #848484;
-  --color-request-hint: #9c9c9c;
   --color-request-chip-ink: #1458a6;
-  --color-dropzone: #f6f6f6;
+  --color-request-note: #ffecce;
+  --color-request-note-ink: #786136;
   --color-success-deep: #066752;
   /* Submitted popup */
   --color-check: #109a7c;
@@ -230,8 +231,8 @@
   --spacing-report-field: 462px;
   --spacing-popup: 594px;
   --spacing-popup-h: 528px;
-  --spacing-request: 760px;
-  --spacing-request-done: 580px;
+  --spacing-request: 503px;
+  --spacing-request-done: 449px;
   --spacing-ticket: 1129px;
   --spacing-ticket-h: 330px;
   --spacing-info-tabs: 95px;
@@ -252,11 +253,11 @@
   --spacing-queue-header-h: 152px;
   --spacing-queue-search: 419px;
   --spacing-queue-list: 611px;
-  --spacing-queue-list-h: 580px;
+  --spacing-queue-list-h: 598px;
   --spacing-queue-serving: 518px;
   --spacing-queue-serving-h: 348px;
-  --spacing-sponsors-h: 312px;
-  --spacing-sponsor-logo: 342px;
+  --spacing-sponsors-h: 294px;
+  --spacing-sponsor-logo: 230px;
 
   /* Type sizes used by the sidebar brand and nav labels */
   --text-nav: 20px;
@@ -299,6 +300,7 @@
   --text-ticket: 53px;
   --text-now-serving: 55px;
   --text-request: 27px;
+  --text-request-title: 35px;
   --text-map-title: 32px;
   --text-map-title--line-height: 1;
   --text-condition: 38px;
