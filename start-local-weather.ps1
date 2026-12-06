@@ -53,12 +53,45 @@ if ($BackendPort -le 0) {
 }
 
 if ($Service -eq 'backend') {
-  $javaHome = $env:JAVA_HOME
-  if ([string]::IsNullOrWhiteSpace($javaHome) -or -not (Test-Path (Join-Path $javaHome 'bin\java.exe'))) {
-    $javaHome = 'C:\Program Files\Java\jdk-26.0.2.1'
+  function Get-CompatibleJavaHome([string]$candidate) {
+    if ([string]::IsNullOrWhiteSpace($candidate)) { return $null }
+    $javaExe = Join-Path $candidate 'bin\java.exe'
+    if (-not (Test-Path $javaExe)) { return $null }
+    $versionText = (& $javaExe -version 2>&1 | Out-String)
+    if ($versionText -match 'version\s+"?(\d+)') {
+      $major = [int]$Matches[1]
+      if ($major -ge 17) { return $candidate }
+    }
+    return $null
   }
-  if (-not (Test-Path (Join-Path $javaHome 'bin\java.exe'))) {
-    throw 'JDK 25 or newer is required. Set JAVA_HOME to your JDK installation and run the launcher again.'
+
+  $javaHome = Get-CompatibleJavaHome $env:JAVA_HOME
+  if (-not $javaHome) {
+    $javaCommands = Get-Command java.exe -All -ErrorAction SilentlyContinue
+    foreach ($javaCommand in $javaCommands) {
+      $pathCandidate = Split-Path (Split-Path $javaCommand.Source -Parent) -Parent
+      $javaHome = Get-CompatibleJavaHome $pathCandidate
+      if ($javaHome) { break }
+    }
+  }
+  if (-not $javaHome) {
+    $searchRoots = @(
+      "$env:ProgramFiles\Java",
+      "$env:ProgramFiles\Eclipse Adoptium",
+      "$env:ProgramFiles\Microsoft",
+      "$env:ProgramFiles\Amazon Corretto",
+      "$env:LOCALAPPDATA\Programs\Eclipse Adoptium"
+    ) | Where-Object { Test-Path $_ }
+    foreach ($searchRoot in $searchRoots) {
+      foreach ($jdkDirectory in (Get-ChildItem -LiteralPath $searchRoot -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending)) {
+        $javaHome = Get-CompatibleJavaHome $jdkDirectory.FullName
+        if ($javaHome) { break }
+      }
+      if ($javaHome) { break }
+    }
+  }
+  if (-not $javaHome) {
+    throw 'A JDK 17 or newer was not found. Install a JDK and set JAVA_HOME to its folder, then run the launcher again.'
   }
 
   $env:JAVA_HOME = $javaHome

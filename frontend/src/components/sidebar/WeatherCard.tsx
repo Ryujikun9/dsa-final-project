@@ -32,8 +32,9 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({
   const containerClass = borderless
     ? `text-slate-800 flex flex-col justify-between h-full ${className}`
     : `rounded-md border border-slate-200 bg-white p-4 shadow-xs text-slate-800 flex flex-col justify-between h-full ${className}`;
-  const status = weather ? (error ? 'STALE' : 'LIVE') : loading ? 'LOADING' : 'UNAVAILABLE';
-  const statusClass = weather && !error
+  const isStale = weather != null && (error != null || Date.now() / 1000 - weather.fetchedAtEpoch > 6 * 60 * 60);
+  const status = weather ? (isStale ? 'STALE' : 'LIVE') : loading ? 'LOADING' : 'UNAVAILABLE';
+  const statusClass = weather && !isStale
     ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
     : weather
       ? 'bg-amber-50 text-amber-700 border-amber-200'
@@ -53,7 +54,7 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({
             </span>
           )}
           <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium border ${statusClass}`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${weather && !error ? 'bg-emerald-500' : weather ? 'bg-amber-500' : 'bg-slate-400'}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${weather && !isStale ? 'bg-emerald-500' : weather ? 'bg-amber-500' : 'bg-slate-400'}`} />
             {status}
           </span>
         </div>
@@ -86,7 +87,7 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({
           <span>Humidity <b className="font-mono">{weather ? `${weather.current.humidityPercent}%` : '—'}</b></span>
         </div>
         <div className="text-right text-slate-600">
-          Today’s rain chance <b className="font-mono">{weather ? `${weather.today.rainChancePercent}%` : '—'}</b>
+          Peak rain probability today <b className="font-mono">{weather ? `${weather.today.rainChancePercent}%` : '—'}</b>
         </div>
         <div className="col-span-2 text-slate-600">
           Today’s high / low <b className="font-mono">{weather ? `${Math.round(weather.today.highC)}° / ${Math.round(weather.today.lowC)}°C` : '—'}</b>
@@ -104,6 +105,7 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({
         {weather && (
           <p className="mt-1 text-[10px] text-sky-800">
             Current conditions: {formatObservedTime(weather.current.observedAtEpoch, weather.timezoneOffsetSeconds)}
+            {' · '}Forecast fetched: {formatObservedTime(weather.fetchedAtEpoch, weather.timezoneOffsetSeconds)}
           </p>
         )}
       </div>

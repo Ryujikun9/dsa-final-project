@@ -23,6 +23,7 @@ export interface WeatherDailyForecast {
 export interface WeatherReport {
   location: string;
   timezoneOffsetSeconds: number;
+  fetchedAtEpoch: number;
   current: {
     observedAtEpoch: number;
     temperatureC: number;

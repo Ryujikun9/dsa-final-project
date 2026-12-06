@@ -89,6 +89,7 @@
       ? '—'
       : Number(data.today.uvIndex).toFixed(1).replace(/\.0$/, '');
     $('asOf').textContent = timeText(current.observedAtEpoch);
+    $('fetchedAt').textContent = timeText(data.fetchedAtEpoch || current.observedAtEpoch);
     $('note').textContent = state.live
       ? 'Live Open-Meteo data · refreshed by the backend.'
       : 'Showing sample data until the backend connects to Open-Meteo.';
@@ -102,7 +103,7 @@
       const li = document.createElement('li');
       li.innerHTML = `<div class="wx-day"><b>${safeText(dateText(day.dateEpoch, { weekday: 'short' }))}</b><span>${safeText(dateText(day.dateEpoch, { month: 'short', day: 'numeric' }))}</span></div>
         <div class="wx-mid">${weatherIcon(day.weatherId)}<div class="wx-hl"><b>${temperature(day.highC)}</b><span>${temperature(day.lowC)}</span></div></div>
-        <div class="wx-info"><span>${safeText(capitalize(day.description))}</span><em>${day.rainChancePercent}% rain</em></div>`;
+        <div class="wx-info"><span>${safeText(capitalize(day.description))}</span><em>${day.rainChancePercent}% peak</em></div>`;
       list.appendChild(li);
     });
     const thirdDay = data.forecast[3];

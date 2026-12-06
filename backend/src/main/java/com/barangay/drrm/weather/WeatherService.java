@@ -127,7 +127,7 @@ public class WeatherService {
                 description(currentCode),
                 weatherId(currentCode));
 
-        return new WeatherReport("Legazpi City", offset, conditions, today, days);
+        return new WeatherReport("Legazpi City", offset, Instant.now().getEpochSecond(), conditions, today, days);
     }
 
     private LocalDate localDate(long epoch, int offsetSeconds) {

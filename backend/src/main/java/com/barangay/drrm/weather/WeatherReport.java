@@ -6,6 +6,7 @@ import java.util.List;
 public record WeatherReport(
         String location,
         int timezoneOffsetSeconds,
+        long fetchedAtEpoch,
         Current current,
         Daily today,
         List<Daily> forecast) {
