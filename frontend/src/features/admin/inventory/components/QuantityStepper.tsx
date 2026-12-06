@@ -4,6 +4,8 @@ interface QuantityStepperProps {
   unit?: string;
   /** field: Bundle quantity box. compact: catalog "Qty per bundle". */
   size?: 'field' | 'compact';
+  min?: number;
+  onChange?: (next: number) => void;
 }
 
 const LOOK = {
@@ -19,22 +21,36 @@ const LOOK = {
   },
 } as const;
 
-/** "− n +" control. Static: the buttons do not change the number yet. */
-export function QuantityStepper({ value, unit, size = 'field' }: QuantityStepperProps) {
+/** "− n +" control. */
+export function QuantityStepper({ value, unit, size = 'field', min = 1, onChange }: QuantityStepperProps) {
   const look = LOOK[size];
-  const handleStep = () => {
-    // TODO(unconnected): quantities are static until form logic exists.
+  const decrement = () => {
+    if (onChange && value > min) onChange(value - 1);
   };
+  const increment = () => {
+    if (onChange) onChange(value + 1);
+  };
+
   return (
     <div className={`flex items-center justify-between ${look.box}`}>
-      <button type="button" aria-label="Decrease" onClick={handleStep} className={`cursor-pointer leading-none font-bold text-navy ${look.button}`}>
+      <button
+        type="button"
+        aria-label="Decrease"
+        onClick={decrement}
+        className={`cursor-pointer leading-none font-bold text-navy ${look.button}`}
+      >
         −
       </button>
       <span className="flex flex-1 items-baseline justify-center gap-3">
         <span className={`font-bold text-legend-ink ${look.value} ${unit ? 'text-navy' : ''}`}>{value}</span>
         {unit && <span className="w-9.5 text-layer text-catalog-ink">{unit}</span>}
       </span>
-      <button type="button" aria-label="Increase" onClick={handleStep} className={`cursor-pointer leading-none font-bold text-navy ${look.button}`}>
+      <button
+        type="button"
+        aria-label="Increase"
+        onClick={increment}
+        className={`cursor-pointer leading-none font-bold text-navy ${look.button}`}
+      >
         +
       </button>
     </div>

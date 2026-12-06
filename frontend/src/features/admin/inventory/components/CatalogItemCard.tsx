@@ -5,15 +5,14 @@ interface CatalogItemCardProps {
   item: InventoryItem;
   perBundle: number;
   checked: boolean;
+  onToggle?: () => void;
+  onChangeQty?: (next: number) => void;
 }
 
 /** One item in the Add bundle "Item catalog": checkbox, item details and per-bundle quantity. */
-export function CatalogItemCard({ item, perBundle, checked }: CatalogItemCardProps) {
+export function CatalogItemCard({ item, perBundle, checked, onToggle, onChangeQty }: CatalogItemCardProps) {
   const unavailable = item.status === 'no-stock';
   const category = ITEM_CATEGORY_CHIPS.find((chip) => chip.key === item.category)?.label ?? item.category;
-  const handleToggle = () => {
-    // TODO(unconnected): selection is static until form logic exists.
-  };
 
   return (
     <article className="relative flex h-30.25 rounded-field border border-catalog-border bg-field-fill pt-2.5 pr-4 pl-14">
@@ -23,7 +22,7 @@ export function CatalogItemCard({ item, perBundle, checked }: CatalogItemCardPro
         aria-checked={checked}
         aria-label={item.name}
         disabled={unavailable}
-        onClick={handleToggle}
+        onClick={onToggle}
         className={`absolute top-3 left-3 flex size-8 cursor-pointer items-center justify-center rounded-control border-[1.5px] bg-white text-2xl leading-none font-bold text-navy disabled:cursor-not-allowed ${unavailable ? 'border-catalog-border' : 'border-navy'}`}
       >
         {checked && '✓'}
@@ -41,7 +40,7 @@ export function CatalogItemCard({ item, perBundle, checked }: CatalogItemCardPro
         ) : (
           <div className="mt-1.5 flex items-center justify-between">
             <span className="text-xs text-catalog-ink">Qty per bundle</span>
-            <QuantityStepper value={perBundle} unit={item.unit} size="compact" />
+            <QuantityStepper value={perBundle} unit={item.unit} size="compact" min={1} onChange={onChangeQty} />
           </div>
         )}
       </div>

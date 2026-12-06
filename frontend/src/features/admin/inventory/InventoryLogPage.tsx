@@ -1,21 +1,76 @@
-import { INVENTORY_ALERT, INVENTORY_LOG } from '../../../data/admin/inventory';
+import { useEffect, useState } from 'react';
+import type { StockActivity } from '../../../data/admin/dashboard';
+import {
+  fetchAllTransactions,
+  fetchInventoryItems,
+  toStockActivity,
+} from '../../../services/inventoryApi';
 import { LowStockAlert } from '../dashboard/components/LowStockAlert';
 import { ActivityCard } from './components/ActivityCard';
 import { LogHeader } from './components/LogHeader';
 
-/** Inventory - Log tab (Figma Desktop - Admin, 895:18364): recent stock movement. */
+/** Inventory - Log tab: live recent stock movement from Spring Boot API. */
 export function InventoryLogPage() {
+  const [logs, setLogs] = useState<StockActivity[]>([]);
+  const [alert, setAlert] = useState<{ title: string; detail: string }>({
+    title: 'All stock levels healthy',
+    detail: 'No items are currently below their safety threshold.',
+  });
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const [transactions, items] = await Promise.all([
+          fetchAllTransactions(),
+          fetchInventoryItems(),
+        ]);
+        if (!active) return;
+
+        setLogs(transactions.map(toStockActivity));
+        const lowItems = items.filter(
+          (i) => i.status === 'LOW_STOCK' || i.status === 'RESTOCK_NEEDED' || i.status === 'OUT_OF_STOCK',
+        );
+        if (lowItems.length > 0) {
+          const names = lowItems.slice(0, 3).map((i) => i.name).join(', ');
+          setAlert({
+            title: `${lowItems.length} item${lowItems.length === 1 ? '' : 's'} running low or out of stock`,
+            detail: `${names}${lowItems.length > 3 ? ` and ${lowItems.length - 3} more` : ''} require immediate restocking.`,
+          });
+        }
+        setError(null);
+      } catch (err) {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : 'Unable to load transaction logs');
+      }
+    }
+    void load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
-    <div className="flex flex-col px-19.75 pt-10.5">
+    <div className="flex flex-col px-19.75 pt-10.5 pb-8">
       <LogHeader />
+      {error && (
+        <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700">
+          {error}
+        </div>
+      )}
       <div className="mt-2.75">
-        <LowStockAlert title={INVENTORY_ALERT.title} detail={INVENTORY_ALERT.detail} size="log" />
+        <LowStockAlert title={alert.title} detail={alert.detail} size="log" />
       </div>
-      <div className="mt-14 grid grid-cols-2 gap-x-3.75 gap-y-8 pl-0.5">
-        {INVENTORY_LOG.map((activity) => (
-          <ActivityCard key={activity.id} activity={activity} size="log" />
-        ))}
-      </div>
+      {logs.length === 0 ? (
+        <p className="mt-10 text-sm font-medium text-legend-ink/60">No stock transactions recorded yet.</p>
+      ) : (
+        <div className="mt-14 grid grid-cols-2 gap-x-3.75 gap-y-8 pl-0.5">
+          {logs.map((activity) => (
+            <ActivityCard key={activity.id} activity={activity} size="log" />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -10,6 +10,8 @@ public class DashboardSummaryResponse {
     private long outOfStockCount;
     private long expiredCount;
     private long expiringSoonCount;
+    private long deployedCount;
+    private long readyBundlesCount;
 
     public DashboardSummaryResponse() {
     }
@@ -76,5 +78,21 @@ public class DashboardSummaryResponse {
 
     public void setExpiringSoonCount(long expiringSoonCount) {
         this.expiringSoonCount = expiringSoonCount;
+    }
+
+    public long getDeployedCount() {
+        return deployedCount;
+    }
+
+    public void setDeployedCount(long deployedCount) {
+        this.deployedCount = deployedCount;
+    }
+
+    public long getReadyBundlesCount() {
+        return readyBundlesCount;
+    }
+
+    public void setReadyBundlesCount(long readyBundlesCount) {
+        this.readyBundlesCount = readyBundlesCount;
     }
 }

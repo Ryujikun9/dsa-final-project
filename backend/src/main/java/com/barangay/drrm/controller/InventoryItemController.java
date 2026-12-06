@@ -44,8 +44,10 @@ public class InventoryItemController {
     public ResponseEntity<List<InventoryItem>> getAllItems(
             @RequestParam(required = false) ItemCategory category,
             @RequestParam(required = false) ItemStatus status,
-            @RequestParam(required = false) String search) {
-        return ResponseEntity.ok(inventoryService.getAllItems(category, status, search));
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String sort,
+            @RequestParam(defaultValue = "asc") String dir) {
+        return ResponseEntity.ok(inventoryService.getAllItems(category, status, search, sort, dir));
     }
 
     @GetMapping("/{id}")

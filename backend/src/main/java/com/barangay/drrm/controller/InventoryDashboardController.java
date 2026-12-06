@@ -1,5 +1,6 @@
 package com.barangay.drrm.controller;
 
+import com.barangay.drrm.dsa.RestockUrgencyHeap;
 import com.barangay.drrm.dto.DashboardSummaryResponse;
 import com.barangay.drrm.dto.DispatchOrderRequest;
 import com.barangay.drrm.model.InventoryItem;
@@ -33,6 +34,11 @@ public class InventoryDashboardController {
     @GetMapping("/dashboard/summary")
     public ResponseEntity<DashboardSummaryResponse> getDashboardSummary() {
         return ResponseEntity.ok(inventoryService.getDashboardSummary());
+    }
+
+    @GetMapping("/dashboard/restock-queue")
+    public ResponseEntity<List<RestockUrgencyHeap.RestockAlert>> getRestockQueue() {
+        return ResponseEntity.ok(inventoryService.getRestockQueue());
     }
 
     @GetMapping("/transactions/recent")

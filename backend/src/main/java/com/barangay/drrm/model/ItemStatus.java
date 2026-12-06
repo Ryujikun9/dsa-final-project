@@ -5,6 +5,7 @@ public enum ItemStatus {
     LOW_STOCK("Low Stock"),
     RESTOCK_NEEDED("Restock Needed"),
     OUT_OF_STOCK("Out of Stock"),
+    DEPLOYED("Deployed"),
     EXPIRED("Expired");
 
     private final String label;

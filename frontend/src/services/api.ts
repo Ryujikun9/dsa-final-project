@@ -35,7 +35,18 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
 
   if (!response.ok) {
     const errorText = await response.text().catch(() => '');
-    throw new Error(`API Request failed [${response.status} ${response.statusText}]: ${errorText || url}`);
+    let message = errorText || url;
+    try {
+      const parsed = JSON.parse(errorText) as { message?: string; error?: string };
+      if (parsed.message) {
+        message = parsed.message;
+      } else if (parsed.error) {
+        message = parsed.error;
+      }
+    } catch {
+      // keep raw errorText if not JSON
+    }
+    throw new Error(message);
   }
 
   if (response.status === 204) {

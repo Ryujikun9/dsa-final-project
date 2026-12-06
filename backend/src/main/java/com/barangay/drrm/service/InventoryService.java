@@ -1,18 +1,22 @@
 package com.barangay.drrm.service;
 
 import com.barangay.drrm.dsa.AuditCircularQueue;
+import com.barangay.drrm.dsa.BundleBottleneckCalculator;
 import com.barangay.drrm.dsa.ExpirationPriorityQueue;
 import com.barangay.drrm.dsa.ItemSearchTrie;
+import com.barangay.drrm.dsa.RestockUrgencyHeap;
 import com.barangay.drrm.dto.DashboardSummaryResponse;
 import com.barangay.drrm.dto.DispatchOrderRequest;
 import com.barangay.drrm.dto.ItemCreateRequest;
 import com.barangay.drrm.dto.ItemUpdateRequest;
 import com.barangay.drrm.dto.StockAdjustmentRequest;
+import com.barangay.drrm.model.Bundle;
 import com.barangay.drrm.model.InventoryItem;
 import com.barangay.drrm.model.ItemCategory;
 import com.barangay.drrm.model.ItemStatus;
 import com.barangay.drrm.model.StockTransaction;
 import com.barangay.drrm.model.TransactionType;
+import com.barangay.drrm.repository.BundleRepository;
 import com.barangay.drrm.repository.InventoryItemRepository;
 import com.barangay.drrm.repository.StockTransactionRepository;
 import jakarta.annotation.PostConstruct;
@@ -20,6 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -28,13 +34,17 @@ public class InventoryService {
 
     private final InventoryItemRepository itemRepository;
     private final StockTransactionRepository transactionRepository;
+    private final BundleRepository bundleRepository;
 
     private final ItemSearchTrie searchTrie = new ItemSearchTrie();
     private final AuditCircularQueue recentTransactionsQueue = new AuditCircularQueue(50);
 
-    public InventoryService(InventoryItemRepository itemRepository, StockTransactionRepository transactionRepository) {
+    public InventoryService(InventoryItemRepository itemRepository,
+                            StockTransactionRepository transactionRepository,
+                            BundleRepository bundleRepository) {
         this.itemRepository = itemRepository;
         this.transactionRepository = transactionRepository;
+        this.bundleRepository = bundleRepository;
     }
 
     @PostConstruct
@@ -58,7 +68,7 @@ public class InventoryService {
             throw new IllegalArgumentException("Item SKU cannot be empty");
         }
         if (itemRepository.existsBySku(request.getSku().trim())) {
-            throw new IllegalArgumentException("Item with SKU '" + request.getSku() + "' already exists");
+            throw new IllegalArgumentException("ID already exists");
         }
 
         InventoryItem item = new InventoryItem(
@@ -99,22 +109,39 @@ public class InventoryService {
     }
 
     @Transactional(readOnly = true)
-    public List<InventoryItem> getAllItems(ItemCategory category, ItemStatus status, String search) {
+    public List<InventoryItem> getAllItems(ItemCategory category, ItemStatus status, String search, String sort, String dir) {
+        List<InventoryItem> items;
         if (search != null && !search.isBlank()) {
-            return itemRepository.searchItems(search.trim());
-        }
-        if (category != null && status != null) {
-            return itemRepository.findByCategory(category).stream()
+            items = itemRepository.searchItems(search.trim());
+        } else if (category != null && status != null) {
+            items = itemRepository.findByCategory(category).stream()
                     .filter(i -> i.getStatus() == status)
                     .toList();
+        } else if (category != null) {
+            items = itemRepository.findByCategory(category);
+        } else if (status != null) {
+            items = itemRepository.findByStatus(status);
+        } else {
+            items = itemRepository.findAll();
         }
-        if (category != null) {
-            return itemRepository.findByCategory(category);
+
+        if (sort != null && !sort.isBlank()) {
+            Comparator<InventoryItem> comparator = switch (sort.trim().toLowerCase()) {
+                case "name" -> Comparator.comparing(InventoryItem::getName, String.CASE_INSENSITIVE_ORDER);
+                case "category" -> Comparator.comparing(i -> i.getCategory() != null ? i.getCategory().name() : "");
+                case "quantity" -> Comparator.comparingInt(i -> i.getQuantity() != null ? i.getQuantity() : 0);
+                case "status" -> Comparator.comparing(i -> i.getStatus() != null ? i.getStatus().name() : "");
+                case "sku" -> Comparator.comparing(InventoryItem::getSku, String.CASE_INSENSITIVE_ORDER);
+                default -> Comparator.comparingLong(InventoryItem::getId);
+            };
+            if ("desc".equalsIgnoreCase(dir)) {
+                comparator = comparator.reversed();
+            }
+            List<InventoryItem> sorted = new ArrayList<>(items);
+            sorted.sort(comparator);
+            return sorted;
         }
-        if (status != null) {
-            return itemRepository.findByStatus(status);
-        }
-        return itemRepository.findAll();
+        return items;
     }
 
     @Transactional(readOnly = true)
@@ -169,7 +196,9 @@ public class InventoryService {
         StockTransaction savedTx = transactionRepository.save(tx);
         recentTransactionsQueue.enqueue(savedTx);
 
+        searchTrie.removeById(saved.getId());
         searchTrie.insert(saved.getName(), saved);
+        searchTrie.insert(saved.getSku(), saved);
 
         return saved;
     }
@@ -205,6 +234,9 @@ public class InventoryService {
         );
         StockTransaction savedTx = transactionRepository.save(tx);
         recentTransactionsQueue.enqueue(savedTx);
+        searchTrie.removeById(saved.getId());
+        searchTrie.insert(saved.getName(), saved);
+        searchTrie.insert(saved.getSku(), saved);
 
         return saved;
     }
@@ -229,6 +261,7 @@ public class InventoryService {
         StockTransaction savedTx = transactionRepository.save(tx);
         recentTransactionsQueue.enqueue(savedTx);
 
+        searchTrie.removeById(id);
         itemRepository.delete(item);
     }
 
@@ -292,6 +325,9 @@ public class InventoryService {
         );
         StockTransaction savedTx = transactionRepository.save(tx);
         recentTransactionsQueue.enqueue(savedTx);
+        searchTrie.removeById(saved.getId());
+        searchTrie.insert(saved.getName(), saved);
+        searchTrie.insert(saved.getSku(), saved);
 
         return saved;
     }
@@ -309,8 +345,26 @@ public class InventoryService {
 
         LocalDate cutoff30Days = LocalDate.now().plusDays(30);
         res.setExpiringSoonCount(itemRepository.findExpiringSoon(cutoff30Days).size());
+        res.setDeployedCount(itemRepository.countByStatus(ItemStatus.DEPLOYED));
+
+        long readyBundles = 0;
+        for (Bundle bundle : bundleRepository.findAll()) {
+            readyBundles += BundleBottleneckCalculator.calculate(bundle.getItems()).getMaxProducibleKits();
+        }
+        res.setReadyBundlesCount(readyBundles);
 
         return res;
+    }
+
+    @Transactional(readOnly = true)
+    public List<RestockUrgencyHeap.RestockAlert> getRestockQueue() {
+        return RestockUrgencyHeap.getRestockQueue(itemRepository.findAll());
+    }
+
+    public void enqueueTransaction(StockTransaction tx) {
+        if (tx != null) {
+            recentTransactionsQueue.enqueue(tx);
+        }
     }
 
     @Transactional(readOnly = true)

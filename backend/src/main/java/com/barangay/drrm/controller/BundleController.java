@@ -6,9 +6,11 @@ import com.barangay.drrm.service.BundleService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -44,5 +46,18 @@ public class BundleController {
             @PathVariable Long id,
             @RequestParam(defaultValue = "1") int count) {
         return ResponseEntity.ok(bundleService.assembleKits(id, count));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Bundle> updateBundle(
+            @PathVariable Long id,
+            @RequestBody BundleCreateRequest request) {
+        return ResponseEntity.ok(bundleService.updateBundle(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteBundle(@PathVariable Long id) {
+        bundleService.deleteBundle(id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,6 +1,5 @@
 package com.barangay.drrm.service;
 
-import com.barangay.drrm.dsa.AuditCircularQueue;
 import com.barangay.drrm.dsa.BundleBottleneckCalculator;
 import com.barangay.drrm.dto.BundleCreateRequest;
 import com.barangay.drrm.model.Bundle;
@@ -28,15 +27,18 @@ public class BundleService {
     private final BundleItemRepository bundleItemRepository;
     private final InventoryItemRepository inventoryItemRepository;
     private final StockTransactionRepository transactionRepository;
+    private final InventoryService inventoryService;
 
     public BundleService(BundleRepository bundleRepository,
                          BundleItemRepository bundleItemRepository,
                          InventoryItemRepository inventoryItemRepository,
-                         StockTransactionRepository transactionRepository) {
+                         StockTransactionRepository transactionRepository,
+                         InventoryService inventoryService) {
         this.bundleRepository = bundleRepository;
         this.bundleItemRepository = bundleItemRepository;
         this.inventoryItemRepository = inventoryItemRepository;
         this.transactionRepository = transactionRepository;
+        this.inventoryService = inventoryService;
     }
 
     public Bundle createBundle(BundleCreateRequest request) {
@@ -44,7 +46,7 @@ public class BundleService {
             throw new IllegalArgumentException("Bundle code cannot be empty");
         }
         if (bundleRepository.existsByBundleCode(request.getBundleCode().trim())) {
-            throw new IllegalArgumentException("Bundle code already exists: " + request.getBundleCode());
+            throw new IllegalArgumentException("ID already exists");
         }
 
         Bundle bundle = new Bundle(request.getBundleCode().trim(), request.getName(), request.getDescription());
@@ -135,7 +137,8 @@ public class BundleService {
                     "KIT_ASSEMBLY",
                     "Deducted components to assemble " + kitsToAssemble + " package(s) of " + bundle.getName()
             );
-            transactionRepository.save(tx);
+            StockTransaction savedTx = transactionRepository.save(tx);
+            inventoryService.enqueueTransaction(savedTx);
         }
 
         Map<String, Object> response = new HashMap<>();
@@ -145,5 +148,33 @@ public class BundleService {
         response.put("status", "SUCCESS");
 
         return response;
+    }
+
+    public Bundle updateBundle(Long id, BundleCreateRequest request) {
+        Bundle bundle = bundleRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Bundle not found with ID: " + id));
+
+        if (request.getName() != null && !request.getName().isBlank()) {
+            bundle.setName(request.getName().trim());
+        }
+        if (request.getDescription() != null) {
+            bundle.setDescription(request.getDescription());
+        }
+        if (request.getItems() != null) {
+            bundle.getItems().clear();
+            for (BundleCreateRequest.BundleItemRequest itemReq : request.getItems()) {
+                InventoryItem item = inventoryItemRepository.findById(itemReq.getItemId())
+                        .orElseThrow(() -> new IllegalArgumentException("Component item not found with ID: " + itemReq.getItemId()));
+                bundle.addItem(new BundleItem(bundle, item, itemReq.getQuantityRequired()));
+            }
+        }
+        return bundleRepository.save(bundle);
+    }
+
+    public void deleteBundle(Long id) {
+        if (!bundleRepository.existsById(id)) {
+            throw new IllegalArgumentException("Bundle not found with ID: " + id);
+        }
+        bundleRepository.deleteById(id);
     }
 }
