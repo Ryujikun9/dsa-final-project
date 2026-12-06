@@ -29,10 +29,18 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({
   slotBadge,
   className = '',
 }) => {
+  const [nowEpoch, setNowEpoch] = React.useState(0);
+  React.useEffect(() => {
+    const updateTime = () => setNowEpoch(Math.floor(Date.now() / 1000));
+    updateTime();
+    const timer = window.setInterval(updateTime, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const containerClass = borderless
     ? `text-slate-800 flex flex-col justify-between h-full ${className}`
     : `rounded-md border border-slate-200 bg-white p-4 shadow-xs text-slate-800 flex flex-col justify-between h-full ${className}`;
-  const isStale = weather != null && (error != null || Date.now() / 1000 - weather.fetchedAtEpoch > 6 * 60 * 60);
+  const isStale = weather != null && (error != null || nowEpoch - weather.fetchedAtEpoch > 6 * 60 * 60);
   const status = weather ? (isStale ? 'STALE' : 'LIVE') : loading ? 'LOADING' : 'UNAVAILABLE';
   const statusClass = weather && !isStale
     ? 'bg-emerald-50 text-emerald-700 border-emerald-200'

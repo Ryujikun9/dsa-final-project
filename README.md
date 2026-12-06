@@ -71,10 +71,10 @@ The optional refresh endpoint is `POST /api/weather/refresh`. To use an external
 
 ### Start both services locally on Windows
 
-From a PowerShell terminal opened at the repository root, run:
+From the repository root, run the launcher in PowerShell or Command Prompt:
 
 ```powershell
-.\start-local-weather.ps1
+.\start-local-weather.cmd
 ```
 
 The launcher opens separate backend and frontend windows, chooses available local ports, and prints the weather report URL. It uses an in-memory H2 database for the local session and leaves the repository's `.env` untouched. Keep both windows open while using the page.

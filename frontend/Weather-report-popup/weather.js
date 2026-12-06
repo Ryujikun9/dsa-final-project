@@ -136,7 +136,8 @@
     tabs.forEach(tab => {
       const active = tab.dataset.wxTab === name;
       tab.classList.toggle('active', active);
-      active ? tab.setAttribute('aria-current', 'true') : tab.removeAttribute('aria-current');
+      if (active) tab.setAttribute('aria-current', 'true');
+      else tab.removeAttribute('aria-current');
     });
   }
   tabs.forEach(tab => tab.addEventListener('click', () => {
