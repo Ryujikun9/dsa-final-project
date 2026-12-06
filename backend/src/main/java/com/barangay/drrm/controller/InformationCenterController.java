@@ -13,7 +13,7 @@ public class InformationCenterController {
 
     private final InformationCenterService service;
 
-    public PreparednessGuideController(
+    public InformationCenterController(
             InformationCenterService service) {
         this.service = service;
     }
