@@ -1,0 +1,62 @@
+import calendarIcon from '../../../assets/records/calendar.svg';
+import locationIcon from '../../../assets/records/location.svg';
+import hazardIcon from '../../../assets/records/hazard.svg';
+import locationWhiteIcon from '../../../assets/records/location-white.svg';
+import type { TyphoonRecord } from '../../../types/dashboard';
+import { ImpactBadge } from './ImpactBadge';
+import { RecordMeta } from './RecordMeta';
+
+interface TyphoonDetailPanelProps {
+  record: TyphoonRecord;
+}
+
+/** Right-hand summary of the selected typhoon. */
+export function TyphoonDetailPanel({ record }: TyphoonDetailPanelProps) {
+  const handleViewAreas = () => {
+    // TODO(unconnected): View affected areas has no prototype destination (flow doc, screen 6).
+  };
+
+  return (
+    <section
+      aria-labelledby="typhoon-detail-title"
+      className="flex h-records-h shrink-0 grow-470 basis-records-detail flex-col items-center rounded-sheet bg-white pt-11.25 pb-13.75 shadow-raised"
+    >
+      <h2 id="typhoon-detail-title" className="px-5 text-center text-map-title leading-10 font-bold text-navy">
+        {record.name}
+      </h2>
+      <div className="mt-3">
+        <ImpactBadge impact={record.impact} size="lg" />
+      </div>
+      <div className="mt-4.75 flex w-full justify-center gap-4.5 px-5">
+        <RecordMeta icon={calendarIcon} iconClass="h-5.75 w-6.25">
+          {record.date}
+        </RecordMeta>
+        <RecordMeta icon={locationIcon} iconClass="size-5.75">
+          {record.affectedAreas}
+        </RecordMeta>
+        {record.hazards && (
+          <RecordMeta icon={hazardIcon} iconClass="size-5.75">
+            {record.hazards}
+          </RecordMeta>
+        )}
+      </div>
+      <hr className="mt-2.75 w-full border-divider" />
+      <img
+        src={record.image}
+        alt={`Satellite image of ${record.name}`}
+        className="mt-7.25 h-81.25 w-records-photo rounded-feature object-cover"
+      />
+      {record.description && (
+        <p className="mt-6.5 w-full max-w-140 px-10 text-center text-base leading-7 text-navy">{record.description}</p>
+      )}
+      <button
+        type="button"
+        onClick={handleViewAreas}
+        className="mt-auto flex h-10.75 w-62.75 cursor-pointer items-center justify-center gap-1 rounded-tab bg-primary text-base font-bold text-white shadow-raised hover:brightness-110"
+      >
+        <img src={locationWhiteIcon} alt="" className="h-7 w-7.25" />
+        View affected areas
+      </button>
+    </section>
+  );
+}
