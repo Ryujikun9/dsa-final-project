@@ -31,7 +31,7 @@ function Find-FreePort([int]$PreferredPort) {
 }
 
 if ($Service -eq 'all') {
-  $BackendPort = Find-FreePort 18083
+  $BackendPort = Find-FreePort 18081
   $FrontendPort = Find-FreePort 5180
   $scriptPath = '"' + $PSCommandPath + '"'
 
@@ -151,7 +151,7 @@ if ($Service -eq 'frontend') {
     throw 'Frontend port was not provided. Run this script without parameters to start both services.'
   }
 
-  $env:WEATHER_BACKEND_URL = "http://localhost:$BackendPort"
+  $env:WEATHER_BACKEND_URL = "http://127.0.0.1:$BackendPort"
   Set-Location (Join-Path $projectRoot 'frontend')
   Write-Host "Starting the frontend on port $FrontendPort..."
   & npm.cmd run dev -- --host 127.0.0.1 --port $FrontendPort --strictPort

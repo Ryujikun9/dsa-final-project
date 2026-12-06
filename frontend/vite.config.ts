@@ -14,7 +14,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: process.env.WEATHER_BACKEND_URL || 'http://localhost:18081',
+        target: process.env.WEATHER_BACKEND_URL || 'http://127.0.0.1:18081',
         changeOrigin: true,
       },
     },
