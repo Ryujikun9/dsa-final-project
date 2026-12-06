@@ -38,6 +38,28 @@ if ($Service -eq 'all') {
   Start-Process -FilePath 'powershell.exe' `
     -ArgumentList "-NoExit -ExecutionPolicy Bypass -File $scriptPath backend $BackendPort $FrontendPort" `
     -WorkingDirectory $projectRoot -WindowStyle Normal | Out-Null
+
+  Write-Host "Waiting for the weather backend on port $BackendPort..."
+  $backendReady = $false
+  $healthUrl = "http://127.0.0.1:$BackendPort/api/health"
+  for ($attempt = 0; $attempt -lt 60; $attempt++) {
+    try {
+      $health = Invoke-WebRequest -Uri $healthUrl -UseBasicParsing -TimeoutSec 2
+      if ($health.StatusCode -eq 200) {
+        $backendReady = $true
+        break
+      }
+    } catch {
+      Start-Sleep -Seconds 2
+    }
+  }
+
+  if (-not $backendReady) {
+    Write-Error "The backend did not become ready at $healthUrl. Check the backend PowerShell window for its startup error. The frontend was not started."
+    exit 1
+  }
+
+  Write-Host 'Weather backend is ready.'
   Start-Process -FilePath 'powershell.exe' `
     -ArgumentList "-NoExit -ExecutionPolicy Bypass -File $scriptPath frontend $BackendPort $FrontendPort" `
     -WorkingDirectory $projectRoot -WindowStyle Normal | Out-Null

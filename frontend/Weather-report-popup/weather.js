@@ -55,7 +55,7 @@
     today: fallbackForecast[0],
     forecast: fallbackForecast,
   };
-  const state = { unit: 'C', live: false, loading: false };
+  const state = { unit: 'C', live: false, loading: false, selectedDayEpoch: null };
   let weatherPollTimer;
 
   const iconName = id => {
@@ -89,6 +89,7 @@
     $('uv').textContent = data.today.uvIndex == null
       ? '—'
       : Number(data.today.uvIndex).toFixed(1).replace(/\.0$/, '');
+    $('uvLabel').textContent = data.today.uvIndex == null ? 'unavailable' : 'daily max';
     $('fetchedAt').textContent = timeText(data.fetchedAtEpoch || current.observedAtEpoch);
     $('note').textContent = state.live
       ? 'Live OpenWeather data · refreshed by the backend.'
@@ -101,6 +102,9 @@
     list.replaceChildren();
     data.forecast.slice(1, 4).forEach(day => {
       const li = document.createElement('li');
+      li.dataset.wxDaySelect = String(day.dateEpoch);
+      li.tabIndex = 0;
+      li.setAttribute('role', 'button');
       li.innerHTML = `<div class="wx-day"><b>${safeText(dateText(day.dateEpoch, { weekday: 'short' }))}</b><span>${safeText(dateText(day.dateEpoch, { month: 'short', day: 'numeric' }))}</span></div>
         <div class="wx-mid">${weatherIcon(day.weatherId)}<div class="wx-hl"><b>${temperature(day.highC)}</b><span>${temperature(day.lowC)}</span></div></div>
         <div class="wx-info"><span>${safeText(capitalize(day.description))}</span><em>${day.rainChancePercent}% peak 3h</em></div>`;
@@ -127,7 +131,25 @@
       list.appendChild(li);
     });
   }
-  const renderAll = () => { renderNow(); renderNext3(); renderWeek(); };
+  function syncSelectedDay() {
+    const cards = [...root.querySelectorAll('[data-wx-day-select]')];
+    if (!cards.some(card => Number(card.dataset.wxDaySelect) === state.selectedDayEpoch)) {
+      state.selectedDayEpoch = Number(cards[0]?.dataset.wxDaySelect) || null;
+    }
+    cards.forEach(card => {
+      const selected = Number(card.dataset.wxDaySelect) === state.selectedDayEpoch;
+      card.classList.toggle('is-selected', selected);
+      card.setAttribute('aria-pressed', String(selected));
+      card.setAttribute('aria-label', `Focus ${card.querySelector('.wx-day b')?.textContent ?? 'day'} forecast`);
+    });
+  }
+
+  function selectForecastDay(dateEpoch) {
+    state.selectedDayEpoch = Number(dateEpoch);
+    syncSelectedDay();
+  }
+
+  const renderAll = () => { renderNow(); renderNext3(); renderWeek(); syncSelectedDay(); };
 
   function scheduleNextWeatherPoll() {
     window.clearTimeout(weatherPollTimer);
@@ -137,6 +159,18 @@
 
   const sections = [...root.querySelectorAll('[data-wx-section]')];
   const tabs = [...root.querySelectorAll('[data-wx-tab]')];
+  const days3List = $('days3');
+  days3List.addEventListener('click', event => {
+    const card = event.target.closest('[data-wx-day-select]');
+    if (card) selectForecastDay(card.dataset.wxDaySelect);
+  });
+  days3List.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const card = event.target.closest('[data-wx-day-select]');
+    if (!card) return;
+    event.preventDefault();
+    card.click();
+  });
   function setActive(name) {
     sections.forEach(section => section.classList.toggle('wx-active', section.dataset.wxSection === name));
     tabs.forEach(tab => {
