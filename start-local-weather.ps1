@@ -53,6 +53,23 @@ if ($BackendPort -le 0) {
 }
 
 if ($Service -eq 'backend') {
+  # Load the local OpenWeather key for this backend process without printing it.
+  # A key already supplied in the environment takes precedence over backend/.env.
+  if ([string]::IsNullOrWhiteSpace($env:OPENWEATHER_API_KEY)) {
+    $weatherEnvPath = Join-Path $projectRoot 'backend\.env'
+    if (Test-Path -LiteralPath $weatherEnvPath) {
+      $weatherKeyLine = Get-Content -LiteralPath $weatherEnvPath |
+        Where-Object { $_ -match '^\s*OPENWEATHER_API_KEY\s*=' } |
+        Select-Object -Last 1
+      if ($weatherKeyLine -match '^\s*OPENWEATHER_API_KEY\s*=\s*(.*?)\s*$') {
+        $weatherKey = $Matches[1].Trim().Trim('"').Trim("'")
+        if ($weatherKey -and $weatherKey -ne 'replace_with_your_key') {
+          $env:OPENWEATHER_API_KEY = $weatherKey
+        }
+      }
+    }
+  }
+
   function Get-CompatibleJavaHome([string]$candidate) {
     if ([string]::IsNullOrWhiteSpace($candidate)) { return $null }
     $javaExe = Join-Path $candidate 'bin\java.exe'

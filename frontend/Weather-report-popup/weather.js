@@ -1,4 +1,4 @@
-/* Open-Meteo-backed weather report. Weather requests go through the Spring backend. */
+/* OpenWeather-backed weather report. Requests go through the Spring backend. */
 (() => {
   const root = document.getElementById('weather-report');
   if (!root) return;
@@ -25,14 +25,14 @@
   };
 
   const makeFallbackForecast = () => {
-    const descriptions = ['Partly cloudy', 'Light rain', 'Cloudy', 'Partly cloudy', 'Sunny', 'Cloudy', 'Light rain'];
-    const weatherIds = [802, 500, 803, 802, 800, 803, 500];
+    const descriptions = ['Partly cloudy', 'Light rain', 'Cloudy', 'Partly cloudy', 'Sunny'];
+    const weatherIds = [802, 500, 803, 802, 800];
     const now = Math.floor(Date.now() / 1000);
     return descriptions.map((description, index) => ({
       dateEpoch: now + index * 86400,
-      highC: [29, 31, 31, 32, 33, 32, 30][index],
-      lowC: [25, 25, 25, 26, 26, 26, 25][index],
-      rainChancePercent: [20, 60, 40, 20, 10, 15, 55][index],
+      highC: [29, 31, 31, 32, 33][index],
+      lowC: [25, 25, 25, 26, 26][index],
+      rainChancePercent: [20, 60, 40, 20, 10][index],
       uvIndex: null,
       description,
       weatherId: weatherIds[index],
@@ -88,11 +88,10 @@
     $('uv').textContent = data.today.uvIndex == null
       ? '—'
       : Number(data.today.uvIndex).toFixed(1).replace(/\.0$/, '');
-    $('asOf').textContent = timeText(current.observedAtEpoch);
     $('fetchedAt').textContent = timeText(data.fetchedAtEpoch || current.observedAtEpoch);
     $('note').textContent = state.live
-      ? 'Live Open-Meteo data · refreshed by the backend.'
-      : 'Showing sample data until the backend connects to Open-Meteo.';
+      ? 'Live OpenWeather data · refreshed by the backend.'
+      : 'Showing sample data until the backend connects to OpenWeather.';
     root.querySelector('[data-wx-icon]').innerHTML = weatherIcon(current.weatherId, 'dark');
   }
 
@@ -103,7 +102,7 @@
       const li = document.createElement('li');
       li.innerHTML = `<div class="wx-day"><b>${safeText(dateText(day.dateEpoch, { weekday: 'short' }))}</b><span>${safeText(dateText(day.dateEpoch, { month: 'short', day: 'numeric' }))}</span></div>
         <div class="wx-mid">${weatherIcon(day.weatherId)}<div class="wx-hl"><b>${temperature(day.highC)}</b><span>${temperature(day.lowC)}</span></div></div>
-        <div class="wx-info"><span>${safeText(capitalize(day.description))}</span><em>${day.rainChancePercent}% peak</em></div>`;
+        <div class="wx-info"><span>${safeText(capitalize(day.description))}</span><em>${day.rainChancePercent}% peak 3h</em></div>`;
       list.appendChild(li);
     });
     const thirdDay = data.forecast[3];
@@ -113,7 +112,7 @@
   function renderWeek() {
     const list = $('week');
     list.replaceChildren();
-    const days = data.forecast.slice(0, 7);
+    const days = data.forecast.slice(0, 5);
     const min = Math.min(...days.map(day => day.lowC));
     const max = Math.max(...days.map(day => day.highC));
     const range = Math.max(1, max - min);
@@ -166,7 +165,7 @@
       const response = await fetch('/api/weather', { headers: { Accept: 'application/json' }, cache: 'no-store' });
       if (!response.ok) throw new Error(`Weather service returned ${response.status}`);
       const latest = await response.json();
-      if (!latest.current || !latest.today || !Array.isArray(latest.forecast) || latest.forecast.length < 7) {
+      if (!latest.current || !latest.today || !Array.isArray(latest.forecast) || latest.forecast.length < 5) {
         throw new Error('Weather service returned an incomplete forecast.');
       }
       Object.assign(data, latest);
@@ -176,7 +175,7 @@
     } catch (error) {
       $('note').textContent = state.live
         ? 'Could not refresh live weather; keeping the last successful forecast.'
-        : 'Live weather is unavailable. Check the backend connection to Open-Meteo.';
+        : 'Live weather is unavailable. Check the backend connection and OpenWeather API key.';
       $('status').textContent = announce ? 'Could not load the latest weather report.' : '';
       console.warn('Weather report refresh failed.', error);
     } finally {

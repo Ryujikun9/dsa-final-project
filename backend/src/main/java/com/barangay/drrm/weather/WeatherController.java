@@ -32,7 +32,7 @@ public class WeatherController {
         if (report == null) {
             throw new ResponseStatusException(
                     HttpStatus.SERVICE_UNAVAILABLE,
-                    "Weather data is not available. Check the backend connection to Open-Meteo.");
+                    "Weather data is not available. Check the backend connection and OpenWeather API key.");
         }
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
@@ -55,7 +55,7 @@ public class WeatherController {
         if (!weatherService.refreshWeather()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_GATEWAY,
-                    "Weather refresh failed. Check the backend connection to Open-Meteo and logs.");
+                    "Weather refresh failed. Check the backend connection, OpenWeather API key, and logs.");
         }
         return ResponseEntity.accepted().build();
     }

@@ -95,7 +95,7 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({
           <span>Humidity <b className="font-mono">{weather ? `${weather.current.humidityPercent}%` : '—'}</b></span>
         </div>
         <div className="text-right text-slate-600">
-          Peak rain probability today <b className="font-mono">{weather ? `${weather.today.rainChancePercent}%` : '—'}</b>
+          Peak 3-hour rain chance today <b className="font-mono">{weather ? `${weather.today.rainChancePercent}%` : '—'}</b>
         </div>
         <div className="col-span-2 text-slate-600">
           Today’s high / low <b className="font-mono">{weather ? `${Math.round(weather.today.highC)}° / ${Math.round(weather.today.lowC)}°C` : '—'}</b>
@@ -105,7 +105,7 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({
       <div className="mt-3.5 p-2.5 rounded-r-md border-l-2 border-sky-500 bg-sky-50/60 text-sky-950 text-xs">
         <p className="leading-relaxed">
           {error ?? (weather
-            ? `Open-Meteo forecast for ${weather.location}. This is not an official PAGASA warning.`
+            ? `OpenWeather forecast for ${weather.location}. This is not an official PAGASA warning.`
             : loading
               ? 'Connecting to the weather service.'
               : 'Could not load weather. Check that the backend is running.')}

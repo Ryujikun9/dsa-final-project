@@ -104,7 +104,7 @@ export const App: React.FC = () => {
         }
 
         const report: WeatherReport = await response.json();
-        if (!report.current || !report.today || !Array.isArray(report.forecast) || report.forecast.length < 7) {
+        if (!report.current || !report.today || !Array.isArray(report.forecast) || report.forecast.length < 5) {
           throw new Error('Weather service returned an incomplete forecast.');
         }
 

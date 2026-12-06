@@ -55,7 +55,7 @@ A monorepo for the Barangay Disaster Risk Reduction and Management (DRRM) Geospa
    ```bash
    cp .env.example .env
    ```
-   The default configuration uses a local H2 database. Open-Meteo supplies current conditions and a 7-day forecast without an API key. Change `drrm.weather.latitude` and `drrm.weather.longitude` in `application.properties` to use another location.
+   The default configuration uses a local H2 database. Create an OpenWeather account and copy its API key into `backend/.env` as `OPENWEATHER_API_KEY=...`; keep that file untracked. The free API plan provides current conditions and a five-day forecast in three-hour intervals. Change `drrm.weather.latitude`, `drrm.weather.longitude`, and `drrm.weather.display-name` in `application.properties` to use another location.
 
 3. **Run the Spring Boot application:**
    ```bash
@@ -65,7 +65,7 @@ A monorepo for the Barangay Disaster Risk Reduction and Management (DRRM) Geospa
 
 ### Weather refresh schedule
 
-The backend fetches a weather snapshot when it starts and refreshes it every three hours while the backend process is running. The dashboard and weather report read the same cached snapshot from `GET /api/weather`; open pages check the backend every five minutes. The API includes the current observation time and the time the backend retrieved the forecast. Forecast rain percentages are Open-Meteo's daily peak precipitation probabilities; they are model estimates, not official warnings. Only the backend calls Open-Meteo.
+The backend fetches current conditions and a five-day, three-hour forecast when it starts, then refreshes both every three hours while the backend process is running. The dashboard and weather report read the same cached snapshot from `GET /api/weather`; open pages check the backend every five minutes. Daily high/low values are derived from the forecast's three-hour temperature points. Daily rain chance is the highest probability among that day's three-hour periods, not the chance of rain all day or an official PAGASA warning. Only the backend calls OpenWeather; its API key must stay in the ignored `backend/.env` file. Two calls per refresh is about 480 calls per month at the three-hour schedule, within the free plan's published quota.
 
 The optional refresh endpoint is `POST /api/weather/refresh`. To use an external scheduler later, set `WEATHER_CRON_SECRET` on the backend and send the same value in the `X-Cron-Secret` header. The endpoint requires a deployed, reachable backend; an external scheduler cannot reach a backend running only on `localhost`.
 

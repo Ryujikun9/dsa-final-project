@@ -44,7 +44,7 @@
             <dl class="wx-stats">
               <div><dt>Wind</dt><dd><b data-wx="wind">45</b><small data-wx="windUnit">km/h</small></dd></div>
               <div><dt>Humidity</dt><dd><b data-wx="humidity">92</b><small>%</small></dd></div>
-              <div><dt>Peak rain probability</dt><dd><b data-wx="rainChance">90</b><small>% today</small></dd></div>
+              <div><dt>Peak 3-hour rain chance</dt><dd><b data-wx="rainChance">90</b><small>% today</small></dd></div>
               <div><dt>UV index</dt><dd><b data-wx="uv">—</b><small>unavailable</small></dd></div>
             </dl>
           </div>
@@ -52,7 +52,7 @@
           <div class="wx-band-foot">
             <p class="wx-live"><i aria-hidden="true"></i>Latest forecast · fetched <time data-wx="fetchedAt"></time></p>
             <p class="wx-note" data-wx="note">Showing sample data until live weather connects.</p>
-            <p class="wx-note">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></p>
+            <p class="wx-note">Weather data by <a href="https://openweathermap.org/" target="_blank" rel="noreferrer">OpenWeather</a></p>
           </div>
         </aside>
 
@@ -62,7 +62,7 @@
             <nav class="wx-tabs" aria-label="Weather sections">
               <button type="button" class="active" data-wx-tab="today" aria-current="true">Today</button>
               <button type="button" data-wx-tab="next3">3-Day</button>
-              <button type="button" data-wx-tab="week">7-Day Forecast</button>
+              <button type="button" data-wx-tab="week">5-Day Forecast</button>
             </nav>
             <div class="wx-bar-right">
               
@@ -82,16 +82,16 @@
               <div><h3>The next 3 days</h3><p class="wx-sub" data-wx="next3Sub"></p></div>
             </div>
             <ol class="wx-days3" data-wx="days3"></ol>
-            <p class="wx-sub">Rain percentages show the daily peak probability predicted by Open-Meteo; they are estimates, not warnings.</p>
+            <p class="wx-sub">Rain chance is the highest forecast probability across the day’s 3-hour periods, not an official warning.</p>
           </section>
 
           <section class="wx-block" data-wx-section="week">
             <div class="wx-block-head">
-              <h3>7-Day Forecast</h3>
+              <h3>5-Day Forecast</h3>
               <p class="wx-eyebrow">High / Low</p>
             </div>
             <ol class="wx-rows" data-wx="week"></ol>
-            <p class="wx-sub">Rain percentages show the daily peak probability predicted by Open-Meteo; they are estimates, not warnings.</p>
+            <p class="wx-sub">Rain chance is the highest forecast probability across the day’s 3-hour periods, not an official warning.</p>
           </section>
         </section>
       </div>

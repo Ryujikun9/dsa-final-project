@@ -3,37 +3,45 @@ package com.barangay.drrm.weather;
 import java.net.URI;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
-import org.springframework.stereotype.Service;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.JsonNode;
 
-/** Uses Open-Meteo's free forecast endpoint; no API key is required. */
+/** Retrieves live conditions and a five-day forecast from OpenWeather. */
 @Service
 public class WeatherService {
 
     private static final Logger log = LoggerFactory.getLogger(WeatherService.class);
-    private static final String FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+    private static final String CURRENT_URL = "https://api.openweathermap.org/data/2.5/weather";
+    private static final String FORECAST_URL = "https://api.openweathermap.org/data/2.5/forecast";
 
     private final RestClient restClient = RestClient.create();
     private final AtomicReference<WeatherReport> latestReport = new AtomicReference<>();
+
+    @Value("${drrm.weather.api-key:}")
+    private String apiKey;
 
     @Value("${drrm.weather.latitude:13.1391}")
     private double latitude;
 
     @Value("${drrm.weather.longitude:123.7438}")
     private double longitude;
+
+    @Value("${drrm.weather.display-name:Legazpi City, Albay}")
+    private String displayName;
 
     @EventListener(ApplicationReadyEvent.class)
     public void loadOnStartup() {
@@ -45,35 +53,20 @@ public class WeatherService {
     }
 
     public synchronized boolean refreshWeather() {
-        try {
-            URI requestUri = UriComponentsBuilder.fromUriString(FORECAST_URL)
-                    .queryParam("latitude", latitude)
-                    .queryParam("longitude", longitude)
-                    .queryParam("current", String.join(",", List.of(
-                            "temperature_2m", "relative_humidity_2m", "apparent_temperature",
-                            "precipitation", "weather_code", "wind_speed_10m")))
-                    .queryParam("daily", String.join(",", List.of(
-                            "weather_code", "temperature_2m_max", "temperature_2m_min",
-                            "precipitation_probability_max")))
-                    .queryParam("temperature_unit", "celsius")
-                    .queryParam("wind_speed_unit", "kmh")
-                    .queryParam("precipitation_unit", "mm")
-                    .queryParam("timezone", "auto")
-                    .queryParam("forecast_days", 7)
-                    .build()
-                    .encode()
-                    .toUri();
+        if (apiKey == null || apiKey.isBlank()) {
+            log.warn("OpenWeather is not configured. Set OPENWEATHER_API_KEY in backend/.env.");
+            return false;
+        }
 
-            JsonNode response = restClient.get().uri(requestUri).retrieve().body(JsonNode.class);
-            if (response == null) {
-                throw new IllegalStateException("Open-Meteo returned an empty response.");
-            }
-            WeatherReport report = mapResponse(response);
+        try {
+            JsonNode current = get(buildRequest(CURRENT_URL));
+            JsonNode forecast = get(buildRequest(FORECAST_URL));
+            WeatherReport report = mapResponse(current, forecast);
             latestReport.set(report);
-            log.info("Weather report refreshed successfully for {} using Open-Meteo.", report.location());
+            log.info("Weather report refreshed successfully for {} using OpenWeather.", report.location());
             return true;
         } catch (Exception exception) {
-            log.warn("Open-Meteo refresh failed ({}); retaining the most recent successful snapshot.",
+            log.warn("OpenWeather refresh failed ({}); retaining the most recent successful snapshot.",
                     exception.getClass().getSimpleName());
             return false;
         }
@@ -85,81 +78,112 @@ public class WeatherService {
         refreshWeather();
     }
 
-    private WeatherReport mapResponse(JsonNode response) {
-        JsonNode current = response.path("current");
-        JsonNode daily = response.path("daily");
-        JsonNode dates = daily.path("time");
-        if (!current.hasNonNull("time") || !dates.isArray() || dates.isEmpty()) {
-            throw new IllegalStateException("Open-Meteo returned an incomplete forecast.");
+    private URI buildRequest(String endpoint) {
+        return UriComponentsBuilder.fromUriString(endpoint)
+                .queryParam("lat", latitude)
+                .queryParam("lon", longitude)
+                .queryParam("appid", apiKey)
+                .queryParam("units", "metric")
+                .build()
+                .encode()
+                .toUri();
+    }
+
+    private JsonNode get(URI requestUri) {
+        JsonNode response = restClient.get().uri(requestUri).retrieve().body(JsonNode.class);
+        if (response == null) {
+            throw new IllegalStateException("OpenWeather returned an empty response.");
+        }
+        return response;
+    }
+
+    private WeatherReport mapResponse(JsonNode currentResponse, JsonNode forecastResponse) {
+        JsonNode current = currentResponse.path("main");
+        JsonNode forecastEntries = forecastResponse.path("list");
+        if (!currentResponse.path("dt").canConvertToLong()
+                || !forecastEntries.isArray() || forecastEntries.isEmpty()) {
+            throw new IllegalStateException("OpenWeather returned an incomplete forecast.");
         }
 
-        int offset = response.path("utc_offset_seconds").asInt(0);
-        long observedAt = LocalDateTime.parse(current.path("time").asText())
-                .toEpochSecond(ZoneOffset.UTC) - offset;
+        long observedAt = currentResponse.path("dt").asLong();
+        int offset = forecastResponse.path("city").path("timezone").asInt(0);
         LocalDate localToday = localDate(observedAt, offset);
+        double currentTemperature = number(current, "temp", 0);
+        TreeMap<LocalDate, List<JsonNode>> entriesByDate = new TreeMap<>();
+        for (JsonNode entry : forecastEntries) {
+            if (!entry.path("dt").canConvertToLong()) continue;
+            LocalDate date = localDate(entry.path("dt").asLong(), offset);
+            entriesByDate.computeIfAbsent(date, ignored -> new ArrayList<>()).add(entry);
+        }
+
         List<WeatherReport.Daily> days = new ArrayList<>();
-        int count = Math.min(7, dates.size());
-        for (int i = 0; i < count; i++) {
-            LocalDate date = LocalDate.parse(dates.get(i).asText());
-            long dateEpoch = date.atStartOfDay().toEpochSecond(ZoneOffset.UTC) - offset;
-            days.add(new WeatherReport.Daily(
-                    dateEpoch,
-                    daily.path("temperature_2m_max").path(i).asDouble(),
-                    daily.path("temperature_2m_min").path(i).asDouble(),
-                    daily.path("precipitation_probability_max").path(i).asInt(0),
-                    null,
-                    description(daily.path("weather_code").path(i).asInt()),
-                    weatherId(daily.path("weather_code").path(i).asInt())));
+        for (Map.Entry<LocalDate, List<JsonNode>> day : entriesByDate.entrySet()) {
+            WeatherReport.Daily mappedDay = mapDay(day.getKey(), day.getValue(), offset);
+            if (day.getKey().equals(localToday)) {
+                mappedDay = new WeatherReport.Daily(
+                        mappedDay.dateEpoch(),
+                        Math.max(mappedDay.highC(), currentTemperature),
+                        Math.min(mappedDay.lowC(), currentTemperature),
+                        mappedDay.rainChancePercent(),
+                        mappedDay.uvIndex(),
+                        mappedDay.description(),
+                        mappedDay.weatherId());
+            }
+            days.add(mappedDay);
+            if (days.size() == 5) break;
+        }
+        if (days.size() < 5) {
+            throw new IllegalStateException("OpenWeather returned fewer than five forecast days.");
         }
 
         WeatherReport.Daily today = days.stream()
                 .filter(day -> localDate(day.dateEpoch(), offset).equals(localToday))
                 .findFirst()
                 .orElse(days.get(0));
-        int currentCode = current.path("weather_code").asInt();
+        JsonNode currentWeather = currentResponse.path("weather").path(0);
         WeatherReport.Current conditions = new WeatherReport.Current(
                 observedAt,
-                current.path("temperature_2m").asDouble(),
-                current.path("apparent_temperature").asDouble(),
-                current.path("wind_speed_10m").asDouble(),
-                current.path("relative_humidity_2m").asInt(),
-                current.path("precipitation").asDouble(),
-                description(currentCode),
-                weatherId(currentCode));
+                currentTemperature,
+                number(current, "feels_like", currentTemperature),
+                number(currentResponse.path("wind"), "speed", 0) * 3.6,
+                current.path("humidity").asInt(0),
+                number(currentResponse.path("rain"), "1h", number(currentResponse.path("rain"), "3h", 0)),
+                currentWeather.path("description").asText("Weather unavailable"),
+                currentWeather.path("id").asInt(804));
 
-        return new WeatherReport("Legazpi City", offset, Instant.now().getEpochSecond(), conditions, today, days);
+        return new WeatherReport(
+                displayName,
+                offset,
+                Instant.now().getEpochSecond(),
+                conditions,
+                today,
+                days);
+    }
+
+    private WeatherReport.Daily mapDay(LocalDate date, List<JsonNode> entries, int offset) {
+        double high = entries.stream().mapToDouble(entry -> number(entry.path("main"), "temp", 0)).max().orElse(0);
+        double low = entries.stream().mapToDouble(entry -> number(entry.path("main"), "temp", 0)).min().orElse(0);
+        JsonNode peakPeriod = entries.stream()
+                .max((left, right) -> Double.compare(number(left, "pop", 0), number(right, "pop", 0)))
+                .orElse(entries.get(0));
+        JsonNode weather = peakPeriod.path("weather").path(0);
+        long dateEpoch = date.atStartOfDay().toEpochSecond(ZoneOffset.UTC) - offset;
+        return new WeatherReport.Daily(
+                dateEpoch,
+                high,
+                low,
+                (int) Math.round(number(peakPeriod, "pop", 0) * 100),
+                null,
+                weather.path("description").asText("Weather unavailable"),
+                weather.path("id").asInt(804));
     }
 
     private LocalDate localDate(long epoch, int offsetSeconds) {
         return Instant.ofEpochSecond(epoch + offsetSeconds).atZone(ZoneOffset.UTC).toLocalDate();
     }
 
-    private int weatherId(int code) {
-        if (code == 0) return 800;
-        if (code <= 3) return code == 3 ? 804 : 802;
-        if (code == 45 || code == 48) return 741;
-        if (code >= 51 && code <= 57) return 300;
-        if (code >= 61 && code <= 67) return 500;
-        if (code >= 71 && code <= 77) return 600;
-        if (code >= 80 && code <= 82) return 520;
-        if (code == 85 || code == 86) return 600;
-        if (code >= 95) return 200;
-        return 800;
-    }
-
-    private String description(int code) {
-        if (code == 0) return "Clear sky";
-        if (code == 1) return "Mainly clear";
-        if (code == 2) return "Partly cloudy";
-        if (code == 3) return "Overcast";
-        if (code == 45 || code == 48) return "Fog";
-        if (code >= 51 && code <= 57) return "Drizzle";
-        if (code >= 61 && code <= 67) return "Rain";
-        if (code >= 71 && code <= 77) return "Snowfall";
-        if (code >= 80 && code <= 82) return "Rain showers";
-        if (code == 85 || code == 86) return "Snow showers";
-        if (code == 95) return "Thunderstorm";
-        if (code == 96 || code == 99) return "Thunderstorm with hail";
-        return "Weather unavailable";
+    private double number(JsonNode object, String field, double fallback) {
+        JsonNode value = object.path(field);
+        return value.isNumber() ? value.asDouble() : fallback;
     }
 }
