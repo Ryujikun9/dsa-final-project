@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -72,10 +73,15 @@ public class WeatherService {
         }
     }
 
-    /** Refresh every three hours while the backend process is running. */
-    @Scheduled(fixedRate = 10_800_000L, initialDelay = 10_800_000L)
+    /** Retry missing data every five minutes; otherwise refresh after three hours. */
+    @Scheduled(fixedDelay = 300_000L, initialDelay = 300_000L)
     public void refreshWeatherPeriodically() {
-        refreshWeather();
+        WeatherReport report = latestReport.get();
+        long lastSuccess = report == null ? 0 : report.fetchedAtEpoch();
+        long now = Instant.now().getEpochSecond();
+        if (lastSuccess == 0 || now - lastSuccess >= 10_800L) {
+            refreshWeather();
+        }
     }
 
     private URI buildRequest(String endpoint) {
@@ -163,19 +169,47 @@ public class WeatherService {
     private WeatherReport.Daily mapDay(LocalDate date, List<JsonNode> entries, int offset) {
         double high = entries.stream().mapToDouble(entry -> number(entry.path("main"), "temp", 0)).max().orElse(0);
         double low = entries.stream().mapToDouble(entry -> number(entry.path("main"), "temp", 0)).min().orElse(0);
-        JsonNode peakPeriod = entries.stream()
+        JsonNode peakRainPeriod = entries.stream()
                 .max((left, right) -> Double.compare(number(left, "pop", 0), number(right, "pop", 0)))
                 .orElse(entries.get(0));
-        JsonNode weather = peakPeriod.path("weather").path(0);
+        JsonNode representativePeriod = entries.stream()
+                .max(Comparator
+                        .comparingInt((JsonNode candidate) -> conditionFrequency(entries, conditionCategory(candidate)))
+                        .thenComparingInt(candidate -> -distanceFromNoon(candidate, offset)))
+                .orElse(entries.get(0));
+        JsonNode weather = representativePeriod.path("weather").path(0);
         long dateEpoch = date.atStartOfDay().toEpochSecond(ZoneOffset.UTC) - offset;
         return new WeatherReport.Daily(
                 dateEpoch,
                 high,
                 low,
-                (int) Math.round(number(peakPeriod, "pop", 0) * 100),
+                (int) Math.round(number(peakRainPeriod, "pop", 0) * 100),
                 null,
                 weather.path("description").asText("Weather unavailable"),
                 weather.path("id").asInt(804));
+    }
+
+    private int conditionFrequency(List<JsonNode> entries, int category) {
+        return (int) entries.stream()
+                .filter(entry -> conditionCategory(entry) == category)
+                .count();
+    }
+
+    private int conditionCategory(JsonNode entry) {
+        int weatherId = entry.path("weather").path(0).path("id").asInt(804);
+        int group = weatherId / 100;
+        if (group >= 2 && group <= 7) return group * 100;
+        if (weatherId == 801 || weatherId == 802) return 801;
+        if (weatherId == 803 || weatherId == 804) return 803;
+        return weatherId;
+    }
+
+    private int distanceFromNoon(JsonNode entry, int offset) {
+        if (!entry.path("dt").canConvertToLong()) return 24;
+        int localHour = Instant.ofEpochSecond(entry.path("dt").asLong() + offset)
+                .atZone(ZoneOffset.UTC)
+                .getHour();
+        return Math.abs(localHour - 12);
     }
 
     private LocalDate localDate(long epoch, int offsetSeconds) {

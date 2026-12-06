@@ -91,7 +91,7 @@
     $('fetchedAt').textContent = timeText(data.fetchedAtEpoch || current.observedAtEpoch);
     $('note').textContent = state.live
       ? 'Live OpenWeather data · refreshed by the backend.'
-      : 'Showing sample data until the backend connects to OpenWeather.';
+      : 'Sample values only — waiting for a live OpenWeather report.';
     root.querySelector('[data-wx-icon]').innerHTML = weatherIcon(current.weatherId, 'dark');
   }
 
@@ -171,11 +171,15 @@
       Object.assign(data, latest);
       state.live = true;
       renderAll();
+      $('forecastNotice').textContent = 'Live OpenWeather report. Daily labels show the most common 3-hour condition; rain chance shows the peak 3-hour probability.';
       $('status').textContent = `Forecast updated at ${timeText(data.current.observedAtEpoch)}.`;
     } catch (error) {
       $('note').textContent = state.live
         ? 'Could not refresh live weather; keeping the last successful forecast.'
-        : 'Live weather is unavailable. Check the backend connection and OpenWeather API key.';
+        : 'Sample values only — live weather is unavailable. Check the backend connection and OpenWeather API key.';
+      $('forecastNotice').textContent = state.live
+        ? 'Showing the last live report. The backend could not refresh it just now.'
+        : 'Sample values only — no live OpenWeather report is available yet.';
       $('status').textContent = announce ? 'Could not load the latest weather report.' : '';
       console.warn('Weather report refresh failed.', error);
     } finally {
