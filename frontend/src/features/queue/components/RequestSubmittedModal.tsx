@@ -11,17 +11,17 @@ interface RequestSubmittedModalProps {
 export function RequestSubmittedModal({ onDone }: RequestSubmittedModalProps) {
   return (
     <Modal onClose={onDone} labelledBy="request-submitted-title">
-      <div className="flex w-request-done flex-col items-center rounded-popup bg-white pt-17.5 pb-13.25 font-display shadow-modal backdrop-blur-2xl">
-        <img src={checkIcon} alt="" className="size-22.5" />
-        <h2 id="request-submitted-title" className="mt-6.5 text-map-title leading-tight font-bold text-black">
+      <div className="flex w-request-done flex-col items-center rounded-feature bg-white pt-22 pb-16.5 font-display shadow-modal backdrop-blur-2xl">
+        <img src={checkIcon} alt="" className="size-28" />
+        <h2 id="request-submitted-title" className="mt-8 text-display leading-tight font-bold text-black">
           Request Submitted!
         </h2>
-        <p className="mt-7 text-center text-base leading-tight text-popup-muted">
+        <p className="mt-8.75 text-center text-xl leading-tight text-popup-muted">
           {REQUEST_SUBMITTED_MESSAGE[0]}
           <br />
           {REQUEST_SUBMITTED_MESSAGE[1]}
         </p>
-        <Button variant="darken" size="popup" onClick={onDone} className="mt-16.75 text-lg font-bold">
+        <Button variant="darken" size="bare" onClick={onDone} className="mt-21 h-17.25 w-70 rounded-aid text-2xl font-bold">
           Done
         </Button>
       </div>

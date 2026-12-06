@@ -231,8 +231,8 @@
   --spacing-report-field: 462px;
   --spacing-popup: 594px;
   --spacing-popup-h: 528px;
-  --spacing-request: 503px;
-  --spacing-request-done: 449px;
+  --spacing-request: 629px;
+  --spacing-request-done: 561px;
   --spacing-ticket: 1129px;
   --spacing-ticket-h: 330px;
   --spacing-info-tabs: 95px;
@@ -300,7 +300,7 @@
   --text-ticket: 53px;
   --text-now-serving: 55px;
   --text-request: 27px;
-  --text-request-title: 35px;
+  --text-request-title: 44px;
   --text-map-title: 32px;
   --text-map-title--line-height: 1;
   --text-condition: 38px;

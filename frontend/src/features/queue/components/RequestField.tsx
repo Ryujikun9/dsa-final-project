@@ -16,18 +16,18 @@ interface RequestFieldProps {
  */
 export function RequestField({ label, placeholder, required, multiline = false, className = '' }: RequestFieldProps) {
   const box =
-    'mt-2 w-full rounded-field border border-request-border bg-white px-4 text-sm text-black outline-none placeholder:text-request-placeholder focus:border-3 focus:border-primary focus:px-3.5';
+    'mt-2.5 w-full rounded-search border border-request-border bg-white px-5 text-lg text-black outline-none placeholder:text-request-placeholder focus:border-3 focus:border-primary focus:px-4.5';
 
   return (
     <label className={`flex flex-col ${className}`}>
-      <span className="ml-2 text-sm leading-4 text-black">
+      <span className="ml-2.5 text-lg leading-5 text-black">
         {label}
         {required && <RequiredMark />}
       </span>
       {multiline ? (
-        <textarea placeholder={placeholder} className={`${box} h-19 resize-none pt-3 focus:pt-2.5`} />
+        <textarea placeholder={placeholder} className={`${box} h-24 resize-none pt-3.75 focus:pt-3.25`} />
       ) : (
-        <input type="text" placeholder={placeholder} className={`${box} h-12`} />
+        <input type="text" placeholder={placeholder} className={`${box} h-15`} />
       )}
     </label>
   );
