@@ -57,7 +57,25 @@ if ($Service -eq 'backend') {
     if ([string]::IsNullOrWhiteSpace($candidate)) { return $null }
     $javaExe = Join-Path $candidate 'bin\java.exe'
     if (-not (Test-Path $javaExe)) { return $null }
-    $versionText = (& $javaExe -version 2>&1 | Out-String)
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $javaExe
+    $startInfo.Arguments = '-version'
+    $startInfo.UseShellExecute = $false
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    $javaProcess = New-Object System.Diagnostics.Process
+    $javaProcess.StartInfo = $startInfo
+    try {
+      [void]$javaProcess.Start()
+      $versionOutput = $javaProcess.StandardOutput.ReadToEnd()
+      $versionError = $javaProcess.StandardError.ReadToEnd()
+      $javaProcess.WaitForExit()
+      $versionText = "$versionOutput`n$versionError"
+    } catch {
+      return $null
+    } finally {
+      $javaProcess.Dispose()
+    }
     if ($versionText -match 'version\s+"?(\d+)') {
       $major = [int]$Matches[1]
       if ($major -ge 17) { return $candidate }
