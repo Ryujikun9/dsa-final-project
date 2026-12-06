@@ -56,6 +56,7 @@
     forecast: fallbackForecast,
   };
   const state = { unit: 'C', live: false, loading: false };
+  let weatherPollTimer;
 
   const iconName = id => {
     const group = Math.floor(Number(id) / 100);
@@ -128,6 +129,12 @@
   }
   const renderAll = () => { renderNow(); renderNext3(); renderWeek(); };
 
+  function scheduleNextWeatherPoll() {
+    window.clearTimeout(weatherPollTimer);
+    const delay = state.live ? 5 * 60 * 1000 : 15 * 1000;
+    weatherPollTimer = window.setTimeout(() => loadWeather(false), delay);
+  }
+
   const sections = [...root.querySelectorAll('[data-wx-section]')];
   const tabs = [...root.querySelectorAll('[data-wx-tab]')];
   function setActive(name) {
@@ -186,6 +193,7 @@
       state.loading = false;
       reload.disabled = false;
       reload.classList.remove('spin');
+      scheduleNextWeatherPoll();
     }
   }
 
@@ -200,5 +208,4 @@
 
   renderAll();
   loadWeather(false);
-  window.setInterval(() => loadWeather(false), 5 * 60 * 1000);
 })();
