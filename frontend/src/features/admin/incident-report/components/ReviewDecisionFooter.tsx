@@ -30,7 +30,7 @@ export function ReviewDecisionFooter({ decision, responseUnit, remarks, onClose 
         <div className="w-134.5">
           <StatusSelect value={status} onChange={setStatus} />
         </div>
-        <p className={`flex flex-1 items-center pl-4.5 text-2xl font-semibold text-black ${BOX}`}>{responseUnit}</p>
+        <p className={`flex flex-1 items-center pl-4.5 text-xl font-semibold text-black ${BOX}`}>{responseUnit}</p>
       </div>
       <div className="mt-4.5 flex items-center">
         <p className="w-62.5 text-lg font-bold text-review-caption">Dispatch / Admin Remarks:</p>

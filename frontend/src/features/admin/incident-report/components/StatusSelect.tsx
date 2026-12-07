@@ -30,7 +30,7 @@ export function StatusSelect({ value, onChange }: StatusSelectProps) {
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((isOpen) => !isOpen)}
-        className="flex h-17 w-full cursor-pointer items-center rounded-search border border-decision-border bg-decision pr-6 pl-6 text-2xl leading-normal font-semibold text-black shadow-raised"
+        className="flex h-17 w-full cursor-pointer items-center rounded-search border border-decision-border bg-decision pr-6 pl-6 text-xl leading-normal font-semibold text-black shadow-raised"
       >
         <span className={`size-5 shrink-0 rounded-full ${current.dot}`} />
         <span className="ml-3">{current.label}</span>
