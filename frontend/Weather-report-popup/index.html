@@ -35,23 +35,24 @@
               <p class="wx-temp" data-wx="temp"></p>
               <div class="wx-hero-icon" data-wx-icon="rain" data-wx-theme="dark" aria-hidden="true"></div>
             </div>
-            <p class="wx-cond">Heavy rain</p>
+            <p class="wx-cond" data-wx="condition">Heavy rain</p>
             <p class="wx-feels">Feels like <span data-wx="feels"></span> &nbsp;·&nbsp; High <span data-wx="hi"></span> &nbsp;·&nbsp; Low <span data-wx="lo"></span></p>
           </div>
 
           <div class="wx-details">
             <p class="wx-eyebrow">Today’s details</p>
             <dl class="wx-stats">
-              <div><dt>Wind</dt><dd><b>45</b><small>km/h</small></dd></div>
-              <div><dt>Humidity</dt><dd><b>92</b><small>%</small></dd></div>
-              <div><dt>Rain chance</dt><dd><b>90</b><small>% today</small></dd></div>
-              <div><dt>UV index</dt><dd><b>2.1</b><small>daily max</small></dd></div>
+              <div><dt>Wind</dt><dd><b data-wx="wind">45</b><small data-wx="windUnit">km/h</small></dd></div>
+              <div><dt>Humidity</dt><dd><b data-wx="humidity">92</b><small>%</small></dd></div>
+              <div><dt>Peak 3-hour rain chance</dt><dd><b data-wx="rainChance">90</b><small>% today</small></dd></div>
+              <div><dt>UV index</dt><dd><b data-wx="uv">—</b><small data-wx="uvLabel">unavailable</small></dd></div>
             </dl>
           </div>
 
           <div class="wx-band-foot">
-            <p class="wx-live"><i aria-hidden="true"></i>Latest forecast · conditions as of <time data-wx="asOf"></time></p>
-            <p class="wx-note">Forecasts can change. It’s important to stay updated.</p>
+            <p class="wx-live"><i aria-hidden="true"></i>Latest forecast · fetched <time data-wx="fetchedAt"></time></p>
+            <p class="wx-note" data-wx="note">Showing sample data until live weather connects.</p>
+            <p class="wx-note">Forecast by <a href="https://openweathermap.org/" target="_blank" rel="noreferrer">OpenWeather</a> · UV by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></p>
           </div>
         </aside>
 
@@ -61,11 +62,11 @@
             <nav class="wx-tabs" aria-label="Weather sections">
               <button type="button" class="active" data-wx-tab="today" aria-current="true">Today</button>
               <button type="button" data-wx-tab="next3">3-Day</button>
-              <button type="button" data-wx-tab="week">7-Day Forecast</button>
+              <button type="button" data-wx-tab="week">5-Day Forecast</button>
             </nav>
             <div class="wx-bar-right">
               
-              <button class="wx-reload" type="button" data-wx="reload" aria-label="Reload forecast"><span data-wx-ui="reload"></span></button>
+              <button class="wx-reload" type="button" data-wx="reload" aria-label="Fetch latest weather from OpenWeather" title="Fetch latest weather from OpenWeather"><span data-wx-ui="reload"></span></button>
             </div>
           </div>
           <p class="wx-sr" role="status" aria-live="polite" data-wx="status"></p>
@@ -74,6 +75,7 @@
             <p class="wx-eyebrow">Weather forecast</p>
             <h2 class="wx-h1">Watch today’s weather</h2>
             <p class="wx-lede">Real-time conditions and short-term forecasts to help you plan the day and stay prepared.</p>
+            <p class="wx-sub" data-wx="forecastNotice">Sample values only — waiting for a live OpenWeather report.</p>
           </div>
 
           <section class="wx-block" data-wx-section="next3">
@@ -81,14 +83,16 @@
               <div><h3>The next 3 days</h3><p class="wx-sub" data-wx="next3Sub"></p></div>
             </div>
             <ol class="wx-days3" data-wx="days3"></ol>
+            <p class="wx-sub">Today’s condition reflects current observations. Later daily conditions summarize the most common forecast period. Rain chance is the highest single 3-hour probability, not an all-day chance or warning.</p>
           </section>
 
           <section class="wx-block" data-wx-section="week">
             <div class="wx-block-head">
-              <h3>7-Day Forecast</h3>
+              <h3>5-Day Forecast</h3>
               <p class="wx-eyebrow">High / Low</p>
             </div>
             <ol class="wx-rows" data-wx="week"></ol>
+            <p class="wx-sub">Today’s condition reflects current observations. Later daily conditions summarize the most common forecast period. Rain chance is the highest single 3-hour probability, not an all-day chance or warning.</p>
           </section>
         </section>
       </div>
@@ -100,6 +104,6 @@
     </div>
   </div>
   </main>
-  <script src="weather.js"></script>
+  <script type="module" src="./weather.js"></script>
 </body>
 </html>

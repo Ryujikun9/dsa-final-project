@@ -65,6 +65,7 @@
 .wx-live{display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(227,232,238,.88)}
 .wx-live i{width:8px;height:8px;border-radius:50%;background:var(--teal);flex:none}
 .wx-note{font-size:11px;color:rgba(227,232,238,.5)}
+.wx-note a{color:inherit;text-underline-offset:2px}
 
 /* ---------- RIGHT: forecast panel ---------- */
 .wx-panel{padding:28px 48px 16px;overflow-y:auto;min-width:0}
@@ -76,8 +77,9 @@
 .wx-bar-right{display:flex;align-items:flex-end;gap:24px;margin-left:auto}
 .wx-reload{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid rgba(20,32,44,.25);background:none;cursor:pointer;display:grid;place-items:center;transition:border-color .2s,background .2s}
 .wx-reload:hover{border-color:var(--blue);background:rgba(47,109,181,.07)}
+.wx-reload:disabled{cursor:wait;opacity:.65}
 .wx-reload svg{width:18px;height:18px}
-.wx-reload.spin svg{animation:wx-spin .8s ease-in-out}
+.wx-reload.spin svg{animation:wx-spin .8s linear infinite}
 @keyframes wx-spin{to{transform:rotate(360deg)}}
 
 .wx-intro{margin-top:18px}
@@ -91,10 +93,12 @@
 
 /* next 3 days */
 .wx-days3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.wx-days3>li{position:relative;display:flex;flex-direction:column;gap:10px;padding:0 16px 4px 24px;border-left:1px solid rgba(20,32,44,.1)}
+.wx-days3>li{position:relative;display:flex;flex-direction:column;gap:10px;padding:8px 16px 4px 24px;border-left:1px solid rgba(20,32,44,.1);border-radius:4px;cursor:pointer;transition:background-color .18s ease}
 .wx-days3>li:first-child{padding-left:0;border-left:0}
-.wx-days3>li::before{content:"";height:2px;margin-right:-16px;background:transparent}
-.wx-days3>li:first-child::before{background:var(--blue)}
+.wx-days3>li::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:transparent}
+.wx-days3>li.is-selected{background:rgba(47,109,181,.08)}
+.wx-days3>li.is-selected::before{background:var(--blue)}
+.wx-days3>li:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .wx-day{display:flex;align-items:baseline;gap:8px}
 .wx-day b{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
 .wx-day span{font-size:12px;color:rgba(59,76,96,.7)}
@@ -106,7 +110,7 @@
 .wx-info{display:flex;align-items:center;gap:12px;font-size:13px;color:rgba(59,76,96,.93)}
 .wx-info em{font-style:normal;color:var(--blue)}
 
-/* 7-day table */
+/* Five-day table */
 .wx-rows>li{display:grid;grid-template-columns:100px 24px 110px 44px 36px minmax(60px,1fr) 40px;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line-soft)}
 .wx-rows .d{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:500}
 .wx-rows .d.today{font-weight:600}
@@ -140,7 +144,6 @@
 @media (max-width:560px){
   .wx-days3{grid-template-columns:1fr}
   .wx-days3>li,.wx-days3>li:first-child{padding:10px 0 8px;border-left:0}
-  .wx-days3>li::before{margin-right:0}
   .wx-rows>li{grid-template-columns:84px 24px 1fr 40px 34px}
   .wx-rows .lo,.wx-rows .wx-range{display:none}
   .wx-band{padding:56px 24px 24px}

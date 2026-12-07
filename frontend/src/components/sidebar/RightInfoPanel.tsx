@@ -2,10 +2,10 @@ import React from 'react';
 import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { WeatherCard } from './WeatherCard';
 import { HotlineDirectory } from './HotlineDirectory';
-import type { WeatherAdvisory, EmergencyHotline } from '../../types/drrm';
+import type { WeatherReport, EmergencyHotline } from '../../types/drrm';
 
 interface RightInfoPanelProps {
-  weather: WeatherAdvisory;
+  weather: WeatherReport | null;
   hotlines: EmergencyHotline[];
   isOpen: boolean;
   onToggle: () => void;
