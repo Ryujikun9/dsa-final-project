@@ -28,8 +28,10 @@ public class WeatherService {
     private static final Logger log = LoggerFactory.getLogger(WeatherService.class);
     private static final String CURRENT_URL = "https://api.openweathermap.org/data/2.5/weather";
     private static final String FORECAST_URL = "https://api.openweathermap.org/data/2.5/forecast";
+    private static final long MANUAL_REFRESH_COOLDOWN_SECONDS = 300L;
     private final RestClient restClient = RestClient.create();
     private final AtomicReference<WeatherReport> latestReport = new AtomicReference<>();
+    private long lastManualRefreshAttemptEpoch;
 
     @Value("${drrm.weather.api-key:}")
     private String apiKey;
@@ -71,6 +73,20 @@ public class WeatherService {
             return false;
         }
     }
+
+    /** Fetch a fresh report for the UI while limiting public refresh requests to once per five minutes. */
+    public synchronized ManualRefreshResult refreshWeatherOnDemand() {
+        long now = Instant.now().getEpochSecond();
+        long retryAfter = MANUAL_REFRESH_COOLDOWN_SECONDS - (now - lastManualRefreshAttemptEpoch);
+        if (lastManualRefreshAttemptEpoch > 0 && retryAfter > 0) {
+            return new ManualRefreshResult(false, retryAfter);
+        }
+
+        lastManualRefreshAttemptEpoch = now;
+        return new ManualRefreshResult(refreshWeather(), 0);
+    }
+
+    public record ManualRefreshResult(boolean refreshed, long retryAfterSeconds) {}
 
     /** Retry missing data every five minutes; otherwise refresh after three hours. */
     @Scheduled(fixedDelay = 300_000L, initialDelay = 300_000L)

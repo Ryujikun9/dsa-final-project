@@ -279,17 +279,34 @@
     renderAll();
   }));
 
-  async function loadWeather(announce = true) {
+  async function loadWeather(announce = true, forceRefresh = false) {
     if (state.loading) return;
     state.loading = true;
     const reload = $('reload');
     reload.classList.add('spin');
     reload.disabled = true;
-    if (announce) $('status').textContent = 'Loading the latest weather report.';
+    reload.setAttribute('aria-busy', 'true');
+    if (announce) {
+      $('status').textContent = forceRefresh
+        ? 'Requesting a fresh report from OpenWeather.'
+        : 'Loading the latest weather report.';
+      if (forceRefresh) $('forecastNotice').textContent = 'Fetching fresh conditions and forecast from OpenWeather…';
+    }
 
     try {
-      const response = await fetch('/api/weather', { headers: { Accept: 'application/json' }, cache: 'no-store' });
-      if (!response.ok) throw new Error(`Weather service returned ${response.status}`);
+      const response = await fetch(forceRefresh ? '/api/weather/refresh-now' : '/api/weather', {
+        method: forceRefresh ? 'POST' : 'GET',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        const details = await response.json().catch(() => ({}));
+        const retrySeconds = Number(details.retryAfterSeconds);
+        const message = response.status === 429 && Number.isFinite(retrySeconds) && retrySeconds > 0
+          ? `Please wait ${Math.ceil(retrySeconds / 60)} minute${Math.ceil(retrySeconds / 60) === 1 ? '' : 's'} before refreshing again.`
+          : (details.message || `Weather service returned ${response.status}.`);
+        throw new Error(message);
+      }
       const latest = await response.json();
       if (!latest.current || !latest.today || !Array.isArray(latest.forecast) || latest.forecast.length < 5) {
         throw new Error('Weather service returned an incomplete forecast.');
@@ -299,20 +316,24 @@
       state.live = true;
       renderAll();
       $('forecastNotice').textContent = 'Live OpenWeather report. Today’s condition reflects current observations; later daily conditions summarize the most common forecast period. Rain chance is the peak 3-hour probability, not an all-day chance.';
-      $('status').textContent = `Forecast updated at ${timeText(data.current.observedAtEpoch)}.`;
+      $('status').textContent = forceRefresh
+        ? `Fresh OpenWeather report fetched at ${timeText(data.fetchedAtEpoch)}.`
+        : `Forecast fetched at ${timeText(data.fetchedAtEpoch)}.`;
     } catch (error) {
+      const message = error instanceof Error ? error.message : 'The weather refresh failed.';
       $('note').textContent = state.live
         ? 'Could not refresh live weather; keeping the last successful forecast.'
         : 'Sample values only — live weather is unavailable. Check the backend connection and OpenWeather API key.';
       $('forecastNotice').textContent = state.live
-        ? 'Showing the last live report. The backend could not refresh it just now.'
-        : 'Sample values only — no live OpenWeather report is available yet.';
-      $('status').textContent = announce ? 'Could not load the latest weather report.' : '';
+        ? `${message} Showing the last successful report.`
+        : `${message} No live OpenWeather report is available yet.`;
+      $('status').textContent = announce ? message : '';
       console.warn('Weather report refresh failed.', error);
     } finally {
       state.loading = false;
       reload.disabled = false;
       reload.classList.remove('spin');
+      reload.removeAttribute('aria-busy');
       scheduleNextWeatherPoll();
     }
   }
@@ -321,7 +342,7 @@
     element.innerHTML = weatherIcon(data.current.weatherId, element.dataset.wxTheme || 'light');
   });
   root.querySelectorAll('[data-wx-ui]').forEach(element => { element.innerHTML = ui[element.dataset.wxUi]; });
-  $('reload').addEventListener('click', () => loadWeather());
+  $('reload').addEventListener('click', () => loadWeather(true, true));
   root.querySelectorAll('[data-wx-exit]').forEach(button => button.addEventListener('click', () => {
     root.dispatchEvent(new CustomEvent('weather-exit', { bubbles: true }));
   }));
