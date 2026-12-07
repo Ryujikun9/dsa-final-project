@@ -44,7 +44,10 @@ public class AuthService {
     private final Duration sessionLength;
     /** Compared against when the username doesn't exist, so a wrong username takes as long as a wrong password. */
     private final String dummyHash;
-    /** Failed sign-ins per lower-cased username; kept in memory, so a restart clears it. */
+    /**
+     * Failed sign-ins per device + lower-cased username, kept in memory (a restart clears it).
+     * Keyed by device too, so someone typing wrong passwords locks out only themselves, not the real admin.
+     */
     private final Map<String, Failures> failures = new ConcurrentHashMap<>();
 
     public AuthService(AdminUserRepository users, AdminSessionRepository sessions,
@@ -59,13 +62,16 @@ public class AuthService {
         return encoder.encode(raw);
     }
 
+    /**
+     * @param client who is signing in (their IP address), so failed attempts lock out only that device.
+     */
     @Transactional
-    public LoginResponse login(String username, String password) {
+    public LoginResponse login(String username, String password, String client) {
         String name = username == null ? "" : username.trim();
         if (name.isEmpty() || password == null || password.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter your username and password.");
         }
-        String key = name.toLowerCase(Locale.ROOT);
+        String key = (client == null ? "unknown" : client) + "|" + name.toLowerCase(Locale.ROOT);
         Failures past = failures.get(key);
         if (past != null && past.lockedUntil() != null && Instant.now().isBefore(past.lockedUntil())) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
@@ -120,17 +126,24 @@ public class AuthService {
     @Transactional
     public void purgeExpiredSessions() {
         sessions.deleteExpired(OffsetDateTime.now());
+        // Forget old failed attempts too, so the map can't grow without limit.
+        Instant cutoff = Instant.now().minus(FORGET_FAILURES_AFTER);
+        failures.values().removeIf(f -> f.lastFailure().isBefore(cutoff)
+                && (f.lockedUntil() == null || f.lockedUntil().isBefore(Instant.now())));
     }
 
+    private static final Duration FORGET_FAILURES_AFTER = Duration.ofMinutes(30);
+
     private void recordFailure(String key) {
+        Instant now = Instant.now();
         failures.compute(key, (k, old) -> {
             int count = (old == null ? 0 : old.count()) + 1;
-            Instant lockedUntil = count >= MAX_FAILURES ? Instant.now().plus(LOCKOUT) : null;
-            return new Failures(lockedUntil != null ? 0 : count, lockedUntil);
+            Instant lockedUntil = count >= MAX_FAILURES ? now.plus(LOCKOUT) : null;
+            return new Failures(lockedUntil != null ? 0 : count, lockedUntil, now);
         });
     }
 
-    private record Failures(int count, Instant lockedUntil) {
+    private record Failures(int count, Instant lockedUntil, Instant lastFailure) {
     }
 
     private String newToken() {

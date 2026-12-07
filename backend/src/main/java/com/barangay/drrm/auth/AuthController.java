@@ -25,8 +25,27 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@RequestBody(required = false) LoginRequest request) {
-        return request == null ? auth.login(null, null) : auth.login(request.username(), request.password());
+    public LoginResponse login(@RequestBody(required = false) LoginRequest request, HttpServletRequest http) {
+        String client = clientAddress(http);
+        return request == null
+                ? auth.login(null, null, client)
+                : auth.login(request.username(), request.password(), client);
+    }
+
+    /**
+     * The signing-in device's IP address. Requests that come through this machine (the Vite proxy or a
+     * Cloudflare tunnel) arrive from localhost, so for those use the visitor's address that Cloudflare
+     * puts in CF-Connecting-IP. Cloudflare overwrites that header, so visitors can't fake it; it is only
+     * trusted on requests from localhost.
+     */
+    static String clientAddress(HttpServletRequest http) {
+        String remote = http.getRemoteAddr();
+        boolean local = "127.0.0.1".equals(remote) || "0:0:0:0:0:0:0:1".equals(remote) || "::1".equals(remote);
+        String cloudflare = http.getHeader("CF-Connecting-IP");
+        if (local && cloudflare != null && !cloudflare.isBlank()) {
+            return cloudflare.trim();
+        }
+        return remote;
     }
 
     /** Ends the session of the token sent; succeeds even if it had already expired. */

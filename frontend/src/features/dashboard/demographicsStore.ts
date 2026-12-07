@@ -30,15 +30,31 @@ let inFlight: Promise<void> | null = null;
 let loadedOnce = false;
 const listeners = new Set<() => void>();
 
+/** While only sample numbers are shown, try the backend again: 3 s, then 6 s, … up to every 30 s. */
+const RETRY_FIRST_MS = 3_000;
+const RETRY_MAX_MS = 30_000;
+let retryDelay = RETRY_FIRST_MS;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
 function setState(next: DemographicsState) {
   state = next;
   listeners.forEach((listener) => listener());
 }
 
-/** Fetches the totals again. Call after creating, editing or deleting a record. */
+function scheduleRetry() {
+  if (retryTimer !== null) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    void refreshDemographics();
+  }, retryDelay);
+  retryDelay = Math.min(retryDelay * 2, RETRY_MAX_MS);
+}
+
+/** Fetches the totals again. Call after editing a record. */
 export function refreshDemographics(): Promise<void> {
   inFlight ??= fetchDemographicSummary()
     .then((summary) => {
+      retryDelay = RETRY_FIRST_MS;
       setState({
         data: buildDemographicsData(summary, formatAsOf(summary.asOf)),
         source: 'live',
@@ -46,8 +62,12 @@ export function refreshDemographics(): Promise<void> {
       });
     })
     .catch(() => {
-      // Keep the last live numbers if we had them; otherwise fall back to the sample.
-      if (state.source !== 'live') setState({ ...state, source: 'sample' });
+      // Keep the last live numbers if we had them. Otherwise show the sample and keep trying,
+      // so the real numbers appear by themselves once the backend is up (no page refresh needed).
+      if (state.source !== 'live') {
+        setState({ ...state, source: 'sample' });
+        scheduleRetry();
+      }
     })
     .finally(() => {
       inFlight = null;

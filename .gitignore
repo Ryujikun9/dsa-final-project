@@ -11,7 +11,10 @@ target/
 !.env.example
 
 # Build Tooling
-.mvn/
+# Keep .mvn/wrapper/maven-wrapper.properties: mvnw / mvnw.cmd can't run without it.
+**/.mvn/*
+!**/.mvn/wrapper/
+**/.mvn/wrapper/*.jar
 
 # IDE & Editor Configurations
 .idea/

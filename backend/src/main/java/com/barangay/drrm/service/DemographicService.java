@@ -73,9 +73,12 @@ public class DemographicService {
         entity.setTotalPopulation(request.totalPopulation());
         entity.setSeniorCitizens(request.seniorCitizens());
         entity.setPwdCount(request.pwdCount());
-        // Optional: the app no longer edits it, so a missing value keeps what is stored.
+        // Optional: the app no longer edits it, so a missing value keeps what is stored,
+        // lowered to the new total if needed so it can't be more than the whole population.
         if (request.infantsToddlers() != null) {
             entity.setInfantsToddlers(request.infantsToddlers());
+        } else if (entity.getInfantsToddlers() != null && entity.getInfantsToddlers() > request.totalPopulation()) {
+            entity.setInfantsToddlers(request.totalPopulation());
         }
         entity.setPregnantWomen(request.pregnantWomen());
     }
