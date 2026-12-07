@@ -1,3 +1,4 @@
+
 package com.barangay.drrm.repository;
 
 import com.barangay.drrm.model.InformationCenter;
@@ -10,7 +11,11 @@ import java.util.List;
 public interface InformationCenterRepo
         extends JpaRepository<InformationCenter, Long> {
 
-    // Retrieve active guides in their intended display order
-    List<InformationCenter> findByIsActiveTrueOrderByDisplayOrderAsc();
+    List<InformationCenter>
+            findByIsActiveTrueOrderByDisplayOrderAsc();
 
+    List<InformationCenter>
+            findByDisasterTypeIgnoreCaseAndIsActiveTrueOrderByDisplayOrderAsc(
+                    String disasterType
+            );
 }

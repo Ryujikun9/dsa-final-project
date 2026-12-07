@@ -1,6 +1,8 @@
+
 package com.barangay.drrm.service;
 
 import com.barangay.drrm.model.EducationalFact;
+import com.barangay.drrm.model.AwarenessFactResponse;
 import com.barangay.drrm.repository.EduFactRepo;
 
 import org.springframework.http.HttpStatus;
@@ -19,12 +21,16 @@ public class EduFactService {
     }
 
     // Retrieve all active educational facts
-    public List<EducationalFact> getAllFacts() {
-        return repository.findByIsActiveTrueOrderByDisplayOrderAsc();
+    public List<AwarenessFactResponse> getAllFacts() {
+        return repository
+            .findByIsActiveTrueOrderByDisplayOrderAsc()
+            .stream()
+            .map(AwarenessFactResponse::from)
+            .toList();
     }
 
     // Retrieve facts related to a specific disaster type
-    public List<EducationalFact> getFactsByDisasterType(
+    public List<AwarenessFactResponse> getFactsByDisasterType(
             String disasterType) {
 
         if (disasterType == null || disasterType.isBlank()) {
@@ -37,16 +43,22 @@ public class EduFactService {
         return repository
             .findByDisasterTypeIgnoreCaseAndIsActiveTrueOrderByDisplayOrderAsc(
                 disasterType.trim()
-            );
+            )
+            .stream()
+            .map(AwarenessFactResponse::from)
+            .toList();
     }
 
     // Retrieve one educational fact using its ID
-    public EducationalFact getFactById(Long id) {
+    public AwarenessFactResponse getFactById(Long id) {
 
-        return repository.findByIdAndIsActiveTrue(id)
+        EducationalFact fact = repository
+            .findByIdAndIsActiveTrue(id)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
                 "Educational fact not found."
             ));
+
+        return AwarenessFactResponse.from(fact);
     }
 }

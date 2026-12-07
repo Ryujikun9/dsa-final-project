@@ -1,7 +1,7 @@
 
 package com.barangay.drrm.controller;
 
-import com.barangay.drrm.model.EducationalFact;
+import com.barangay.drrm.model.AwarenessFactResponse;
 import com.barangay.drrm.service.EduFactService;
 
 import org.springframework.web.bind.annotation.*;
@@ -18,15 +18,15 @@ public class EduFactController {
         this.service = service;
     }
 
-    // GET all educational facts
+    // GET all active educational facts
     @GetMapping
-    public List<EducationalFact> getAllFacts() {
+    public List<AwarenessFactResponse> getAllFacts() {
         return service.getAllFacts();
     }
 
     // GET educational facts by disaster type
     @GetMapping("/disaster/{disasterType}")
-    public List<EducationalFact> getFactsByDisasterType(
+    public List<AwarenessFactResponse> getFactsByDisasterType(
             @PathVariable String disasterType) {
 
         return service.getFactsByDisasterType(disasterType);
@@ -34,7 +34,7 @@ public class EduFactController {
 
     // GET a specific educational fact by ID
     @GetMapping("/{id}")
-    public EducationalFact getFactById(
+    public AwarenessFactResponse getFactById(
             @PathVariable Long id) {
 
         return service.getFactById(id);
