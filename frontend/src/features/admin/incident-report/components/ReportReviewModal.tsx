@@ -40,7 +40,7 @@ export function ReportReviewModal({ ticket, detail, onClose }: ReportReviewModal
     <Modal onClose={onClose} labelledBy={TITLE_ID} tinted>
       <div className="relative">
         <ExitTab onExit={onClose} className="absolute top-11.25 left-full" />
-        <div className="flex h-review-h w-review flex-col overflow-y-auto rounded-review bg-white">
+        <div className="scroll-rounded flex h-review-h w-review flex-col overflow-y-auto rounded-review bg-white">
           <header className="flex shrink-0 items-center pt-11.25 pb-9.5 pl-10">
             <p className="text-base font-black text-review-label">REPORT REVIEW</p>
             <h2 id={TITLE_ID} className="ml-4.25 text-4xl leading-normal font-black text-ink-soft">
