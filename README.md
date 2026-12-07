@@ -19,12 +19,24 @@ A monorepo for the Barangay Disaster Risk Reduction and Management (DRRM) Geospa
 ### Prerequisites
 
 - **Node.js**: v20.19+ or v22.12+ and `npm` (required by Vite 8)
-- **Java (JDK)**: JDK 17 or newer (the backend compiles for Java 17)
+- **Java (JDK)**: JDK 17 or newer only if running the backend locally
 - **Database**: Optional for local startup; backend defaults to an H2 file database. Set PostgreSQL credentials to use the team's shared database.
 
 ---
 
-### 1. Frontend Setup
+### 1. Start the app on Windows
+
+After cloning the repository and installing Node.js 22.12+ (or Node.js 20.19+), run this once from the repository root in PowerShell or Command Prompt:
+
+```powershell
+.\start-local-weather.cmd
+```
+
+The launcher checks the frontend packages and runs `npm ci` when they are missing or incomplete. It starts the local frontend and prints the weather report URL. If you have an OpenWeather key in `backend/.env` or in `OPENWEATHER_API_KEY`, it also starts the backend locally. Otherwise, it connects the local frontend to the team's hosted Render backend, so a personal API key and local JDK are not needed for the demo. The hosted service can take about a minute to wake after inactivity.
+
+Keep the opened frontend window running while using the local page. Close that window or press Ctrl+C to stop it. If the launcher opened a backend window too, keep that open as well.
+
+### 2. Frontend Setup for development
 
 1. **Navigate to the frontend directory:**
    ```bash
@@ -44,7 +56,7 @@ A monorepo for the Barangay Disaster Risk Reduction and Management (DRRM) Geospa
 
 ---
 
-### 2. Backend Setup
+### 3. Backend Setup for local backend development
 
 1. **Navigate to the backend directory:**
    ```bash
@@ -55,7 +67,7 @@ A monorepo for the Barangay Disaster Risk Reduction and Management (DRRM) Geospa
    ```bash
    cp .env.example .env
    ```
-   The default configuration uses a local H2 database. Create an OpenWeather account and copy its API key into `backend/.env` as `OPENWEATHER_API_KEY=...`; keep that file untracked. The free API plan provides current conditions and a five-day forecast in three-hour intervals. Change `drrm.weather.latitude`, `drrm.weather.longitude`, and `drrm.weather.display-name` in `application.properties` to use another location.
+   The default configuration uses a local H2 database. To run the backend locally with live weather, create an OpenWeather account and put your key in `backend/.env` as `OPENWEATHER_API_KEY=...`; keep that file untracked. The shared hosted backend lets teammates run the frontend without creating or sharing a key. The free OpenWeather API plan provides current conditions and a five-day forecast in three-hour intervals. Change `drrm.weather.latitude`, `drrm.weather.longitude`, and `drrm.weather.display-name` in `application.properties` to use another location.
 
 3. **Run the Spring Boot application:**
    ```bash
@@ -65,25 +77,15 @@ A monorepo for the Barangay Disaster Risk Reduction and Management (DRRM) Geospa
 
 ### Weather refresh schedule
 
-The backend fetches current conditions and a five-day, three-hour forecast from OpenWeather when it starts, then checks every five minutes whether a refresh is needed. It retries every five minutes while no successful report is available and refreshes a successful snapshot once it is three hours old. The daily maximum UV index is fetched separately from Open-Meteo's free, non-commercial forecast API; attribution is shown in the weather report. The dashboard and weather report read the same cached snapshot from `GET /api/weather`; open pages check the backend every five minutes. Daily high/low values are derived from OpenWeather's three-hour temperature points. The daily condition is the most common condition across that day's forecast periods (ties use the period nearest noon); rain chance remains the highest probability among those periods, not the chance of rain all day or an official PAGASA warning. Only the backend calls weather providers; the OpenWeather API key must stay in the ignored `backend/.env` file. Three provider calls per successful refresh is about 720 calls per month at the three-hour schedule (480 OpenWeather, 240 Open-Meteo).
+The backend fetches current conditions and a five-day, three-hour forecast from OpenWeather when it starts, then checks every five minutes whether a refresh is needed. It retries every five minutes while no successful report is available and refreshes a successful snapshot once it is three hours old. The daily maximum UV index is fetched separately from Open-Meteo's free, non-commercial forecast API; attribution is shown in the weather report. The dashboard and weather report read the same cached snapshot from `GET /api/weather`; open pages check the backend every five minutes. Daily high/low values are derived from OpenWeather's three-hour temperature points. The daily condition is the most common condition across that day's forecast periods (ties use the period nearest noon); rain chance remains the highest probability among those periods, not the chance of rain all day or an official PAGASA warning. Only the backend calls weather providers. Keep the OpenWeather key in the ignored local `backend/.env` file or in the hosted provider's secret environment settings; never commit it. Three provider calls per successful refresh is about 720 calls per month at the three-hour schedule (480 OpenWeather, 240 Open-Meteo).
 
-The optional refresh endpoint is `POST /api/weather/refresh`. To use an external scheduler later, set `WEATHER_CRON_SECRET` on the backend and send the same value in the `X-Cron-Secret` header. The endpoint requires a deployed, reachable backend; an external scheduler cannot reach a backend running only on `localhost`.
+The protected refresh endpoint is `POST /api/weather/refresh`. The team's cron-job.org schedule calls the deployed Render backend every three hours (Asia/Manila) with an `X-Cron-Secret` header. The same `WEATHER_CRON_SECRET` must be configured as a private Render environment variable and in the cron job; never commit either secret. The cron schedule belongs to the team's cron-job.org account and is separate from the source code. This endpoint requires a deployed, reachable backend; an external scheduler cannot reach a backend running only on `localhost`.
 
 ### Shared hosted weather site (Render)
 
-The repository includes a Render Blueprint and a Dockerfile that build the frontend into the Spring Boot app, so the dashboard and `/api` share one hosted URL. To deploy it, connect the `Seffeu/dsa-final-project` GitHub repository to Render and create the service from `render.yaml`. Enter a newly rotated OpenWeather key as the `OPENWEATHER_API_KEY` secret when Render prompts for it; do not add the key to GitHub. Teammates can then use the hosted URL without configuring a key or running a local backend.
+The repository includes a Render Blueprint and a Dockerfile that build the frontend into the Spring Boot app, so the dashboard and `/api` share one hosted URL. To deploy it, connect the `Seffeu/dsa-final-project` GitHub repository to Render and create the service from `render.yaml`. Enter the OpenWeather key as the `OPENWEATHER_API_KEY` secret and a private random value as `WEATHER_CRON_SECRET` when Render prompts for them; do not add secrets to GitHub. Teammates can use the hosted URL without configuring a key, or clone the repository and run the local frontend against that shared hosted backend.
 
 The free Render service sleeps after 15 minutes without incoming traffic and can take about a minute to wake. Its in-process three-hour refresh schedule only runs while the service is awake, and the in-memory weather snapshot is fetched again after a restart. Use an always-on hosting plan or an external scheduler that calls the deployed refresh endpoint if the service must refresh on schedule while idle.
-
-### Start both services locally on Windows
-
-From the repository root, run the launcher in PowerShell or Command Prompt:
-
-```powershell
-.\start-local-weather.cmd
-```
-
-The launcher opens separate backend and frontend windows, chooses available local ports, and prints the weather report URL. It uses an in-memory H2 database for the local session and leaves the repository's `.env` untouched. Keep both windows open while using the page.
 
 ---
 
