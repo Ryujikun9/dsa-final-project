@@ -65,7 +65,7 @@ export function InventoryLogPage() {
       {logs.length === 0 ? (
         <p className="mt-10 text-sm font-medium text-legend-ink/60">No stock transactions recorded yet.</p>
       ) : (
-        <div className="mt-14 grid grid-cols-2 gap-x-3.75 gap-y-8 pl-0.5">
+        <div className="mt-14 grid grid-cols-1 gap-y-4 pl-0.5">
           {logs.map((activity) => (
             <ActivityCard key={activity.id} activity={activity} size="log" />
           ))}

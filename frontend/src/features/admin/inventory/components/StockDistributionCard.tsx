@@ -35,16 +35,15 @@ export function StockDistributionCard({ categories }: StockDistributionCardProps
           <span key={category.key} className={COLOR[category.key]} style={{ flexGrow: category.share }} />
         ))}
       </div>
-      <ul className="mt-3.5 flex gap-1">
+      <ul className="mt-3.5 grid grid-cols-4 gap-3">
         {categories.map((category) => (
           <li
             key={category.key}
-            className="flex min-w-0 items-center gap-2 pr-2 pl-2 text-xs font-medium text-legend-ink"
-            style={{ flexGrow: category.share, flexBasis: 0 }}
+            className="flex min-w-0 items-center gap-2 px-1 text-xs font-medium text-legend-ink"
           >
             <span className={`size-2.75 shrink-0 ${COLOR[category.key]}`} />
-            <span className="flex-1 truncate">{category.label}</span>
-            <span className="tabular-nums">{category.percent}%</span>
+            <span className="truncate">{category.label}</span>
+            <span className="shrink-0 tabular-nums">{category.percent ?? 0}%</span>
           </li>
         ))}
       </ul>

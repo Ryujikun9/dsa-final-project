@@ -12,4 +12,8 @@ public interface BundleRepository extends JpaRepository<Bundle, Long> {
     Optional<Bundle> findByBundleCode(String bundleCode);
 
     boolean existsByBundleCode(String bundleCode);
+
+    boolean existsByNameIgnoreCase(String name);
+
+    boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 }

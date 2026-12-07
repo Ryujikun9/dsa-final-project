@@ -10,4 +10,6 @@ import java.util.List;
 public interface BundleItemRepository extends JpaRepository<BundleItem, Long> {
 
     List<BundleItem> findByBundleId(Long bundleId);
+
+    void deleteByItemId(Long itemId);
 }

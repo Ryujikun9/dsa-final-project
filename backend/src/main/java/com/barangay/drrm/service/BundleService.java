@@ -42,6 +42,12 @@ public class BundleService {
     }
 
     public Bundle createBundle(BundleCreateRequest request) {
+        if (request.getName() == null || request.getName().isBlank()) {
+            throw new IllegalArgumentException("Bundle name cannot be empty");
+        }
+        if (bundleRepository.existsByNameIgnoreCase(request.getName().trim())) {
+            throw new IllegalArgumentException("Bundle name already exists");
+        }
         if (request.getBundleCode() == null || request.getBundleCode().isBlank()) {
             throw new IllegalArgumentException("Bundle code cannot be empty");
         }
@@ -56,7 +62,7 @@ public class BundleService {
             throw new IllegalArgumentException("Add at least one item before assembling bundles");
         }
 
-        Bundle bundle = new Bundle(request.getBundleCode().trim(), request.getName(), request.getDescription());
+        Bundle bundle = new Bundle(request.getBundleCode().trim(), request.getName().trim(), request.getDescription());
         Bundle saved = bundleRepository.save(bundle);
 
         if (request.getItems() != null && !request.getItems().isEmpty()) {
@@ -173,7 +179,11 @@ public class BundleService {
                 .orElseThrow(() -> new IllegalArgumentException("Bundle not found with ID: " + id));
 
         if (request.getName() != null && !request.getName().isBlank()) {
-            bundle.setName(request.getName().trim());
+            String trimmedName = request.getName().trim();
+            if (bundleRepository.existsByNameIgnoreCaseAndIdNot(trimmedName, id)) {
+                throw new IllegalArgumentException("Bundle name already exists");
+            }
+            bundle.setName(trimmedName);
         }
         if (request.getDescription() != null) {
             bundle.setDescription(request.getDescription());

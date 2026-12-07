@@ -15,6 +15,7 @@ import com.barangay.drrm.model.ItemCategory;
 import com.barangay.drrm.model.ItemStatus;
 import com.barangay.drrm.model.StockTransaction;
 import com.barangay.drrm.model.TransactionType;
+import com.barangay.drrm.repository.BundleItemRepository;
 import com.barangay.drrm.repository.BundleRepository;
 import com.barangay.drrm.repository.InventoryItemRepository;
 import com.barangay.drrm.repository.StockTransactionRepository;
@@ -34,16 +35,19 @@ public class InventoryService {
     private final InventoryItemRepository itemRepository;
     private final StockTransactionRepository transactionRepository;
     private final BundleRepository bundleRepository;
+    private final BundleItemRepository bundleItemRepository;
 
     private final ItemSearchTrie searchTrie = new ItemSearchTrie();
     private final AuditCircularQueue recentTransactionsQueue = new AuditCircularQueue(50);
 
     public InventoryService(InventoryItemRepository itemRepository,
                             StockTransactionRepository transactionRepository,
-                            BundleRepository bundleRepository) {
+                            BundleRepository bundleRepository,
+                            BundleItemRepository bundleItemRepository) {
         this.itemRepository = itemRepository;
         this.transactionRepository = transactionRepository;
         this.bundleRepository = bundleRepository;
+        this.bundleItemRepository = bundleItemRepository;
     }
 
     @PostConstruct
@@ -131,6 +135,7 @@ public class InventoryService {
                 case "quantity" -> Comparator.comparingInt(i -> i.getQuantity() != null ? i.getQuantity() : 0);
                 case "status" -> Comparator.comparing(i -> i.getStatus() != null ? i.getStatus().name() : "");
                 case "sku" -> Comparator.comparing(InventoryItem::getSku, String.CASE_INSENSITIVE_ORDER);
+                case "expiration" -> Comparator.comparing(InventoryItem::getExpirationDate, Comparator.nullsLast(Comparator.naturalOrder()));
                 default -> Comparator.comparingLong(InventoryItem::getId);
             };
             if ("desc".equalsIgnoreCase(dir)) {
@@ -261,6 +266,7 @@ public class InventoryService {
         recentTransactionsQueue.enqueue(savedTx);
 
         searchTrie.removeById(id);
+        bundleItemRepository.deleteByItemId(id);
         itemRepository.delete(item);
     }
 

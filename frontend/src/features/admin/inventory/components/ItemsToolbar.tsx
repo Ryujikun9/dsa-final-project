@@ -5,13 +5,14 @@ import { SearchInput } from '../../../../components/SearchInput';
 import { downloadInventoryCsv } from '../../../../services/inventoryApi';
 import { ToolbarButton } from './ToolbarButton';
 
-export type ItemSortMode = 'default' | 'name' | 'qty-asc' | 'qty-desc';
+export type ItemSortMode = 'default' | 'name' | 'qty-asc' | 'qty-desc' | 'exp-asc';
 
 const SORT_LABELS: Record<ItemSortMode, string> = {
   default: 'Filter & Sort',
   name: 'Sort: Name A–Z',
   'qty-asc': 'Sort: Qty Low–High',
   'qty-desc': 'Sort: Qty High–Low',
+  'exp-asc': 'Sort: Exp. Date',
 };
 
 interface ItemsToolbarProps {

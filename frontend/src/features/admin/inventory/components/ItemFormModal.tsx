@@ -43,6 +43,20 @@ const CATEGORY_OPTIONS: { value: BackendItemCategory; label: string }[] = [
   { value: 'EQUIPMENT', label: 'Emergency Equipment' },
 ];
 
+const UNIT_OPTIONS = [
+  'pcs',
+  'cans',
+  'bottles',
+  'boxes',
+  'packs',
+  'bags',
+  'kits',
+  'kg',
+  'liters',
+  'rolls',
+  'sets',
+] as const;
+
 /** Add new item / Edit item popup over the Items tab, wired to Spring Boot API. */
 export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
   const [name, setName] = useState(item?.name ?? '');
@@ -191,13 +205,20 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
             />
           </FormField>
           <FormField label="Unit">
-            <input
-              type="text"
+            <select
               value={unit}
               onChange={(e) => setUnit(e.target.value)}
-              placeholder="e.g. cans, boxes, bottles"
               className={INPUT_BOX}
-            />
+            >
+              {!UNIT_OPTIONS.includes(unit as (typeof UNIT_OPTIONS)[number]) && unit && (
+                <option value={unit}>{unit}</option>
+              )}
+              {UNIT_OPTIONS.map((u) => (
+                <option key={u} value={u}>
+                  {u}
+                </option>
+              ))}
+            </select>
           </FormField>
           <FormField label="Expiration date">
             <input

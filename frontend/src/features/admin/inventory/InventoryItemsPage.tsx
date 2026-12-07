@@ -19,7 +19,7 @@ function readCategory(value: string | null): ItemCategoryFilter {
   return ITEM_CATEGORY_CHIPS.find((chip) => chip.key === value)?.key ?? 'all';
 }
 
-const SORT_ORDER: ItemSortMode[] = ['default', 'name', 'qty-asc', 'qty-desc'];
+const SORT_ORDER: ItemSortMode[] = ['default', 'name', 'qty-asc', 'qty-desc', 'exp-asc'];
 
 /**
  * Inventory - Items tab: live items from Spring Boot + Trie prefix search + CSV export.
@@ -60,6 +60,13 @@ export function InventoryItemsPage() {
       copy.sort((a, b) => a.quantity - b.quantity);
     } else if (sortMode === 'qty-desc') {
       copy.sort((a, b) => b.quantity - a.quantity);
+    } else if (sortMode === 'exp-asc') {
+      copy.sort((a, b) => {
+        if (!a.rawExpiration && !b.rawExpiration) return 0;
+        if (!a.rawExpiration) return 1;
+        if (!b.rawExpiration) return -1;
+        return a.rawExpiration.localeCompare(b.rawExpiration);
+      });
     }
     return copy;
   }, [items, category, sortMode]);
