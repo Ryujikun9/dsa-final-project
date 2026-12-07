@@ -19,7 +19,7 @@ export const router = createBrowserRouter([
   {
     element: <AppLayout />,
     children: [
-      { index: true, element: <Navigate to={ROUTES.dashboard} replace /> },
+      { index: true, element: <Navigate to={ROUTES.queue} replace /> },
       // One route for every dashboard view so the page and its widgets stay mounted.
       { path: `${ROUTES.dashboard}/*`, element: <DashboardPage /> },
       { path: ROUTES.evacuation, element: <EvacuationPage /> },
