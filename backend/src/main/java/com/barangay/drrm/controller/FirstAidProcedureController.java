@@ -27,10 +27,10 @@ public class FirstAidProcedureController {
         return service.getAllProcedures();
     }
 
-    // GET /api/first-aid/{id} -> one topic for the popup, 404 if not found
-    @GetMapping("/{id}")
-    public ResponseEntity<FirstAidProcedure> getProcedure(@PathVariable Long id) {
-        return service.getProcedureById(id)
+    // GET /api/first-aid/{slug} -> one topic for the popup, 404 if not found
+    @GetMapping("/{slug}")
+    public ResponseEntity<FirstAidProcedure> getProcedure(@PathVariable String slug) {
+        return service.getProcedureBySlug(slug)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

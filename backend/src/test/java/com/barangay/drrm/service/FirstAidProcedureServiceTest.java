@@ -1,5 +1,6 @@
 package com.barangay.drrm.service;
 
+import com.barangay.drrm.model.CareItem;
 import com.barangay.drrm.model.FirstAidProcedure;
 import com.barangay.drrm.repository.FirstAidProcedureRepo;
 
@@ -26,22 +27,21 @@ class FirstAidProcedureServiceTest {
     }
 
     // Builds a sample topic for the tests
-    private FirstAidProcedure procedure(String title, boolean active) {
-        FirstAidProcedure topic = new FirstAidProcedure(
+    private FirstAidProcedure procedure(String slug, String title) {
+        return new FirstAidProcedure(
+                slug,
                 title,
-                List.of("Step: sample step"),
-                List.of("Do: sample do"),
-                List.of("Don't: sample don't"),
+                List.of(new CareItem("Step", "sample step")),
+                List.of(new CareItem("Do", "sample do")),
+                List.of(new CareItem("Don't", "sample don't")),
                 1);
-        topic.setIsActive(active);
-        return topic;
     }
 
     @Test
     void getAllProcedures_returnsTheTopicsFromTheRepositoryInOrder() {
         List<FirstAidProcedure> topics = List.of(
-                procedure("Wounded and Bleeding", true),
-                procedure("Thermal Burns", true));
+                procedure("wounded-bleeding", "Wounded and bleeding"),
+                procedure("thermal-burns", "Thermal burns"));
         when(repository.findByIsActiveTrueOrderByDisplayOrderAsc())
                 .thenReturn(topics);
 
@@ -50,25 +50,20 @@ class FirstAidProcedureServiceTest {
     }
 
     @Test
-    void getProcedureById_returnsTheTopicWhenItIsActive() {
-        FirstAidProcedure topic = procedure("Choking", true);
-        when(repository.findById(5L)).thenReturn(Optional.of(topic));
+    void getProcedureBySlug_returnsTheActiveTopic() {
+        FirstAidProcedure topic = procedure("choking", "Choking");
+        when(repository.findBySlugAndIsActiveTrue("choking"))
+                .thenReturn(Optional.of(topic));
 
-        assertThat(service.getProcedureById(5L)).contains(topic);
+        assertThat(service.getProcedureBySlug("choking")).contains(topic);
     }
 
     @Test
-    void getProcedureById_returnsNothingWhenTheTopicIsHidden() {
-        FirstAidProcedure hidden = procedure("Hidden topic", false);
-        when(repository.findById(7L)).thenReturn(Optional.of(hidden));
+    void getProcedureBySlug_returnsNothingWhenTheSlugIsUnknownOrHidden() {
+        // Hidden topics are filtered out by the repository query itself
+        when(repository.findBySlugAndIsActiveTrue("missing"))
+                .thenReturn(Optional.empty());
 
-        assertThat(service.getProcedureById(7L)).isEmpty();
-    }
-
-    @Test
-    void getProcedureById_returnsNothingWhenTheIdDoesNotExist() {
-        when(repository.findById(99L)).thenReturn(Optional.empty());
-
-        assertThat(service.getProcedureById(99L)).isEmpty();
+        assertThat(service.getProcedureBySlug("missing")).isEmpty();
     }
 }

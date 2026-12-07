@@ -14,7 +14,7 @@ export function AwarenessFactSlide({ fact }: AwarenessFactSlideProps) {
           <span className="font-bold">Fact:</span> {fact.fact}
         </p>
       </div>
-      <img src={fact.image} alt="" className="min-w-0 flex-1 object-cover" />
+      {fact.image ? <img src={fact.image} alt="" className="min-w-0 flex-1 object-cover" /> : <div className="flex-1" />}
     </div>
   );
 }

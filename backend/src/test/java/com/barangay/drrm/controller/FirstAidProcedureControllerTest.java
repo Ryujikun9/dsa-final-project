@@ -1,5 +1,6 @@
 package com.barangay.drrm.controller;
 
+import com.barangay.drrm.model.CareItem;
 import com.barangay.drrm.model.FirstAidProcedure;
 import com.barangay.drrm.service.FirstAidProcedureService;
 
@@ -32,48 +33,49 @@ class FirstAidProcedureControllerTest {
     }
 
     // Builds a sample topic for the tests
-    private FirstAidProcedure topic(Long id, String title) {
-        FirstAidProcedure topic = new FirstAidProcedure(
+    private FirstAidProcedure topic(String slug, String title) {
+        return new FirstAidProcedure(
+                slug,
                 title,
-                List.of("Step: sample step"),
-                List.of("Do: sample do"),
-                List.of("Don't: sample don't"),
+                List.of(new CareItem("Step", "sample step")),
+                List.of(new CareItem("Do", "sample do")),
+                List.of(new CareItem("Don't", "sample don't")),
                 1);
-        topic.setId(id);
-        return topic;
     }
 
     @Test
     void getAllProcedures_returnsTheTopicsAsJson() throws Exception {
         when(service.getAllProcedures()).thenReturn(List.of(
-                topic(1L, "Wounded and Bleeding"),
-                topic(2L, "Thermal Burns")));
+                topic("wounded-bleeding", "Wounded and bleeding"),
+                topic("thermal-burns", "Thermal burns")));
 
         mockMvc.perform(get("/api/first-aid"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].title").value("Wounded and Bleeding"))
-                .andExpect(jsonPath("$[1].title").value("Thermal Burns"));
+                .andExpect(jsonPath("$[0].slug").value("wounded-bleeding"))
+                .andExpect(jsonPath("$[0].title").value("Wounded and bleeding"))
+                .andExpect(jsonPath("$[1].title").value("Thermal burns"));
     }
 
     @Test
     void getProcedure_returnsOneTopicWithItsSections() throws Exception {
-        when(service.getProcedureById(5L))
-                .thenReturn(Optional.of(topic(5L, "Choking")));
+        when(service.getProcedureBySlug("choking"))
+                .thenReturn(Optional.of(topic("choking", "Choking")));
 
-        mockMvc.perform(get("/api/first-aid/5"))
+        mockMvc.perform(get("/api/first-aid/choking"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Choking"))
-                .andExpect(jsonPath("$.steps[0]").value("Step: sample step"))
-                .andExpect(jsonPath("$.dos[0]").value("Do: sample do"))
-                .andExpect(jsonPath("$.donts[0]").value("Don't: sample don't"));
+                .andExpect(jsonPath("$.steps[0].label").value("Step"))
+                .andExpect(jsonPath("$.steps[0].text").value("sample step"))
+                .andExpect(jsonPath("$.dos[0].label").value("Do"))
+                .andExpect(jsonPath("$.donts[0].text").value("sample don't"));
     }
 
     @Test
     void getProcedure_answers404WhenTheTopicDoesNotExist() throws Exception {
-        when(service.getProcedureById(99L)).thenReturn(Optional.empty());
+        when(service.getProcedureBySlug("missing")).thenReturn(Optional.empty());
 
-        mockMvc.perform(get("/api/first-aid/99"))
+        mockMvc.perform(get("/api/first-aid/missing"))
                 .andExpect(status().isNotFound());
     }
 }

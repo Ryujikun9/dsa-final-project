@@ -13,33 +13,34 @@ public class FirstAidProcedure {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Topic name shown on the card and popup, e.g. "Wounded and Bleeding"
+    // Stable name used in the page URL, e.g. "wounded-bleeding"
+    @Column(name = "slug", nullable = false, unique = true, length = 100)
+    private String slug;
+
+    // Topic name shown on the card and popup, e.g. "Wounded and bleeding"
     @Column(name = "title", nullable = false)
     private String title;
 
-    // "Step-by-Step Care" section. Each item is one line: "Heading: details"
+    // "Step-by-Step Care" section, in order
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "first_aid_steps",
+    @CollectionTable(name = "first_aid_step_items",
             joinColumns = @JoinColumn(name = "procedure_id"))
     @OrderColumn(name = "position")
-    @Column(name = "item", nullable = false, columnDefinition = "TEXT")
-    private List<String> steps = new ArrayList<>();
+    private List<CareItem> steps = new ArrayList<>();
 
     // "DO's" section
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "first_aid_dos",
+    @CollectionTable(name = "first_aid_do_items",
             joinColumns = @JoinColumn(name = "procedure_id"))
     @OrderColumn(name = "position")
-    @Column(name = "item", nullable = false, columnDefinition = "TEXT")
-    private List<String> dos = new ArrayList<>();
+    private List<CareItem> dos = new ArrayList<>();
 
     // "DON'Ts" section
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "first_aid_donts",
+    @CollectionTable(name = "first_aid_dont_items",
             joinColumns = @JoinColumn(name = "procedure_id"))
     @OrderColumn(name = "position")
-    @Column(name = "item", nullable = false, columnDefinition = "TEXT")
-    private List<String> donts = new ArrayList<>();
+    private List<CareItem> donts = new ArrayList<>();
 
     // Order of the cards in the First Aid list
     @Column(name = "display_order", nullable = false)
@@ -52,9 +53,10 @@ public class FirstAidProcedure {
     public FirstAidProcedure() {
     }
 
-    public FirstAidProcedure(String title, List<String> steps,
-                             List<String> dos, List<String> donts,
+    public FirstAidProcedure(String slug, String title, List<CareItem> steps,
+                             List<CareItem> dos, List<CareItem> donts,
                              Integer displayOrder) {
+        this.slug = slug;
         this.title = title;
         this.steps = steps;
         this.dos = dos;
@@ -71,6 +73,14 @@ public class FirstAidProcedure {
         this.id = id;
     }
 
+    public String getSlug() {
+        return slug;
+    }
+
+    public void setSlug(String slug) {
+        this.slug = slug;
+    }
+
     public String getTitle() {
         return title;
     }
@@ -79,27 +89,27 @@ public class FirstAidProcedure {
         this.title = title;
     }
 
-    public List<String> getSteps() {
+    public List<CareItem> getSteps() {
         return steps;
     }
 
-    public void setSteps(List<String> steps) {
+    public void setSteps(List<CareItem> steps) {
         this.steps = steps;
     }
 
-    public List<String> getDos() {
+    public List<CareItem> getDos() {
         return dos;
     }
 
-    public void setDos(List<String> dos) {
+    public void setDos(List<CareItem> dos) {
         this.dos = dos;
     }
 
-    public List<String> getDonts() {
+    public List<CareItem> getDonts() {
         return donts;
     }
 
-    public void setDonts(List<String> donts) {
+    public void setDonts(List<CareItem> donts) {
         this.donts = donts;
     }
 

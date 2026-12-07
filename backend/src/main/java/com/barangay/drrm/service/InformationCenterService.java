@@ -80,6 +80,7 @@ public class InformationCenterService {
             List<InformationCenter> records,
             String phaseName) {
 
+        String intro = null;
         List<GuideSectionResponse> sections = new ArrayList<>();
 
         for (InformationCenter record : records) {
@@ -90,8 +91,19 @@ public class InformationCenterService {
                 continue;
             }
 
+            // The intro row becomes the phase's lead sentence, not a section
+            if (Boolean.TRUE.equals(record.getIsIntro())) {
+                intro = record.getContent();
+                continue;
+            }
+
+            // Each line of the content is one bullet point
             List<String> items = new ArrayList<>();
-            items.add(record.getContent());
+            for (String line : record.getContent().split("\n")) {
+                if (!line.isBlank()) {
+                    items.add(line.trim());
+                }
+            }
 
             sections.add(
                     new GuideSectionResponse(
@@ -101,7 +113,7 @@ public class InformationCenterService {
             );
         }
 
-        return new GuidePhaseResponse(null, sections);
+        return new GuidePhaseResponse(intro, sections);
     }
 
     // Capitalize the disaster category for display

@@ -23,8 +23,7 @@ public class FirstAidProcedureService {
     }
 
     // One active topic with its steps, DO's and DON'Ts (for the popup)
-    public Optional<FirstAidProcedure> getProcedureById(Long id) {
-        return repository.findById(id)
-                .filter(procedure -> Boolean.TRUE.equals(procedure.getIsActive()));
+    public Optional<FirstAidProcedure> getProcedureBySlug(String slug) {
+        return repository.findBySlugAndIsActiveTrue(slug);
     }
 }
