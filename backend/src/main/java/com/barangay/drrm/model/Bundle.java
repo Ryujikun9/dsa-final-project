@@ -35,6 +35,10 @@ public class Bundle {
     @OneToMany(mappedBy = "bundle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BundleItem> items = new ArrayList<>();
 
+    /** Number of kits already assembled and available for deployment. */
+    @Column(name = "assembled_count", nullable = false, columnDefinition = "integer default 0")
+    private Integer assembledCount = 0;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
@@ -101,6 +105,14 @@ public class Bundle {
 
     public void setItems(List<BundleItem> items) {
         this.items = items;
+    }
+
+    public int getAssembledCount() {
+        return assembledCount == null ? 0 : assembledCount;
+    }
+
+    public void setAssembledCount(Integer assembledCount) {
+        this.assembledCount = assembledCount;
     }
 
     public OffsetDateTime getCreatedAt() {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { assembleBundle, deleteBundle, fetchBundles, toUiBundle } from '../../../services/inventoryApi';
+import { deleteBundle, fetchBundles, toUiBundle } from '../../../services/inventoryApi';
 import { AddBundleModal } from './components/AddBundleModal';
 import { BundleCard } from './components/BundleCard';
 import { ReadyBundlesHero } from './components/ReadyBundlesHero';
@@ -7,12 +7,11 @@ import { ViewBundleModal } from './components/ViewBundleModal';
 
 type LoadedBundle = ReturnType<typeof toUiBundle>;
 
-/** Inventory - Bundles tab: live pre-packed response kits + Greedy Bottleneck + View/Edit/Delete. */
+/** Inventory - Bundles tab: list of assembled bundles available for deployment + Add/View/Edit/Delete. */
 export function InventoryBundlesPage() {
   const [bundles, setBundles] = useState<LoadedBundle[]>([]);
   const [formBundle, setFormBundle] = useState<'add' | LoadedBundle | null>(null);
   const [viewingBundle, setViewingBundle] = useState<LoadedBundle | null>(null);
-  const [assemblingId, setAssemblingId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,18 +30,6 @@ export function InventoryBundlesPage() {
   }, [loadBundles]);
 
   const totalReady = bundles.reduce((sum, b) => sum + b.count, 0);
-
-  const handleAssemble = async (bundleId: number, count: number) => {
-    setAssemblingId(bundleId);
-    try {
-      await assembleBundle(bundleId, count);
-      await loadBundles();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to assemble bundle');
-    } finally {
-      setAssemblingId(null);
-    }
-  };
 
   const handleDelete = async (bundleId: number) => {
     setDeletingId(bundleId);
@@ -65,20 +52,16 @@ export function InventoryBundlesPage() {
           {error}
         </div>
       )}
+      <h2 className="mt-8 text-xl leading-tight font-bold text-navy">Available bundles</h2>
       {bundles.length === 0 ? (
-        <p className="mt-8 text-sm font-medium text-legend-ink/60">
-          No bundles created yet. Click &ldquo;Add&rdquo; to create a relief kit recipe.
+        <p className="mt-3 text-sm font-medium text-legend-ink/60">
+          No bundles available yet. Click &ldquo;Add&rdquo; to assemble relief bundles.
         </p>
       ) : (
-        <ul className="mt-6 flex flex-col gap-6 px-1">
+        <ul className="mt-4 flex flex-col gap-6 px-1">
           {bundles.map((bundle) => (
             <li key={bundle.id}>
-              <BundleCard
-                bundle={bundle}
-                assembling={assemblingId === bundle.backendId}
-                onAssemble={(count) => void handleAssemble(bundle.backendId, count)}
-                onView={() => setViewingBundle(bundle)}
-              />
+              <BundleCard bundle={bundle} onView={() => setViewingBundle(bundle)} />
             </li>
           ))}
         </ul>

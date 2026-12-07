@@ -8,6 +8,8 @@ public class BundleCreateRequest {
     private String name;
     private String description;
     private List<BundleItemRequest> items;
+    /** Number of kits to assemble immediately when creating the bundle (optional, defaults to 0). */
+    private Integer quantity;
 
     public static class BundleItemRequest {
         private Long itemId;
@@ -66,5 +68,13 @@ public class BundleCreateRequest {
 
     public void setItems(List<BundleItemRequest> items) {
         this.items = items;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
     }
 }

@@ -15,7 +15,7 @@ interface ViewBundleModalProps {
 
 const TITLE_ID = 'view-bundle-title';
 
-/** Read-only detail popup showing a bundle's recipe, stock availability, and bottleneck. */
+/** Read-only detail popup showing a bundle's available count, recipe, remaining capacity and bottleneck. */
 export function ViewBundleModal({ bundle, onClose, onEdit, onDelete, deleting }: ViewBundleModalProps) {
   return (
     <Modal onClose={onClose} labelledBy={TITLE_ID} tinted>
@@ -29,14 +29,15 @@ export function ViewBundleModal({ bundle, onClose, onEdit, onDelete, deleting }:
 
         <div className="mt-5 grid grid-cols-2 gap-4 rounded-info border border-catalog-border bg-field-fill p-4">
           <div>
-            <p className="text-xs font-bold text-legend-ink/60">READY TO ASSEMBLE</p>
+            <p className="text-xs font-bold text-legend-ink/60">AVAILABLE BUNDLES</p>
             <p className="mt-1 text-2xl font-bold text-navy">{bundle.count} bundles</p>
           </div>
           <div>
-            <p className="text-xs font-bold text-legend-ink/60">LIMITING BOTTLENECK</p>
-            <p className="mt-1 text-base font-bold text-attention-ink">
-              {bundle.bottleneckItemName ?? 'None'}
-            </p>
+            <p className="text-xs font-bold text-legend-ink/60">STOCK CAN STILL MAKE</p>
+            <p className="mt-1 text-2xl font-bold text-navy">{bundle.maxProducibleKits} more</p>
+            {bundle.bottleneckItemName && (
+              <p className="text-xs font-medium text-attention-ink">Limiting item: {bundle.bottleneckItemName}</p>
+            )}
           </div>
         </div>
 

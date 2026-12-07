@@ -1,7 +1,6 @@
 package com.barangay.drrm.service;
 
 import com.barangay.drrm.dsa.AuditCircularQueue;
-import com.barangay.drrm.dsa.BundleBottleneckCalculator;
 import com.barangay.drrm.dsa.ExpirationPriorityQueue;
 import com.barangay.drrm.dsa.ItemSearchTrie;
 import com.barangay.drrm.dsa.RestockUrgencyHeap;
@@ -349,7 +348,7 @@ public class InventoryService {
 
         long readyBundles = 0;
         for (Bundle bundle : bundleRepository.findAll()) {
-            readyBundles += BundleBottleneckCalculator.calculate(bundle.getItems()).getMaxProducibleKits();
+            readyBundles += bundle.getAssembledCount();
         }
         res.setReadyBundlesCount(readyBundles);
 

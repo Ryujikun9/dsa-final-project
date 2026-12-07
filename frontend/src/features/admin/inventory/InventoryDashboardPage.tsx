@@ -107,7 +107,7 @@ export function InventoryDashboardPage() {
         ]);
         if (!active) return;
 
-        const readyBundlesTotal = bundles.reduce((sum, b) => sum + (b.maxProducibleKits ?? 0), 0);
+        const readyBundlesTotal = bundles.reduce((sum, b) => sum + (b.assembledCount ?? 0), 0);
         const attentionCount = summary.lowStockCount + summary.restockNeededCount + summary.outOfStockCount;
 
         setStats((prev) =>

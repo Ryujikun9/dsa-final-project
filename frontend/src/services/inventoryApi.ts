@@ -78,6 +78,9 @@ export interface BackendBundleWithCalc {
   name: string;
   description: string | null;
   createdAt?: string;
+  /** Kits already assembled and available for deployment. */
+  assembledCount?: number;
+  /** How many more kits current stock could still produce (Greedy Bottleneck). */
   maxProducibleKits: number;
   bottleneckItemId: number | null;
   bottleneckItemName: string | null;
@@ -91,6 +94,8 @@ export interface BundleCreatePayload {
   name: string;
   description?: string;
   items: { itemId: number; quantityRequired: number }[];
+  /** Kits to assemble immediately on create (deducts component stock). */
+  quantity?: number;
 }
 
 export interface BackendDashboardSummary {
@@ -207,6 +212,7 @@ export function toUiBundle(bundle: BackendBundleWithCalc): UiReliefBundle & {
   bundleCode: string;
   description: string;
   bottleneckItemName: string | null;
+  maxProducibleKits: number;
   recipeItems: BackendBundleItem[];
 } {
   const contentsSummary =
@@ -220,10 +226,11 @@ export function toUiBundle(bundle: BackendBundleWithCalc): UiReliefBundle & {
     bundleCode: bundle.bundleCode,
     description: bundle.description ?? '',
     name: bundle.name,
-    count: bundle.maxProducibleKits ?? 0,
+    count: bundle.assembledCount ?? 0,
     contents: contentsSummary,
-    status: (bundle.maxProducibleKits ?? 0) > 0 ? 'ready' : 'low-stock',
+    status: (bundle.assembledCount ?? 0) > 0 ? 'ready' : 'low-stock',
     bottleneckItemName: bundle.bottleneckItemName,
+    maxProducibleKits: bundle.maxProducibleKits ?? 0,
     recipeItems: bundle.recipeItems ?? [],
   };
 }

@@ -48,6 +48,13 @@ public class BundleService {
         if (bundleRepository.existsByBundleCode(request.getBundleCode().trim())) {
             throw new IllegalArgumentException("ID already exists");
         }
+        int quantity = request.getQuantity() == null ? 0 : request.getQuantity();
+        if (quantity < 0) {
+            throw new IllegalArgumentException("Bundle quantity cannot be negative");
+        }
+        if (quantity > 0 && (request.getItems() == null || request.getItems().isEmpty())) {
+            throw new IllegalArgumentException("Add at least one item before assembling bundles");
+        }
 
         Bundle bundle = new Bundle(request.getBundleCode().trim(), request.getName(), request.getDescription());
         Bundle saved = bundleRepository.save(bundle);
@@ -61,6 +68,12 @@ public class BundleService {
                 saved.addItem(bundleItem);
             }
             saved = bundleRepository.save(saved);
+        }
+
+        // Assemble the requested number of kits right away. If stock is short this throws
+        // IllegalStateException and the whole creation is rolled back.
+        if (quantity > 0) {
+            assembleKits(saved.getId(), quantity);
         }
 
         return saved;
@@ -78,6 +91,7 @@ public class BundleService {
             map.put("name", bundle.getName());
             map.put("description", bundle.getDescription());
             map.put("createdAt", bundle.getCreatedAt());
+            map.put("assembledCount", bundle.getAssembledCount());
 
             // Run DSA Bottleneck Algorithm
             BundleBottleneckCalculator.BottleneckResult calculation =
@@ -141,8 +155,12 @@ public class BundleService {
             inventoryService.enqueueTransaction(savedTx);
         }
 
+        bundle.setAssembledCount(bundle.getAssembledCount() + kitsToAssemble);
+        bundleRepository.save(bundle);
+
         Map<String, Object> response = new HashMap<>();
         response.put("bundleId", bundle.getId());
+        response.put("assembledCount", bundle.getAssembledCount());
         response.put("bundleName", bundle.getName());
         response.put("kitsAssembled", kitsToAssemble);
         response.put("status", "SUCCESS");

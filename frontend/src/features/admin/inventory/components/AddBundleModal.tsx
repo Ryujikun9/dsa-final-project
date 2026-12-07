@@ -3,6 +3,7 @@ import { Button } from '../../../../components/Button';
 import { ExitTab } from '../../../../components/ExitTab';
 import { Modal } from '../../../../components/Modal';
 import {
+  assembleBundle,
   createBundle,
   deleteBundle,
   fetchInventoryItems,
@@ -13,6 +14,7 @@ import {
 import { BundleContentRow } from './BundleContentRow';
 import { CatalogItemCard } from './CatalogItemCard';
 import { FormField } from './FormField';
+import { QuantityStepper } from './QuantityStepper';
 
 type LoadedUiItem = ReturnType<typeof toUiInventoryItem>;
 type EditableBundle = ReturnType<typeof toUiBundle>;
@@ -36,6 +38,8 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
   );
   const [name, setName] = useState(bundle?.name ?? '');
   const [description, setDescription] = useState(bundle?.description ?? '');
+  // Add: number of bundles to assemble now. Edit: additional bundles to assemble on save.
+  const [quantity, setQuantity] = useState(bundle ? 0 : 1);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,6 +72,15 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
   }, [bundle]);
 
   const contents = catalog.filter((item) => selected[item.backendId]?.checked);
+  const minQuantity = bundle ? 0 : 1;
+
+  // Greedy bottleneck on the client: how many bundles current stock allows for the checked recipe.
+  const maxProducible =
+    contents.length === 0
+      ? 0
+      : Math.min(
+          ...contents.map((item) => Math.floor(item.quantity / Math.max(1, selected[item.backendId]?.qty ?? 1))),
+        );
 
   const toggleItem = (backendId: number) => {
     setSelected((prev) => ({
@@ -102,6 +115,14 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
       setError('Select at least one item from the catalog.');
       return;
     }
+    if (quantity < minQuantity) {
+      setError('Bundle quantity must be at least 1.');
+      return;
+    }
+    if (quantity > maxProducible) {
+      setError(`Not enough stock: current stock can make at most ${maxProducible} bundle(s).`);
+      return;
+    }
 
     setSaving(true);
     setError(null);
@@ -117,8 +138,9 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
       };
       if (bundle) {
         await updateBundle(bundle.backendId, payload);
+        if (quantity > 0) await assembleBundle(bundle.backendId, quantity);
       } else {
-        await createBundle(payload);
+        await createBundle({ ...payload, quantity });
       }
       onSaved();
       onClose();
@@ -183,15 +205,31 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
                 />
               </FormField>
             </div>
-            <FormField label="Description">
-              <input
-                type="text"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="e.g. Food, water, and hygiene supplies"
-                className={INPUT_BOX}
-              />
-            </FormField>
+            <div className="grid grid-cols-2 gap-x-4">
+              <FormField label="Description">
+                <input
+                  type="text"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="e.g. Food, water, and hygiene supplies"
+                  className={INPUT_BOX}
+                />
+              </FormField>
+              <FormField label={bundle ? `Make more bundles (${bundle.count} available)` : 'Bundle quantity'}>
+                <QuantityStepper
+                  value={quantity}
+                  min={minQuantity}
+                  onChange={(next) => setQuantity(Math.max(minQuantity, next))}
+                />
+              </FormField>
+            </div>
+            <p
+              className={`-mt-1.5 text-xs ${quantity > maxProducible ? 'font-bold text-red-700' : 'text-catalog-ink'}`}
+            >
+              {contents.length === 0
+                ? 'Select items to see how many bundles current stock can make.'
+                : `Current stock can make up to ${maxProducible} bundle(s). Assembling deducts the items from inventory.`}
+            </p>
           </div>
 
           <h3 className="mt-6 text-xl leading-tight font-bold text-navy">Bundle contents</h3>
@@ -228,7 +266,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
               </Button>
             )}
             <Button variant="navy" size="form" className="flex-1" onClick={handleSubmit}>
-              {saving ? 'Saving...' : bundle ? 'Save Changes' : 'Add bundle'}
+              {saving ? 'Saving...' : bundle ? 'Save Changes' : `Add ${quantity} ${quantity === 1 ? 'bundle' : 'bundles'}`}
             </Button>
           </div>
         </section>
@@ -252,7 +290,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs text-catalog-ink">Max producible bundles is computed from available stock.</p>
+          <p className="mt-4 text-xs text-catalog-ink">Stock shown is current inventory; it is deducted when bundles are assembled.</p>
         </section>
       </div>
     </Modal>
