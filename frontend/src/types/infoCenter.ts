@@ -21,7 +21,16 @@ export interface AwarenessFact {
   id: string;
   title: string;
   fact: string;
+  /** Photo on the right third of the carousel slide. */
   image: string;
+  /** Photo in the Educational Facts pop-up panel. */
+  panelImage: string;
+}
+
+/** Text in an Educational Facts pop-up panel. */
+export interface EducationalFactCare {
+  steps: readonly CareItem[];
+  donts: readonly CareItem[];
 }
 
 export interface FirstAidProcedure {

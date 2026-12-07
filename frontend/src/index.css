@@ -381,6 +381,35 @@
   --tracking-day: 0.88px;
   --leading-stat: 1;
   --tracking-guide: -0.16px;
+
+  /* Pop-up panel open / close (fade + slight scale, 200ms). */
+  --animate-dialog-in: dialog-in 200ms ease-out both;
+  --animate-dialog-out: dialog-out 200ms ease-in both;
+  --animate-scrim-in: scrim-in 200ms ease-out both;
+  --animate-scrim-out: scrim-out 200ms ease-in both;
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes scrim-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes scrim-out {
+    to {
+      opacity: 0;
+    }
+  }
 }
 
 body {
