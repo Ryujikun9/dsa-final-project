@@ -28,6 +28,33 @@ public class ReliefRequestService {
     }
 
     public ReliefRequest saveRequest(ReliefRequest request) {
+
+        int vulnerabilityCount = 0;
+
+        if (request.isPwd()) {
+            vulnerabilityCount++;
+        }
+
+        if (request.isSeniorCitizen()) {
+            vulnerabilityCount++;
+        }
+
+        if (request.isSingleParent()) {
+            vulnerabilityCount++;
+        }
+
+        if (request.isPregnantOrLactating()) {
+            vulnerabilityCount++;
+        }
+
+        if (vulnerabilityCount == 0) {
+            request.setPriorityLevel("LOW");
+        } else if (vulnerabilityCount == 1) {
+            request.setPriorityLevel("MEDIUM");
+        } else {
+            request.setPriorityLevel("HIGH");
+        }
+
         return reliefRequestRepository.save(request);
     }
 }
