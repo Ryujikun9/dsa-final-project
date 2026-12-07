@@ -69,6 +69,12 @@ The backend fetches current conditions and a five-day, three-hour forecast from 
 
 The optional refresh endpoint is `POST /api/weather/refresh`. To use an external scheduler later, set `WEATHER_CRON_SECRET` on the backend and send the same value in the `X-Cron-Secret` header. The endpoint requires a deployed, reachable backend; an external scheduler cannot reach a backend running only on `localhost`.
 
+### Shared hosted weather site (Render)
+
+The repository includes a Render Blueprint and a Dockerfile that build the frontend into the Spring Boot app, so the dashboard and `/api` share one hosted URL. To deploy it, connect the `Seffeu/dsa-final-project` GitHub repository to Render and create the service from `render.yaml`. Enter a newly rotated OpenWeather key as the `OPENWEATHER_API_KEY` secret when Render prompts for it; do not add the key to GitHub. Teammates can then use the hosted URL without configuring a key or running a local backend.
+
+The free Render service sleeps after 15 minutes without incoming traffic and can take about a minute to wake. Its in-process three-hour refresh schedule only runs while the service is awake, and the in-memory weather snapshot is fetched again after a restart. Use an always-on hosting plan or an external scheduler that calls the deployed refresh endpoint if the service must refresh on schedule while idle.
+
 ### Start both services locally on Windows
 
 From the repository root, run the launcher in PowerShell or Command Prompt:
