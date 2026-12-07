@@ -2,7 +2,8 @@ param(
   [ValidateSet('all', 'backend', 'frontend')]
   [string]$Service = 'all',
   [int]$BackendPort = 0,
-  [int]$FrontendPort = 0
+  [int]$FrontendPort = 0,
+  [string]$WeatherBackendUrl = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -30,51 +31,107 @@ function Find-FreePort([int]$PreferredPort) {
   }
 }
 
+function Test-LocalOpenWeatherKey {
+  if (-not [string]::IsNullOrWhiteSpace($env:OPENWEATHER_API_KEY) -and
+      $env:OPENWEATHER_API_KEY.Trim() -ne 'replace_with_your_key') {
+    return $true
+  }
+
+  $weatherEnvPath = Join-Path $projectRoot 'backend\.env'
+  if (-not (Test-Path -LiteralPath $weatherEnvPath)) { return $false }
+
+  $weatherKeyLine = Get-Content -LiteralPath $weatherEnvPath |
+    Where-Object { $_ -match '^\s*OPENWEATHER_API_KEY\s*=' } |
+    Select-Object -Last 1
+  if ($weatherKeyLine -match '^\s*OPENWEATHER_API_KEY\s*=\s*(.*?)\s*$') {
+    $candidate = $Matches[1].Trim().Trim('"').Trim("'")
+    return ($candidate -and $candidate -ne 'replace_with_your_key')
+  }
+  return $false
+}
+
 if ($Service -eq 'all') {
-  $BackendPort = Find-FreePort 18081
   $FrontendPort = Find-FreePort 5180
   $scriptPath = '"' + $PSCommandPath + '"'
+  $localBackend = Test-LocalOpenWeatherKey
+  $weatherBackendUrl = $env:WEATHER_BACKEND_URL
 
-  Start-Process -FilePath 'powershell.exe' `
-    -ArgumentList "-NoExit -ExecutionPolicy Bypass -File $scriptPath backend $BackendPort $FrontendPort" `
-    -WorkingDirectory $projectRoot -WindowStyle Normal | Out-Null
+  if (-not $weatherBackendUrl -and $localBackend) {
+    $BackendPort = Find-FreePort 18081
+    $weatherBackendUrl = "http://127.0.0.1:$BackendPort"
+  } elseif (-not $weatherBackendUrl) {
+    $weatherBackendUrl = 'https://dsa-final-project-5ro0.onrender.com'
+    Write-Host 'No local OpenWeather key found; using the shared hosted backend.'
+  } else {
+    Write-Host "Using configured weather backend: $weatherBackendUrl"
+  }
 
-  Write-Host "Waiting for the weather backend on port $BackendPort..."
-  $backendReady = $false
-  $healthUrl = "http://127.0.0.1:$BackendPort/api/health"
-  for ($attempt = 0; $attempt -lt 60; $attempt++) {
-    try {
-      $health = Invoke-WebRequest -Uri $healthUrl -UseBasicParsing -TimeoutSec 2
-      if ($health.StatusCode -eq 200) {
-        $backendReady = $true
-        break
-      }
-    } catch {
-      Start-Sleep -Seconds 2
+  $frontendPath = Join-Path $projectRoot 'frontend'
+  if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
+    throw 'Node.js/npm was not found. Install Node.js 20.19+ or 22.12+ and run this launcher again.'
+  }
+  Push-Location $frontendPath
+  try {
+    $null = & npm.cmd ls --depth=0 2>$null
+    if ($LASTEXITCODE -ne 0) {
+      Write-Host 'Installing frontend dependencies from package-lock.json...'
+      & npm.cmd ci --no-audit --no-fund
+      if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency installation failed. Check the npm output and try again.' }
     }
+  } finally {
+    Pop-Location
   }
 
-  if (-not $backendReady) {
-    Write-Error "The backend did not become ready at $healthUrl. Check the backend PowerShell window for its startup error. The frontend was not started."
-    exit 1
+  if ($localBackend -and -not $env:WEATHER_BACKEND_URL) {
+    Start-Process -FilePath 'powershell.exe' `
+      -ArgumentList "-NoExit -ExecutionPolicy Bypass -File $scriptPath backend $BackendPort $FrontendPort" `
+      -WorkingDirectory $projectRoot -WindowStyle Normal | Out-Null
+
+    Write-Host "Waiting for the weather backend on port $BackendPort..."
+    $backendReady = $false
+    $healthUrl = "http://127.0.0.1:$BackendPort/api/health"
+    for ($attempt = 0; $attempt -lt 60; $attempt++) {
+      try {
+        $health = Invoke-WebRequest -Uri $healthUrl -UseBasicParsing -TimeoutSec 2
+        if ($health.StatusCode -eq 200) {
+          $backendReady = $true
+          break
+        }
+      } catch {
+        Start-Sleep -Seconds 2
+      }
+    }
+
+    if (-not $backendReady) {
+      Write-Error "The backend did not become ready at $healthUrl. Check the backend PowerShell window for its startup error. The frontend was not started."
+      exit 1
+    }
+    Write-Host 'Local weather backend is ready.'
   }
 
-  Write-Host 'Weather backend is ready.'
   Start-Process -FilePath 'powershell.exe' `
-    -ArgumentList "-NoExit -ExecutionPolicy Bypass -File $scriptPath frontend $BackendPort $FrontendPort" `
+    -ArgumentList "-NoExit -ExecutionPolicy Bypass -File $scriptPath frontend $BackendPort $FrontendPort `"$weatherBackendUrl`"" `
     -WorkingDirectory $projectRoot -WindowStyle Normal | Out-Null
 
-  Write-Host 'Started the backend and frontend in two PowerShell windows.'
+  if ($localBackend -and -not $env:WEATHER_BACKEND_URL) {
+    Write-Host 'Started the backend and frontend in two PowerShell windows.'
+  } else {
+    Write-Host 'Started the local frontend. Weather and API requests use the shared hosted backend.'
+  }
   Write-Host "Weather report: http://127.0.0.1:$FrontendPort/Weather-report-popup/index.html"
-  Write-Host 'Leave both windows open while using the page; close them or press Ctrl+C to stop.'
+  if ($localBackend -and -not $env:WEATHER_BACKEND_URL) {
+    Write-Host 'Leave both windows open while using the page; close them or press Ctrl+C to stop.'
+  } else {
+    Write-Host 'Leave the frontend window open while using the page; close it or press Ctrl+C to stop.'
+  }
   exit 0
 }
 
-if ($BackendPort -le 0) {
-  throw 'Backend port was not provided. Run this script without parameters to start both services.'
-}
-
 if ($Service -eq 'backend') {
+  if ($BackendPort -le 0) {
+    throw 'Backend port was not provided. Run this script without parameters to start the app.'
+  }
+
   # Load the local OpenWeather key for this backend process without printing it.
   # A key already supplied in the environment takes precedence over backend/.env.
   if ([string]::IsNullOrWhiteSpace($env:OPENWEATHER_API_KEY)) {
@@ -173,9 +230,15 @@ if ($Service -eq 'frontend') {
     throw 'Frontend port was not provided. Run this script without parameters to start both services.'
   }
 
-  $env:WEATHER_BACKEND_URL = "http://127.0.0.1:$BackendPort"
+  if (-not [string]::IsNullOrWhiteSpace($WeatherBackendUrl)) {
+    $env:WEATHER_BACKEND_URL = $WeatherBackendUrl
+  } elseif ($BackendPort -gt 0) {
+    $env:WEATHER_BACKEND_URL = "http://127.0.0.1:$BackendPort"
+  } else {
+    $env:WEATHER_BACKEND_URL = 'https://dsa-final-project-5ro0.onrender.com'
+  }
   Set-Location (Join-Path $projectRoot 'frontend')
-  Write-Host "Starting the frontend on port $FrontendPort..."
+  Write-Host "Starting the frontend on port $FrontendPort with API backend $env:WEATHER_BACKEND_URL..."
   & npm.cmd run dev -- --host 127.0.0.1 --port $FrontendPort --strictPort
   exit $LASTEXITCODE
 }
