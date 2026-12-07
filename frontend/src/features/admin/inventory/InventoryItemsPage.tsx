@@ -67,6 +67,8 @@ export function InventoryItemsPage() {
         if (!b.rawExpiration) return -1;
         return a.rawExpiration.localeCompare(b.rawExpiration);
       });
+    } else {
+      copy.sort((a, b) => b.backendId - a.backendId);
     }
     return copy;
   }, [items, category, sortMode]);

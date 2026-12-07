@@ -11,6 +11,7 @@ import {
   updateBundle,
   type toUiBundle,
 } from '../../../../services/inventoryApi';
+import { formatUniformName } from '../../../../utils/formatName';
 import { BundleContentRow } from './BundleContentRow';
 import { CatalogItemCard } from './CatalogItemCard';
 import { FormField } from './FormField';
@@ -103,10 +104,12 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
   };
 
   const handleSubmit = async () => {
-    if (!name.trim()) {
+    const formattedName = formatUniformName(name);
+    if (!formattedName) {
       setError('Bundle name is required.');
       return;
     }
+    setName(formattedName);
     if (!bundleCode.trim()) {
       setError('Bundle code is required.');
       return;
@@ -129,7 +132,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
     try {
       const payload = {
         bundleCode: bundleCode.trim(),
-        name: name.trim(),
+        name: formattedName,
         description: description.trim(),
         items: contents.map((item) => ({
           itemId: item.backendId,
@@ -190,6 +193,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  onBlur={() => setName((prev) => formatUniformName(prev))}
                   placeholder="e.g. Family Relief Bundle"
                   className={INPUT_BOX}
                 />
@@ -244,6 +248,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
                   name={item.name}
                   perBundle={selected[item.backendId]?.qty ?? 1}
                   unit={item.unit}
+                  onRemove={() => toggleItem(item.backendId)}
                 />
               ))
             )}

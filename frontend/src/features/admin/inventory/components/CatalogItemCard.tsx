@@ -21,9 +21,9 @@ export function CatalogItemCard({ item, perBundle, checked, onToggle, onChangeQt
         role="checkbox"
         aria-checked={checked}
         aria-label={item.name}
-        disabled={unavailable}
+        disabled={unavailable && !checked}
         onClick={onToggle}
-        className={`absolute top-3 left-3 flex size-8 cursor-pointer items-center justify-center rounded-control border-[1.5px] bg-white text-2xl leading-none font-bold text-navy disabled:cursor-not-allowed ${unavailable ? 'border-catalog-border' : 'border-navy'}`}
+        className={`absolute top-3 left-3 flex size-8 cursor-pointer items-center justify-center rounded-control border-[1.5px] bg-white text-2xl leading-none font-bold text-navy disabled:cursor-not-allowed ${checked || !unavailable ? 'border-navy' : 'border-catalog-border'}`}
       >
         {checked && '✓'}
       </button>
@@ -36,7 +36,9 @@ export function CatalogItemCard({ item, perBundle, checked, onToggle, onChangeQt
           {item.quantity} {item.unit} · {ITEM_STATUS_LABEL[item.status]}
         </p>
         {unavailable ? (
-          <p className="mt-4 text-xs text-catalog-ink">Unavailable until restocked</p>
+          <p className="mt-4 text-xs text-catalog-ink">
+            {checked ? 'Out of stock · uncheck to remove from bundle' : 'Unavailable until restocked'}
+          </p>
         ) : (
           <div className="mt-1.5 flex items-center justify-between">
             <span className="text-xs text-catalog-ink">Qty per bundle</span>

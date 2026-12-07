@@ -19,6 +19,7 @@ import com.barangay.drrm.repository.BundleItemRepository;
 import com.barangay.drrm.repository.BundleRepository;
 import com.barangay.drrm.repository.InventoryItemRepository;
 import com.barangay.drrm.repository.StockTransactionRepository;
+import com.barangay.drrm.util.NameFormatter;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -76,7 +77,7 @@ public class InventoryService {
 
         InventoryItem item = new InventoryItem(
                 request.getSku().trim(),
-                request.getName(),
+                NameFormatter.toUniformTitleCase(request.getName()),
                 request.getCategory(),
                 request.getQuantity(),
                 request.getUnit(),
@@ -136,7 +137,7 @@ public class InventoryService {
                 case "status" -> Comparator.comparing(i -> i.getStatus() != null ? i.getStatus().name() : "");
                 case "sku" -> Comparator.comparing(InventoryItem::getSku, String.CASE_INSENSITIVE_ORDER);
                 case "expiration" -> Comparator.comparing(InventoryItem::getExpirationDate, Comparator.nullsLast(Comparator.naturalOrder()));
-                default -> Comparator.comparingLong(InventoryItem::getId);
+                default -> Comparator.comparingLong(InventoryItem::getId).reversed();
             };
             if ("desc".equalsIgnoreCase(dir)) {
                 comparator = comparator.reversed();
@@ -145,7 +146,9 @@ public class InventoryService {
             sorted.sort(comparator);
             return sorted;
         }
-        return items;
+        List<InventoryItem> newestFirst = new ArrayList<>(items);
+        newestFirst.sort(Comparator.comparingLong(InventoryItem::getId).reversed());
+        return newestFirst;
     }
 
     @Transactional(readOnly = true)
@@ -163,7 +166,7 @@ public class InventoryService {
         InventoryItem item = getItemById(id);
 
         if (request.getName() != null && !request.getName().isBlank()) {
-            item.setName(request.getName().trim());
+            item.setName(NameFormatter.toUniformTitleCase(request.getName()));
         }
         if (request.getCategory() != null) {
             item.setCategory(request.getCategory());

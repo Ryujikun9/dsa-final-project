@@ -9,6 +9,7 @@ import {
   updateInventoryItem,
   type BackendItemCategory,
 } from '../../../../services/inventoryApi';
+import { formatUniformName } from '../../../../utils/formatName';
 import { FormField } from './FormField';
 
 export interface EditableItem {
@@ -71,7 +72,7 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async () => {
-    const trimmedName = name.trim();
+    const trimmedName = formatUniformName(name);
     const trimmedSku = sku.trim();
     const parsedQty = Number.parseInt(quantity, 10);
     const parsedThreshold = Number.parseInt(lowStockThreshold, 10);
@@ -80,6 +81,7 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
       setError('Item name is required.');
       return;
     }
+    setName(trimmedName);
     if (!item && !trimmedSku) {
       setError('SKU code is required.');
       return;
@@ -165,6 +167,7 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              onBlur={() => setName((prev) => formatUniformName(prev))}
               placeholder="Enter item name (e.g., Canned Goods)"
               className={INPUT_BOX}
             />

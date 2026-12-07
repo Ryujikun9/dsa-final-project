@@ -11,6 +11,7 @@ import com.barangay.drrm.repository.BundleItemRepository;
 import com.barangay.drrm.repository.BundleRepository;
 import com.barangay.drrm.repository.InventoryItemRepository;
 import com.barangay.drrm.repository.StockTransactionRepository;
+import com.barangay.drrm.util.NameFormatter;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,7 +46,8 @@ public class BundleService {
         if (request.getName() == null || request.getName().isBlank()) {
             throw new IllegalArgumentException("Bundle name cannot be empty");
         }
-        if (bundleRepository.existsByNameIgnoreCase(request.getName().trim())) {
+        String normalizedName = NameFormatter.toUniformTitleCase(request.getName());
+        if (bundleRepository.existsByNameIgnoreCase(normalizedName)) {
             throw new IllegalArgumentException("Bundle name already exists");
         }
         if (request.getBundleCode() == null || request.getBundleCode().isBlank()) {
@@ -62,7 +64,7 @@ public class BundleService {
             throw new IllegalArgumentException("Add at least one item before assembling bundles");
         }
 
-        Bundle bundle = new Bundle(request.getBundleCode().trim(), request.getName().trim(), request.getDescription());
+        Bundle bundle = new Bundle(request.getBundleCode().trim(), normalizedName, request.getDescription());
         Bundle saved = bundleRepository.save(bundle);
 
         if (request.getItems() != null && !request.getItems().isEmpty()) {
@@ -179,11 +181,11 @@ public class BundleService {
                 .orElseThrow(() -> new IllegalArgumentException("Bundle not found with ID: " + id));
 
         if (request.getName() != null && !request.getName().isBlank()) {
-            String trimmedName = request.getName().trim();
-            if (bundleRepository.existsByNameIgnoreCaseAndIdNot(trimmedName, id)) {
+            String normalizedName = NameFormatter.toUniformTitleCase(request.getName());
+            if (bundleRepository.existsByNameIgnoreCaseAndIdNot(normalizedName, id)) {
                 throw new IllegalArgumentException("Bundle name already exists");
             }
-            bundle.setName(trimmedName);
+            bundle.setName(normalizedName);
         }
         if (request.getDescription() != null) {
             bundle.setDescription(request.getDescription());
@@ -200,9 +202,39 @@ public class BundleService {
     }
 
     public void deleteBundle(Long id) {
-        if (!bundleRepository.existsById(id)) {
-            throw new IllegalArgumentException("Bundle not found with ID: " + id);
+        Bundle bundle = bundleRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Bundle not found with ID: " + id));
+
+        int assembledCount = bundle.getAssembledCount();
+        if (assembledCount > 0) {
+            for (BundleItem bi : bundle.getItems()) {
+                InventoryItem item = bi.getItem();
+                int restored = bi.getQuantityRequired() * assembledCount;
+                int prev = item.getQuantity();
+                int updated = prev + restored;
+
+                item.setQuantity(updated);
+                item.recalculateStatus();
+                inventoryItemRepository.save(item);
+
+                StockTransaction tx = new StockTransaction(
+                        item.getId(),
+                        item.getSku(),
+                        item.getName(),
+                        bundle.getId(),
+                        bundle.getName(),
+                        TransactionType.ADD_STOCK,
+                        restored,
+                        prev,
+                        updated,
+                        "BUNDLE_DELETE",
+                        "Restored components from deleted ready bundle: " + bundle.getName() + " (" + assembledCount + " bundle(s))"
+                );
+                StockTransaction savedTx = transactionRepository.save(tx);
+                inventoryService.enqueueTransaction(savedTx);
+            }
         }
-        bundleRepository.deleteById(id);
+
+        bundleRepository.delete(bundle);
     }
 }
