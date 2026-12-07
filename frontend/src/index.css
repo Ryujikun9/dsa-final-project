@@ -149,6 +149,40 @@
   --color-status-none-ink: #720909;
   --color-status-none-dot: #b3211c;
 
+  /* Admin Incident Report: View report panel (Figma 1571:11723) and status menu (1532:12110) */
+  --color-review-label: #ababab;
+  --color-review-section: #a3a3a3;
+  --color-review-meta: rgb(208 208 208 / 0.33);
+  --color-review-meta-ink: #6c6c6c;
+  --color-review-muted: #727272;
+  --color-review-pill-ink: #474747;
+  --color-review-icon-bg: #d5fbff;
+  --color-review-box: #e8fffc;
+  --color-review-box-border: #e6e6e6;
+  --color-review-caption: #828282;
+  --color-priority-critical: #ff0004;
+  --color-notified-dot: #009000;
+  --color-notified-ink: #096700;
+  --color-hazard: #ffdfdf;
+  --color-hazard-line: #ff0000;
+  --color-hazard-ink: #d00000;
+  --color-notes: #f4f4f4;
+  --color-file-link: #0055ff;
+  --color-file-meta: #4e4e4e;
+  --color-inspect-border: #797979;
+  --color-timeline-dot: #007fff;
+  --color-timeline-line: #3eebff;
+  --color-decision-label: #6e6e6e;
+  --color-decision: #e5f2ff;
+  --color-decision-border: #00aeff;
+  --color-remarks-border: #b5b5b5;
+  --color-cancel-border: #a0a0a0;
+  --color-finish: #002c59;
+  --color-review-pending: #ffd500;
+  --color-review-ongoing: #ff5d00;
+  --color-review-resolved: #0bd436;
+  --color-review-rejected: #ff0000;
+
   /* Fonts */
   --font-sans: "Inter", system-ui, sans-serif;
   --font-display: "Roboto", system-ui, sans-serif;
@@ -183,6 +217,7 @@
   --radius-field: 12px;
   --radius-chip: 6px;
   --radius-form: 54px;
+  --radius-review: 41px;
 
   /* Shadows */
   --shadow-card: 0 2px 4px 1px rgb(0 0 0 / 0.25);
@@ -272,6 +307,12 @@
   --spacing-hazard-tag: 212px;
   --spacing-hazard-notes: 216px;
   --spacing-evidence-h: 190px;
+  /* Admin Incident Report: ticket card with View Report, and the View report panel */
+  --spacing-admin-ticket-h: 377px;
+  --spacing-review: 1190px;
+  --spacing-review-h: 944px;
+  --spacing-review-box: 510px;
+  --spacing-evidence: 341px;
   --spacing-queue-header-h: 152px;
   --spacing-queue-search: 419px;
   --spacing-queue-list: 611px;
