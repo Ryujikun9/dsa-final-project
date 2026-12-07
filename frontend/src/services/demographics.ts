@@ -12,8 +12,8 @@ export interface DemographicRecord {
   updatedAt: string | null;
 }
 
-/** Body of a create or update. */
-export type DemographicInput = Omit<DemographicRecord, 'id' | 'updatedAt'>;
+/** Body of an update. Infants & toddlers isn't edited in the app, so the server keeps its stored value. */
+export type DemographicInput = Omit<DemographicRecord, 'id' | 'updatedAt' | 'infantsToddlers'>;
 
 /** Barangay-wide totals, as GET /api/demographics/summary returns them. */
 export interface DemographicSummaryResponse {

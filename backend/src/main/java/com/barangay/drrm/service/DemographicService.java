@@ -73,7 +73,10 @@ public class DemographicService {
         entity.setTotalPopulation(request.totalPopulation());
         entity.setSeniorCitizens(request.seniorCitizens());
         entity.setPwdCount(request.pwdCount());
-        entity.setInfantsToddlers(request.infantsToddlers());
+        // Optional: the app no longer edits it, so a missing value keeps what is stored.
+        if (request.infantsToddlers() != null) {
+            entity.setInfantsToddlers(request.infantsToddlers());
+        }
         entity.setPregnantWomen(request.pregnantWomen());
     }
 
@@ -92,13 +95,15 @@ public class DemographicService {
         int total = requireCount("Total population", request.totalPopulation());
         int seniors = requireCount("Senior citizens", request.seniorCitizens());
         int pwd = requireCount("Persons with disability", request.pwdCount());
-        int infants = requireCount("Infants and toddlers", request.infantsToddlers());
         int pregnant = requireCount("Pregnant women", request.pregnantWomen());
-        for (var group : List.of(
+        var groups = new java.util.ArrayList<>(List.of(
                 new Group("Senior citizens", seniors),
                 new Group("Persons with disability", pwd),
-                new Group("Infants and toddlers", infants),
-                new Group("Pregnant women", pregnant))) {
+                new Group("Pregnant women", pregnant)));
+        if (request.infantsToddlers() != null) {
+            groups.add(new Group("Infants and toddlers", requireCount("Infants and toddlers", request.infantsToddlers())));
+        }
+        for (var group : groups) {
             if (group.count() > total) {
                 throw badRequest(group.label() + " (" + group.count() + ") cannot be more than the total population (" + total + ").");
             }

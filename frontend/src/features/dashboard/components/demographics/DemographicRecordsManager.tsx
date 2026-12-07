@@ -18,7 +18,6 @@ const COUNT_FIELDS: readonly { key: CountField; label: string }[] = [
   { key: 'seniorCitizens', label: 'Senior citizens' },
   { key: 'pwdCount', label: 'Persons with disability' },
   { key: 'pregnantWomen', label: 'Pregnant women' },
-  { key: 'infantsToddlers', label: 'Infants & toddlers' },
 ];
 
 /** Form values are strings so a field can be empty while typing. */
@@ -30,7 +29,6 @@ const toForm = (record: DemographicRecord): FormValues => ({
   seniorCitizens: String(record.seniorCitizens),
   pwdCount: String(record.pwdCount),
   pregnantWomen: String(record.pregnantWomen),
-  infantsToddlers: String(record.infantsToddlers),
 });
 
 /** Checks the form in the browser first, so most mistakes don't need a round trip. */
@@ -163,7 +161,7 @@ function RecordsEditor({ displayName }: { displayName: string }) {
       {editing !== null && form && (
         <form onSubmit={submit} className="rounded-xl border border-slate-200 bg-slate-50 p-4" noValidate>
           <p className="mb-3 text-xs font-bold">Edit purok</p>
-          <div className="grid grid-cols-6 gap-3">
+          <div className="grid grid-cols-5 gap-3">
             <label className="block text-xs font-medium text-slate-700">
               Purok name
               <input

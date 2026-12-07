@@ -47,7 +47,7 @@ export function DashboardPage() {
       </div>
       {duringTyphoon && <WeatherDetailsModal onExit={exitToDashboard} />}
       {barangayMapOpen && <BarangayMapModal onExit={exitToDashboard} />}
-      {demographicsOpen && <DemographicsModal onExit={exitToDashboard} />}
+      {demographicsOpen && <DemographicsModal onExit={exitToDashboard} editable />}
     </>
   );
 }
