@@ -28,8 +28,6 @@ public class WeatherService {
     private static final Logger log = LoggerFactory.getLogger(WeatherService.class);
     private static final String CURRENT_URL = "https://api.openweathermap.org/data/2.5/weather";
     private static final String FORECAST_URL = "https://api.openweathermap.org/data/2.5/forecast";
-    private static final String UV_URL = "https://api.open-meteo.com/v1/forecast";
-
     private final RestClient restClient = RestClient.create();
     private final AtomicReference<WeatherReport> latestReport = new AtomicReference<>();
 
@@ -63,14 +61,7 @@ public class WeatherService {
         try {
             JsonNode current = get(buildRequest(CURRENT_URL));
             JsonNode forecast = get(buildRequest(FORECAST_URL));
-            JsonNode uvForecast = null;
-            try {
-                uvForecast = get(buildUvRequest());
-            } catch (Exception exception) {
-                log.warn("Open-Meteo UV refresh failed ({}); keeping the weather report without UV data.",
-                        exception.getClass().getSimpleName());
-            }
-            WeatherReport report = mapResponse(current, forecast, uvForecast);
+            WeatherReport report = mapResponse(current, forecast);
             latestReport.set(report);
             log.info("Weather report refreshed successfully for {} using OpenWeather.", report.location());
             return true;
@@ -103,18 +94,6 @@ public class WeatherService {
                 .toUri();
     }
 
-    private URI buildUvRequest() {
-        return UriComponentsBuilder.fromUriString(UV_URL)
-                .queryParam("latitude", latitude)
-                .queryParam("longitude", longitude)
-                .queryParam("daily", "uv_index_max")
-                .queryParam("timezone", "auto")
-                .queryParam("forecast_days", 5)
-                .build()
-                .encode()
-                .toUri();
-    }
-
     private JsonNode get(URI requestUri) {
         JsonNode response = restClient.get().uri(requestUri).retrieve().body(JsonNode.class);
         if (response == null) {
@@ -123,7 +102,7 @@ public class WeatherService {
         return response;
     }
 
-    private WeatherReport mapResponse(JsonNode currentResponse, JsonNode forecastResponse, JsonNode uvResponse) {
+    private WeatherReport mapResponse(JsonNode currentResponse, JsonNode forecastResponse) {
         JsonNode current = currentResponse.path("main");
         JsonNode forecastEntries = forecastResponse.path("list");
         if (!currentResponse.path("dt").canConvertToLong()
@@ -144,7 +123,7 @@ public class WeatherService {
 
         List<WeatherReport.Daily> days = new ArrayList<>();
         for (Map.Entry<LocalDate, List<JsonNode>> day : entriesByDate.entrySet()) {
-            WeatherReport.Daily mappedDay = mapDay(day.getKey(), day.getValue(), offset, uvResponse);
+            WeatherReport.Daily mappedDay = mapDay(day.getKey(), day.getValue(), offset);
             if (day.getKey().equals(localToday)) {
                 mappedDay = new WeatherReport.Daily(
                         mappedDay.dateEpoch(),
@@ -186,7 +165,7 @@ public class WeatherService {
                 days);
     }
 
-    private WeatherReport.Daily mapDay(LocalDate date, List<JsonNode> entries, int offset, JsonNode uvResponse) {
+    private WeatherReport.Daily mapDay(LocalDate date, List<JsonNode> entries, int offset) {
         double high = entries.stream().mapToDouble(entry -> number(entry.path("main"), "temp", 0)).max().orElse(0);
         double low = entries.stream().mapToDouble(entry -> number(entry.path("main"), "temp", 0)).min().orElse(0);
         JsonNode peakRainPeriod = entries.stream()
@@ -194,7 +173,7 @@ public class WeatherService {
                 .orElse(entries.get(0));
         JsonNode representativePeriod = entries.stream()
                 .max(Comparator
-                        .comparingInt((JsonNode candidate) -> conditionFrequency(entries, conditionCategory(candidate)))
+                        .comparingInt((JsonNode candidate) -> conditionFrequency(entries, weatherId(candidate)))
                         .thenComparingInt(candidate -> -distanceFromNoon(candidate, offset)))
                 .orElse(entries.get(0));
         JsonNode weather = representativePeriod.path("weather").path(0);
@@ -204,36 +183,19 @@ public class WeatherService {
                 high,
                 low,
                 (int) Math.round(number(peakRainPeriod, "pop", 0) * 100),
-                uvIndexForDate(uvResponse, date),
+                null,
                 weather.path("description").asText("Weather unavailable"),
                 weather.path("id").asInt(804));
     }
 
-    private Double uvIndexForDate(JsonNode uvResponse, LocalDate date) {
-        JsonNode dates = uvResponse == null ? null : uvResponse.path("daily").path("time");
-        JsonNode uvValues = uvResponse == null ? null : uvResponse.path("daily").path("uv_index_max");
-        if (dates == null || uvValues == null || !dates.isArray() || !uvValues.isArray()) return null;
-        for (int index = 0; index < dates.size() && index < uvValues.size(); index++) {
-            if (date.toString().equals(dates.path(index).asText()) && uvValues.path(index).isNumber()) {
-                return uvValues.path(index).asDouble();
-            }
-        }
-        return null;
-    }
-
-    private int conditionFrequency(List<JsonNode> entries, int category) {
+    private int conditionFrequency(List<JsonNode> entries, int weatherId) {
         return (int) entries.stream()
-                .filter(entry -> conditionCategory(entry) == category)
+                .filter(entry -> weatherId(entry) == weatherId)
                 .count();
     }
 
-    private int conditionCategory(JsonNode entry) {
-        int weatherId = entry.path("weather").path(0).path("id").asInt(804);
-        int group = weatherId / 100;
-        if (group >= 2 && group <= 7) return group * 100;
-        if (weatherId == 801 || weatherId == 802) return 801;
-        if (weatherId == 803 || weatherId == 804) return 803;
-        return weatherId;
+    private int weatherId(JsonNode entry) {
+        return entry.path("weather").path(0).path("id").asInt(804);
     }
 
     private int distanceFromNoon(JsonNode entry, int offset) {

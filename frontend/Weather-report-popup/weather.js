@@ -55,8 +55,12 @@
     today: fallbackForecast[0],
     forecast: fallbackForecast,
   };
-  const state = { unit: 'C', live: false, loading: false, selectedDayEpoch: null };
+  const UV_CACHE_KEY = 'drrm-weather-uv-v1';
+  const UV_CACHE_MAX_AGE = 24 * 60 * 60 * 1000;
+  const UV_REFRESH_INTERVAL = 3 * 60 * 60 * 1000;
+  const state = { unit: 'C', live: false, loading: false, selectedDayEpoch: null, uvByDate: {}, uvFetchedAt: 0 };
   let weatherPollTimer;
+  let uvPollTimer;
 
   const iconName = id => {
     const group = Math.floor(Number(id) / 100);
@@ -68,11 +72,92 @@
   };
   const temperature = c => `${state.unit === 'C' ? Math.round(c) : Math.round(c * 9 / 5 + 32)}°`;
   const localDate = epoch => new Date((epoch + data.timezoneOffsetSeconds) * 1000);
+  const localDateKey = epoch => {
+    const date = localDate(epoch);
+    return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+  };
   const dateText = (epoch, options) => localDate(epoch).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
   const timeText = epoch => localDate(epoch).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
   const capitalize = text => String(text || 'Weather unavailable').replace(/\b\w/g, char => char.toUpperCase());
   const safeText = text => String(text ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   const weatherIcon = (id, theme = 'light') => icons[theme][iconName(id)];
+
+  function readUvCache() {
+    try {
+      const cached = JSON.parse(window.localStorage.getItem(UV_CACHE_KEY) || 'null');
+      if (cached && Date.now() - cached.fetchedAt < UV_CACHE_MAX_AGE && cached.daily && typeof cached.daily === 'object') {
+        state.uvFetchedAt = cached.fetchedAt;
+        state.uvByDate = cached.daily;
+      }
+    } catch (error) {
+      console.warn('Could not read cached UV forecast.', error);
+    }
+  }
+
+  function applyUvCache() {
+    const apply = day => {
+      const value = state.uvByDate[localDateKey(day.dateEpoch)];
+      if (Number.isFinite(value)) day.uvIndex = value;
+    };
+    data.forecast?.forEach(apply);
+    if (data.today) apply(data.today);
+  }
+
+  async function loadUvForecast() {
+    const needsCoverage = data.forecast?.some(day => !Number.isFinite(state.uvByDate[localDateKey(day.dateEpoch)]));
+    if (state.uvFetchedAt && Date.now() - state.uvFetchedAt < UV_REFRESH_INTERVAL && !needsCoverage) {
+      applyUvCache();
+      renderNow();
+      return;
+    }
+
+    const url = new URL('https://api.open-meteo.com/v1/forecast');
+    url.search = new URLSearchParams({
+      latitude: '13.1391',
+      longitude: '123.7438',
+      daily: 'uv_index_max',
+      timezone: 'Asia/Manila',
+      forecast_days: '5',
+    });
+
+    try {
+      const response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      if (!response.ok) throw new Error(`UV service returned ${response.status}`);
+      const result = await response.json();
+      const dates = result.daily?.time;
+      const values = result.daily?.uv_index_max;
+      if (!Array.isArray(dates) || !Array.isArray(values)) throw new Error('UV service returned an incomplete forecast.');
+
+      const daily = {};
+      dates.forEach((date, index) => {
+        const rawValue = values[index];
+        const value = Number(rawValue);
+        if (rawValue !== null && rawValue !== undefined && Number.isFinite(value)) daily[date] = value;
+      });
+      if (Object.keys(daily).length === 0) throw new Error('UV service returned no daily values.');
+
+      state.uvByDate = daily;
+      state.uvFetchedAt = Date.now();
+      try {
+        window.localStorage.setItem(UV_CACHE_KEY, JSON.stringify({ fetchedAt: state.uvFetchedAt, daily }));
+      } catch (error) {
+        console.warn('Could not cache UV forecast.', error);
+      }
+    } catch (error) {
+      console.warn('UV forecast refresh failed; keeping the last cached values.', error);
+    }
+
+    applyUvCache();
+    renderNow();
+  }
+
+  function scheduleUvRefresh() {
+    window.clearTimeout(uvPollTimer);
+    uvPollTimer = window.setTimeout(async () => {
+      await loadUvForecast();
+      scheduleUvRefresh();
+    }, UV_REFRESH_INTERVAL);
+  }
 
   function renderNow() {
     const current = data.current;
@@ -210,9 +295,10 @@
         throw new Error('Weather service returned an incomplete forecast.');
       }
       Object.assign(data, latest);
+      applyUvCache();
       state.live = true;
       renderAll();
-      $('forecastNotice').textContent = 'Live OpenWeather report. Daily labels show the most common 3-hour condition; rain chance shows the peak 3-hour probability.';
+      $('forecastNotice').textContent = 'Live OpenWeather report. Current conditions are observations; each daily label summarizes the most common exact condition in that day’s forecast periods. Rain chance is the peak 3-hour probability, not an all-day chance.';
       $('status').textContent = `Forecast updated at ${timeText(data.current.observedAtEpoch)}.`;
     } catch (error) {
       $('note').textContent = state.live
@@ -241,5 +327,9 @@
   }));
 
   renderAll();
+  readUvCache();
+  applyUvCache();
   loadWeather(false);
+  loadUvForecast();
+  scheduleUvRefresh();
 })();
