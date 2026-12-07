@@ -114,6 +114,7 @@ public class WeatherService {
         int offset = forecastResponse.path("city").path("timezone").asInt(0);
         LocalDate localToday = localDate(observedAt, offset);
         double currentTemperature = number(current, "temp", 0);
+        JsonNode currentWeather = currentResponse.path("weather").path(0);
         TreeMap<LocalDate, List<JsonNode>> entriesByDate = new TreeMap<>();
         for (JsonNode entry : forecastEntries) {
             if (!entry.path("dt").canConvertToLong()) continue;
@@ -131,8 +132,8 @@ public class WeatherService {
                         Math.min(mappedDay.lowC(), currentTemperature),
                         mappedDay.rainChancePercent(),
                         mappedDay.uvIndex(),
-                        mappedDay.description(),
-                        mappedDay.weatherId());
+                        currentWeather.path("description").asText(mappedDay.description()),
+                        currentWeather.path("id").asInt(mappedDay.weatherId()));
             }
             days.add(mappedDay);
             if (days.size() == 5) break;
@@ -145,7 +146,6 @@ public class WeatherService {
                 .filter(day -> localDate(day.dateEpoch(), offset).equals(localToday))
                 .findFirst()
                 .orElse(days.get(0));
-        JsonNode currentWeather = currentResponse.path("weather").path(0);
         WeatherReport.Current conditions = new WeatherReport.Current(
                 observedAt,
                 currentTemperature,

@@ -298,7 +298,7 @@
       applyUvCache();
       state.live = true;
       renderAll();
-      $('forecastNotice').textContent = 'Live OpenWeather report. Current conditions are observations; each daily label summarizes the most common exact condition in that day’s forecast periods. Rain chance is the peak 3-hour probability, not an all-day chance.';
+      $('forecastNotice').textContent = 'Live OpenWeather report. Today’s condition reflects current observations; later daily conditions summarize the most common forecast period. Rain chance is the peak 3-hour probability, not an all-day chance.';
       $('status').textContent = `Forecast updated at ${timeText(data.current.observedAtEpoch)}.`;
     } catch (error) {
       $('note').textContent = state.live
