@@ -1,0 +1,50 @@
+import { ITEM_CATEGORY_CHIPS, ITEM_STATUS_LABEL, type InventoryItem } from '../../../../data/admin/inventory';
+import { QuantityStepper } from './QuantityStepper';
+
+interface CatalogItemCardProps {
+  item: InventoryItem;
+  perBundle: number;
+  checked: boolean;
+}
+
+/** One item in the Add bundle "Item catalog": checkbox, item details and per-bundle quantity. */
+export function CatalogItemCard({ item, perBundle, checked }: CatalogItemCardProps) {
+  const unavailable = item.status === 'no-stock';
+  const category = ITEM_CATEGORY_CHIPS.find((chip) => chip.key === item.category)?.label ?? item.category;
+  const handleToggle = () => {
+    // TODO(unconnected): selection is static until form logic exists.
+  };
+
+  return (
+    <article className="relative flex h-30.25 rounded-field border border-catalog-border bg-field-fill pt-2.5 pr-4 pl-14">
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={checked}
+        aria-label={item.name}
+        disabled={unavailable}
+        onClick={handleToggle}
+        className={`absolute top-3 left-3 flex size-8 cursor-pointer items-center justify-center rounded-control border-[1.5px] bg-white text-2xl leading-none font-bold text-navy disabled:cursor-not-allowed ${unavailable ? 'border-catalog-border' : 'border-navy'}`}
+      >
+        {checked && '✓'}
+      </button>
+      <div className="flex flex-1 flex-col">
+        <p className={`text-base leading-tight font-bold ${unavailable ? 'text-catalog-ink' : 'text-navy'}`}>{item.name}</p>
+        <p className="mt-1 text-layer leading-tight whitespace-pre text-catalog-ink">
+          {item.sku}  ·  {category}
+        </p>
+        <p className="mt-1 text-xs leading-tight text-catalog-ink">
+          {item.quantity} {item.unit} · {ITEM_STATUS_LABEL[item.status]}
+        </p>
+        {unavailable ? (
+          <p className="mt-4 text-xs text-catalog-ink">Unavailable until restocked</p>
+        ) : (
+          <div className="mt-1.5 flex items-center justify-between">
+            <span className="text-xs text-catalog-ink">Qty per bundle</span>
+            <QuantityStepper value={perBundle} unit={item.unit} size="compact" />
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}

@@ -74,8 +74,8 @@ export interface EvacuationCenter {
   isOpen: boolean;
 }
 
-export type HazardType = 'flood' | 'landslide' | 'storm_surge' | 'typhoon' | string;
-export type SeverityLevel = 'low' | 'medium' | 'high' | 'critical' | string;
+export type HazardType = 'flood' | 'landslide' | 'storm_surge' | 'typhoon';
+export type SeverityLevel = 'low' | 'medium' | 'high' | 'critical';
 
 export interface HazardZone {
   id: string | number;
