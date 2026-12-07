@@ -49,11 +49,11 @@ export function ReportReviewModal({ ticket, detail, onClose }: ReportReviewModal
             <span className="ml-4.75">
               <TicketPriorityBadge priority={ticket.priority} />
             </span>
-            <span className="ml-1.75">
-              <TicketCategoryChip label={ticket.category} size="review" />
-            </span>
             <span className="ml-2.5">
               <TicketStatusPill status={ticket.status} />
+            </span>
+            <span className="ml-2.5">
+              <TicketCategoryChip label={ticket.category} size="review" />
             </span>
           </header>
           <hr className="shrink-0 border-black/25" />
