@@ -11,16 +11,16 @@ export function StatusMenu({ value, onSelect }: StatusMenuProps) {
     <ul
       role="listbox"
       aria-label="Admin decision / status"
-      className="absolute bottom-full left-0 z-10 mb-2 flex h-59 w-75.25 flex-col gap-2.75 rounded-search bg-white pt-5.75 pl-7 shadow-raised"
+      className="absolute bottom-full left-0 z-10 mb-2 flex flex-col gap-2.5 rounded-search bg-white py-4 pr-8 pl-6 whitespace-nowrap shadow-raised"
     >
       {REVIEW_STATUSES.map((status) => (
         <li key={status.value} role="option" aria-selected={status.value === value}>
           <button
             type="button"
             onClick={() => onSelect(status.value)}
-            className="flex cursor-pointer items-center gap-3 text-2xl leading-tight font-semibold text-black hover:opacity-70"
+            className="flex cursor-pointer items-center gap-3 text-lg leading-normal font-semibold text-black hover:opacity-70"
           >
-            <span className={`size-6.25 shrink-0 rounded-full ${status.dot}`} />
+            <span className={`size-4 shrink-0 rounded-full ${status.dot}`} />
             {status.label}
           </button>
         </li>
