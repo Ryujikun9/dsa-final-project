@@ -1,10 +1,17 @@
 import { useState } from 'react';
 import prevIcon from '../../../assets/queue/sponsor-prev.svg';
 import nextIcon from '../../../assets/queue/sponsor-next.svg';
-import { SPONSORS } from '../../../data/queue';
+import { SPONSORS, type SponsorId } from '../../../data/queue';
+
+interface SponsorsCardProps {
+  /** "View All Goods" link (Figma 1375:4905). */
+  onViewAll: () => void;
+  /** Clicking the logo opens that sponsor's Donated Relief Items popup. */
+  onOpenSponsor: (id: SponsorId) => void;
+}
 
 /** "SPONSORS" carousel (Figma Frame 43, 1221:5084). The arrows switch slides as local state and wrap around. */
-export function SponsorsCard() {
+export function SponsorsCard({ onViewAll, onOpenSponsor }: SponsorsCardProps) {
   const [index, setIndex] = useState(0);
   const sponsor = SPONSORS[index];
   const step = (delta: number) => setIndex((current) => (current + delta + SPONSORS.length) % SPONSORS.length);
@@ -18,7 +25,21 @@ export function SponsorsCard() {
       <h2 id="sponsors-title" className="text-headline font-bold text-black">
         SPONSORS
       </h2>
-      <img src={sponsor.logo} alt={sponsor.name} className={`object-contain ${sponsor.logoClass}`} />
+      <button
+        type="button"
+        onClick={() => onOpenSponsor(sponsor.id)}
+        aria-label={`See items donated by ${sponsor.name}`}
+        className={`cursor-pointer ${sponsor.logoClass}`}
+      >
+        <img src={sponsor.logo} alt={sponsor.logoAlt} className="size-full object-contain" />
+      </button>
+      <button
+        type="button"
+        onClick={onViewAll}
+        className="absolute top-7.75 right-8 cursor-pointer font-sans text-xs font-bold text-sponsor-link hover:underline"
+      >
+        View All Goods
+      </button>
       <p className="mt-auto text-xl text-black">Thank you for your service!</p>
       <button
         type="button"

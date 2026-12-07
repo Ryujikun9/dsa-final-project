@@ -1,5 +1,6 @@
 import dswdLogo from '../assets/queue/sponsor-dswd.png';
 import prcLogo from '../assets/queue/sponsor-prc.png';
+import smFoundationLogo from '../assets/queue/sponsor-sm-foundation.png';
 import type { QueueStatus } from '../types/dashboard';
 
 /** Mock queue status from the After Typhoon banner (Figma 413:568). */
@@ -30,18 +31,86 @@ export const QUEUE_ENTRIES: readonly QueueEntry[] = Array.from({ length: 12 }, (
   queueNumber: String(index + 1),
 }));
 
-export interface Sponsor {
+export type SponsorId = 'dswd' | 'redcross' | 'smfoundation';
+export type DonationCategory = 'FOOD' | 'HYGIENE' | 'SHELTER' | 'WATER' | 'MEDICAL';
+
+export interface DonatedItem {
   name: string;
-  logo: string;
-  /** Logo box size in the card (Figma 1221:5086 / 1221:5098). */
-  logoClass: string;
+  category: DonationCategory;
+  quantity: number;
+  /** Plural unit, e.g. "packs". Shown upper-case on the View All Goods cards. */
+  unit: string;
 }
 
-/** Slides of the SPONSORS carousel (Figma Frame 43, 1221:5084). */
+export interface Sponsor {
+  id: SponsorId;
+  name: string;
+  /** Line under the name in View All Goods (Figma 1354:6988). */
+  description: string;
+  logo: string;
+  logoAlt: string;
+  /** Logo box on the carousel slide (Figma Frame 43, 1221:5084). */
+  logoClass: string;
+  /** Logo box at the top of the Donated Relief Items popup (Figma 1340:4621 / 4668 / 4723), 25% larger. */
+  popupLogoClass: string;
+  items: readonly DonatedItem[];
+}
+
+/**
+ * Sponsors on the carousel, in View All Goods and in the Donated Relief Items popups.
+ * Quantities follow the per-sponsor popups; the Figma View All Goods frame disagreed in
+ * two places (First Aid 150 vs 120, SM total 900 vs 800) and Kath asked for totals that add up.
+ */
 export const SPONSORS: readonly Sponsor[] = [
-  { name: 'Department of Social Welfare and Development', logo: dswdLogo, logoClass: 'mt-11.5 h-19.5 w-sponsor-logo' },
-  { name: 'Philippine Red Cross', logo: prcLogo, logoClass: 'mt-8.5 size-28.5' },
+  {
+    id: 'dswd',
+    name: 'DSWD',
+    description: 'Department of Social Welfare and Development',
+    logo: dswdLogo,
+    logoAlt: 'Department of Social Welfare and Development',
+    logoClass: 'mt-11.5 h-19.5 w-sponsor-logo',
+    popupLogoClass: 'mt-14 h-24.5 w-72',
+    items: [
+      { name: 'Family Food Packs (Rice, Canned Goods, Coffee)', category: 'FOOD', quantity: 500, unit: 'packs' },
+      { name: 'Complete Hygiene & Sanitation Kits', category: 'HYGIENE', quantity: 200, unit: 'kits' },
+      { name: 'Foldable Sleeping Mats & Blankets', category: 'SHELTER', quantity: 150, unit: 'sets' },
+    ],
+  },
+  {
+    id: 'redcross',
+    name: 'Philippine Red Cross',
+    description: 'Philippine Red Cross - Camarines Sur Chapter',
+    logo: prcLogo,
+    logoAlt: 'Philippine Red Cross',
+    logoClass: 'mt-8.5 size-28.5',
+    popupLogoClass: 'mt-4.5 size-36',
+    items: [
+      { name: 'Potable Drinking Water (6L Gallons)', category: 'WATER', quantity: 350, unit: 'gallons' },
+      { name: 'Emergency First Aid & Trauma Kits', category: 'MEDICAL', quantity: 120, unit: 'kits' },
+      { name: 'Thermal Rescue Blankets', category: 'SHELTER', quantity: 250, unit: 'pcs' },
+    ],
+  },
+  {
+    id: 'smfoundation',
+    name: 'SM Foundation',
+    description: 'SM Foundation Inc. - Operation Tulong Express',
+    logo: smFoundationLogo,
+    logoAlt: 'SM Foundation',
+    logoClass: 'mt-11.5 h-19.5 w-sponsor-logo',
+    popupLogoClass: 'mt-9.5 h-37.5 w-198.75',
+    items: [
+      { name: 'Kalinga Packs (5kg Rice & Noodles)', category: 'FOOD', quantity: 400, unit: 'packs' },
+      { name: 'Multivitamins & Pediatric Medicine Packs', category: 'MEDICAL', quantity: 180, unit: 'boxes' },
+      { name: 'Bottled Mineral Water (500ml x 24)', category: 'WATER', quantity: 220, unit: 'cases' },
+    ],
+  },
 ];
+
+/** Units a sponsor donated (sum of its items). */
+export const sponsorTotal = (sponsor: Sponsor): number => sponsor.items.reduce((sum, item) => sum + item.quantity, 0);
+
+/** Units donated by every sponsor (View All Goods footer). */
+export const ALL_SPONSORS_TOTAL = SPONSORS.reduce((sum, sponsor) => sum + sponsorTotal(sponsor), 0);
 
 /** Message on the "Request Submitted!" popup (Figma 352:221). */
 export const REQUEST_SUBMITTED_MESSAGE = ['"We\u2019ve received your request.', 'It is currently subject to approval."'] as const;
