@@ -15,10 +15,11 @@ export interface InventoryStat {
 }
 
 export const INVENTORY_STATS: readonly InventoryStat[] = [
-  { key: 'total', label: 'Total Items', value: 5789, illustration: totalItemsIllustration },
-  { key: 'ready', label: 'Ready Bundles', value: 5789, illustration: readyBundlesIllustration },
-  { key: 'low-stock', label: 'Low Stock Alert', value: 5789, illustration: lowStockIllustration },
-  { key: 'deployed', label: 'Deployed', value: 5789, illustration: deployedIllustration },
+  { key: 'total', label: 'Total Items', value: 0, illustration: totalItemsIllustration },
+  { key: 'ready', label: 'Ready Bundles', value: 0, illustration: readyBundlesIllustration },
+  { key: 'low-stock', label: 'Low Stock Alert', value: 0, illustration: lowStockIllustration },
+  // Same figure and name as the Inventory Dashboard's fourth card.
+  { key: 'deployed', label: 'Total Stock Units', value: 0, illustration: deployedIllustration },
 ];
 
 type IncidentType = 'crime' | 'fire' | 'flooding';

@@ -338,3 +338,16 @@ export async function fetchAllTransactions(): Promise<BackendStockTransaction[]>
 export function downloadInventoryExcel(): void {
   window.open(apiUrl('/v1/inventory/export/excel'), '_blank', 'noopener');
 }
+
+export type InventoryStatKey = 'total' | 'ready' | 'low-stock' | 'deployed';
+
+/** The four inventory summary card numbers, shared by the Inventory Dashboard and both Admin Dashboards so they always agree. */
+export async function fetchInventoryStatValues(): Promise<Record<InventoryStatKey, number>> {
+  const summary = await fetchDashboardSummary();
+  return {
+    total: summary.totalItems,
+    ready: summary.readyBundlesCount ?? 0,
+    'low-stock': summary.lowStockCount + summary.restockNeededCount + summary.outOfStockCount,
+    deployed: summary.totalStockQuantity,
+  };
+}

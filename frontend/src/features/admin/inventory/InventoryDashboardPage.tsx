@@ -6,9 +6,8 @@ import totalItemsIllustration from '../../../assets/admin/dashboard/total-items.
 import type { StockActivity, StockCategoryKey } from '../../../data/admin/dashboard';
 import type { OverviewStat, StockShare } from '../../../data/admin/inventory';
 import {
-  fetchBundles,
-  fetchDashboardSummary,
   fetchInventoryItems,
+  fetchInventoryStatValues,
   fetchRecentTransactions,
   toStockActivity,
   toUiCategory,
@@ -99,25 +98,14 @@ export function InventoryDashboardPage() {
     let active = true;
     async function load() {
       try {
-        const [summary, items, bundles, transactions] = await Promise.all([
-          fetchDashboardSummary(),
+        const [values, items, transactions] = await Promise.all([
+          fetchInventoryStatValues(),
           fetchInventoryItems(),
-          fetchBundles(),
           fetchRecentTransactions(),
         ]);
         if (!active) return;
 
-        const readyBundlesTotal = bundles.reduce((sum, b) => sum + (b.assembledCount ?? 0), 0);
-        const attentionCount = summary.lowStockCount + summary.restockNeededCount + summary.outOfStockCount;
-
-        setStats((prev) =>
-          prev.map((card) => {
-            if (card.key === 'total') return { ...card, value: summary.totalItems };
-            if (card.key === 'ready') return { ...card, value: readyBundlesTotal };
-            if (card.key === 'low-stock') return { ...card, value: attentionCount };
-            return { ...card, value: summary.totalStockQuantity };
-          }),
-        );
+        setStats((prev) => prev.map((card) => ({ ...card, value: values[card.key] })));
 
         setStockShares(computeStockDistribution(items));
 
