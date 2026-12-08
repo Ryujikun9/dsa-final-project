@@ -40,7 +40,7 @@ export function AdminIncidentCard({ incident, mode, onToggle, onHover }: AdminIn
         aria-expanded={expanded}
         className={`flex w-full cursor-pointer flex-col rounded-tile border border-black/4 bg-surface pt-4.25 pr-5 pl-5 text-left text-ink shadow-chip-sm ${expanded ? 'h-74.75' : 'h-29.75'}`}
       >
-        <span className={`flex w-full items-center justify-between ${expanded ? '' : 'pr-27'}`}>
+        <span className="flex w-full items-center justify-between">
           <IncidentChip type={incident.type} />
           <span className="text-sm leading-4.5">{incident.timeAgo}</span>
         </span>
@@ -59,13 +59,15 @@ export function AdminIncidentCard({ incident, mode, onToggle, onHover }: AdminIn
           )}
         </span>
       </button>
-      {/* Opens this report's View Report panel. Top right on a closed card, bottom right when expanded. */}
-      <Link
-        to={adminReportPath(incident.ticketId)}
-        className={`absolute right-5 flex h-7 w-24 items-center justify-center rounded-tile bg-ink text-xs font-bold text-white shadow-chip-sm hover:bg-navy ${expanded ? 'bottom-3.75' : 'top-3.75'}`}
-      >
-        View Report
-      </Link>
+      {/* Only on the expanded card: opens this report's View Report panel. */}
+      {expanded && (
+        <Link
+          to={adminReportPath(incident.ticketId)}
+          className="absolute right-5 bottom-3.75 flex h-7 w-24 items-center justify-center rounded-tile bg-ink text-xs font-bold text-white shadow-chip-sm hover:bg-navy"
+        >
+          View Report
+        </Link>
+      )}
     </div>
   );
 }
