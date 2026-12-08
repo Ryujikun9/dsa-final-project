@@ -20,32 +20,38 @@ function waitForImage(image: HTMLImageElement): Promise<void> {
   });
 }
 
-function drawVisibleZones(context: CanvasRenderingContext2D, mapElement: HTMLElement, mapRect: DOMRect, scale: number) {
-  const paths = mapElement.querySelectorAll<SVGPathElement>('.leaflet-overlay-pane path.map-zone');
-  for (const path of paths) {
-    const matrix = path.getScreenCTM();
-    const pathData = path.getAttribute('d');
-    if (!matrix || !pathData) continue;
+/**
+ * Draws the hazard zones. Positions come from the overlay <svg>'s box and viewBox rather than getScreenCTM(),
+ * which WebKit (iPad Safari) computes without the page's CSS zoom, putting the zones off the image.
+ */
+function drawVisibleZones(context: CanvasRenderingContext2D, mapElement: HTMLElement, mapRect: DOMRect) {
+  for (const svg of mapElement.querySelectorAll<SVGSVGElement>('.leaflet-overlay-pane svg')) {
+    const box = svg.viewBox.baseVal;
+    if (!box || box.width === 0 || box.height === 0) continue;
+    const rect = svg.getBoundingClientRect();
+    const scaleX = rect.width / box.width;
+    const scaleY = rect.height / box.height;
 
-    const styles = getComputedStyle(path);
-    context.save();
-    context.setTransform(
-      scale * matrix.a,
-      scale * matrix.b,
-      scale * matrix.c,
-      scale * matrix.d,
-      scale * (matrix.e - mapRect.left),
-      scale * (matrix.f - mapRect.top),
-    );
-    context.fillStyle = styles.fill;
-    context.strokeStyle = styles.stroke;
-    context.lineWidth = Number.parseFloat(styles.strokeWidth) || 1;
-    context.globalAlpha = Number.parseFloat(styles.opacity) || 1;
-    context.globalAlpha *= Number.parseFloat(styles.fillOpacity) || 1;
-    context.fill(new Path2D(pathData));
-    context.globalAlpha = (Number.parseFloat(styles.opacity) || 1) * (Number.parseFloat(styles.strokeOpacity) || 1);
-    context.stroke(new Path2D(pathData));
-    context.restore();
+    for (const path of svg.querySelectorAll<SVGPathElement>('path.map-zone')) {
+      const pathData = path.getAttribute('d');
+      if (!pathData) continue;
+      const styles = getComputedStyle(path);
+      const opacity = Number.parseFloat(styles.opacity) || 1;
+      const shape = new Path2D(pathData);
+      context.save();
+      context.translate(rect.left - mapRect.left, rect.top - mapRect.top);
+      context.scale(scaleX, scaleY);
+      context.translate(-box.x, -box.y);
+      context.fillStyle = styles.fill;
+      context.strokeStyle = styles.stroke;
+      context.lineWidth = Number.parseFloat(styles.strokeWidth) || 1;
+      context.lineJoin = 'round';
+      context.globalAlpha = opacity * (Number.parseFloat(styles.fillOpacity) || 1);
+      context.fill(shape);
+      context.globalAlpha = opacity * (Number.parseFloat(styles.strokeOpacity) || 1);
+      context.stroke(shape);
+      context.restore();
+    }
   }
 }
 
@@ -141,7 +147,7 @@ export async function exportMap(mapElement: HTMLElement, format: MapFormat): Pro
     );
   }
 
-  drawVisibleZones(context, mapElement, mapRect, scale);
+  drawVisibleZones(context, mapElement, mapRect);
 
   const markers = Array.from(mapElement.querySelectorAll<HTMLImageElement>('.leaflet-marker-pane img.leaflet-marker-icon'));
   await Promise.all(markers.map(waitForImage));
