@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { QUEUE_STATUS, type SponsorId } from '../../data/queue';
+import type { SponsorId } from '../../data/queue';
 import { NowServingCard } from './components/NowServingCard';
 import { QueueHeader } from './components/QueueHeader';
 import { QueueList } from './components/QueueList';
@@ -11,7 +11,7 @@ import { DonatedItemsModal } from './components/donations/DonatedItemsModal';
 import { ViewAllGoodsModal } from './components/donations/ViewAllGoodsModal';
 import { ReferenceSearchModal } from './components/ReferenceSearchModal';
 import { useSponsors } from './useSponsors';
-import { useQueue } from './useQueue';
+import { toQueueStatus, useQueue } from './useQueue';
 import type { SubmitResult } from '../../services/reliefRequests';
 
 /** Which popup is open over the Queue. A sponsor's Donated Relief Items popup has its own state below. */
@@ -46,7 +46,7 @@ export function QueuePage() {
           <RequestReliefButton onClick={() => setPopup('request')} />
         </div>
         <div className="flex grow basis-queue-serving flex-col gap-15.25">
-          <NowServingCard status={QUEUE_STATUS} />
+          <NowServingCard status={toQueueStatus(queue.entries)} loading={queue.state === 'loading'} />
           <SponsorsCard sponsors={sponsors} onViewAll={() => setPopup('goods')} onOpenSponsor={openSponsorPopup} />
         </div>
       </div>

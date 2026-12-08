@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { QueueEntry } from '../../data/queue';
+import type { QueueStatus } from '../../types/dashboard';
 import { fetchQueue, type QueueEntryDto } from '../../services/reliefRequests';
 
 /** How often the public queue refreshes on its own. */
@@ -40,7 +41,7 @@ export function toQueueEntry(dto: QueueEntryDto): QueueEntry {
 export type QueueLoadState = 'loading' | 'ready' | 'error';
 
 /**
- * Live public queue from GET /api/relief-requests/queue. Refreshes every 15 s,
+ * Live public queue from GET /api/relief-requests/public-queue. Refreshes every 15 s,
  * and right away when reload() is called (e.g. after a request is submitted).
  */
 export function useQueue() {
@@ -74,4 +75,22 @@ export function useQueue() {
   }, [reload]);
 
   return { entries, state, reload };
+}
+
+/** Service counter shown on the Now Serving card. There is one line for now; an admin setting can replace this later. */
+export const SERVICE_LINE = 'Line 1';
+
+/**
+ * Now Serving card data from the live queue: #1 in line is being served, #2 is up next.
+ * Returns null when nobody is waiting.
+ */
+export function toQueueStatus(entries: readonly QueueEntry[]): QueueStatus | null {
+  const [current, next] = entries;
+  if (!current) return null;
+  return {
+    line: SERVICE_LINE,
+    priority: current.prioritization,
+    nowServing: current.reference,
+    upNext: next ? next.reference : '—',
+  };
 }
