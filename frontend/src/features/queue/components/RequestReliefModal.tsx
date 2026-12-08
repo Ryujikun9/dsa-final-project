@@ -27,6 +27,8 @@ interface RequestReliefModalProps {
   onCancel: () => void;
   /** Called with the saved request (reference number, queue number, priority). */
   onSubmit: (result: SubmitResult) => void;
+  /** Called when the server says registration closed or the batch filled up while the form was open. */
+  onUnavailable: (reason: 'closed' | 'full') => void;
 }
 
 type TextField = 'fullName' | 'age' | 'contactNumber' | 'householdSize';
@@ -53,7 +55,7 @@ const EMPTY_FORM: ReliefRequestForm = {
  * Every field is checked as you leave it and again on Submit; the backend checks everything once more.
  * Priority comes from the ticked vulnerabilities (0 = Low, 1 = Medium, 2+ = High), each needing its ID.
  */
-export function RequestReliefModal({ onCancel, onSubmit }: RequestReliefModalProps) {
+export function RequestReliefModal({ onCancel, onSubmit, onUnavailable }: RequestReliefModalProps) {
   const [form, setForm] = useState<ReliefRequestForm>(EMPTY_FORM);
   const [errors, setErrors] = useState<RequestErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -119,6 +121,10 @@ export function RequestReliefModal({ onCancel, onSubmit }: RequestReliefModalPro
       const result = await submitReliefRequest(form);
       onSubmit(result);
     } catch (error) {
+      if (error instanceof SubmitError && (error.code === 'REGISTRATION_CLOSED' || error.code === 'BATCH_FULL')) {
+        onUnavailable(error.code === 'BATCH_FULL' ? 'full' : 'closed');
+        return;
+      }
       if (error instanceof SubmitError) {
         const fromServer: RequestErrors = {};
         for (const [field, message] of Object.entries(error.fieldErrors)) {

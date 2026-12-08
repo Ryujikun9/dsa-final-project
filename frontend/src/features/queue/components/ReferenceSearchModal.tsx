@@ -24,6 +24,12 @@ const titleCase = (value: string) => value.charAt(0).toUpperCase() + value.slice
 const formatDate = (iso: string | null) =>
   iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('en-US', { dateStyle: 'long' }) : '—';
 
+/** "09:30:00" -> "9:30 AM" */
+const formatTime = (time: string) => {
+  const [h, m] = time.split(':').map(Number);
+  return new Date(2000, 0, 1, h, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+};
+
 const formatDateTime = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' }) : '—';
 
@@ -97,8 +103,13 @@ function ResultDetails({ result }: { result: ReferenceSearchResult }) {
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 rounded-tile bg-status-dispatched/45 px-6 py-5 text-xl text-black">
         <dt className="font-bold">Current queue no.</dt>
         <dd>{result.queueNumber ?? (claimed ? 'Already claimed' : '—')}</dd>
-        <dt className="font-bold">Distribution date</dt>
-        <dd>{formatDate(result.distributionDate)}</dd>
+        <dt className="font-bold">Schedule</dt>
+        <dd>
+          {result.distributionDate ? formatDate(result.distributionDate) : 'To be announced'}
+          {result.distributionDate && result.scheduleTime ? `, ${formatTime(result.scheduleTime)}` : ''}
+        </dd>
+        <dt className="font-bold">Site</dt>
+        <dd>{result.site?.trim() || 'To be announced'}</dd>
         <dt className="font-bold">Submitted</dt>
         <dd>{formatDateTime(result.submittedAt)}</dd>
       </dl>

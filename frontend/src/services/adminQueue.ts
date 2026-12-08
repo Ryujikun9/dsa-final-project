@@ -3,13 +3,30 @@ import { apiFetch, apiUrl } from './api';
 
 /* Shapes returned by AdminReliefQueueController (/api/admin/relief-queue). */
 
+/** The current relief batch (Distribution Configuration card). */
 export interface DistributionDto {
-  title: string | null;
+  batchNumber: number;
   /** "2026-12-15" */
   date: string | null;
+  /** "09:30:00" */
+  time: string | null;
   location: string | null;
+  /** How many households can register in this batch. */
   capacity: number | null;
-  status: string | null;
+  /** Households registered in this batch so far. */
+  registered: number;
+  /** Registration open (banner on). */
+  active: boolean;
+  full: boolean;
+}
+
+export interface BatchConfigInput {
+  /** "2026-12-15" */
+  date: string;
+  /** "09:30", or "" for not set */
+  time: string;
+  location: string;
+  capacity: number | null;
 }
 
 export interface ServingSlotDto {
@@ -61,6 +78,14 @@ export const fetchAdminOverview = (signal?: AbortSignal) =>
 export const fetchAdminRequests = (signal?: AbortSignal) =>
   apiFetch<AdminRequestDto[]>('/admin/relief-queue/requests', { method: 'GET', signal });
 
+/** Saves the Distribution Configuration. Field errors come back as ApiError body { message, errors }. */
+export const saveBatchConfig = (input: BatchConfigInput) =>
+  apiFetch<DistributionDto>('/admin/relief-queue/batch', { method: 'PUT', body: JSON.stringify(input) });
+
+export const activateBatch = () => apiFetch<DistributionDto>('/admin/relief-queue/batch/activate', { method: 'POST' });
+
+export const deactivateBatch = () => apiFetch<DistributionDto>('/admin/relief-queue/batch/deactivate', { method: 'POST' });
+
 export const markRequestClaimed = (id: number) =>
   apiFetch<void>(`/admin/relief-queue/requests/${id}/claim`, { method: 'POST' });
 
@@ -101,7 +126,7 @@ function longDate(iso: string | null): string {
 }
 
 /** "09:30:00" -> "9:30 AM" */
-function timeLabel(time: string | null): string {
+export function timeLabel(time: string | null): string {
   if (!time) return 'Time TBA';
   const [h, min] = time.split(':').map(Number);
   if (Number.isNaN(h) || Number.isNaN(min)) return 'Time TBA';

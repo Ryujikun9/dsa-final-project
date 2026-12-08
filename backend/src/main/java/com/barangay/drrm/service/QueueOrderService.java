@@ -48,7 +48,7 @@ public class QueueOrderService {
             .thenComparing(ReliefRequest::getId, Comparator.nullsLast(Comparator.<Long>naturalOrder()));
 
     public static boolean isWaiting(ReliefRequest request) {
-        return !"CLAIMED".equalsIgnoreCase(request.getClaimStatus());
+        return !"CLAIMED".equalsIgnoreCase(request.getClaimStatus()) && !request.isArchived();
     }
 
     /**

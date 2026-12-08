@@ -30,7 +30,7 @@ export function AdminQueuePage() {
           <p className="mt-0.5 pl-0.5 text-xl text-black">Monitor and manage relief distribution activities.</p>
         </div>
         <div className="mt-2.25">
-          <ReliefBannerToggle />
+          <ReliefBannerToggle onChanged={reload} />
         </div>
       </div>
 
@@ -44,7 +44,7 @@ export function AdminQueuePage() {
       )}
 
       <div className="mt-3.75 ml-1.25 flex gap-4.5">
-        <DistributionConfigCard distribution={overview?.distribution ?? null} />
+        <DistributionConfigCard distribution={overview?.distribution ?? null} onSaved={reload} />
         <QueueOverviewCard serving={overview?.serving ?? null} next={overview?.next ?? null} />
       </div>
 

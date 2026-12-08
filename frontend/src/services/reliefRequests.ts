@@ -14,6 +14,9 @@ export interface ReferenceSearchResult {
   queueNumber: number | null;
   /** "2026-11-20", the distribution day. */
   distributionDate: string | null;
+  /** "09:30:00", or null if not set. */
+  scheduleTime?: string | null;
+  site?: string | null;
   /** ISO time the request was submitted. */
   submittedAt: string | null;
 }
@@ -80,11 +83,14 @@ export interface SubmitResult {
 /** Thrown when the backend rejects the form; `fieldErrors` uses the backend field names. */
 export class SubmitError extends Error {
   readonly fieldErrors: Record<string, string>;
+  /** REGISTRATION_CLOSED, BATCH_FULL or NO_DISTRIBUTION when the batch can't take requests. */
+  readonly code?: string;
 
-  constructor(message: string, fieldErrors: Record<string, string> = {}) {
+  constructor(message: string, fieldErrors: Record<string, string> = {}, code?: string) {
     super(message);
     this.name = 'SubmitError';
     this.fieldErrors = fieldErrors;
+    this.code = code;
   }
 }
 
@@ -106,8 +112,12 @@ export async function submitReliefRequest(form: ReliefRequestForm): Promise<Subm
     return await apiFetch<SubmitResult>('/relief-requests', { method: 'POST', body: data });
   } catch (error) {
     if (error instanceof ApiError) {
-      const body = (error.body ?? {}) as { message?: string; errors?: Record<string, string> };
-      throw new SubmitError(body.message ?? 'Your request could not be submitted. Please try again.', body.errors ?? {});
+      const body = (error.body ?? {}) as { message?: string; errors?: Record<string, string>; code?: string };
+      throw new SubmitError(
+        body.message ?? 'Your request could not be submitted. Please try again.',
+        body.errors ?? {},
+        body.code,
+      );
     }
     throw new SubmitError("Couldn't reach the server. Check your connection and try again.");
   }
@@ -131,4 +141,36 @@ export interface QueueEntryDto {
 
 export async function fetchQueue(signal?: AbortSignal): Promise<QueueEntryDto[]> {
   return apiFetch<QueueEntryDto[]>('/relief-requests/public-queue', { method: 'GET', signal });
+}
+
+/* ------------------------------------------------------------------ */
+/* Registration status (current batch)                                 */
+/* ------------------------------------------------------------------ */
+
+/** GET /api/relief-requests/registration-status */
+export interface RegistrationStatus {
+  /** Registration is open (the admin switched the relief goods banner on). */
+  open: boolean;
+  /** The batch reached its capacity. */
+  full: boolean;
+  batchNumber: number;
+  capacity: number | null;
+  registered: number;
+  remaining: number | null;
+  /** Households still waiting in the queue (any batch). */
+  waiting: number;
+  distributionDate: string | null;
+  scheduleTime: string | null;
+  location: string | null;
+}
+
+export const fetchRegistrationStatus = (signal?: AbortSignal) =>
+  apiFetch<RegistrationStatus>('/relief-requests/registration-status', { method: 'GET', signal });
+
+/** Why the form can't be used right now, or null if it can. */
+export function unavailableReason(status: RegistrationStatus | null): 'closed' | 'full' | null {
+  if (!status) return null;
+  if (!status.open) return 'closed';
+  if (status.full) return 'full';
+  return null;
 }

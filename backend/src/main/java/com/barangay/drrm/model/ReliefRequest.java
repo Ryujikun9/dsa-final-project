@@ -71,6 +71,14 @@ public class ReliefRequest {
     @Column(nullable = false)
     private String claimStatus = "UNCLAIMED";
 
+    // Batch the household registered in (the first part of the reference number, e.g. 02-...).
+    // Null on rows made before batches existed; those count as batch 1.
+    private Integer batchNumber;
+
+    // True once a claimed record is cleared from the admin list (when the admin closes the batch).
+    // Kept in the database for records; null counts as false.
+    private Boolean archived;
+
     @Column(nullable = false)
     private OffsetDateTime submittedAt;
 
@@ -256,6 +264,27 @@ public class ReliefRequest {
 
     public void setClaimStatus(String claimStatus) {
         this.claimStatus = claimStatus;
+    }
+
+    public Integer getBatchNumber() {
+        return batchNumber;
+    }
+
+    public void setBatchNumber(Integer batchNumber) {
+        this.batchNumber = batchNumber;
+    }
+
+    /** Batch number, treating old rows without one as batch 1. */
+    public int batchOrFirst() {
+        return batchNumber == null ? 1 : batchNumber;
+    }
+
+    public boolean isArchived() {
+        return Boolean.TRUE.equals(archived);
+    }
+
+    public void setArchived(boolean archived) {
+        this.archived = archived;
     }
 
     public OffsetDateTime getSubmittedAt() {

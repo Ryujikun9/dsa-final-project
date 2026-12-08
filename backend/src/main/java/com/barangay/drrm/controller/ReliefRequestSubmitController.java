@@ -6,6 +6,7 @@ import com.barangay.drrm.repository.ReliefRequestRepository;
 import com.barangay.drrm.service.CurrentDistributionService;
 import com.barangay.drrm.service.IdUploadStorage;
 import com.barangay.drrm.service.QueueOrderService;
+import com.barangay.drrm.service.ReliefBatchService;
 import com.barangay.drrm.service.ReliefRequestService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -37,7 +38,8 @@ import java.util.regex.Pattern;
  *        queueNumber is the household's current place in line (priority first, then arrival),
  *        so it can move later if a higher-priority household joins.
  * 400 -> { message, errors: { field: message } }
- * 409 -> { message } when no relief distribution exists yet
+ * 409 -> { code, message }  code = REGISTRATION_CLOSED (banner off), BATCH_FULL (capacity reached)
+ *                            or NO_DISTRIBUTION (no relief distribution row exists)
  */
 @RestController
 @RequestMapping("/api/relief-requests")
@@ -54,17 +56,20 @@ public class ReliefRequestSubmitController {
     private final CurrentDistributionService currentDistribution;
     private final IdUploadStorage storage;
     private final QueueOrderService queueOrder;
+    private final ReliefBatchService batches;
 
     public ReliefRequestSubmitController(ReliefRequestService reliefRequestService,
                                          ReliefRequestRepository reliefRequestRepository,
                                          CurrentDistributionService currentDistribution,
                                          IdUploadStorage storage,
-                                         QueueOrderService queueOrder) {
+                                         QueueOrderService queueOrder,
+                                         ReliefBatchService batches) {
         this.reliefRequestService = reliefRequestService;
         this.reliefRequestRepository = reliefRequestRepository;
         this.currentDistribution = currentDistribution;
         this.storage = storage;
         this.queueOrder = queueOrder;
+        this.batches = batches;
     }
 
     public record SubmitResult(String referenceNumber, Integer queueNumber, String priorityLevel) {
@@ -85,6 +90,12 @@ public class ReliefRequestSubmitController {
             @RequestParam(required = false) MultipartFile seniorCitizenId,
             @RequestParam(required = false) MultipartFile singleParentId,
             @RequestParam(required = false) MultipartFile pregnancyRecord) {
+
+        // ---- Is the current batch open and not full? (checked again while saving)
+        ResponseEntity<?> blocked = unavailable(batches.status());
+        if (blocked != null) {
+            return blocked;
+        }
 
         Map<String, String> errors = new LinkedHashMap<>();
 
@@ -147,44 +158,70 @@ public class ReliefRequestSubmitController {
         Optional<ReliefDistribution> distribution = currentDistribution.current();
         if (distribution.isEmpty()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "code", "NO_DISTRIBUTION",
                     "message", "No relief distribution is scheduled yet. Please try again later."));
         }
 
         // ---- Save files, then the request. If anything fails, remove the files again.
-        List<String> stored = new ArrayList<>();
-        try {
-            ReliefRequest request = new ReliefRequest();
-            request.setRepresentativeName(name);
-            request.setAge(ageValue);
-            request.setContactNumber(contact);
-            request.setHouseholdSize(sizeValue);
-            request.setPwd(pwd);
-            request.setSeniorCitizen(seniorCitizen);
-            request.setSingleParent(singleParent);
-            request.setPregnantOrLactating(pregnantOrLactating);
-            request.setDistribution(distribution.get());
-            // Default pickup day = the distribution's date. Time and site stay "To be announced" until an admin sets them.
-            request.setScheduleDate(distribution.get().getDistributionDate());
-            // Next number in line (1, 2, 3, ...). Priority order is applied when the queue is listed.
-            request.setQueueNumber((int) reliefRequestRepository.count() + 1);
+        // The lock makes "check capacity, then save" one step, so the last slot can't be taken twice.
+        synchronized (ReliefBatchService.REGISTRATION_LOCK) {
+            ReliefBatchService.RegistrationStatus status = batches.status();
+            ResponseEntity<?> nowUnavailable = unavailable(status);
+            if (nowUnavailable != null) {
+                return nowUnavailable;
+            }
+            List<String> stored = new ArrayList<>();
+            try {
+                ReliefRequest request = new ReliefRequest();
+                request.setRepresentativeName(ReliefBatchService.toNameCase(name));
+                request.setBatchNumber(status.batchNumber());
+                // Reference starts with the batch number, e.g. batch 2 -> 02-48213-2026
+                request.setReferenceNumber(batches.newReferenceNumber(status.batchNumber()));
+                request.setAge(ageValue);
+                request.setContactNumber(contact);
+                request.setHouseholdSize(sizeValue);
+                request.setPwd(pwd);
+                request.setSeniorCitizen(seniorCitizen);
+                request.setSingleParent(singleParent);
+                request.setPregnantOrLactating(pregnantOrLactating);
+                request.setDistribution(distribution.get());
+                // Arrival number (1, 2, 3, ...) kept for records; people see their live place in line (QueueOrderService).
+                request.setQueueNumber((int) reliefRequestRepository.count() + 1);
 
-            request.setValidIdFile(keep(stored, storage.store(validId)));
-            if (pwd) request.setPwdIdFile(keep(stored, storage.store(pwdId)));
-            if (seniorCitizen) request.setSeniorCitizenIdFile(keep(stored, storage.store(seniorCitizenId)));
-            if (singleParent) request.setSingleParentIdFile(keep(stored, storage.store(singleParentId)));
-            if (pregnantOrLactating) request.setPregnancyRecordFile(keep(stored, storage.store(pregnancyRecord)));
+                request.setValidIdFile(keep(stored, storage.store(validId)));
+                if (pwd) request.setPwdIdFile(keep(stored, storage.store(pwdId)));
+                if (seniorCitizen) request.setSeniorCitizenIdFile(keep(stored, storage.store(seniorCitizenId)));
+                if (singleParent) request.setSingleParentIdFile(keep(stored, storage.store(singleParentId)));
+                if (pregnantOrLactating) request.setPregnancyRecordFile(keep(stored, storage.store(pregnancyRecord)));
 
-            // Sets priorityLevel (LOW / MEDIUM / HIGH from the vulnerabilities) and the reference number.
-            ReliefRequest saved = reliefRequestService.saveRequest(request);
+                // Sets priorityLevel (LOW / MEDIUM / HIGH from the vulnerabilities). The reference is already set above.
+                ReliefRequest saved = reliefRequestService.saveRequest(request);
 
-            Integer placeInLine = queueOrder.queueNumberOf(saved.getReferenceNumber());
-            return ResponseEntity.status(HttpStatus.CREATED).body(new SubmitResult(
-                    saved.getReferenceNumber(), placeInLine, saved.getPriorityLevel()));
-        } catch (IOException | RuntimeException e) {
-            stored.forEach(storage::deleteQuietly);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
-                    "message", "Your request could not be saved. Please try again."));
+                Integer placeInLine = queueOrder.queueNumberOf(saved.getReferenceNumber());
+                return ResponseEntity.status(HttpStatus.CREATED).body(new SubmitResult(
+                        saved.getReferenceNumber(), placeInLine, saved.getPriorityLevel()));
+            } catch (IOException | RuntimeException e) {
+                stored.forEach(storage::deleteQuietly);
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                        "message", "Your request could not be saved. Please try again."));
+            }
         }
+    }
+
+    /** 409 response when registration is closed or the batch is full, otherwise null. */
+    private static ResponseEntity<?> unavailable(ReliefBatchService.RegistrationStatus status) {
+        if (!status.open()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "code", "REGISTRATION_CLOSED",
+                    "message", "Registration for relief goods is closed right now. Please wait for the next release."));
+        }
+        if (status.full()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "code", "BATCH_FULL",
+                    "message", "Batch " + String.format("%02d", status.batchNumber())
+                            + " is full. Please wait for the next release / batch."));
+        }
+        return null;
     }
 
     private void checkFile(Map<String, String> errors, String field, MultipartFile file, boolean required) {

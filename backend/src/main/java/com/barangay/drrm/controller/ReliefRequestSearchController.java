@@ -1,9 +1,9 @@
 package com.barangay.drrm.controller;
 
-import com.barangay.drrm.model.ReliefDistribution;
 import com.barangay.drrm.model.ReliefRequest;
 import com.barangay.drrm.repository.ReliefRequestRepository;
 import com.barangay.drrm.service.QueueOrderService;
+import com.barangay.drrm.service.ReliefBatchService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.util.regex.Pattern;
 
@@ -30,11 +31,14 @@ public class ReliefRequestSearchController {
 
     private final ReliefRequestRepository reliefRequestRepository;
     private final QueueOrderService queueOrder;
+    private final ReliefBatchService batches;
 
     public ReliefRequestSearchController(ReliefRequestRepository reliefRequestRepository,
-                                         QueueOrderService queueOrder) {
+                                         QueueOrderService queueOrder,
+                                         ReliefBatchService batches) {
         this.reliefRequestRepository = reliefRequestRepository;
         this.queueOrder = queueOrder;
+        this.batches = batches;
     }
 
     /** What the frontend receives (matches frontend/src/services/reliefRequests.ts). */
@@ -44,6 +48,8 @@ public class ReliefRequestSearchController {
             String claimStatus,
             Integer queueNumber,
             LocalDate distributionDate,
+            LocalTime scheduleTime,
+            String site,
             OffsetDateTime submittedAt) {
     }
 
@@ -61,14 +67,16 @@ public class ReliefRequestSearchController {
     }
 
     private ReferenceSearchResult toResult(ReliefRequest request) {
-        ReliefDistribution distribution = request.getDistribution();
+        ReliefBatchService.Schedule schedule = ReliefBatchService.scheduleFor(request, batches.batchesByNumber());
         return new ReferenceSearchResult(
                 request.getReferenceNumber(),
                 request.getPriorityLevel(),
                 request.getClaimStatus(),
                 // Current place in line (null once claimed)
                 queueOrder.queueNumberOf(request.getReferenceNumber()),
-                distribution == null ? null : distribution.getDistributionDate(),
+                schedule.date(),
+                schedule.time(),
+                schedule.site(),
                 request.getSubmittedAt());
     }
 }
