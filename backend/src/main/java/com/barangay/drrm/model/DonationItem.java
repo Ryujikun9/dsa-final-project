@@ -1,3 +1,4 @@
+
 package com.barangay.drrm.model;
 
 import jakarta.persistence.*;
@@ -16,15 +17,18 @@ public class DonationItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "name", nullable = false)
+    private String name;
+
+    @Column(name = "item_name", nullable = false)
+    private String itemName;
+
+    private String category;
+
     @Column(nullable = false)
-    private String name;        // "Potable Drinking Water (6L Gallons)"
+    private Integer quantity;
 
-    private String category;    // FOOD, WATER, MEDICAL, SHELTER, HYGIENE
-
-    @Column(nullable = false)
-    private Integer quantity;   // 350
-
-    private String unit;        // "gallons", "kits", "packs"
+    private String unit;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sponsor_id")
@@ -32,6 +36,7 @@ public class DonationItem {
 
     public DonationItem(String name, String category, Integer quantity, String unit) {
         this.name = name;
+        this.itemName = name;
         this.category = category;
         this.quantity = quantity;
         this.unit = unit;
