@@ -83,16 +83,12 @@ The protected refresh endpoint is `POST /api/weather/refresh`. The team's cron-j
 
 ### Hosting on Railway
 
-Both parts run on Railway as two services from this repository, with no Docker. Each folder has a `railway.json` with its build and start commands.
+The whole app runs as **one Railway service**: the `Dockerfile` builds the frontend into the Spring Boot jar, so the site and `/api` share one address. Railway builds it on its own servers; Docker isn't needed on your computer.
 
-1. **Backend service:** New Project → Deploy from GitHub repo, then set **Root Directory** to `backend`.
-   - Variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `OPENWEATHER_API_KEY` (as in `backend/.env`), plus `WEATHER_CRON_SECRET` if the cron job is used. Railway sets `PORT` itself.
-   - Settings → Networking → **Generate Domain**, then check `https://<backend>.up.railway.app/api/health`.
-   - Add a **Volume** mounted at `/app/uploads`, so uploaded IDs and incident photos survive redeploys.
-2. **Frontend service:** in the same project, add another service from the same repo with **Root Directory** `frontend`.
-   - Variable: `VITE_API_BASE_URL=https://<backend>.up.railway.app/api`. It is read at build time, so redeploy after changing it.
-   - Generate a domain. `npm start` serves the built app and sends every page route to it, so refreshing `/admin/queue` works.
-3. The backend accepts browser requests from `*.up.railway.app`. For a custom domain, set `CORS_ALLOWED_ORIGINS=https://your-domain.com` on the backend service.
+1. New Project → Deploy from GitHub repo. Leave **Root Directory** as `.` (the repository root); Railway finds the `Dockerfile`.
+2. Variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `OPENWEATHER_API_KEY` (as in `backend/.env`), plus `WEATHER_CRON_SECRET` if the cron job is used. Railway sets `PORT` itself. `VITE_API_BASE_URL` is not needed: the build uses `/api` on the same address.
+3. Add a **Volume** mounted at `/app/uploads`, so uploaded IDs and incident photos survive redeploys.
+4. Settings → Networking → **Generate Domain**. Every page route (e.g. `/dashboard`, `/admin/queue`) is sent to the app, so links and refreshes work.
 
 ---
 

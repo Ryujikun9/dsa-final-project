@@ -25,12 +25,6 @@ export default defineConfig({
     // Allow temporary Cloudflare tunnel links (https://<random>.trycloudflare.com).
     allowedHosts: ['.trycloudflare.com'],
   },
-  // `npm start` on Railway serves the built app with vite preview (it sends every route to index.html).
-  preview: {
-    host: true,
-    port: Number(process.env.PORT) || 4173,
-    allowedHosts: ['.up.railway.app'],
-  },
   build: {
     rolldownOptions: {
       output: {
