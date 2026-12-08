@@ -527,6 +527,26 @@
   --spacing-mobile-evac-list: 285px;
   --spacing-mobile-evac-pill: 150px;
   --spacing-mobile-evac-hotlines: 160px;
+  --spacing-mobile-hotlines-header: 152px;
+  --spacing-mobile-hotlines-phone: 73px;
+  --spacing-mobile-hotline-card: 94px;
+  --spacing-mobile-hotline-logo-w: 69px;
+  --spacing-mobile-hotline-logo-h: 66px;
+  --spacing-mobile-hotline-copy: 79px;
+  --spacing-mobile-hotline-copy-h: 29px;
+  --spacing-mobile-search-h: 34px;
+  --spacing-mobile-chip-h: 37px;
+  --color-mobile-mist: #c3d2e4;
+  --shadow-mobile-copy: 0 2px 4px 0 rgb(0 0 0 / 0.25);
+  --text-mobile-hotlines-title: 25px;
+  --text-mobile-hotlines-title--line-height: 35px;
+  --tracking-mobile-hotlines-title: -0.625px;
+  --text-mobile-chip: 14.5px;
+  --text-mobile-chip--line-height: 18px;
+  --text-mobile-hotline-label: 15.5px;
+  --text-mobile-hotline-label--line-height: 19px;
+  --text-mobile-hotline-phone: 20px;
+  --text-mobile-hotline-phone--line-height: 24px;
   --text-mobile-sla: 8px;
   --text-mobile-sla--line-height: 10px;
 

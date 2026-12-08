@@ -1,8 +1,9 @@
 import { Navigate, createBrowserRouter } from 'react-router';
-import { ROUTES } from '../routes';
+import { ROUTES, hotlinesPath } from '../routes';
 import { MobileLayout } from './layouts/MobileLayout';
 import { MobileDashboardPage } from './features/dashboard/MobileDashboardPage';
 import { MobileEvacuationPage } from './features/evacuation/MobileEvacuationPage';
+import { MobileHotlinesPage } from './features/hotlines/MobileHotlinesPage';
 import { MobileIncidentReportLayout } from './features/incident-report/MobileIncidentReportLayout';
 import { MobileReportStepRoute } from './features/incident-report/MobileReportStepRoute';
 import { MobileTrackStatusPage } from './features/incident-report/track/MobileTrackStatusPage';
@@ -30,7 +31,8 @@ export function createMobileRouter() {
             { path: ':step', element: <MobileReportStepRoute /> },
           ],
         },
-        { path: `${ROUTES.hotlines}/*`, element: <MobilePlaceholderPage title="Hotlines" /> },
+        { path: ROUTES.hotlines, element: <Navigate to={hotlinesPath('police')} replace /> },
+        { path: `${ROUTES.hotlines}/:agency`, element: <MobileHotlinesPage /> },
         { path: `${ROUTES.infoCenter}/*`, element: <MobilePlaceholderPage title="Information Center" /> },
         { path: ROUTES.queue, element: <MobilePlaceholderPage title="Queue" /> },
         { path: '*', element: <Navigate to={ROUTES.dashboard} replace /> },
