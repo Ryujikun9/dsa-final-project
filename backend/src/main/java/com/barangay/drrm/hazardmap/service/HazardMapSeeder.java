@@ -25,7 +25,7 @@ import java.util.Locale;
  * something to draw before the real barangay boundaries are digitised. Off by default; enable with
  * {@code drrm.hazardmap.seed-sample-data=true}. Does nothing if any zone already exists.
  *
- * <p>The coordinates are placeholders near Legazpi City, NOT the real barangay.
+ * <p>The coordinates are placeholders near Bacacay, NOT the real barangay.
  */
 @Component
 @ConditionalOnProperty(prefix = "drrm.hazardmap", name = "seed-sample-data", havingValue = "true")
@@ -52,13 +52,13 @@ public class HazardMapSeeder implements ApplicationRunner {
 
         HazardMapZone flood = zone("SAMPLE Flood-prone Area", ZoneType.DANGER, HazardType.FLOOD, RiskLevel.HIGH,
                 "SAMPLE DATA. Replace with the real surveyed boundary.",
-                rect(123.7400, 13.1360, 123.7450, 13.1400));
+                rect(123.7890, 13.2915, 123.7940, 13.2945));
         HazardMapZone landslide = zone("SAMPLE Landslide-prone Slope", ZoneType.DANGER, HazardType.LANDSLIDE, RiskLevel.MODERATE,
                 "SAMPLE DATA. Replace with the real surveyed boundary.",
-                rect(123.7400, 13.1415, 123.7450, 13.1450));
+                rect(123.7850, 13.2955, 123.7900, 13.2990));
         zone("SAMPLE Safe Zone", ZoneType.SAFE, null, null,
                 "SAMPLE DATA. Replace with the real surveyed boundary.",
-                rect(123.7465, 13.1360, 123.7520, 13.1420));
+                rect(123.7950, 13.2915, 123.8005, 13.2975));
 
         record("SAMPLE Typhoon (earlier event)", HazardType.TYPHOON, LocalDate.of(2022, 11, 3), flood,
                 "SAMPLE DATA. Flooding in low-lying streets.", 40, 160, ImpactLevel.MODERATE);

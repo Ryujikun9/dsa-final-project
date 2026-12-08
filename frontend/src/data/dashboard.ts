@@ -1,5 +1,6 @@
 import cycloneImage from '../assets/dashboard/news-cyclone.jpg';
 import volcanicImage from '../assets/dashboard/news-volcanic.jpg';
+import { EVACUATION_CENTERS } from './evacuation';
 import type {
   EvacuationCenterNearby,
   Hotline,
@@ -66,9 +67,6 @@ export const INCIDENTS: readonly IncidentSummary[] = [
   { id: 'i5', label: 'Fire Report', count: 10 },
 ];
 
-export const NEAREST_EVACUATION: readonly EvacuationCenterNearby[] = Array.from({ length: 6 }, (_, index) => ({
-  id: `evac-${index + 1}`,
-  name: 'Legazpi City Science HS',
-  address: 'Rizal St., Brgy. Em’s Barrio',
-  distanceKm: 0.6,
-}));
+export const NEAREST_EVACUATION: readonly EvacuationCenterNearby[] = EVACUATION_CENTERS.map(
+  ({ id, name, address, distanceKm }) => ({ id, name, address, distanceKm }),
+);

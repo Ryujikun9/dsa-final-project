@@ -39,14 +39,14 @@ public class HazardMapLandmarkSeeder implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) throws Exception {
         if (landmarkRepository.count() == 0) {
-            landmark("SAMPLE Barangay Hall", LandmarkType.BARANGAY_HALL, 13.1395, 123.7490, "0917-555-0101");
-            landmark("SAMPLE Barangay Health Center", LandmarkType.HEALTH_CENTER, 13.1380, 123.7480, "0917-555-0102");
+            landmark("SAMPLE Barangay Hall", LandmarkType.BARANGAY_HALL, 13.2944, 123.7921, "0917-555-0101");
+            landmark("SAMPLE Barangay Health Center", LandmarkType.HEALTH_CENTER, 13.2928, 123.7905, "0917-555-0102");
             log.info("Hazard map SAMPLE landmarks inserted (2)");
         }
         if (boundaryRepository.count() == 0) {
             BarangayBoundary b = new BarangayBoundary();
             b.setName("SAMPLE Barangay Boundary");
-            b.setGeometryGeoJson(GeoJsonSupport.normalizeToString(MAPPER.readTree(rect(123.7380, 13.1340, 123.7540, 13.1470))));
+            b.setGeometryGeoJson(GeoJsonSupport.normalizeToString(MAPPER.readTree(rect(123.7889, 13.2932, 123.7968, 13.2962))));
             b.setActive(true);
             boundaryRepository.save(b);
             log.info("Hazard map SAMPLE barangay boundary inserted (1)");

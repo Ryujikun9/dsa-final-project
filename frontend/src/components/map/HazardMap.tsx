@@ -1,6 +1,7 @@
 import React from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
+import { EVACUATION_MAP_CENTER } from '../../data/evacuation';
 
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -19,7 +20,7 @@ interface HazardMapProps {
 }
 
 export const HazardMap: React.FC<HazardMapProps> = ({
-  center = [13.1391, 123.7438],
+  center = EVACUATION_MAP_CENTER,
   zoom = 13,
   className = '',
 }) => {
