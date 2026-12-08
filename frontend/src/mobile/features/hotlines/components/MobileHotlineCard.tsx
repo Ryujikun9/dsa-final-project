@@ -1,5 +1,7 @@
 import copyIcon from '../../../../assets/dashboard/copy-dark.png';
+import checkIcon from '../../../../assets/incident-report/check-circle.svg';
 import type { HotlineEntry } from '../../../../types/dashboard';
+import { useCopyFeedback } from '../../../useCopyFeedback';
 
 interface MobileHotlineCardProps {
   hotline: HotlineEntry;
@@ -7,11 +9,9 @@ interface MobileHotlineCardProps {
   category: string;
 }
 
-/** Hotline card: logo, name, category, number and Copy (same logo and copy icon as desktop). */
+/** Hotline card: logo, name, category, number and Copy (same logo and copy icon as desktop). Copy turns green and says Copied after each press. */
 export function MobileHotlineCard({ hotline, category }: MobileHotlineCardProps) {
-  const handleCopy = () => {
-    // TODO(unconnected): Copy has no prototype action yet (should copy the number), same as desktop.
-  };
+  const { copied, copy } = useCopyFeedback(hotline.number);
 
   return (
     <article className="flex min-h-mobile-hotline-card items-center gap-2 rounded-aid border-2 border-surface bg-white py-3 pr-3.5 pl-1">
@@ -25,12 +25,15 @@ export function MobileHotlineCard({ hotline, category }: MobileHotlineCardProps)
           <p className="text-mobile-hotline-phone font-bold whitespace-nowrap text-black">{hotline.number}</p>
           <button
             type="button"
-            onClick={handleCopy}
-            aria-label={`Copy ${hotline.name} number`}
-            className="flex h-mobile-hotline-copy-h w-mobile-hotline-copy shrink-0 cursor-pointer items-center justify-center gap-2 rounded-card bg-white text-base font-semibold text-ink shadow-mobile-copy"
+            onClick={copy}
+            aria-label={copied ? `${hotline.name} number copied` : `Copy ${hotline.name} number`}
+            aria-live="polite"
+            className={`flex h-mobile-hotline-copy-h w-mobile-hotline-copy shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-card text-base font-semibold shadow-mobile-copy transition ${
+              copied ? 'bg-success/15 text-success-deep' : 'bg-white text-ink'
+            }`}
           >
-            Copy
-            <img src={copyIcon} alt="" className="size-3.5" />
+            {copied ? 'Copied' : 'Copy'}
+            <img src={copied ? checkIcon : copyIcon} alt="" className="size-3.5" />
           </button>
         </div>
       </div>

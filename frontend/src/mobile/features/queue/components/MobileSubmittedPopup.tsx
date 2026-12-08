@@ -2,6 +2,7 @@ import checkIcon from '../../../../assets/incident-report/check-circle.svg';
 import copyIcon from '../../../../assets/incident-report/copy.svg';
 import { Modal } from '../../../../components/Modal';
 import { REQUEST_SUBMITTED } from '../../../../data/queue';
+import { useCopyFeedback } from '../../../useCopyFeedback';
 
 interface MobileSubmittedPopupProps {
   highPriority: boolean;
@@ -17,11 +18,9 @@ function NumberBox({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** "Request Submitted!" popup (Figma 1110:5305) with the Done hover state (1110:6076). Same icons as desktop. */
+/** "Request Submitted!" popup (Figma 1110:5305) with the Done hover state (1110:6076). Same icons as desktop. Copy Reference turns green and says copied after each press. */
 export function MobileSubmittedPopup({ highPriority, onDone }: MobileSubmittedPopupProps) {
-  const handleCopy = () => {
-    // TODO(unconnected): Copy Reference has no action yet, same as desktop.
-  };
+  const { copied, copy } = useCopyFeedback(REQUEST_SUBMITTED.referenceNumber);
 
   return (
     <div className="fixed inset-0 z-1000 bg-linear-to-b from-mobile-scrim-from to-mobile-scrim-to">
@@ -45,11 +44,14 @@ export function MobileSubmittedPopup({ highPriority, onDone }: MobileSubmittedPo
               <NumberBox label="REFERENCE NUMBER" value={REQUEST_SUBMITTED.referenceNumber} />
               <button
                 type="button"
-                onClick={handleCopy}
-                className="flex h-11.5 cursor-pointer items-center justify-center gap-1.5 rounded-[14px] bg-panel-grey/72 text-xs font-bold text-navy transition hover:bg-panel-grey"
+                onClick={copy}
+                aria-live="polite"
+                className={`flex h-11.5 cursor-pointer items-center justify-center gap-1.5 rounded-[14px] text-xs font-bold transition ${
+                  copied ? 'bg-success/15 text-success-deep' : 'bg-panel-grey/72 text-navy hover:bg-panel-grey'
+                }`}
               >
-                <img src={copyIcon} alt="" className="size-3.5" />
-                Copy Reference
+                <img src={copied ? checkIcon : copyIcon} alt="" className="size-3.5" />
+                {copied ? 'Reference Copied!' : 'Copy Reference'}
               </button>
               <button
                 type="button"
