@@ -1,4 +1,3 @@
-
 package com.barangay.drrm.model;
 
 import jakarta.persistence.*;
@@ -18,10 +17,17 @@ public class ReliefRequest {
     @Column(nullable = false)
     private String representativeName;
 
+    // Optional in the form; stored as "" when left blank.
     @Column(nullable = false)
     private String contactNumber;
 
-    // Vulnerability information of the representative
+    // New: representative's age and household size from the request form.
+    // Nullable so rows created before these columns existed still load.
+    private Integer age;
+
+    private Integer householdSize;
+
+    // Household vulnerabilities
     @Column(nullable = false)
     private boolean pwd = false;
 
@@ -33,6 +39,18 @@ public class ReliefRequest {
 
     @Column(nullable = false)
     private boolean pregnantOrLactating = false;
+
+    // New: stored file names of the uploaded IDs (see IdUploadStorage).
+    // Valid ID is always required; each vulnerability ID is required when that box is ticked.
+    private String validIdFile;
+
+    private String pwdIdFile;
+
+    private String seniorCitizenIdFile;
+
+    private String singleParentIdFile;
+
+    private String pregnancyRecordFile;
 
     @Column(nullable = false)
     private String priorityLevel;
@@ -94,6 +112,22 @@ public class ReliefRequest {
         this.contactNumber = contactNumber;
     }
 
+    public Integer getAge() {
+        return age;
+    }
+
+    public void setAge(Integer age) {
+        this.age = age;
+    }
+
+    public Integer getHouseholdSize() {
+        return householdSize;
+    }
+
+    public void setHouseholdSize(Integer householdSize) {
+        this.householdSize = householdSize;
+    }
+
     public boolean isPwd() {
         return pwd;
     }
@@ -124,6 +158,46 @@ public class ReliefRequest {
 
     public void setPregnantOrLactating(boolean pregnantOrLactating) {
         this.pregnantOrLactating = pregnantOrLactating;
+    }
+
+    public String getValidIdFile() {
+        return validIdFile;
+    }
+
+    public void setValidIdFile(String validIdFile) {
+        this.validIdFile = validIdFile;
+    }
+
+    public String getPwdIdFile() {
+        return pwdIdFile;
+    }
+
+    public void setPwdIdFile(String pwdIdFile) {
+        this.pwdIdFile = pwdIdFile;
+    }
+
+    public String getSeniorCitizenIdFile() {
+        return seniorCitizenIdFile;
+    }
+
+    public void setSeniorCitizenIdFile(String seniorCitizenIdFile) {
+        this.seniorCitizenIdFile = seniorCitizenIdFile;
+    }
+
+    public String getSingleParentIdFile() {
+        return singleParentIdFile;
+    }
+
+    public void setSingleParentIdFile(String singleParentIdFile) {
+        this.singleParentIdFile = singleParentIdFile;
+    }
+
+    public String getPregnancyRecordFile() {
+        return pregnancyRecordFile;
+    }
+
+    public void setPregnancyRecordFile(String pregnancyRecordFile) {
+        this.pregnancyRecordFile = pregnancyRecordFile;
     }
 
     public String getPriorityLevel() {

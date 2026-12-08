@@ -11,6 +11,7 @@ import { DonatedItemsModal } from './components/donations/DonatedItemsModal';
 import { ViewAllGoodsModal } from './components/donations/ViewAllGoodsModal';
 import { ReferenceSearchModal } from './components/ReferenceSearchModal';
 import { useSponsors } from './useSponsors';
+import type { SubmitResult } from '../../services/reliefRequests';
 
 /** Which popup is open over the Queue. A sponsor's Donated Relief Items popup has its own state below. */
 type QueuePopup = 'request' | 'submitted' | 'goods' | null;
@@ -18,7 +19,7 @@ type QueuePopup = 'request' | 'submitted' | 'goods' | null;
 /** Queue (Figma 352:282), opened from the After Typhoon dashboard's queue banner arrow. */
 export function QueuePage() {
   const [popup, setPopup] = useState<QueuePopup>(null);
-  const [highPriority, setHighPriority] = useState(false);
+  const [submitted, setSubmitted] = useState<SubmitResult | null>(null);
   const [sponsorId, setSponsorId] = useState<SponsorId | null>(null);
   const sponsors = useSponsors();
   /** Reference number being looked up from the header search. */
@@ -50,13 +51,13 @@ export function QueuePage() {
       {popup === 'request' && (
         <RequestReliefModal
           onCancel={closePopup}
-          onSubmit={(high) => {
-            setHighPriority(high);
+          onSubmit={(result) => {
+            setSubmitted(result);
             setPopup('submitted');
           }}
         />
       )}
-      {popup === 'submitted' && <RequestSubmittedModal highPriority={highPriority} onDone={closePopup} />}
+      {popup === 'submitted' && submitted && <RequestSubmittedModal result={submitted} onDone={closePopup} />}
       {popup === 'goods' && <ViewAllGoodsModal sponsors={sponsors} onClose={closePopup} onOpenSponsor={openSponsorPopup} />}
       {openSponsor && <DonatedItemsModal sponsor={openSponsor} onClose={closePopup} />}
       {searchedReference && (

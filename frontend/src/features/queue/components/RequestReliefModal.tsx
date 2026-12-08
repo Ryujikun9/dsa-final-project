@@ -1,35 +1,151 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Button } from '../../../components/Button';
 import { Modal } from '../../../components/Modal';
 import { VULNERABILITIES, type VulnerabilityId } from '../../../data/queue';
+import {
+  SubmitError,
+  submitReliefRequest,
+  type ReliefRequestForm,
+  type SubmitResult,
+} from '../../../services/reliefRequests';
+import {
+  SERVER_FIELD_TO_KEY,
+  validateAge,
+  validateContactNumber,
+  validateFile,
+  validateFullName,
+  validateHouseholdSize,
+  validateRequestForm,
+  type RequestErrors,
+  type RequestFieldKey,
+} from '../requestValidation';
 import { RequestField } from './RequestField';
 import { ValidIdDropzone } from './ValidIdDropzone';
 import { VulnerabilityOption } from './VulnerabilityOption';
 
 interface RequestReliefModalProps {
   onCancel: () => void;
-  /** highPriority: at least one household vulnerability was ticked. */
-  onSubmit: (highPriority: boolean) => void;
+  /** Called with the saved request (reference number, queue number, priority). */
+  onSubmit: (result: SubmitResult) => void;
 }
 
+type TextField = 'fullName' | 'age' | 'contactNumber' | 'householdSize';
+
+const TEXT_VALIDATORS: Record<TextField, (value: string) => string | undefined> = {
+  fullName: validateFullName,
+  age: validateAge,
+  contactNumber: validateContactNumber,
+  householdSize: validateHouseholdSize,
+};
+
+const EMPTY_FORM: ReliefRequestForm = {
+  fullName: '',
+  age: '',
+  contactNumber: '',
+  householdSize: '',
+  vulnerabilities: new Set(),
+  validId: null,
+  vulnerabilityFiles: {},
+};
+
 /**
- * "Request Relief Goods/ Queue Number" popup over Queue (Figma 1540:4691), 25% larger.
- * Fields take focus but store nothing; the vulnerability ticks are local state and decide the priority shown next.
+ * "Request Relief Goods/ Queue Number" popup over Queue (Figma 1540:4691).
+ * Every field is checked as you leave it and again on Submit; the backend checks everything once more.
+ * Priority comes from the ticked vulnerabilities (0 = Low, 1 = Medium, 2+ = High), each needing its ID.
  */
 export function RequestReliefModal({ onCancel, onSubmit }: RequestReliefModalProps) {
-  const [ticked, setTicked] = useState<ReadonlySet<VulnerabilityId>>(new Set());
-  const toggle = (id: VulnerabilityId, checked: boolean) =>
-    setTicked((current) => {
-      const next = new Set(current);
-      if (checked) next.add(id);
-      else next.delete(id);
+  const [form, setForm] = useState<ReliefRequestForm>(EMPTY_FORM);
+  const [errors, setErrors] = useState<RequestErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const setError = (key: RequestFieldKey, message: string | undefined) =>
+    setErrors((current) => {
+      const next = { ...current };
+      if (message) next[key] = message;
+      else delete next[key];
       return next;
     });
 
+  const setText = (field: TextField, value: string) => {
+    setForm((current) => ({ ...current, [field]: value }));
+    // Once a field shows an error, re-check it while typing so the message clears as soon as it's fixed.
+    if (errors[field]) setError(field, TEXT_VALIDATORS[field](value));
+  };
+
+  const toggleVulnerability = (id: VulnerabilityId, checked: boolean) => {
+    setForm((current) => {
+      const vulnerabilities = new Set(current.vulnerabilities);
+      const vulnerabilityFiles = { ...current.vulnerabilityFiles };
+      if (checked) vulnerabilities.add(id);
+      else {
+        vulnerabilities.delete(id);
+        delete vulnerabilityFiles[id];
+      }
+      return { ...current, vulnerabilities, vulnerabilityFiles };
+    });
+    if (!checked) setError(`file-${id}`, undefined);
+  };
+
+  const setVulnerabilityFile = (id: VulnerabilityId, file: File | null) => {
+    setForm((current) => {
+      const vulnerabilityFiles = { ...current.vulnerabilityFiles };
+      if (file) vulnerabilityFiles[id] = file;
+      else delete vulnerabilityFiles[id];
+      return { ...current, vulnerabilityFiles };
+    });
+    setError(`file-${id}`, file ? validateFile(file, true) : undefined);
+  };
+
+  const setValidId = (file: File | null) => {
+    setForm((current) => ({ ...current, validId: file }));
+    setError('validId', file ? validateFile(file, true) : undefined);
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submitting) return;
+    setFormError(null);
+
+    const found = validateRequestForm(form);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      setFormError('Please fix the highlighted fields.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const result = await submitReliefRequest(form);
+      onSubmit(result);
+    } catch (error) {
+      if (error instanceof SubmitError) {
+        const fromServer: RequestErrors = {};
+        for (const [field, message] of Object.entries(error.fieldErrors)) {
+          const key = SERVER_FIELD_TO_KEY[field];
+          if (key) fromServer[key] = message;
+        }
+        setErrors(fromServer);
+        setFormError(error.message);
+      } else {
+        setFormError('Something went wrong. Please try again.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const ticked = form.vulnerabilities.size;
+  const priorityPreview = ticked === 0 ? 'Low' : ticked === 1 ? 'Medium' : 'High';
+
   return (
     <Modal onClose={onCancel} labelledBy="request-relief-title">
-      <div className="flex w-request flex-col rounded-feature bg-white pt-6.5 pr-11 pb-6.5 pl-11.5 font-display shadow-modal backdrop-blur-2xl">
-        <span className="-ml-2.75 flex h-9.75 w-57.75 items-center justify-center rounded-chip bg-status-dispatched/27 text-lg font-bold text-request-chip-ink">
+      <form
+        noValidate
+        onSubmit={handleSubmit}
+        className="flex max-h-[94vh] w-request flex-col overflow-y-auto rounded-feature bg-white pt-6.5 pr-11 pb-6.5 pl-11.5 font-display shadow-modal backdrop-blur-2xl"
+      >
+        <span className="-ml-2.75 flex h-9.75 w-57.75 shrink-0 items-center justify-center rounded-chip bg-status-dispatched/27 text-lg font-bold text-request-chip-ink">
           RESIDENT VERIFICATION
         </span>
         <h2 id="request-relief-title" className="mt-2.25 -ml-1.5 text-4xl leading-tight font-bold text-black">
@@ -38,52 +154,113 @@ export function RequestReliefModal({ onCancel, onSubmit }: RequestReliefModalPro
         <p className="-ml-0.5 text-lg text-request-muted">
           Please fill out your details to request relief goods and receive queue number.
         </p>
-        <p className="mt-3 flex h-11.5 items-center rounded-field bg-request-note px-5.25 text-label text-request-note-ink">
-          <strong className="mr-1 font-bold">Note:</strong> Only one (1) representative per household is authorized to
-          request relief goods.
+        <p className="mt-3 flex min-h-11.5 items-center rounded-field bg-request-note px-5.25 py-2 text-label text-request-note-ink">
+          <span>
+            <strong className="mr-1 font-bold">Note:</strong> Only one (1) representative per household is authorized to
+            request relief goods.
+          </span>
         </p>
 
-        <div className="mt-4 grid grid-cols-2 gap-x-2.25 gap-y-6">
-          <RequestField label="Full Name" required placeholder="Enter Full Name" />
-          <RequestField label="Age" required placeholder="e.g., 25" />
-          <RequestField label="Contact Number" placeholder="09XX-XXX-XXXX" />
-          <RequestField label="Household Size" required placeholder="e.g., 4" />
+        <div className="mt-4 grid grid-cols-2 items-start gap-x-2.25 gap-y-6">
+          <RequestField
+            name="fullName"
+            label="Full Name"
+            required
+            placeholder="Enter Full Name"
+            autoComplete="name"
+            maxLength={100}
+            value={form.fullName}
+            onChange={(value) => setText('fullName', value)}
+            onBlur={() => setError('fullName', validateFullName(form.fullName))}
+            error={errors.fullName}
+          />
+          <RequestField
+            name="age"
+            label="Age"
+            required
+            placeholder="e.g., 25"
+            inputMode="numeric"
+            maxLength={3}
+            value={form.age}
+            onChange={(value) => setText('age', value.replace(/\D/g, ''))}
+            onBlur={() => setError('age', validateAge(form.age))}
+            error={errors.age}
+          />
+          <RequestField
+            name="contactNumber"
+            label="Contact Number"
+            placeholder="09XX-XXX-XXXX"
+            inputMode="tel"
+            autoComplete="tel"
+            maxLength={16}
+            value={form.contactNumber}
+            onChange={(value) => setText('contactNumber', value.replace(/[^\d+\s-]/g, ''))}
+            onBlur={() => setError('contactNumber', validateContactNumber(form.contactNumber))}
+            error={errors.contactNumber}
+          />
+          <RequestField
+            name="householdSize"
+            label="Household Size"
+            required
+            placeholder="e.g., 4"
+            inputMode="numeric"
+            maxLength={2}
+            value={form.householdSize}
+            onChange={(value) => setText('householdSize', value.replace(/\D/g, ''))}
+            onBlur={() => setError('householdSize', validateHouseholdSize(form.householdSize))}
+            error={errors.householdSize}
+          />
         </div>
 
-        <p className="mt-4.75 text-lg text-black">
-          Household Vulnerabilities <span className="text-request-optional">(Optional)</span>
+        <p className="mt-4.75 flex items-baseline justify-between text-lg text-black">
+          <span>
+            Household Vulnerabilities <span className="text-request-optional">(Optional)</span>
+          </span>
+          <span className="text-sm text-request-muted">
+            Priority: <b className="text-black">{priorityPreview}</b>
+          </span>
         </p>
-        <fieldset className="mt-3.5 grid h-45.5 grid-cols-2 rounded-tile border border-black/34 pt-4.75 pl-5">
+        <fieldset className="mt-3.5 grid min-h-45.5 grid-cols-2 rounded-tile border border-black/34 pt-4.75 pl-5">
           <legend className="sr-only">Household Vulnerabilities</legend>
           {VULNERABILITIES.map((option, index) => (
             <div key={option.id} className={index % 2 === 1 ? 'ml-6.5' : ''}>
               <VulnerabilityOption
                 option={option}
-                checked={ticked.has(option.id)}
-                onChange={(checked) => toggle(option.id, checked)}
+                checked={form.vulnerabilities.has(option.id)}
+                onChange={(checked) => toggleVulnerability(option.id, checked)}
+                file={form.vulnerabilityFiles[option.id]}
+                onFile={(file) => setVulnerabilityFile(option.id, file)}
+                error={errors[`file-${option.id}`]}
               />
             </div>
           ))}
         </fieldset>
 
         <div className="mt-5">
-          <ValidIdDropzone />
+          <ValidIdDropzone file={form.validId} onFile={setValidId} error={errors.validId} />
         </div>
 
-        <div className="mt-7 flex items-center justify-end gap-5.25 border-t border-panel-grey pt-7 pr-3">
+        {formError && (
+          <p role="alert" className="mt-4 rounded-field border border-priority-high-border bg-priority-high/40 px-4 py-2 text-base text-navy">
+            {formError}
+          </p>
+        )}
+
+        <div className="mt-7 flex shrink-0 items-center justify-end gap-5.25 border-t border-panel-grey pt-7 pr-3">
           <Button variant="plain" size="bare" onClick={onCancel} className="h-11 w-23 rounded-card text-label font-bold text-black">
             Cancel
           </Button>
           <Button
+            type="submit"
             variant="darken"
             size="bare"
-            onClick={() => onSubmit(ticked.size > 0)}
+            disabled={submitting}
             className="h-12 w-46.25 rounded-card text-lg font-bold"
           >
-            Submit Request
+            {submitting ? 'Submitting…' : 'Submit Request'}
           </Button>
         </div>
-      </div>
+      </form>
     </Modal>
   );
 }

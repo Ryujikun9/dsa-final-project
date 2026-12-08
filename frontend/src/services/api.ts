@@ -15,11 +15,14 @@ export interface HealthCheckResult {
 /** Error from apiFetch that keeps the HTTP status, so callers can tell 404 from other failures. */
 export class ApiError extends Error {
   readonly status: number;
+  /** Parsed JSON error body from the backend, when it sent one (e.g. { message, errors }). */
+  readonly body: unknown;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, body?: unknown) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.body = body;
   }
 }
 
@@ -46,7 +49,17 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
 
   if (!response.ok) {
     const errorText = await response.text().catch(() => '');
-    throw new ApiError(response.status, `API Request failed [${response.status} ${response.statusText}]: ${errorText || url}`);
+    let body: unknown;
+    try {
+      body = errorText ? JSON.parse(errorText) : undefined;
+    } catch {
+      body = undefined;
+    }
+    throw new ApiError(
+      response.status,
+      `API Request failed [${response.status} ${response.statusText}]: ${errorText || url}`,
+      body,
+    );
   }
 
   if (response.status === 204) {
