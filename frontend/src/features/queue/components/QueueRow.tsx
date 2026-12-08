@@ -26,7 +26,7 @@ export function QueueRow({ entry, tinted }: QueueRowProps) {
         </span>
       </button>
       {open && (
-        <div className="mt-1.75">
+        <div className="mt-2">
           <QueueRowDetails entry={entry} tinted={tinted} />
         </div>
       )}

@@ -9,8 +9,9 @@ interface CardProps {
   /**
    * "dashboard" is the light Main Dashboard panel; "info" is the white Information Center panel;
    * "admin" is the Admin Dashboard panel (larger title; pass the background in className).
+   * "mobile" is the mobile dashboard panel (48px header, 16px title).
    */
-  variant?: 'dashboard' | 'info' | 'admin';
+  variant?: 'dashboard' | 'info' | 'admin' | 'mobile';
   className?: string;
   bodyClassName?: string;
   children: ReactNode;
@@ -31,6 +32,11 @@ const VARIANT = {
     section: 'rounded-card border border-black/4 shadow-card',
     header: 'h-13.5 border-navy px-8',
     title: 'text-reference',
+  },
+  mobile: {
+    section: 'rounded-card border border-black/4 bg-card shadow-card',
+    header: 'h-12 border-navy px-4',
+    title: 'text-base',
   },
 } as const;
 

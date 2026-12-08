@@ -74,7 +74,8 @@ export function SponsorsCard() {
   return (
     <section
       aria-labelledby="sponsors-title"
-      className="relative flex h-sponsors-h w-full flex-col items-center rounded-queue bg-white pt-10 shadow-queue"
+      aria-roledescription="carousel"
+      className="relative flex h-sponsors-h w-full flex-col items-center rounded-queue bg-white pt-7 pb-6 shadow-queue"
     >
       <h2
         id="sponsors-title"

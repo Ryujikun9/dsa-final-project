@@ -25,6 +25,8 @@ export type IncidentType = 'crime' | 'fire' | 'flooding';
 
 export interface IncidentReportSummary {
   id: string;
+  /** The matching ticket on the admin Incident Report page (View Report opens it). */
+  ticketId: string;
   type: IncidentType;
   reporter: string;
   location: string;
@@ -40,6 +42,7 @@ export interface IncidentReportSummary {
 export const RECENT_INCIDENTS: readonly IncidentReportSummary[] = [
   {
     id: 'inc-1',
+    ticketId: 'BRGY-2026-090',
     type: 'crime',
     reporter: 'Maria Santos',
     location: 'Em’s Barrio, Legazpi City',
@@ -50,6 +53,7 @@ export const RECENT_INCIDENTS: readonly IncidentReportSummary[] = [
   },
   {
     id: 'inc-2',
+    ticketId: 'BRGY-2026-089',
     type: 'fire',
     reporter: 'Santos Maria',
     location: 'Brgy. 1, Bacacay',
@@ -60,6 +64,7 @@ export const RECENT_INCIDENTS: readonly IncidentReportSummary[] = [
   },
   {
     id: 'inc-3',
+    ticketId: 'BRGY-2026-088',
     type: 'flooding',
     reporter: 'Maria Santos Santos',
     location: 'Em’s Barrio, Legazpi City',

@@ -12,10 +12,10 @@ export function QueueList() {
         <span>Reference No.</span>
         <span className="ml-auto">Prioritization</span>
       </div>
-      <ul className="flex min-h-0 flex-1 flex-col gap-4.25 overflow-y-auto pt-4.25 pr-5.25 pb-8 pl-6">
+      <ul className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pt-5 pr-5.25 pb-8 pl-6">
         {QUEUE_ENTRIES.map((entry, index) => (
           // The sample rows are identical, so the index is the only stable key.
-          <QueueRow key={index} entry={entry} tinted={index % 2 === 1} />
+          <QueueRow key={index} entry={entry} tinted={index % 2 === 0} />
         ))}
       </ul>
     </section>
