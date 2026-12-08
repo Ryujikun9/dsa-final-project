@@ -71,9 +71,12 @@ class InfoCenterSeederTest {
 
         List<InformationCenter> guideRows = saved(guides);
         assertThat(guideRows).extracting(InformationCenter::getDisasterType).containsOnly(
-                "typhoon", "volcanic", "landslide", "flood", "earthquake", "fire");
-        assertThat(guideRows).filteredOn(InformationCenter::getIsIntro).hasSize(12);
-        assertThat(guideRows).filteredOn(row -> !row.getIsIntro()).hasSize(82);
+                "TYPHOON", "VOLCANIC", "LANDSLIDE", "FLOOD", "EARTHQUAKE", "FIRE");
+        assertThat(guideRows).extracting(InformationCenter::getPhase).containsOnly(
+                "BEFORE", "DURING", "AFTER");
+        // One intro per phase: 6 disasters x 3 phases
+        assertThat(guideRows).filteredOn(InformationCenter::getIsIntro).hasSize(18);
+        assertThat(guideRows).filteredOn(row -> !row.getIsIntro()).hasSize(43);
     }
 
     @Test
