@@ -1,11 +1,12 @@
 import { Navigate, createBrowserRouter } from 'react-router';
 import { ROUTES } from '../routes';
 import { MobileLayout } from './layouts/MobileLayout';
+import { MobileDashboardPage } from './features/dashboard/MobileDashboardPage';
 import { MobilePlaceholderPage } from './pages/MobilePlaceholderPage';
 
 /**
  * Mobile routes use the same paths as the desktop view, so a link or a resize keeps the page.
- * Phase 0 is the shell only: every screen is a placeholder until its Figma frame is built.
+ * Screens without a mobile Figma frame yet show a placeholder.
  */
 export function createMobileRouter() {
   return createBrowserRouter([
@@ -13,7 +14,7 @@ export function createMobileRouter() {
       element: <MobileLayout />,
       children: [
         { index: true, element: <Navigate to={ROUTES.dashboard} replace /> },
-        { path: `${ROUTES.dashboard}/*`, element: <MobilePlaceholderPage title="Home" /> },
+        { path: `${ROUTES.dashboard}/*`, element: <MobileDashboardPage /> },
         { path: ROUTES.evacuation, element: <MobilePlaceholderPage title="Evacuation Plans" /> },
         { path: ROUTES.records, element: <MobilePlaceholderPage title="Historical Records" /> },
         { path: ROUTES.trackStatus, element: <MobilePlaceholderPage title="Track Status" /> },

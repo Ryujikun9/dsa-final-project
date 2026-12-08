@@ -397,6 +397,24 @@
   --text-mobile-nav--line-height: 38px;
   --text-mobile-nav-sub: 22px;
   --text-mobile-nav-sub--line-height: 32px;
+  /* Mobile dashboard (Figma 1710:14842, 1736:15231) */
+  --spacing-mobile-stat: 176px;
+  --spacing-mobile-stat-h: 88px;
+  --spacing-mobile-banner: 312px;
+  --spacing-mobile-map: 436px;
+  --spacing-mobile-fab: 56px;
+  --radius-mobile-fab: 16px;
+  --shadow-mobile-fab: 0 4px 8px 0 rgb(0 0 0 / 0.3);
+  --text-mobile-stat-label: 14px;
+  --text-mobile-stat-label--line-height: 18px;
+  --text-mobile-stat-value: 28px;
+  --text-mobile-stat-value--line-height: 34px;
+  --text-mobile-temp: 45px;
+  --text-mobile-temp--line-height: 52px;
+  --text-mobile-ticket: 40px;
+  --text-mobile-ticket--line-height: normal;
+  --tracking-mobile-metric: 1.68px;
+  --tracking-mobile-temp: -0.9px;
 
   /* Letter spacing */
   --tracking-heading: 0.72px;
