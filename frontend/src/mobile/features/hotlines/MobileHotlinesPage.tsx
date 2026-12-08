@@ -5,6 +5,7 @@ import { hotlinesPath } from '../../../routes';
 import { MobileHotlineCard } from './components/MobileHotlineCard';
 import { MobileHotlineChips } from './components/MobileHotlineChips';
 import { MobileHotlinesHeader } from './components/MobileHotlinesHeader';
+import { useWithBase } from '../../../lib/routeBase';
 
 /**
  * Hotlines on mobile. One page for all five agencies; /hotlines/:agency picks the chip and list, like desktop.
@@ -12,8 +13,9 @@ import { MobileHotlinesHeader } from './components/MobileHotlinesHeader';
  */
 export function MobileHotlinesPage() {
   const { agency } = useParams();
+  const withBase = useWithBase();
   const { query, setQuery, results } = useHotlineSearch(agency);
-  if (!isHotlineAgency(agency)) return <Navigate to={hotlinesPath('police')} replace />;
+  if (!isHotlineAgency(agency)) return <Navigate to={withBase(hotlinesPath('police'))} replace />;
 
   const label = HOTLINE_AGENCIES.find((item) => item.key === agency)?.label ?? '';
   const cards = results ?? HOTLINES[agency].map((hotline) => ({ hotline, agencyLabel: label }));

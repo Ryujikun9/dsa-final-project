@@ -1,5 +1,5 @@
 import { Navigate, createBrowserRouter } from 'react-router';
-import { ROUTES, hotlinesPath } from '../routes';
+import { ADMIN_ROUTES, ROUTES, hotlinesPath } from '../routes';
 import { MobileLayout } from './layouts/MobileLayout';
 import { MobileDashboardPage } from './features/dashboard/MobileDashboardPage';
 import { MobileEvacuationPage } from './features/evacuation/MobileEvacuationPage';
@@ -13,6 +13,14 @@ import { MobileFirstAidRoute } from './features/info-center/MobileFirstAidRoute'
 import { MobileInfoCenterHome } from './features/info-center/MobileInfoCenterHome';
 import { MobileInfoCenterLayout } from './features/info-center/MobileInfoCenterLayout';
 import { MobilePlaceholderPage } from './pages/MobilePlaceholderPage';
+import { MOBILE_ADMIN_NAV } from './data/mobileAdminNavigation';
+import { MobileAdminDashboardPage } from './admin/dashboard/MobileAdminDashboardPage';
+import { MobileAdminIncidentReportPage } from './admin/incident-report/MobileAdminIncidentReportPage';
+import { MobileInventoryLayout } from './admin/inventory/MobileInventoryLayout';
+import { MobileInventoryDashboardPage } from './admin/inventory/MobileInventoryDashboardPage';
+import { MobileInventoryItemsPage } from './admin/inventory/MobileInventoryItemsPage';
+import { MobileInventoryBundlesPage } from './admin/inventory/MobileInventoryBundlesPage';
+import { MobileInventoryLogPage } from './admin/inventory/MobileInventoryLogPage';
 
 /**
  * Mobile routes use the same paths as the desktop view, so a link or a resize keeps the page.
@@ -20,6 +28,47 @@ import { MobilePlaceholderPage } from './pages/MobilePlaceholderPage';
  */
 export function createMobileRouter() {
   return createBrowserRouter([
+    {
+      // Admin screens: the public mobile shell with the admin menu. Shared pages read the /admin base.
+      path: ADMIN_ROUTES.root,
+      element: <MobileLayout nav={MOBILE_ADMIN_NAV} routeBase={ADMIN_ROUTES.root} />,
+      children: [
+        { index: true, element: <Navigate to={ADMIN_ROUTES.dashboard} replace /> },
+        { path: `${ADMIN_ROUTES.dashboard}/*`, element: <MobileAdminDashboardPage /> },
+        { path: ADMIN_ROUTES.evacuation, element: <MobileEvacuationPage /> },
+        { path: ADMIN_ROUTES.records, element: <MobileRecordsPage /> },
+        { path: ADMIN_ROUTES.hotlines, element: <Navigate to={`${ADMIN_ROUTES.hotlines}/police`} replace /> },
+        { path: `${ADMIN_ROUTES.hotlines}/:agency`, element: <MobileHotlinesPage /> },
+        {
+          path: ADMIN_ROUTES.infoCenter,
+          element: <MobileInfoCenterLayout />,
+          children: [
+            {
+              element: <MobileInfoCenterHome />,
+              children: [{ index: true }, { path: 'first-aid/:aid', element: <MobileFirstAidRoute /> }],
+            },
+            { path: ':topic', element: <MobilePlaceholderPage title="Disaster Guide" /> },
+          ],
+        },
+        // TODO(mobile): no mobile admin Relief Goods frame was in this brief.
+        { path: ADMIN_ROUTES.queue, element: <MobilePlaceholderPage title="Relief Goods Distribution" /> },
+        { path: ADMIN_ROUTES.incidentReport, element: <MobileAdminIncidentReportPage /> },
+        { path: `${ADMIN_ROUTES.incidentReport}/*`, element: <Navigate to={ADMIN_ROUTES.incidentReport} replace /> },
+        {
+          path: ADMIN_ROUTES.inventory,
+          element: <MobileInventoryLayout />,
+          children: [
+            { index: true, element: <Navigate to={ADMIN_ROUTES.inventoryDashboard} replace /> },
+            { path: ADMIN_ROUTES.inventoryDashboard, element: <MobileInventoryDashboardPage /> },
+            { path: ADMIN_ROUTES.inventoryItems, element: <MobileInventoryItemsPage /> },
+            { path: ADMIN_ROUTES.inventoryBundles, element: <MobileInventoryBundlesPage /> },
+            { path: ADMIN_ROUTES.inventoryLog, element: <MobileInventoryLogPage /> },
+            { path: '*', element: <Navigate to={ADMIN_ROUTES.inventoryDashboard} replace /> },
+          ],
+        },
+        { path: '*', element: <Navigate to={ADMIN_ROUTES.dashboard} replace /> },
+      ],
+    },
     {
       element: <MobileLayout />,
       children: [

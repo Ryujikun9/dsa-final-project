@@ -1,16 +1,15 @@
-import { useNavigate } from 'react-router';
 import { useEvacuationRouting } from '../../../features/evacuation/useEvacuationRouting';
 import { useWithBase } from '../../../lib/routeBase';
 import { hotlinesPath } from '../../../routes';
 import { MobileEvacuationCenters } from './components/MobileEvacuationCenters';
 import { MobileEvacuationMap } from './components/MobileEvacuationMap';
+import { useWithBase } from '../../../lib/routeBase';
 
 /**
  * Evacuation Plans on mobile: the map on top, the controls and the collapsible centers list underneath.
  * `isolate` keeps the map's own layers (z-index up to 1000) inside this section, so the full-screen menu opens over everything.
  */
 export function MobileEvacuationPage() {
-  const navigate = useNavigate();
   const withBase = useWithBase();
   const { centers, selectedId, select, userLocation, setUserLocation, locate, route, toggleRoute, focus } =
     useEvacuationRouting();
@@ -41,13 +40,12 @@ export function MobileEvacuationPage() {
             <span aria-hidden className="size-3 rounded-full bg-you" />
             Your location
           </button>
-          <button
-            type="button"
-            onClick={() => navigate(withBase(hotlinesPath('police')))}
+          <Link
+            to={withBase(hotlinesPath('police'))}
             className="h-10 w-mobile-evac-hotlines cursor-pointer rounded-xl bg-primary text-mobile-priority font-bold text-card shadow-mobile-button hover:brightness-110"
           >
             Emergency Hotlines
-          </button>
+          </Link>
         </div>
         <button
           type="button"

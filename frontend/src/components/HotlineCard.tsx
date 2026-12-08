@@ -1,5 +1,4 @@
 import copyIcon from '../assets/dashboard/copy-dark.png';
-import checkIcon from '../assets/incident-report/check-circle.svg';
 import { useCopyFeedback } from '../lib/useCopyFeedback';
 import type { HotlineEntry } from '../types/dashboard';
 
@@ -20,18 +19,18 @@ export function HotlineCard({ hotline }: HotlineCardProps) {
         <h3 className="min-h-14.75 text-2xl leading-tight font-semibold text-black">{hotline.name}</h3>
         <p className="text-hotline-number font-bold text-black">{hotline.number}</p>
       </div>
-      {/* Green with a check and "Copied" for 2 seconds after each press. */}
+      {/* Same tint as the dashboard copy icons while pressed and for 2 seconds after. */}
       <button
         type="button"
         onClick={copy}
         aria-label={copied ? `${hotline.name} number copied` : `Copy ${hotline.name} number`}
         aria-live="polite"
         className={`flex h-10.25 w-hotline-action shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-card text-xl font-semibold shadow-card transition ${
-          copied ? 'bg-success/15 text-success-deep' : 'bg-white text-ink hover:bg-surface active:bg-panel-grey'
+          copied ? 'bg-navy/15 text-ink' : 'bg-white text-ink hover:bg-surface active:bg-navy/15'
         }`}
       >
-        {copied ? 'Copied' : 'Copy'}
-        <img src={copied ? checkIcon : copyIcon} alt="" className="size-4.75" />
+        Copy
+        <img src={copyIcon} alt="" className="size-4.75" />
       </button>
     </article>
   );

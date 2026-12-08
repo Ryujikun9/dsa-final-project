@@ -2,7 +2,7 @@ import raisedSearchIcon from '../assets/hotlines/search.png';
 import insetSearchIcon from '../assets/records/search.svg';
 import pillSearchIcon from '../assets/admin/inventory/search.svg';
 
-type SearchInputVariant = 'raised' | 'compact' | 'inset' | 'wide' | 'pill';
+type SearchInputVariant = 'raised' | 'compact' | 'inset' | 'wide' | 'pill' | 'table';
 
 interface SearchInputProps {
   placeholder: string;
@@ -10,9 +10,9 @@ interface SearchInputProps {
   label: string;
   /** Leave out for a static box that only shows the placeholder (not clickable yet). */
   onSearch?: (query: string) => void;
-  /** Pass the current text to control the field (so the page can clear it). Leave out for an uncontrolled field. */
+/** Pass the current text to control the field (so the page can clear it). Leave out for an uncontrolled field. */
   value?: string;
-  /** raised: Hotlines search box. compact: Track Status search. inset: Historical Records search well. wide: Queue search (takes focus, no search yet). pill: admin Inventory navy search bar. */
+  /** raised: Hotlines search box. compact: Track Status search. inset: Historical Records search well. wide: Queue search (takes focus, no search yet). pill: admin Inventory navy search bar. table: admin Queue table search. */
   variant?: SearchInputVariant;
 }
 
@@ -54,6 +54,12 @@ const VARIANTS: Record<
     icon: 'h-6.25 w-6',
     iconSrc: insetSearchIcon,
     input: 'text-xl placeholder:text-black/45',
+  },
+  table: {
+    box: 'h-12.5 w-81.5 gap-4 rounded-search bg-card px-6.75 shadow-raised',
+    icon: 'size-6.75',
+    iconSrc: raisedSearchIcon,
+    input: 'text-search placeholder:text-placeholder',
   },
   pill: {
     box: 'h-15 w-173.25 gap-4.5 rounded-full bg-navy pr-6 pl-6.25',

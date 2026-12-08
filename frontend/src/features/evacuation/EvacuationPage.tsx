@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useWithBase } from '../../lib/routeBase';
 import { hotlinesPath } from '../../routes';
 import { EvacuationCenterList } from './components/EvacuationCenterList';
@@ -15,7 +16,7 @@ export function EvacuationPage() {
   const { centers, selectedId, select, userLocation, setUserLocation, locate, route, toggleRoute, focus } =
     useEvacuationRouting();
 
-  const routing = route !== null && route.id === selectedId;
+const routing = route !== null && route.id === selectedId;
 
   return (
     <div className="flex gap-6 pt-16 pr-16 pb-16 pl-16.25">
@@ -30,7 +31,7 @@ export function EvacuationPage() {
         onLocate={locate}
       />
       <div className="flex h-evac-h w-evac-side shrink-0 flex-col gap-5">
-        <EvacuationCenterList centers={centers} selectedId={selectedId} onSelect={select} />
+<EvacuationCenterList centers={centers} selectedId={selectedId} onSelect={select} />
         <button
           type="button"
           onClick={toggleRoute}
@@ -42,13 +43,12 @@ export function EvacuationPage() {
         >
           {routing ? 'Stop Route' : 'Start Route'}
         </button>
-        <button
-          type="button"
-          onClick={() => navigate(withBase(hotlinesPath('police')))}
-          className="h-15 shrink-0 cursor-pointer rounded-xl bg-primary text-base font-bold text-card hover:brightness-110"
+        <Link
+          to={withBase(hotlinesPath('police'))}
+          className="flex h-15 shrink-0 items-center justify-center rounded-xl bg-primary text-base font-bold text-card hover:brightness-110"
         >
           Emergency Hotlines
-        </button>
+        </Link>
       </div>
     </div>
   );
