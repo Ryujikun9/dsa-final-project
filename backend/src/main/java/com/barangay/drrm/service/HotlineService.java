@@ -23,14 +23,12 @@ public class HotlineService {
         byAgency.put("medical", List.of(
             new Hotline("provincial-health-office", "Provincial Health Office", "(052) 437 8150", "medical"),
             new Hotline("red-cross", "Philippine Red Cross", "0907-933-8303", "medical"),
-            new Hotline("albay-ems", "Albay Emergency Medical Services", "0947-570-0332", "medical"),
-            new Hotline("red-cross-albay", "Philippine Red Cross Albay", "0947-570-0332", "medical")));
+            new Hotline("albay-ems", "Albay Emergency Medical Services", "0947-570-0332", "medical")));
         byAgency.put("fire", List.of(
             new Hotline("bfp-albay", "BFP Albay Hotline", "(052) 481 5013", "fire"),
             new Hotline("bfp-bacacay", "BFP Bacacay Hotline", "0917-524-0697", "fire")));
         byAgency.put("rescue", List.of(
-            new Hotline("bacacay-mdrrmo", "Bacacay MDRRMO", "0917-516-0037", "rescue"),
-            new Hotline("apsemo", "APSEMO (Albay Public Safety and Emergency Management Office)", "0998-598-5935", "rescue")));
+            new Hotline("bacacay-mdrrmo", "Bacacay MDRRMO", "0917-516-0037", "rescue")));
         byAgency.put("barangay", List.of(
             new Hotline("lgu-bacacay", "LGU Bacacay", "0930-793-7842", "barangay"),
             new Hotline("bacacay-municipal-hall", "Bacacay Municipal Hall", "(052) 558-3243", "barangay")));
