@@ -24,18 +24,18 @@ export function DistributionConfigCard() {
   };
 
   return (
-    <section className="relative h-45.5 w-169.5 shrink-0 rounded-[19px] border border-aq-config-border bg-aq-config">
+    <section className="relative h-45.5 min-w-0 flex-678 rounded-[19px] border border-aq-config-border bg-aq-config">
       <img src={calendarIcon} alt="" className="absolute top-4.25 left-5.25 size-8.5" />
       <h2 className="absolute top-4.75 left-16.75 text-xl font-bold text-black">Distribution Configuration</h2>
       <button
         type="button"
         onClick={handleEdit}
-        className="absolute top-4 left-144.5 flex h-8 w-15.25 cursor-pointer items-center gap-0.75 rounded-tile border border-aq-edit-border bg-donated-panel pl-1.75 text-sm text-primary transition hover:bg-aq-edit-border"
+        className="absolute top-4 right-9.75 flex h-8 w-15.25 cursor-pointer items-center gap-0.75 rounded-tile border border-aq-edit-border bg-donated-panel pl-1.75 text-sm text-primary transition hover:bg-aq-edit-border"
       >
         <img src={pencilIcon} alt="" className="size-4" />
         Edit
       </button>
-      <span aria-hidden className="absolute top-15.75 left-6 h-px w-157.5 bg-aq-rule" />
+      <span aria-hidden className="absolute top-15.75 right-6 left-6 h-px bg-aq-rule" />
 
       <div className="absolute top-20.5 left-8.75 flex">
         <div className="w-49.5">

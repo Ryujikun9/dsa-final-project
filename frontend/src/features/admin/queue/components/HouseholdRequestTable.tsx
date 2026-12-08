@@ -15,8 +15,8 @@ import { PriorityPill } from './PriorityPill';
 
 type Tab = 'all' | ClaimStatus;
 
-/** Column widths from Figma; the grid lines sit on these edges. */
-const COLUMNS = 'grid-cols-[52px_193px_193px_89px_89px_193px_193px_137px_1fr]';
+/** Column widths from Figma as shares of the width, so the table can fill wider screens; the grid lines sit on these edges. */
+const COLUMNS = 'grid-cols-[52fr_193fr_193fr_89fr_89fr_193fr_193fr_137fr_123fr]';
 
 const HEADERS = [
   '#',
@@ -30,10 +30,10 @@ const HEADERS = [
   'Actions',
 ];
 
-const TABS: { id: Tab; label: string; icon?: string; className: string }[] = [
-  { id: 'all', label: 'All Requests', className: 'w-26.25' },
-  { id: 'unclaimed', label: 'Unclaimed', icon: timeIcon, className: 'w-30.25 pl-5' },
-  { id: 'claimed', label: 'Claimed', icon: circleCheckIcon, className: 'w-27.25 pl-5.75' },
+const TABS: { id: Tab; label: string; icon?: string }[] = [
+  { id: 'all', label: 'All Requests' },
+  { id: 'unclaimed', label: 'Unclaimed', icon: timeIcon },
+  { id: 'claimed', label: 'Claimed', icon: circleCheckIcon },
 ];
 
 /** Height of the Actions menu (Figma 1851:22050). */
@@ -181,71 +181,68 @@ export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, o
   );
 
   return (
-    <section ref={tableRef} className="relative h-121.5 w-315.5 border border-aq-table-border bg-white">
+    <section ref={tableRef} className="relative h-121.5 w-full border border-aq-table-border bg-white">
       <img src={peopleRoofIcon} alt="" className="absolute top-3 left-5.25 size-6.75" />
       <h2 className="absolute top-3.75 left-14.25 font-display text-xl font-bold text-black">Household Request History</h2>
 
-      <div role="tablist" aria-label="Claim status" className="absolute top-13.75 left-6.25 flex gap-2.5">
-        {TABS.map((item) => {
-          const active = item.id === tab;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setTab(item.id)}
-              className={`relative flex h-13.5 cursor-pointer flex-col items-center justify-center rounded-tile font-display text-xs leading-tight transition ${item.className} ${
-                active ? 'bg-aq-tab-active text-white' : 'bg-aq-tab text-black hover:bg-aq-overview-border'
-              }`}
-            >
-              {item.icon && (
-                <img
-                  src={item.icon}
-                  alt=""
-                  className={`absolute top-1/2 left-3 size-6 -translate-y-1/2 ${active ? 'brightness-0 invert' : ''}`}
-                />
-              )}
-              <span>{item.label}</span>
-              <span>({counts[item.id]})</span>
-            </button>
-          );
-        })}
-      </div>
+      {/* Tabs stretch across the free width, at the search bar's height. */}
+      <div className="absolute top-12.75 right-4 left-6.25 flex items-center gap-2.5">
+        <div role="tablist" aria-label="Claim status" className="mr-6 flex min-w-0 flex-1 gap-2.5">
+          {TABS.map((item) => {
+            const active = item.id === tab;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(item.id)}
+                className={`flex h-12.5 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-tile font-display text-sm leading-tight transition ${
+                  active ? 'bg-aq-tab-active text-white' : 'bg-aq-tab text-black hover:bg-aq-overview-border'
+                }`}
+              >
+                {item.icon && <img src={item.icon} alt="" className={`size-6 shrink-0 ${active ? 'brightness-0 invert' : ''}`} />}
+                <span className="flex flex-col items-center">
+                  <span>{item.label}</span>
+                  <span>({counts[item.id]})</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-      <div className="absolute top-12.75 left-152.25">
         <SearchInput variant="table" label="Search for Reference No." placeholder="Search for Reference No." onSearch={setQuery} />
-      </div>
 
-      <div ref={rangeRef} className="absolute top-12.75 left-238.5 z-20">
+        <div ref={rangeRef} className="relative z-20 ml-3.5">
+          <button
+            type="button"
+            onClick={() => setCalendarOpen((open) => !open)}
+            aria-expanded={calendarOpen}
+            aria-haspopup="dialog"
+            className={`relative flex h-12.5 w-60 cursor-pointer items-center rounded-search bg-white pl-14.25 text-left text-aq-range text-black shadow-raised transition hover:bg-card ${
+              calendarOpen ? 'ring-2 ring-aq-tab-active' : ''
+            }`}
+          >
+            <img src={calendarIcon} alt="" className="absolute top-3.25 left-5 size-6" />
+            <span className="truncate pr-10">{rangeLabel(range)}</span>
+            <img src={chevronIcon} alt="" className={`absolute top-4.25 right-3.5 size-5.25 transition ${calendarOpen ? 'rotate-180' : ''}`} />
+          </button>
+          {calendarOpen && (
+            <div className="absolute top-14.5 right-0">
+              <DateRangeCalendar range={range} onChange={setRange} initialMonth={range.start ?? '2026-12-01'} />
+            </div>
+          )}
+        </div>
+
         <button
           type="button"
-          onClick={() => setCalendarOpen((open) => !open)}
-          aria-expanded={calendarOpen}
-          aria-haspopup="dialog"
-          className={`relative flex h-12.5 w-60 cursor-pointer items-center rounded-search bg-white pl-14.25 text-left text-aq-range text-black shadow-raised transition hover:bg-card ${
-            calendarOpen ? 'ring-2 ring-aq-tab-active' : ''
-          }`}
+          onClick={handleFilter}
+          aria-label="Filter"
+          className="ml-1.5 flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-tile hover:bg-surface"
         >
-          <img src={calendarIcon} alt="" className="absolute top-3.25 left-5 size-6" />
-          <span className="truncate pr-10">{rangeLabel(range)}</span>
-          <img src={chevronIcon} alt="" className={`absolute top-4.25 right-3.5 size-5.25 transition ${calendarOpen ? 'rotate-180' : ''}`} />
+          <img src={filterIcon} alt="" className="size-5.75" />
         </button>
-        {calendarOpen && (
-          <div className="absolute top-14.5 right-0">
-            <DateRangeCalendar range={range} onChange={setRange} initialMonth={range.start ?? '2026-12-01'} />
-          </div>
-        )}
       </div>
-
-      <button
-        type="button"
-        onClick={handleFilter}
-        aria-label="Filter"
-        className="absolute top-16 left-301 flex size-8.5 cursor-pointer items-center justify-center rounded-tile hover:bg-surface"
-      >
-        <img src={filterIcon} alt="" className="size-5.75" />
-      </button>
 
       {/* Column lines, from the header to the bottom of the table. */}
       <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-30 bottom-0 grid ${COLUMNS}`}>

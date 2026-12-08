@@ -391,6 +391,7 @@
   --text-nav: 20px;
   /* Admin Queue type sizes */
   --text-aq-title: 40px;
+  --text-aq-toggle: 22px;
   --text-aq-heading: 22px;
   --text-aq-now: 32px;
   --text-aq-cell: 19px;
@@ -425,6 +426,9 @@
   --text-stat-label: 20px;
   --text-page-title: 26px;
   --text-stat-value: 46px;
+  --text-register: 64px;
+  --text-register--line-height: 55px;
+  --text-mobile-register: 48px;
   --text-slide-title: 32px;
   --text-slide-title--line-height: 35px;
   --text-slide-headline: 24px;

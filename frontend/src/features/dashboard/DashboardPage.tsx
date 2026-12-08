@@ -10,13 +10,17 @@ import { HotlinesPanel } from './components/HotlinesPanel';
 import { IncidentsPanel } from './components/IncidentsPanel';
 import { NearestEvacuation } from './components/NearestEvacuation';
 import { QueueBanner } from './components/QueueBanner';
+import { RegisterBanner } from './components/RegisterBanner';
 import { WeatherCard } from './components/WeatherCard';
 import { WeatherDetailsModal } from './components/weather/WeatherDetailsModal';
+import { useDashboardBanner } from './useDashboardBanner';
 
 /**
  * Both main dashboards share this page and layout:
  * - /dashboard: Main Dashboard (Figma 413:354) with the weather card.
  * - /dashboard/typhoon: Main Dashboard - After Typhoon (Figma 413:467), with the queue banner instead.
+ *   The admin's Activate Relief Goods Banner switch shows the queue banner on /dashboard too.
+ * - /dashboard/typhoon-no-registry: the Register Now banner (Figma 1907:22111).
  * Overlays under each dashboard's path:
  * - …/demographics?view=…: the demographics panel opens on the clicked card's tab.
  * - …/barangay-map: the barangay map opens enlarged as a modal (no backdrop blur).
@@ -24,8 +28,7 @@ import { WeatherDetailsModal } from './components/weather/WeatherDetailsModal';
  */
 export function DashboardPage() {
   const navigate = useNavigate();
-  const afterTyphoon = useMatch(`${ROUTES.dashboardTyphoon}/*`) !== null;
-  const base = afterTyphoon ? ROUTES.dashboardTyphoon : ROUTES.dashboard;
+  const { base, banner } = useDashboardBanner(ROUTES);
   const duringTyphoon = useMatch(ROUTES.dashboardDuringTyphoon) !== null;
   const barangayMapOpen = useMatch(dashboardOverlayPath(base, 'barangay-map')) !== null;
   const demographicsOpen = useMatch(dashboardOverlayPath(base, 'demographics')) !== null;
@@ -35,7 +38,9 @@ export function DashboardPage() {
     <>
       <div className="isolate flex flex-col gap-4.5 px-page-x pt-6 pb-4.5">
         <DemographicCards base={base} />
-        {afterTyphoon ? <QueueBanner status={QUEUE_STATUS} /> : <WeatherCard />}
+        {banner === 'register' && <RegisterBanner />}
+        {banner === 'queue' && <QueueBanner status={QUEUE_STATUS} />}
+        {banner === 'weather' && <WeatherCard />}
         <div className="grid grid-cols-[400fr_290fr_504fr] grid-rows-[auto_auto] gap-x-5.5 gap-y-4.5">
           <HotlinesPanel />
           <IncidentsPanel />
