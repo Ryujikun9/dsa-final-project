@@ -188,6 +188,35 @@
   --color-review-resolved: #0bd436;
   --color-review-rejected: #ff0000;
 
+  /* Admin Queue: Relief Goods Distribution (Figma 895:5101, 1771:9323, 1805:16601) */
+  --color-aq-config: #ededed;
+  --color-aq-config-border: #939393;
+  --color-aq-rule: #c3c3c3;
+  --color-aq-edit-border: #d9ebff;
+  --color-aq-overview: #d9ebff;
+  --color-aq-overview-border: #9cc2f0;
+  --color-aq-overview-label: #0f62a1;
+  --color-aq-high: #eaa9a9;
+  --color-aq-high-border: #790b0b;
+  --color-aq-high-ink: #a02121;
+  --color-aq-high-title: #900b0b;
+  --color-aq-mid: #f5cf85;
+  --color-aq-mid-ink: #a06900;
+  --color-aq-mid-title: #a86f00;
+  --color-aq-low: #a5ceff;
+  --color-aq-low-card: #b5eaa9;
+  --color-aq-low-title: #1b9300;
+  --color-aq-table-border: #919191;
+  --color-aq-grid: #b3b6b9;
+  --color-aq-tab: #d9ebff;
+  --color-aq-tab-active: #1785ff;
+  --color-aq-unclaimed: #c4c4c4;
+  --color-aq-claimed: #b4ffc7;
+  --color-aq-claimed-ink: #2f6518;
+  --color-aq-view: #1d5ca8;
+  --color-aq-calendar-link: #0095ff;
+  --color-aq-calendar-muted: #737373;
+
   /* Fonts */
   --font-sans: "Inter", system-ui, sans-serif;
   --font-display: "Roboto", system-ui, sans-serif;
@@ -329,6 +358,12 @@
 
   /* Type sizes used by the sidebar brand and nav labels */
   --text-nav: 20px;
+  /* Admin Queue type sizes */
+  --text-aq-title: 40px;
+  --text-aq-heading: 22px;
+  --text-aq-now: 32px;
+  --text-aq-cell: 19px;
+  --text-aq-range: 15px;
   --text-brand: 64px;
   --text-2xs: 10px;
   --text-2xs--line-height: 15.4px;
