@@ -498,7 +498,7 @@ public class IncidentService {
                 .findFirst()
                 .orElseThrow(() -> new IncidentNotFoundException("Evidence attachment not found: " + attachmentId));
 
-        Path filePath = Path.of(attachment.getStoragePath()).toAbsolutePath().normalize();
+        Path filePath = resolveStoredEvidence(attachment.getStoragePath());
         if (!filePath.startsWith(uploadRoot) || !Files.isRegularFile(filePath)) {
             throw new IncidentNotFoundException("Evidence file is unavailable on disk: " + attachment.getFileName());
         }
@@ -512,6 +512,19 @@ public class IncidentService {
         } catch (MalformedURLException e) {
             throw new IncidentNotFoundException("Invalid evidence file location.");
         }
+    }
+
+    /**
+     * Stored evidence path under the uploads folder. Older rows hold the full path from whichever machine
+     * saved them (e.g. a Windows dev laptop), so for those only the last "folder/file" part is kept.
+     */
+    Path resolveStoredEvidence(String storedPath) {
+        Path stored = Path.of(storedPath.replace('\\', '/'));
+        if (stored.isAbsolute() || storedPath.contains(":") || storedPath.startsWith("/")) {
+            int n = stored.getNameCount();
+            stored = n >= 2 ? stored.subpath(n - 2, n) : stored.getFileName();
+        }
+        return uploadRoot.resolve(stored).normalize();
     }
 
     @Transactional
@@ -613,7 +626,8 @@ public class IncidentService {
                     originalName,
                     contentType,
                     file.getSize(),
-                    destFile.toString(),
+                    // Relative to the uploads folder, so the row stays valid on any machine sharing this database.
+                    uploadRoot.relativize(destFile).toString().replace('\\', '/'),
                     OffsetDateTime.now()
             ));
             uploadedCount++;
