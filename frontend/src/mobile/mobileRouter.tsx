@@ -2,6 +2,7 @@ import { Navigate, createBrowserRouter } from 'react-router';
 import { ROUTES } from '../routes';
 import { MobileLayout } from './layouts/MobileLayout';
 import { MobileDashboardPage } from './features/dashboard/MobileDashboardPage';
+import { MobileEvacuationPage } from './features/evacuation/MobileEvacuationPage';
 import { MobileIncidentReportLayout } from './features/incident-report/MobileIncidentReportLayout';
 import { MobileReportStepRoute } from './features/incident-report/MobileReportStepRoute';
 import { MobileTrackStatusPage } from './features/incident-report/track/MobileTrackStatusPage';
@@ -18,7 +19,7 @@ export function createMobileRouter() {
       children: [
         { index: true, element: <Navigate to={ROUTES.dashboard} replace /> },
         { path: `${ROUTES.dashboard}/*`, element: <MobileDashboardPage /> },
-        { path: ROUTES.evacuation, element: <MobilePlaceholderPage title="Evacuation Plans" /> },
+        { path: ROUTES.evacuation, element: <MobileEvacuationPage /> },
         { path: ROUTES.records, element: <MobilePlaceholderPage title="Historical Records" /> },
         {
           path: ROUTES.incidentReport,

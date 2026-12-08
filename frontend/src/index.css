@@ -522,6 +522,11 @@
   --text-mobile-ticket-place-long--line-height: 23px;
   --text-mobile-ticket-detail: 13px;
   --text-mobile-ticket-detail--line-height: 16px;
+  --shadow-mobile-sheet: 0 4px 16px 0 rgb(0 0 0 / 0.12);
+  --shadow-mobile-button: 0 4px 6px rgb(0 0 0 / 0.15);
+  --spacing-mobile-evac-list: 285px;
+  --spacing-mobile-evac-pill: 150px;
+  --spacing-mobile-evac-hotlines: 160px;
   --text-mobile-sla: 8px;
   --text-mobile-sla--line-height: 10px;
 
