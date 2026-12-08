@@ -51,7 +51,7 @@ export function AdminDashboardPage() {
         </div>
       </div>
       {duringTyphoon && <WeatherDetailsModal onExit={exitToDashboard} />}
-      {demographicsOpen && <DemographicsModal onExit={exitToDashboard} />}
+      {demographicsOpen && <DemographicsModal onExit={exitToDashboard} editable />}
     </>
   );
 }
