@@ -17,8 +17,10 @@ target/
 **/.mvn/wrapper/*.jar
 
 # IDE & Editor Configurations
+# .vscode/tasks.json is shared: it gives VS Code / Antigravity a one-click "Run app".
 .idea/
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 
 # OS Metadata
 .DS_Store

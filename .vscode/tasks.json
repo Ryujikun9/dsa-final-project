@@ -1,0 +1,61 @@
+{
+  // Works in VS Code and editors built on it (Antigravity, Cursor, Windsurf, ...).
+  // Start everything: Ctrl+Shift+B, or Terminal > Run Task... > Run app.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run app",
+      "detail": "Starts the backend and the frontend together (Ctrl+Shift+B)",
+      "dependsOn": ["Backend", "Frontend"],
+      "dependsOrder": "parallel",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend",
+      "detail": "Spring Boot API on http://localhost:8080",
+      "type": "process",
+      "command": "/bin/sh",
+      "args": ["-c", "cd backend && ./mvnw spring-boot:run"],
+      "windows": {
+        "command": "cmd.exe",
+        "args": ["/d", "/c", "scripts\\backend.cmd"]
+      },
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "group": "app", "reveal": "always", "clear": true },
+      "problemMatcher": {
+        "owner": "backend",
+        "pattern": { "regexp": "^__never_matches__$" },
+        "background": {
+          "activeBegins": true,
+          "beginsPattern": "Using Java|Scanning for projects|Starting DrrmApplication",
+          "endsPattern": "Started DrrmApplication|APPLICATION FAILED TO START|BUILD FAILURE|\\[!\\]"
+        }
+      }
+    },
+    {
+      "label": "Frontend",
+      "detail": "Vite dev server on http://localhost:5173",
+      "type": "process",
+      "command": "/bin/sh",
+      "args": ["-c", "cd frontend && npm install --no-audit --no-fund && npm run dev"],
+      "windows": {
+        "command": "cmd.exe",
+        "args": ["/d", "/c", "scripts\\frontend.cmd"]
+      },
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated", "group": "app", "reveal": "always", "clear": true },
+      "problemMatcher": {
+        "owner": "frontend",
+        "pattern": { "regexp": "^__never_matches__$" },
+        "background": {
+          "activeBegins": true,
+          "beginsPattern": "Installing packages|vite|VITE",
+          "endsPattern": "Local:|ready in|\\[!\\]"
+        }
+      }
+    }
+  ]
+}
