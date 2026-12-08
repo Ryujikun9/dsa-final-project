@@ -8,13 +8,12 @@ import peopleRoofIcon from '../../../../assets/admin/queue/people-roof.svg';
 import timeIcon from '../../../../assets/admin/queue/time.svg';
 import viewChevronIcon from '../../../../assets/admin/queue/view-chevron.svg';
 import { SearchInput } from '../../../../components/SearchInput';
-import type { ClaimStatus, HouseholdRequest } from '../../../../data/admin/queue';
-import type { BatchSummaryDto } from '../../../../services/adminQueue';
-import { BatchHistoryMenu } from './BatchHistoryMenu';
+import { HOUSEHOLD_REQUESTS, REQUEST_COUNTS, type ClaimStatus, type HouseholdRequest } from '../../../../data/admin/queue';
+import { clockLabel, dateParts, matchesRequest, rangeLabel, type RequestTab } from '../requestFilters';
 import { DateRangeCalendar, type DateRange } from './DateRangeCalendar';
 import { PriorityPill } from './PriorityPill';
 
-type Tab = 'all' | ClaimStatus;
+type Tab = RequestTab;
 
 /** Column widths from Figma as shares of the width, so the table can fill wider screens; the grid lines sit on these edges. */
 const COLUMNS = 'grid-cols-[52fr_193fr_193fr_89fr_89fr_193fr_193fr_137fr_123fr]';
@@ -40,42 +39,13 @@ const TABS: { id: Tab; label: string; icon?: string }[] = [
 /** Height of the Actions menu (Figma 1851:22050). */
 const MENU_HEIGHT = 103;
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-function parts(key: string) {
-  const [y, m, d] = key.split('-').map(Number);
-  return { y, m: m - 1, d };
-}
-
-/** "Dec 9, 2026", "Dec 9 – 12, 2026" or "Dec 30, 2026 – Jan 2, 2027". */
-function rangeLabel({ start, end }: DateRange) {
-  if (!start) return 'Select Date Range';
-  const a = parts(start);
-  if (!end || end === start) return `${MONTHS[a.m]} ${a.d}, ${a.y}`;
-  const b = parts(end);
-  if (a.y !== b.y) return `${MONTHS[a.m]} ${a.d}, ${a.y} – ${MONTHS[b.m]} ${b.d}, ${b.y}`;
-  if (a.m !== b.m) return `${MONTHS[a.m]} ${a.d} – ${MONTHS[b.m]} ${b.d}, ${a.y}`;
-  return `${MONTHS[a.m]} ${a.d} – ${b.d}, ${a.y}`;
-}
 
 /** "December 9, 2026" and "08:15AM" from 2026-12-09T08:15. */
 function submittedLines(at: string) {
   const [date, time] = at.split('T');
-  const { y, m, d } = parts(date);
-  const [h, min] = time.split(':').map(Number);
-  const hour = h % 12 === 0 ? 12 : h % 12;
-  return [`${LONG_MONTHS[m]} ${d}, ${y}`, `${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}${h < 12 ? 'AM' : 'PM'}`];
-}
-
-function matches(request: HouseholdRequest, tab: Tab, query: string, range: DateRange) {
-  if (tab !== 'all' && request.status !== tab) return false;
-  const q = query.trim().toLowerCase();
-  if (q && ![request.referenceNo, request.representative, request.queueNo].some((v) => v.toLowerCase().includes(q))) return false;
-  const day = request.submittedAt.slice(0, 10);
-  const end = range.end ?? range.start;
-  if (range.start && end && (day < range.start || day > end)) return false;
-  return true;
+  const { y, m, d } = dateParts(date);
+  return [`${LONG_MONTHS[m]} ${d}, ${y}`, clockLabel(time)];
 }
 
 function ClaimPill({ status }: { status: ClaimStatus }) {
@@ -191,8 +161,8 @@ export function HouseholdRequestTable({
   };
   const menuRow = menu ? requests.find((request) => request.id === menu.id) : undefined;
 
-  const rows = requests.map((request) => ({ ...request, status: statusOf(request) })).filter((request) =>
-    matches(request, tab, query, range),
+  const rows = HOUSEHOLD_REQUESTS.map((request) => ({ ...request, status: statusOf(request) })).filter((request) =>
+    matchesRequest(request, tab, query, range),
   );
 
   return (

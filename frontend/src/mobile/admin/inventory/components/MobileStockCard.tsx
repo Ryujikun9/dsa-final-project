@@ -1,0 +1,37 @@
+import { INVENTORY_STOCK } from '../../../../data/admin/inventory';
+import type { StockCategoryKey } from '../../../../data/admin/dashboard';
+
+const COLOR: Record<StockCategoryKey, string> = {
+  food: 'bg-stock-food',
+  medical: 'bg-stock-medical',
+  rescue: 'bg-stock-rescue',
+  other: 'bg-stock-other',
+};
+
+/** "Stock distribution" card on the mobile Inventory Dashboard: one bar and a two-column legend with shares. */
+export function MobileStockCard() {
+  return (
+    <section aria-labelledby="inv-stock-title" className="flex flex-col gap-2.5 rounded-[14px] border border-mobile-tab-border bg-white p-3">
+      <div className="flex flex-col gap-0.75">
+        <h2 id="inv-stock-title" className="text-inv-heading font-bold text-inv-ink">
+          Stock distribution
+        </h2>
+        <p className="text-inv-xs text-mobile-tab-text">Stock levels by category</p>
+      </div>
+      <div className="flex h-2.25 overflow-hidden rounded-sm" role="img" aria-label="Stock levels by category">
+        {INVENTORY_STOCK.map((category) => (
+          <span key={category.key} className={COLOR[category.key]} style={{ flexGrow: category.percent }} />
+        ))}
+      </div>
+      <ul className="grid grid-cols-2 gap-x-2 gap-y-1.5">
+        {INVENTORY_STOCK.map((category) => (
+          <li key={category.key} className="flex items-center gap-1.25 text-inv-2xs">
+            <span className={`size-1.75 shrink-0 rounded-full ${COLOR[category.key]}`} />
+            <span className="flex-1 font-medium text-mobile-tab-text">{category.label}</span>
+            <span className="font-bold text-inv-ink">{category.percent}%</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

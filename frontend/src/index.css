@@ -391,6 +391,23 @@
   --text-nav: 20px;
   /* Admin Queue type sizes */
   --text-aq-title: 40px;
+  /* Mobile admin Inventory type scale */
+  --text-inv-2xs: 11px;
+  --text-inv-2xs--line-height: 14px;
+  --text-inv-xs: 12px;
+  --text-inv-xs--line-height: 16px;
+  --text-inv-sm: 13px;
+  --text-inv-sm--line-height: 17px;
+  --text-inv-base: 14px;
+  --text-inv-base--line-height: 18px;
+  --text-inv-name: 15px;
+  --text-inv-name--line-height: 20px;
+  --text-inv-heading: 17px;
+  --text-inv-heading--line-height: 22px;
+  --text-inv-stat: 28px;
+  --text-inv-stat--line-height: 32px;
+  --text-inv-title: 29px;
+  --text-inv-title--line-height: 33px;
   --text-aq-toggle: 22px;
   --text-aq-heading: 22px;
   --text-aq-now: 32px;
@@ -515,6 +532,19 @@
   --color-mobile-tab-border: #dee6ee;
   --color-mobile-tab-active: #ccdef2;
   --color-mobile-tab-text: #52677b;
+  /* Mobile admin Inventory (Figma Mobile · Dashboard / Items / Bundles / Logs, 1733:17929 etc.) */
+  --color-inv-page: #f4f7fa;
+  --color-inv-ink: #132a42;
+  --color-inv-link: #1c548b;
+  --color-inv-in: #def5e9;
+  --color-inv-in-ink: #176348;
+  --color-inv-low: #fcefd7;
+  --color-inv-low-ink: #7c4318;
+  --color-inv-low-tile: #f8dcb0;
+  --color-inv-deployed: #efedfa;
+  --color-inv-deployed-ink: #504691;
+  --color-inv-none: #fbe6e7;
+  --color-inv-none-ink: #9d2f35;
   --spacing-mobile-report-tabs: 60px;
   --spacing-mobile-report-progress: 98px;
   --spacing-mobile-report-card: 646px;

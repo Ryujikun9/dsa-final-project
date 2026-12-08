@@ -190,7 +190,7 @@ export function HouseholdDetailsPopup({ request, status, onMarkClaimed, onClose 
             </div>
 
             <footer className="mt-7.5 flex h-17.75 items-center justify-between border-t border-aq-rule pr-8 pl-7.5">
-              <PopupCloseButton onClick={close} />
+              <PopupCloseButton onClick={close} className="w-44.75" />
               <button
                 type="button"
                 onClick={onMarkClaimed}

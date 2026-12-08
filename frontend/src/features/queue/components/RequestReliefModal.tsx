@@ -286,14 +286,8 @@ export function RequestReliefModal({ onCancel, onSubmit, onUnavailable }: Reques
           <ValidIdDropzone file={form.validId} onFile={setValidId} error={errors.validId} />
         </div>
 
-        {formError && (
-          <p role="alert" className="mt-4 rounded-field border border-priority-high-border bg-priority-high/40 px-4 py-2 text-base text-navy">
-            {formError}
-          </p>
-        )}
-
-        <div className="mt-7 flex shrink-0 items-center justify-end gap-5.25 border-t border-panel-grey pt-7 pr-3">
-          <Button variant="plain" size="bare" onClick={onCancel} className="h-11 w-23 rounded-card text-label font-bold text-black">
+        <div className="mt-7 flex items-center justify-end gap-5.25 border-t border-panel-grey pt-7 pr-3">
+          <Button variant="plain" size="bare" onClick={onCancel} className="h-12 w-46.25 rounded-card border border-panel-grey text-lg font-bold text-black">
             Cancel
           </Button>
           <Button

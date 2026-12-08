@@ -12,22 +12,14 @@ export interface HealthCheckResult {
   details?: unknown;
 }
 
-/** Full URL for a backend path, e.g. apiUrl('/admin/x') -> http://localhost:8080/api/admin/x (for <img src>, links). */
-export function apiUrl(path: string): string {
-  return `${BASE_URL.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
-}
-
-/** Error from apiFetch that keeps the HTTP status, so callers can tell 404 from other failures. */
+/** A response with an error status, so callers can tell 404 (not found) from other failures. */
 export class ApiError extends Error {
   readonly status: number;
-  /** Parsed JSON error body from the backend, when it sent one (e.g. { message, errors }). */
-  readonly body: unknown;
 
-  constructor(status: number, message: string, body?: unknown) {
+  constructor(status: number, message: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
-    this.body = body;
   }
 }
 
@@ -54,17 +46,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
 
   if (!response.ok) {
     const errorText = await response.text().catch(() => '');
-    let body: unknown;
-    try {
-      body = errorText ? JSON.parse(errorText) : undefined;
-    } catch {
-      body = undefined;
-    }
-    throw new ApiError(
-      response.status,
-      `API Request failed [${response.status} ${response.statusText}]: ${errorText || url}`,
-      body,
-    );
+    throw new ApiError(response.status, `API Request failed [${response.status} ${response.statusText}]: ${errorText || url}`);
   }
 
   if (response.status === 204) {

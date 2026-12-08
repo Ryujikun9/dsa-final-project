@@ -3,9 +3,11 @@ import firstAidIcon from '../../../../assets/info-center/first-aid.svg';
 import playIcon from '../../../../assets/info-center/play.svg';
 import { FIRST_AID_PROCEDURES } from '../../../../data/informationCenter';
 import { firstAidPath } from '../../../../routes';
+import { useWithBase } from '../../../../lib/routeBase';
 
 /** First Aid Procedures card (Figma firstaid/mobile 1661:14622). Each row opens its procedure popup. */
 export function MobileFirstAidCard() {
+  const withBase = useWithBase();
   return (
     <section aria-labelledby="mobile-first-aid-title" className="shrink-0 rounded-info bg-white pb-4 shadow-raised">
       <header className="flex h-8.75 items-center gap-3 border-b border-ink/30 pl-2.5">
@@ -21,7 +23,7 @@ export function MobileFirstAidCard() {
         {FIRST_AID_PROCEDURES.map((procedure) => (
           <li key={procedure.id}>
             <Link
-              to={firstAidPath(procedure.id)}
+              to={withBase(firstAidPath(procedure.id))}
               className="flex h-mobile-aid-row items-center rounded-card bg-navy pr-4.5 pl-2 shadow-raised"
             >
               <span className="flex w-8 shrink-0 justify-center">

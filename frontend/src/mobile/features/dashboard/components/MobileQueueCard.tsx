@@ -4,10 +4,12 @@ import { ROUTES } from '../../../../routes';
 
 interface MobileQueueCardProps {
   status: QueueStatus;
+  /** Where See more leads; the admin view passes its Queue page. */
+  queueTo?: string;
 }
 
 /** "Now Serving" relief queue card after a typhoon (Figma Card/After Typhoon 1736:15209). See more opens Queue. */
-export function MobileQueueCard({ status }: MobileQueueCardProps) {
+export function MobileQueueCard({ status, queueTo = ROUTES.queue }: MobileQueueCardProps) {
   return (
     <section
       aria-label="Relief goods queue"
@@ -23,7 +25,7 @@ export function MobileQueueCard({ status }: MobileQueueCardProps) {
       <p className="mt-2.5 text-label leading-[normal] text-queue-muted">Up next</p>
       <p className="text-2xl leading-[normal] text-queue-muted">{status.upNext}</p>
       <Link
-        to={ROUTES.queue}
+        to={queueTo}
         className="mt-auto flex items-center justify-center rounded-nav bg-navy py-2.5 text-xl leading-[normal] font-medium text-white hover:brightness-125"
       >
         See more
