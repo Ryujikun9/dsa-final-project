@@ -14,7 +14,6 @@ For setup commands, see `README.md`. This file describes what the project contai
 ├── frontend/              React 19 + Vite 8 + TypeScript app (desktop and mobile views)
 ├── scripts/               backend.cmd / frontend.cmd: one-click local start on Windows
 ├── start-local-weather.*  Windows launcher: frontend + H2 backend (or the hosted Render backend)
-├── Dockerfile, render.yaml  Single-container deploy: frontend built into the Spring Boot jar
 └── README.md              Setup and run instructions
 ```
 
@@ -26,7 +25,7 @@ Package root: `com.barangay.drrm`. PostgreSQL by default; any JDBC URL works (H2
 
 | Module | Package | Endpoints | Notes |
 |---|---|---|---|
-| Health | `controller/HealthController` | `GET /api/health` | Used by Render's health check. |
+| Health | `controller/HealthController` | `GET /api/health` | Used by Railway's health check. |
 | News scraper | `scraper/` | `GET /api/news`, `POST /api/news/refresh` | Scrapes GMA RSS, PHIVOLCS and PAGASA every 15 min (sources in `application.properties`). |
 | Demographics | `controller/DemographicController`, `service/DemographicService` | `GET /api/demographics`, `GET /api/demographics/summary`, `GET /api/demographics/{id}`, `PUT /api/demographics/{id}` (admin) | Per-purok counts; `DemographicSeeder` adds a sample row on an empty DB. |
 | Inventory (LAARNI) | `controller/Inventory*`, `BundleController`, `service/InventoryService`, `BundleService`, `dsa/` | `/api/v1/inventory/items/**`, `/api/v1/inventory/bundles/**`, `/api/v1/inventory/dashboard/**`, `/transactions`, `/expiring`, `/search/trie?q=`, `/export/csv`, `/dispatch` | Relief goods, bundles, stock transactions. DSA engines: search trie, restock heap, expiration priority queue, audit circular queue, bundle bottleneck calculator. **Not admin-protected yet.** |
@@ -47,7 +46,7 @@ Other entities (`model/`): `Incident`, `EvacuationCenter`, `HazardZone`, `Emerge
 | Variable | Default | Purpose |
 |---|---|---|
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | `jdbc:postgresql://localhost:5432/barangay_drrm`, `postgres`, empty | Database. H2 example: `jdbc:h2:file:./data/drrm;DB_CLOSE_ON_EXIT=FALSE`. |
-| `PORT` / `SERVER_PORT` | 8080 | HTTP port (`PORT` is set by Render, `SERVER_PORT` by the launcher). |
+| `PORT` / `SERVER_PORT` | 8080 | HTTP port (`PORT` is set by Railway, `SERVER_PORT` by the launcher). |
 | `OPENWEATHER_API_KEY` | empty | Weather data. |
 | `WEATHER_CRON_SECRET` | empty | Protects `POST /api/weather/refresh`. |
 | `DRRM_SCRAPER_SOURCES_<n>_ENABLED` | true | Turn individual news sources off (the launcher turns all off). |
@@ -96,7 +95,6 @@ Checks: `npm run build` (runs `tsc -b`), `npm run typecheck`, `npm run lint`.
 | Backend with PostgreSQL | Fill `backend/.env`, then `scripts\backend.cmd` or `cd backend && .\mvnw.cmd spring-boot:run` (port 8080). |
 | Frontend | `scripts\frontend.cmd` or `cd frontend && npm ci && npm run dev` (port 5173). |
 | Quick weather demo, no PostgreSQL | `.\start-local-weather.cmd`: in-memory H2 backend if an OpenWeather key is configured, otherwise the hosted Render backend. |
-| Single container | `Dockerfile`: builds the frontend with `VITE_API_BASE_URL=/api`, copies it into Spring's `static/`, and runs the jar on `PORT` (10000 by default). `render.yaml` deploys it to Render with an in-memory H2 DB. |
 
 ## Team conventions (from README)
 

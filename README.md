@@ -20,7 +20,7 @@ A monorepo for the Barangay Disaster Risk Reduction and Management (DRRM) Geospa
 
 - **Node.js**: v20.19+ or v22.12+ and `npm` (required by Vite 8)
 - **Java (JDK)**: JDK 17 or newer only if running the backend locally
-- **Database**: PostgreSQL (or Supabase) by default, configured in `backend/.env`. The Windows launcher and the Render deployment use an H2 database instead, so they need no PostgreSQL.
+- **Database**: PostgreSQL (or Supabase) by default, configured in `backend/.env`. The Windows launcher can use an H2 database instead, so it needs no PostgreSQL.
 
 ---
 
@@ -79,27 +79,24 @@ Keep the opened frontend window running while using the local page. Close that w
 
 The backend fetches current conditions and a five-day, three-hour forecast from OpenWeather when it starts, then checks every five minutes whether a refresh is needed. It retries every five minutes while no successful report is available and refreshes a successful snapshot once it is three hours old. The daily maximum UV index is fetched separately from Open-Meteo's free, non-commercial forecast API; attribution is shown in the weather report. The dashboard and weather report read the same cached snapshot from `GET /api/weather`; open pages check the backend every five minutes. Daily high/low values are derived from OpenWeather's three-hour temperature points. The daily condition is the most common condition across that day's forecast periods (ties use the period nearest noon); rain chance remains the highest probability among those periods, not the chance of rain all day or an official PAGASA warning. Only the backend calls weather providers. Keep the OpenWeather key in the ignored local `backend/.env` file or in the hosted provider's secret environment settings; never commit it. Three provider calls per successful refresh is about 720 calls per month at the three-hour schedule (480 OpenWeather, 240 Open-Meteo).
 
-The protected refresh endpoint is `POST /api/weather/refresh`. The team's cron-job.org schedule calls the deployed Render backend every three hours (Asia/Manila) with an `X-Cron-Secret` header. The same `WEATHER_CRON_SECRET` must be configured as a private Render environment variable and in the cron job; never commit either secret. The cron schedule belongs to the team's cron-job.org account and is separate from the source code. This endpoint requires a deployed, reachable backend; an external scheduler cannot reach a backend running only on `localhost`.
+The protected refresh endpoint is `POST /api/weather/refresh`. The team's cron-job.org schedule calls the deployed backend every three hours (Asia/Manila) with an `X-Cron-Secret` header. The same `WEATHER_CRON_SECRET` must be configured as a private environment variable on the backend host and in the cron job; never commit either secret. The cron schedule belongs to the team's cron-job.org account and is separate from the source code. This endpoint requires a deployed, reachable backend; an external scheduler cannot reach a backend running only on `localhost`.
 
-### Shared hosted weather site (Render)
+### Hosting on Railway
 
-The repository includes a Render Blueprint and a Dockerfile that build the frontend into the Spring Boot app, so the dashboard and `/api` share one hosted URL. To deploy it, connect this GitHub repository to Render and create the service from `render.yaml`. Enter the OpenWeather key as the `OPENWEATHER_API_KEY` secret and a private random value as `WEATHER_CRON_SECRET` when Render prompts for them; do not add secrets to GitHub. Teammates can use the hosted URL without configuring a key, or clone the repository and run the local frontend against that shared hosted backend.
+Both parts run on Railway as two services from this repository, with no Docker. Each folder has a `railway.json` with its build and start commands.
 
-The free Render service sleeps after 15 minutes without incoming traffic and can take about a minute to wake. Its in-process three-hour refresh schedule only runs while the service is awake, and the in-memory weather snapshot is fetched again after a restart. Use an always-on hosting plan or an external scheduler that calls the deployed refresh endpoint if the service must refresh on schedule while idle.
+1. **Backend service:** New Project → Deploy from GitHub repo, then set **Root Directory** to `backend`.
+   - Variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `OPENWEATHER_API_KEY` (as in `backend/.env`), plus `WEATHER_CRON_SECRET` if the cron job is used. Railway sets `PORT` itself.
+   - Settings → Networking → **Generate Domain**, then check `https://<backend>.up.railway.app/api/health`.
+   - Add a **Volume** mounted at `/app/uploads`, so uploaded IDs and incident photos survive redeploys.
+2. **Frontend service:** in the same project, add another service from the same repo with **Root Directory** `frontend`.
+   - Variable: `VITE_API_BASE_URL=https://<backend>.up.railway.app/api`. It is read at build time, so redeploy after changing it.
+   - Generate a domain. `npm start` serves the built app and sends every page route to it, so refreshing `/admin/queue` works.
+3. The backend accepts browser requests from `*.up.railway.app`. For a custom domain, set `CORS_ALLOWED_ORIGINS=https://your-domain.com` on the backend service.
 
 ---
 
-### Deploying the frontend to Vercel
-
-Vercel hosts the React frontend only; the Spring Boot backend needs an always-on server (Render, see `render.yaml` / `Dockerfile`).
-
-1. Import the repository in Vercel. Keep the **root directory** as the repository root: `vercel.json` already sets the install command, build command and output folder (`frontend/dist`).
-2. In **Settings → Environment Variables**, set `VITE_API_BASE_URL` to the backend's API address, e.g. `https://your-backend.onrender.com/api`. It is read at build time, so redeploy after changing it.
-3. The backend already accepts requests from `*.vercel.app`. For a custom domain, set `CORS_ALLOWED_ORIGINS=https://your-domain.com` on the backend.
-
-`vercel.json` also sends every page route to the app (so refreshing `/admin/queue` works) and caches the hashed files in `/assets` for a year. `.vercelignore` keeps the backend out of the upload.
-
-
+## Git Rules
 
 All team members must adhere to the following workflow rules:
 

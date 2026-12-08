@@ -10,7 +10,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
  * Which websites may call /api from the browser: local dev (any port, since Vite moves to 5174+
- * when 5173 is taken), Vercel deployments (production and preview links), and any extra origins
+ * when 5173 is taken), the Railway-hosted frontend (*.up.railway.app), and any extra origins
  * listed in CORS_ALLOWED_ORIGINS, e.g. a custom domain: https://sinag.example.com
  */
 @Configuration
@@ -22,7 +22,7 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         List<String> origins = new ArrayList<>(List.of(
-                "http://localhost:*", "http://127.0.0.1:*", "https://*.vercel.app"));
+                "http://localhost:*", "http://127.0.0.1:*", "https://*.up.railway.app"));
         Arrays.stream(extraOrigins.split(","))
                 .map(String::trim)
                 .filter(origin -> !origin.isEmpty())
