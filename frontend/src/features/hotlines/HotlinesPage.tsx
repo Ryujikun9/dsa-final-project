@@ -1,11 +1,12 @@
 import { Navigate, useParams } from 'react-router';
 import { HotlineCard } from '../../components/HotlineCard';
-import { HOTLINE_AGENCIES, HOTLINES, isHotlineAgency } from '../../data/hotlines';
+import { HOTLINE_AGENCIES, isHotlineAgency } from '../../data/hotlines';
 import { hotlinesPath } from '../../routes';
 import { HotlinesHeader } from './components/HotlinesHeader';
 import { HotlineTabs } from './components/HotlineTabs';
 import { SectionHeading } from './components/SectionHeading';
 import { useHotlineSearch } from './useHotlineSearch';
+import { useHotlines } from './useHotlines';
 import { useWithBase } from '../../lib/routeBase';
 
 /**
@@ -13,13 +14,14 @@ import { useWithBase } from '../../lib/routeBase';
  * Typing in the search box lists matching hotlines from every tab; choosing a tab clears the search.
  */
 export function HotlinesPage() {
-  const { agency } = useParams();
-  const withBase = useWithBase();
-  const { query, setQuery, results } = useHotlineSearch(agency);
-  if (!isHotlineAgency(agency)) return <Navigate to={withBase(hotlinesPath('police'))} replace />;
+ const { agency } = useParams();
+const withBase = useWithBase();
+const { query, setQuery, results } = useHotlineSearch(agency);
+const tabHotlines = useHotlines(agency);
+if (!isHotlineAgency(agency)) return <Navigate to={withBase(hotlinesPath('police'))} replace />;
 
-  const label = HOTLINE_AGENCIES.find((item) => item.key === agency)?.label ?? '';
-  const hotlines = results ? results.map((match) => match.hotline) : HOTLINES[agency];
+const label = HOTLINE_AGENCIES.find((item) => item.key === agency)?.label ?? '';
+const hotlines = results ? results.map((match) => match.hotline) : tabHotlines;
   const heading = results ? `Search results (${results.length})` : `${label} Hotlines`;
 
   return (

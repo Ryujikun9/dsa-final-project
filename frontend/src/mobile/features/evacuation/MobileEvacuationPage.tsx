@@ -1,5 +1,5 @@
+import { Link } from 'react-router';
 import { useEvacuationRouting } from '../../../features/evacuation/useEvacuationRouting';
-import { useWithBase } from '../../../lib/routeBase';
 import { hotlinesPath } from '../../../routes';
 import { MobileEvacuationCenters } from './components/MobileEvacuationCenters';
 import { MobileEvacuationMap } from './components/MobileEvacuationMap';
