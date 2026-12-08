@@ -202,3 +202,35 @@ export const INCIDENT_REPORT_DETAILS: Record<string, IncidentReportDetail> = {
     remarks: 'Cleared at 03:30 PM',
   },
 };
+
+/** One choice in a filter dropdown on the admin Incident Report page. */
+export interface ReportFilterOption<T extends string> {
+  value: T;
+  label: string;
+}
+
+export type StatusFilter = 'all' | ReviewStatus;
+export type PriorityFilter = 'all' | 'critical' | 'high' | 'medium' | 'low';
+export type DateFilter = 'all' | 'today' | 'last24' | 'earlier';
+
+/** Filter dropdowns (Figma 1874:10848 / 1874:10862 / 1874:10870). */
+export const STATUS_FILTERS: readonly ReportFilterOption<StatusFilter>[] = [
+  { value: 'all', label: 'All Statuses' },
+  ...REVIEW_STATUSES.map(({ value, label }) => ({ value, label })),
+];
+
+export const PRIORITY_FILTERS: readonly ReportFilterOption<PriorityFilter>[] = [
+  { value: 'all', label: 'All Priorities' },
+  { value: 'critical', label: 'CRITICAL (P1)' },
+  { value: 'high', label: 'HIGH (P2)' },
+  { value: 'medium', label: 'MEDIUM (P3)' },
+  { value: 'low', label: 'LOW (P4)' },
+];
+
+export const DATE_FILTERS: readonly ReportFilterOption<DateFilter>[] = [
+  { value: 'all', label: 'All Dates & Times' },
+  // The design leaves out the closing parenthesis.
+  { value: 'today', label: 'Today (December 08, 2026)' },
+  { value: 'last24', label: 'Last 24 Hours' },
+  { value: 'earlier', label: 'Earlier / Previous Days' },
+];
