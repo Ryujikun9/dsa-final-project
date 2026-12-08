@@ -143,7 +143,7 @@ export function RequestReliefModal({ onCancel, onSubmit }: RequestReliefModalPro
       <form
         noValidate
         onSubmit={handleSubmit}
-        className="flex max-h-[94vh] w-request flex-col overflow-y-auto rounded-feature bg-white pt-6.5 pr-11 pb-6.5 pl-11.5 font-display shadow-modal backdrop-blur-2xl"
+        className="my-6 flex w-request flex-col rounded-feature bg-white pt-6.5 pr-11 pb-6.5 pl-11.5 font-display shadow-modal backdrop-blur-2xl"
       >
         <span className="-ml-2.75 flex h-9.75 w-57.75 shrink-0 items-center justify-center rounded-chip bg-status-dispatched/27 text-lg font-bold text-request-chip-ink">
           RESIDENT VERIFICATION

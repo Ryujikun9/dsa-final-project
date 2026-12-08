@@ -43,7 +43,7 @@ export function ReferenceSearchModal({ reference, onClose }: ReferenceSearchModa
 
   return (
     <Modal onClose={onClose} labelledBy={TITLE_ID} closeOnBackdrop>
-      <div className="flex w-[640px] max-w-[92vw] flex-col rounded-queue bg-white px-10 pt-9 pb-8 font-display shadow-modal">
+      <div className="flex w-[640px] flex-col rounded-queue bg-white px-10 pt-9 pb-8 font-display shadow-modal">
         <p className="text-lg text-popup-muted">Reference No.</p>
         <h2 id={TITLE_ID} className="text-display leading-tight font-bold text-black">
           {reference}
