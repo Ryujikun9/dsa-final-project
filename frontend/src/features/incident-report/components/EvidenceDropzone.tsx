@@ -107,9 +107,11 @@ export function EvidenceDropzone({ files, onAddFiles, onRemoveFile }: EvidenceDr
               <button
                 type="button"
                 onClick={() => onRemoveFile(idx)}
-                className="cursor-pointer font-bold text-exit hover:underline"
+                aria-label={`Remove ${file.name}`}
+                title="Remove file"
+                className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-exit text-base leading-none font-bold text-white hover:bg-exit/85"
               >
-                Remove
+                <span aria-hidden="true">×</span>
               </button>
             </li>
           ))}
