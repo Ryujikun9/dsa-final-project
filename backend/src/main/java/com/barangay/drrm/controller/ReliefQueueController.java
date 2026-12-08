@@ -39,7 +39,7 @@ public class ReliefQueueController {
             String site) {
     }
 
-    @GetMapping("/queue")
+    @GetMapping("/public-queue")
     public List<QueueEntryView> getQueue() {
         List<ReliefRequest> ordered = queueOrder.servingOrder();
         List<QueueEntryView> rows = new ArrayList<>(ordered.size());

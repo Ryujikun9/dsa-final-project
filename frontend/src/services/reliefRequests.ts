@@ -117,7 +117,7 @@ export async function submitReliefRequest(form: ReliefRequestForm): Promise<Subm
 /* Public queue                                                        */
 /* ------------------------------------------------------------------ */
 
-/** One row as GET /api/relief-requests/queue returns it (already in serving order). */
+/** One row as GET /api/relief-requests/public-queue returns it (already in serving order). */
 export interface QueueEntryDto {
   referenceNumber: string;
   priorityLevel: string;
@@ -130,5 +130,5 @@ export interface QueueEntryDto {
 }
 
 export async function fetchQueue(signal?: AbortSignal): Promise<QueueEntryDto[]> {
-  return apiFetch<QueueEntryDto[]>('/relief-requests/queue', { method: 'GET', signal });
+  return apiFetch<QueueEntryDto[]>('/relief-requests/public-queue', { method: 'GET', signal });
 }
