@@ -7,6 +7,7 @@ import { MobileHotlinesPage } from './features/hotlines/MobileHotlinesPage';
 import { MobileIncidentReportLayout } from './features/incident-report/MobileIncidentReportLayout';
 import { MobileReportStepRoute } from './features/incident-report/MobileReportStepRoute';
 import { MobileTrackStatusPage } from './features/incident-report/track/MobileTrackStatusPage';
+import { MobileRecordsPage } from './features/records/MobileRecordsPage';
 import { MobilePlaceholderPage } from './pages/MobilePlaceholderPage';
 
 /**
@@ -21,7 +22,7 @@ export function createMobileRouter() {
         { index: true, element: <Navigate to={ROUTES.dashboard} replace /> },
         { path: `${ROUTES.dashboard}/*`, element: <MobileDashboardPage /> },
         { path: ROUTES.evacuation, element: <MobileEvacuationPage /> },
-        { path: ROUTES.records, element: <MobilePlaceholderPage title="Historical Records" /> },
+        { path: ROUTES.records, element: <MobileRecordsPage /> },
         {
           path: ROUTES.incidentReport,
           element: <MobileIncidentReportLayout />,

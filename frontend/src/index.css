@@ -547,6 +547,18 @@
   --text-mobile-hotline-label--line-height: 19px;
   --text-mobile-hotline-phone: 20px;
   --text-mobile-hotline-phone--line-height: 24px;
+  --spacing-mobile-record-photo: 91px;
+  --spacing-mobile-records-search: 37px;
+  --spacing-mobile-year-filter: 97px;
+  --spacing-mobile-record-popup: 752px;
+  --spacing-mobile-record-hero: 167px;
+  --radius-mobile-record: 20px;
+  --text-mobile-record-title: 15px;
+  --text-mobile-record-title--line-height: 18px;
+  --text-mobile-record-popup-title: 22px;
+  --text-mobile-record-popup-title--line-height: 28px;
+  --text-mobile-record-body: 15px;
+  --text-mobile-record-body--line-height: 24px;
   --text-mobile-sla: 8px;
   --text-mobile-sla--line-height: 10px;
 
