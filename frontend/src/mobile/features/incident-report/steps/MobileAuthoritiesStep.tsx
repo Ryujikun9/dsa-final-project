@@ -1,12 +1,15 @@
 import { useNavigate } from 'react-router';
+import checkIcon from '../../../../assets/incident-report/check-circle.svg';
+import { useIncidentReportForm } from '../../../../features/incident-report/IncidentReportLayout';
 import { reportStepPath } from '../../../../features/incident-report/steps';
 import { MobileAuthoritiesPrompt } from '../components/MobileAuthoritiesPrompt';
 import { MobileLocationDetailsCard } from '../components/MobileLocationDetailsCard';
 import { MobileSuggestedHotlines } from '../components/MobileSuggestedHotlines';
 
-/** Step 03.1: Authorities / Hotline Prompt, with NO selected as in Figma. Only Back and Continue work. */
+/** Step 03.1: Authorities / Hotline Prompt (mobile). */
 export function MobileAuthoritiesStep() {
   const navigate = useNavigate();
+  const { form, updateForm } = useIncidentReportForm();
 
   return (
     <MobileLocationDetailsCard
@@ -14,10 +17,25 @@ export function MobileAuthoritiesStep() {
       onContinue={() => void navigate(reportStepPath('3-2'))}
     >
       <div className="mt-2.5 pl-1">
-        <MobileAuthoritiesPrompt notified={false} />
+        <MobileAuthoritiesPrompt
+          notified={form.authoritiesNotified}
+          onChange={(authoritiesNotified) => updateForm({ authoritiesNotified })}
+        />
       </div>
       <hr className="mt-2.5 mb-2.5 border-panel-grey" />
-      <MobileSuggestedHotlines />
+      {form.authoritiesNotified ? (
+        <div className="mt-2 space-y-2.5 px-1">
+          <p className="flex min-h-12 items-center gap-2 rounded-card bg-notified px-3 py-2 text-xs font-bold text-navy shadow-inset-sm">
+            <img src={checkIcon} alt="" className="size-4.5 shrink-0" />
+            Authority notified — proceeding with Incident Details and Hazards
+          </p>
+          <p className="text-xs text-placeholder">
+            Continuing will also notify Barangay DRRM rescuers so teams can coordinate without duplicate dispatch.
+          </p>
+        </div>
+      ) : (
+        <MobileSuggestedHotlines />
+      )}
     </MobileLocationDetailsCard>
   );
 }

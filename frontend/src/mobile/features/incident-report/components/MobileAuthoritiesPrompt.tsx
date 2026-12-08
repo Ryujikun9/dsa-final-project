@@ -1,8 +1,13 @@
 import sirenIcon from '../../../../assets/incident-report/siren.png';
 import { MobileYesNoToggle } from './MobileYesNoToggle';
 
-/** "Authorities Notified (Police / 911 / BFP)" row with its YES / NO switch. */
-export function MobileAuthoritiesPrompt({ notified }: { notified: boolean }) {
+interface MobileAuthoritiesPromptProps {
+  notified: boolean;
+  onChange?: (notified: boolean) => void;
+}
+
+/** "Authorities Notified (Police / 911 / BFP)" row with interactive YES / NO switch. */
+export function MobileAuthoritiesPrompt({ notified, onChange }: MobileAuthoritiesPromptProps) {
   return (
     <div className="flex gap-1.5">
       <img src={sirenIcon} alt="" className="mt-0.5 size-mobile-siren shrink-0" />
@@ -13,7 +18,7 @@ export function MobileAuthoritiesPrompt({ notified }: { notified: boolean }) {
             Have you already contacted an emergency authority or rescue team?
           </p>
           <span className="mt-1">
-            <MobileYesNoToggle value={notified} />
+            <MobileYesNoToggle value={notified} onChange={onChange} />
           </span>
         </div>
       </div>
