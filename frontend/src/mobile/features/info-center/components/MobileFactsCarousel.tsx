@@ -1,16 +1,42 @@
-import { Link } from 'react-router';
+import { useCallback, useState } from 'react';
 import awarenessMap from '../../../../assets/info-center/awareness-map.jpg';
 import ideaIcon from '../../../../assets/info-center/idea.svg';
 import { AWARENESS_TITLE } from '../../../../data/informationCenter';
-import { infoGuidePath } from '../../../../routes';
-import { MOBILE_FACT_SLIDES } from '../../../data/infoCenter';
+import { MOBILE_FACT_SLIDES, type MobileFactSlide as FactSlide, type MobileFacts } from '../../../data/infoCenter';
+import { MobileFactsPopup } from './MobileFactsPopup';
 import { MobileSwipeCarousel } from './MobileSwipeCarousel';
+
+/** A "Facts about …" slide. It opens its popup when the slide has one. */
+function MobileFactSlide({ fact, onOpen }: { fact: FactSlide; onOpen: (facts: MobileFacts) => void }) {
+  const face = (
+    <>
+      {fact.image && <img src={fact.image} alt="" className="absolute inset-0 size-full object-cover" />}
+      <span className="absolute inset-0 bg-linear-to-b from-mobile-facts-from to-mobile-facts-to" />
+      <span className="relative pb-2 text-base leading-8.75 font-bold text-white">{fact.title}</span>
+    </>
+  );
+  const { facts } = fact;
+  if (!facts) return <div className="relative flex size-full items-center justify-center">{face}</div>;
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(facts)}
+      aria-haspopup="dialog"
+      className="relative flex size-full cursor-pointer items-center justify-center"
+    >
+      {face}
+    </button>
+  );
+}
 
 /**
  * Disaster Awareness carousel (Figma carousel/educ 1661:14668): the title slide, then one
- * "Facts about …" slide per disaster. Each fact slide opens that disaster's guide.
+ * "Facts about …" slide per disaster. Tapping a fact slide opens its facts popup.
  */
 export function MobileFactsCarousel() {
+  const [openFacts, setOpenFacts] = useState<MobileFacts | null>(null);
+  const closeFacts = useCallback(() => setOpenFacts(null), []);
+
   const slides = [
     {
       key: 'title',
@@ -29,15 +55,14 @@ export function MobileFactsCarousel() {
     },
     ...MOBILE_FACT_SLIDES.map((fact) => ({
       key: fact.topic,
-      content: (
-        <Link to={infoGuidePath(fact.topic)} className="relative flex size-full items-center justify-center">
-          {fact.image && <img src={fact.image} alt="" className="absolute inset-0 size-full object-cover" />}
-          <span className="absolute inset-0 bg-linear-to-b from-mobile-facts-from to-mobile-facts-to" />
-          <span className="relative pb-2 text-base leading-8.75 font-bold text-white">{fact.title}</span>
-        </Link>
-      ),
+      content: <MobileFactSlide fact={fact} onOpen={setOpenFacts} />,
     })),
   ];
 
-  return <MobileSwipeCarousel label="Disaster awareness facts" className="h-mobile-facts" slides={slides} />;
+  return (
+    <>
+      <MobileSwipeCarousel label="Disaster awareness facts" className="h-mobile-facts" slides={slides} />
+      {openFacts && <MobileFactsPopup facts={openFacts} onClose={closeFacts} />}
+    </>
+  );
 }
