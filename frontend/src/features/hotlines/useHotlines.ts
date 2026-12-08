@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { DISASTER_HOTLINE_SOURCE } from '../../data/dashboard';
 import { HOTLINES, isHotlineAgency } from '../../data/hotlines';
+import type { HotlineAgency } from '../../routes';
 import { fetchHotlines, type HotlineDto } from '../../services/drrmApi';
-import type { HotlineEntry } from '../../types/dashboard';
+import type { Hotline, HotlineCategory, HotlineEntry } from '../../types/dashboard';
 
 /** Logos by hotline id, taken from the existing static list. */
 const LOGO_BY_ID = new Map(
@@ -35,4 +37,15 @@ export function useHotlines(agency: string | undefined): HotlineEntry[] {
   }, [agency]);
 
   return hotlines;
+}
+/** One Emergency Hotlines tab as dashboard rows ({ name, phone }), from the same API as the Hotlines page. */
+export function useHotlineRows(agency: HotlineAgency): Hotline[] {
+  return useHotlines(agency).map(({ id, name, number }) => ({ id, name, phone: number }));
+}
+
+/** The Emergency Hotlines entry shown under a dashboard disaster tab; undefined while loading. */
+export function useDisasterHotline(category: HotlineCategory): Hotline | undefined {
+  const { agency, id } = DISASTER_HOTLINE_SOURCE[category];
+  const rows = useHotlineRows(agency);
+  return rows.find((row) => row.id === id) ?? rows[0];
 }
