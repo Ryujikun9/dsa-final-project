@@ -33,7 +33,7 @@ export function MobileSuggestedHotlineCard({ hotline, highlighted }: MobileSugge
       >
         {hotline.appliesTo}
       </p>
-      <img src={highlighted ? copyOnDark : copyOnLight} alt="" className="absolute top-3.5 right-4.5 size-5.25" />
+      <img src={highlighted ? copyOnDark : copyOnLight} alt="" className="absolute top-3.5 right-6.5 size-5.25" />
     </div>
   );
 }
