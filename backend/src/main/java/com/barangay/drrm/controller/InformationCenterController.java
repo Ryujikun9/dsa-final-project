@@ -1,6 +1,8 @@
+
 package com.barangay.drrm.controller;
 
 import com.barangay.drrm.model.InformationCenter;
+import com.barangay.drrm.model.DisasterGuideResponse;
 import com.barangay.drrm.service.InformationCenterService;
 
 import org.springframework.web.bind.annotation.*;
@@ -13,18 +15,26 @@ public class InformationCenterController {
 
     private final InformationCenterService service;
 
-    public PreparednessGuideController(
+    public InformationCenterController(
             InformationCenterService service) {
         this.service = service;
     }
 
-    // GET all active preparedness guides
+    // GET all active preparedness guide records
     @GetMapping("/guides")
     public List<InformationCenter> getAllGuides() {
         return service.getAllGuides();
     }
 
-    // Search and filter preparedness guides
+    // GET a complete guide for a specific disaster
+    @GetMapping("/guides/{disasterType}")
+    public DisasterGuideResponse getGuideByDisasterType(
+            @PathVariable String disasterType) {
+
+        return service.getGuideByDisasterType(disasterType);
+    }
+
+    // Search and filter preparedness guide records
     @GetMapping("/guides/search")
     public List<InformationCenter> searchGuides(
             @RequestParam(required = false) String disasterType,

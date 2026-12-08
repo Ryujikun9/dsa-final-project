@@ -25,6 +25,12 @@ public class InformationCenter {
     @Column(name = "display_order", nullable = false)
     private Integer displayOrder;
 
+    // True for the italic lead sentence shown above a phase's sections.
+    // An intro row uses only its content; the title is ignored.
+    @Column(name = "is_intro", nullable = false,
+            columnDefinition = "boolean default false")
+    private Boolean isIntro = false;
+
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
@@ -89,6 +95,14 @@ public class InformationCenter {
 
     public void setDisplayOrder(Integer displayOrder) {
         this.displayOrder = displayOrder;
+    }
+
+    public Boolean getIsIntro() {
+        return isIntro;
+    }
+
+    public void setIsIntro(Boolean isIntro) {
+        this.isIntro = isIntro;
     }
 
     public Boolean getIsActive() {

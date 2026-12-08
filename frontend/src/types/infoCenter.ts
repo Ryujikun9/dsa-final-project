@@ -1,4 +1,4 @@
-import type { FirstAidId, InfoTopic } from '../routes';
+import type { InfoTopic } from '../routes';
 
 export type InfoTabKey = 'home' | InfoTopic;
 
@@ -17,23 +17,26 @@ export interface WeatherUpdateSlide {
   image: string;
 }
 
+/** GET /api/preparedness/facts */
 export interface AwarenessFact {
   id: string;
   title: string;
   fact: string;
+  /** Image URL; empty when the fact has none. */
   image: string;
 }
 
-export interface FirstAidProcedure {
-  id: FirstAidId;
-  label: string;
+/** Icon for a first-aid button, looked up by the procedure's slug. */
+export interface FirstAidIcon {
   icon: string;
   iconClass: string;
 }
 
+/** GET /api/go-bag/items */
 export interface GoBagItem {
-  id: string;
-  label: string;
+  id: number;
+  name: string;
+  displayOrder: number;
 }
 
 export interface InfoHotline {
@@ -47,8 +50,11 @@ export interface CareItem {
   text: string;
 }
 
+/** GET /api/first-aid and /api/first-aid/{slug} */
 export interface FirstAidContent {
-  id: FirstAidId;
+  id: number;
+  /** URL name, e.g. "wounded-bleeding". */
+  slug: string;
   title: string;
   steps: readonly CareItem[];
   dos: readonly CareItem[];
@@ -64,10 +70,11 @@ export interface GuideSection {
 
 export interface GuidePhaseContent {
   /** Italic lead sentence shown above the sections on some guides. */
-  intro?: string;
+  intro?: string | null;
   sections: readonly GuideSection[];
 }
 
+/** GET /api/preparedness/guides/{topic} */
 export interface DisasterGuide {
   topic: InfoTopic;
   title: string;

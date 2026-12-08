@@ -8,22 +8,18 @@ import tabFire from '../assets/info-center/tab-fire.svg';
 import weatherRain from '../assets/info-center/weather-rain.jpg';
 import weatherVolcanic from '../assets/info-center/weather-volcanic.jpg';
 import weatherCyclone from '../assets/info-center/weather-cyclone.jpg';
-import factLahar from '../assets/info-center/fact-lahar.jpg';
-import factTsunami from '../assets/info-center/fact-tsunami.jpg';
-import factEye from '../assets/info-center/fact-eye.jpg';
 import aidWounded from '../assets/info-center/aid-wounded.svg';
 import aidBurns from '../assets/info-center/aid-burns.svg';
 import aidBone from '../assets/info-center/aid-bone.svg';
 import aidCpr from '../assets/info-center/aid-cpr.svg';
 import aidChoking from '../assets/info-center/aid-choking.svg';
-import type {
-  AwarenessFact,
-  FirstAidProcedure,
-  GoBagItem,
-  InfoHotline,
-  InfoTab,
-  WeatherUpdateSlide,
-} from '../types/infoCenter';
+import type { FirstAidId } from '../routes';
+import type { FirstAidIcon, InfoHotline, InfoTab, WeatherUpdateSlide } from '../types/infoCenter';
+
+/*
+ * Go-Bag items, awareness facts, first-aid content and disaster guides come from the backend
+ * (see services/infoCenterApi.ts). Their starting content lives in backend/src/main/resources/seed.
+ */
 
 /** Navigation set C, in Figma order (Component 50). */
 export const INFO_TABS: readonly InfoTab[] = [
@@ -55,64 +51,17 @@ export const WEATHER_UPDATES: readonly WeatherUpdateSlide[] = [
 
 export const AWARENESS_TITLE = 'Disaster Awareness and Educational Facts';
 
-/** Fact slides that follow the title slide (Rectangle 84: Variant2, Variant3, Variant5). */
-export const AWARENESS_FACTS: readonly AwarenessFact[] = [
-  {
-    id: 'lahar',
-    title: 'Rain Triggers Lahar Even Without an Eruption',
-    fact: 'Heavy typhoon rains can mobilize loose volcanic ash and debris resting on volcano slopes, creating fast-moving mudflows (lahar) months or even years after an eruption ends.',
-    image: factLahar,
-  },
-  {
-    id: 'tsunami',
-    title: 'A Receding Ocean is Nature’s Tsunami Warning',
-    fact: 'Before a tsunami strikes, the ocean often pulls back dramatically, exposing the seafloor, reefs, and stranded fish.',
-    image: factTsunami,
-  },
-  {
-    id: 'eye',
-    title: 'The "Eye" of the Storm is a Trap',
-    fact: 'When the eye of a typhoon passes directly over your area, winds suddenly calm down and skies may clear, often lasting from a few minutes to over an hour before the eyewall hits from the opposite direction.',
-    image: factEye,
-  },
-];
+/** First aid button icons (Component 15/Component 17), keyed by the procedure slug from the API. */
+export const FIRST_AID_ICONS: Readonly<Record<FirstAidId, FirstAidIcon>> = {
+  'wounded-bleeding': { icon: aidWounded, iconClass: 'h-11.25 w-11' },
+  'thermal-burns': { icon: aidBurns, iconClass: 'h-9.75 w-13' },
+  'bone-fracture-sprains': { icon: aidBone, iconClass: 'h-10.75 w-11.25' },
+  'hands-only-cpr': { icon: aidCpr, iconClass: 'h-11 w-11.75' },
+  choking: { icon: aidChoking, iconClass: 'h-10 w-9.75' },
+};
 
-/** First aid buttons in Figma order (Component 15/Component 17). */
-export const FIRST_AID_PROCEDURES: readonly FirstAidProcedure[] = [
-  { id: 'wounded-bleeding', label: 'Wounded and bleeding', icon: aidWounded, iconClass: 'h-11.25 w-11' },
-  { id: 'thermal-burns', label: 'Thermal burns', icon: aidBurns, iconClass: 'h-9.75 w-13' },
-  { id: 'bone-fracture-sprains', label: 'Bone fracture & sprains', icon: aidBone, iconClass: 'h-10.75 w-11.25' },
-  { id: 'hands-only-cpr', label: 'Hands-only CPR', icon: aidCpr, iconClass: 'h-11 w-11.75' },
-  { id: 'choking', label: 'Choking', icon: aidChoking, iconClass: 'h-10 w-9.75' },
-];
-
-/** Emergency Go-Bag checklist, one array per column (Component 23). */
-export const GO_BAG_COLUMNS: readonly (readonly GoBagItem[])[] = [
-  [
-    { id: 'water', label: 'Drinking Water' },
-    { id: 'food', label: 'Non-Perishable Food' },
-    { id: 'first-aid-kit', label: 'First Aid Kit' },
-    { id: 'medications', label: 'Essential Medications' },
-    { id: 'masks', label: 'Dust Masks' },
-  ],
-  [
-    { id: 'flashlight', label: 'Flashlight' },
-    { id: 'radio', label: 'Radio' },
-    { id: 'power-bank', label: 'Power Bank' },
-    { id: 'cash', label: 'Emergency Cash' },
-    { id: 'clothes', label: 'Extra Clothes' },
-  ],
-  [
-    { id: 'rope', label: 'Multi-Purpose Rope' },
-    { id: 'documents', label: 'Personal Documents' },
-    { id: 'sanitation', label: 'Sanitation Items' },
-    { id: 'lighter', label: 'Lighter/Matches' },
-    { id: 'goggles', label: 'Safety Goggles' },
-  ],
-];
-
-/** Readiness shown in the Go-Bag ring. Static for now; it does not follow the checkboxes. */
-export const GO_BAG_READINESS = '0%';
+/** Number of columns in the Go-Bag checklist (Component 23). */
+export const GO_BAG_COLUMN_COUNT = 3;
 
 /** Emergency hotline pills (Group 175). The design shows the same placeholder number six times. */
 export const INFO_HOTLINES: readonly InfoHotline[] = [
