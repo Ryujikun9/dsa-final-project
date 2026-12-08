@@ -25,7 +25,7 @@ export interface MobileFactSlide {
   title: string;
   /** Desktop photo used for the slide. Fire has no photo in the project yet. */
   image?: string;
-  /** Popup opened by the slide. TODO(design): Flood, Earthquake and Fire have no popup frame yet. */
+  /** Popup opened by the slide. */
   facts?: MobileFacts;
 }
 
@@ -80,6 +80,57 @@ const LANDSLIDE_FACTS: MobileFacts = {
   ],
 };
 
+/** Copied from Figma educFacts/pop-up 1661:14989 (closing quote added after "stream."). */
+const FLOOD_FACTS: MobileFacts = {
+  popupTitle: 'Flood facts',
+  articles: [
+    {
+      title: 'Floods',
+      url: 'https://pagasa.dost.gov.ph/learning-tools/floods',
+      text: 'Flood is "an abnormal progressive rise in the water level of a stream that may result in the overflowing by the water of the normal confines of the stream."',
+    },
+    {
+      title: 'Severe Weather 101: Flood Basics',
+      url: 'https://www.nssl.noaa.gov/education/svrwx101/floods',
+      text: 'Flooding is an overflowing of water onto land that is normally dry. Floods can happen during heavy rains, when ocean waves come on shore, when snow melts.',
+    },
+  ],
+};
+
+/** Copied from Figma educFacts/pop-up 1661:15006. */
+const EARTHQUAKE_FACTS: MobileFacts = {
+  popupTitle: 'Earthquake facts',
+  articles: [
+    {
+      title: 'Introduction to Earthquake',
+      url: 'https://www.phivolcs.dost.gov.ph',
+      text: 'Tectonic earthquakes occur when there is a sudden movement along faults and plate boundaries, while volcanic earthquakes are induced by rising magma beneath active volcanoes.',
+    },
+    {
+      title: 'Earthquake | Definition, Causes, Effects, & Facts',
+      url: 'https://www.britannica.com',
+      text: 'Earthquakes generate different types of seismic waves—including P (primary) waves that travel fastest through the Earth and slower S (secondary) waves that cause the most structural shaking.',
+    },
+  ],
+};
+
+/** Copied from Figma educFacts/pop-up 1661:15023. */
+const FIRE_FACTS: MobileFacts = {
+  popupTitle: 'Facts about fire',
+  articles: [
+    {
+      title: 'Dangers of Fire - Fire Department',
+      url: 'https://www.purdue.edu/ehps/fire/dangers-of-fire',
+      text: 'Skin can burn with permanent injuries at 160 degrees. The heat given off from a fire can kill, and if super heated air is inhaled, it can scorch lungs.',
+    },
+    {
+      title: 'Fire Hazards - an overview',
+      url: 'https://www.sciencedirect.com/topics/engineering/fire-hazards',
+      text: 'Fire hazard expresses the potential fire behaviour for a fuel type, control, and fire effects.',
+    },
+  ],
+};
+
 /**
  * "Facts about …" slides after the title slide (Figma educ-facts/mobile, 1661:14438 variants).
  * TODO(assets): the Figma photos could not be exported, so these reuse the closest desktop photos.
@@ -88,9 +139,9 @@ export const MOBILE_FACT_SLIDES: readonly MobileFactSlide[] = [
   { topic: 'typhoon', title: 'Facts about Typhoon', image: factEye, facts: TYPHOON_FACTS },
   { topic: 'volcanic', title: 'Facts about Volcanic Eruption', image: weatherVolcanic, facts: VOLCANIC_FACTS },
   { topic: 'landslide', title: 'Facts about Landslide', image: factLahar, facts: LANDSLIDE_FACTS },
-  { topic: 'flood', title: 'Facts about Flood', image: factFlood },
-  { topic: 'earthquake', title: 'Facts about Earthquake', image: factEarthquake },
-  { topic: 'fire', title: 'Facts about Fire' },
+  { topic: 'flood', title: 'Facts about Flood', image: factFlood, facts: FLOOD_FACTS },
+  { topic: 'earthquake', title: 'Facts about Earthquake', image: factEarthquake, facts: EARTHQUAKE_FACTS },
+  { topic: 'fire', title: 'Facts about Fire', facts: FIRE_FACTS },
 ];
 
 const GO_BAG_ITEMS = new Map(GO_BAG_COLUMNS.flat().map((item) => [item.id, item]));
