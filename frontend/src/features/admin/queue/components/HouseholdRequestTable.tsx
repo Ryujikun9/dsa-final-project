@@ -8,8 +8,10 @@ import peopleRoofIcon from '../../../../assets/admin/queue/people-roof.svg';
 import timeIcon from '../../../../assets/admin/queue/time.svg';
 import viewChevronIcon from '../../../../assets/admin/queue/view-chevron.svg';
 import { SearchInput } from '../../../../components/SearchInput';
-import { HOUSEHOLD_REQUESTS, REQUEST_COUNTS, type ClaimStatus, type HouseholdRequest } from '../../../../data/admin/queue';
+import type { ClaimStatus, HouseholdRequest } from '../../../../data/admin/queue';
+import type { BatchSummaryDto } from '../../../../services/adminQueue';
 import { clockLabel, dateParts, matchesRequest, rangeLabel, type RequestTab } from '../requestFilters';
+import { BatchHistoryMenu } from './BatchHistoryMenu';
 import { DateRangeCalendar, type DateRange } from './DateRangeCalendar';
 import { PriorityPill } from './PriorityPill';
 
@@ -161,7 +163,7 @@ export function HouseholdRequestTable({
   };
   const menuRow = menu ? requests.find((request) => request.id === menu.id) : undefined;
 
-  const rows = HOUSEHOLD_REQUESTS.map((request) => ({ ...request, status: statusOf(request) })).filter((request) =>
+  const rows = requests.map((request) => ({ ...request, status: statusOf(request) })).filter((request) =>
     matchesRequest(request, tab, query, range),
   );
 

@@ -135,12 +135,15 @@ export function RequestReliefModal({ onCancel, onSubmit, onUnavailable }: Reques
       }
       if (error instanceof SubmitError) {
         const fromServer: RequestErrors = {};
+        // Errors for fields this form doesn't have are listed in the red box instead of being lost.
+        const unmatched: string[] = [];
         for (const [field, message] of Object.entries(error.fieldErrors)) {
           const key = SERVER_FIELD_TO_KEY[field];
           if (key) fromServer[key] = message;
+          else unmatched.push(message);
         }
         setErrors(fromServer);
-        setFormError(error.message);
+        setFormError(unmatched.length > 0 ? `${error.message} ${unmatched.join(' ')}` : error.message);
       } else {
         setFormError('Something went wrong. Please try again.');
       }
@@ -286,7 +289,13 @@ export function RequestReliefModal({ onCancel, onSubmit, onUnavailable }: Reques
           <ValidIdDropzone file={form.validId} onFile={setValidId} error={errors.validId} />
         </div>
 
-        <div className="mt-7 flex items-center justify-end gap-5.25 border-t border-panel-grey pt-7 pr-3">
+        {formError && (
+          <p role="alert" className="mt-4 rounded-field border border-priority-high-border bg-priority-high/40 px-4 py-2 text-base text-navy">
+            {formError}
+          </p>
+        )}
+
+        <div className="mt-7 flex shrink-0 items-center justify-end gap-5.25 border-t border-panel-grey pt-7 pr-3">
           <Button variant="plain" size="bare" onClick={onCancel} className="h-12 w-46.25 rounded-card border border-panel-grey text-lg font-bold text-black">
             Cancel
           </Button>
