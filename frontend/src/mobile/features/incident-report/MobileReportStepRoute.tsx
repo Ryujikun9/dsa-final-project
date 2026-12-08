@@ -4,7 +4,9 @@ import type { ReportStepId } from '../../../features/incident-report/types';
 import { MobilePlaceholderPage } from '../../pages/MobilePlaceholderPage';
 import { MobileStepProgress } from './components/MobileStepProgress';
 import { MobileAuthoritiesStep } from './steps/MobileAuthoritiesStep';
+import { MobileDetailsStep } from './steps/MobileDetailsStep';
 import { MobileIncidentPriorityStep } from './steps/MobileIncidentPriorityStep';
+import { MobileLocationStep } from './steps/MobileLocationStep';
 import { MobileReporterInfoStep } from './steps/MobileReporterInfoStep';
 
 function StepContent({ step }: { step: ReportStepId }) {
@@ -15,8 +17,12 @@ function StepContent({ step }: { step: ReportStepId }) {
       return <MobileIncidentPriorityStep />;
     case '3-1':
       return <MobileAuthoritiesStep />;
+    case '3-2':
+      return <MobileLocationStep />;
+    case '3-3':
+      return <MobileDetailsStep />;
     default:
-      // Steps 03.2 to 03.4 get their mobile frames in a later phase.
+      // Step 03.4 gets its mobile frame in a later phase.
       return <MobilePlaceholderPage title="Location & Details" />;
   }
 }

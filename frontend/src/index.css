@@ -488,6 +488,14 @@
   --radius-mobile-hotline: 17.6px;
   --text-mobile-hint: 12px;
   --text-mobile-hint--line-height: 15px;
+  --text-mobile-section: 17px;
+  --text-mobile-section--line-height: 21px;
+  --spacing-mobile-landmark: 60px;
+  --spacing-mobile-date: 41px;
+  --spacing-mobile-pin: 32px;
+  --spacing-mobile-hazard-tag: 32px;
+  --spacing-mobile-hazard-notes: 221px;
+  --radius-mobile-tag: 14.5px;
   --text-mobile-sla: 8px;
   --text-mobile-sla--line-height: 10px;
 
