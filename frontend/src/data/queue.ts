@@ -112,5 +112,27 @@ export const sponsorTotal = (sponsor: Sponsor): number => sponsor.items.reduce((
 /** Units donated by every sponsor (View All Goods footer). */
 export const ALL_SPONSORS_TOTAL = SPONSORS.reduce((sum, sponsor) => sum + sponsorTotal(sponsor), 0);
 
-/** Message on the "Request Submitted!" popup (Figma 352:221). */
-export const REQUEST_SUBMITTED_MESSAGE = ['"We\u2019ve received your request.', 'It is currently subject to approval."'] as const;
+export type VulnerabilityId = 'pwd' | 'single-parent' | 'senior' | 'pregnant';
+
+export interface Vulnerability {
+  id: VulnerabilityId;
+  label: string;
+  /** Small line shown under the label once ticked. */
+  hint: string;
+  /** Upload link shown under the hint once ticked. */
+  upload: string;
+}
+
+/** "Household Vulnerabilities" checkboxes in the Request popup (Figma 1540:4691, 1653:10652 / 10685 / 10704 / 10723), in grid order. */
+export const VULNERABILITIES: readonly Vulnerability[] = [
+  { id: 'pwd', label: 'PWD', hint: 'Upload PWD ID (required)', upload: 'Upload PWD ID' },
+  { id: 'single-parent', label: 'Single Parent', hint: 'Upload Solo Parent ID (required)', upload: 'Upload Solo Parent ID' },
+  { id: 'senior', label: 'Senior Citizen', hint: 'Upload Senior Citizen (required)', upload: 'Upload Senior Citizen ID' },
+  { id: 'pregnant', label: 'Pregnant / Lactating', hint: 'Upload Medical Record (required)', upload: 'Upload Medical Record ID' },
+];
+
+/** Placeholder numbers on the "Request Submitted!" popup (Figma 1541:4831). */
+export const REQUEST_SUBMITTED = {
+  queueingNumber: '1',
+  referenceNumber: '2025-XX-XXXXX',
+} as const;

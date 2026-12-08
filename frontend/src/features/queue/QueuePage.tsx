@@ -16,6 +16,7 @@ type QueuePopup = 'request' | 'submitted' | 'goods' | SponsorId | null;
 /** Queue (Figma 352:282), opened from the After Typhoon dashboard's queue banner arrow. */
 export function QueuePage() {
   const [popup, setPopup] = useState<QueuePopup>(null);
+  const [highPriority, setHighPriority] = useState(false);
   const closePopup = () => setPopup(null);
   const openSponsor = SPONSORS.find((sponsor) => sponsor.id === popup);
 
@@ -32,8 +33,16 @@ export function QueuePage() {
           <SponsorsCard onViewAll={() => setPopup('goods')} onOpenSponsor={setPopup} />
         </div>
       </div>
-      {popup === 'request' && <RequestReliefModal onCancel={closePopup} onSubmit={() => setPopup('submitted')} />}
-      {popup === 'submitted' && <RequestSubmittedModal onDone={closePopup} />}
+      {popup === 'request' && (
+        <RequestReliefModal
+          onCancel={closePopup}
+          onSubmit={(high) => {
+            setHighPriority(high);
+            setPopup('submitted');
+          }}
+        />
+      )}
+      {popup === 'submitted' && <RequestSubmittedModal highPriority={highPriority} onDone={closePopup} />}
       {popup === 'goods' && <ViewAllGoodsModal onClose={closePopup} onOpenSponsor={setPopup} />}
       {openSponsor && <DonatedItemsModal sponsor={openSponsor} onClose={closePopup} />}
     </div>

@@ -65,6 +65,11 @@
   --color-request-chip-ink: #1458a6;
   --color-request-note: #ffecce;
   --color-request-note-ink: #786136;
+  --color-request-optional: #877d7d;
+  --color-request-hint: #9c9c9c;
+  --color-dropzone: #f6f6f6;
+  --color-priority-high: rgb(255 130 130 / 0.72);
+  --color-priority-high-border: #b30000;
   /* Sponsor donations (View All Goods, Donated Relief Items) */
   --color-sponsor-link: #585858;
   --color-sponsor-section: #efefef;
@@ -284,8 +289,8 @@
   --spacing-report-field: 462px;
   --spacing-popup: 594px;
   --spacing-popup-h: 528px;
-  --spacing-request: 629px;
-  --spacing-request-done: 561px;
+  --spacing-request: 711px;
+  --spacing-request-done: 646px;
   --spacing-view-goods: 1236px;
   --spacing-view-goods-h: 838px;
   --spacing-donated: 1059px;

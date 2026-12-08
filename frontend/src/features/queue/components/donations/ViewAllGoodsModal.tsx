@@ -29,7 +29,7 @@ export function ViewAllGoodsModal({ onClose, onOpenSponsor }: ViewAllGoodsModalP
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="absolute top-12.75 right-14.75 flex size-8 cursor-pointer items-center justify-center rounded-full bg-card hover:bg-surface"
+            className="absolute top-12.75 right-14.75 flex size-8 cursor-pointer items-center justify-center rounded-full bg-card hover:bg-panel-grey"
           >
             <img src={closeIcon} alt="" className="size-5" />
           </button>
