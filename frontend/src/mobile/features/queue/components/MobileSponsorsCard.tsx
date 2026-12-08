@@ -1,20 +1,24 @@
 import { useState } from 'react';
 import prevIcon from '../../../../assets/queue/sponsor-prev.svg';
 import nextIcon from '../../../../assets/queue/sponsor-next.svg';
-import { SPONSORS, type SponsorId } from '../../../../data/queue';
-import { MOBILE_SPONSOR_LOGO } from '../../../data/queue';
+import type { Sponsor, SponsorId } from '../../../../data/queue';
+import { mobileSponsorLogo } from '../../../data/queue';
 
 interface MobileSponsorsCardProps {
   onViewAll: () => void;
   /** Tapping the logo opens that sponsor's Donated Relief Items popup. */
   onOpenSponsor: (id: SponsorId) => void;
+  /** Sponsors to show (from useSponsors). */
+  sponsors: readonly Sponsor[];
 }
 
 /** "SPONSORS" carousel (Figma 1114:11131 and its slides 1114:9654). Arrows wrap around, like desktop. */
-export function MobileSponsorsCard({ onViewAll, onOpenSponsor }: MobileSponsorsCardProps) {
+export function MobileSponsorsCard({ onViewAll, onOpenSponsor, sponsors }: MobileSponsorsCardProps) {
   const [index, setIndex] = useState(0);
-  const sponsor = SPONSORS[index];
-  const step = (delta: number) => setIndex((current) => (current + delta + SPONSORS.length) % SPONSORS.length);
+  const sponsor = sponsors[index % sponsors.length];
+  const step = (delta: number) => setIndex((current) => (current + delta + sponsors.length) % sponsors.length);
+
+  if (!sponsor) return null;
 
   return (
     <section
@@ -37,7 +41,7 @@ export function MobileSponsorsCard({ onViewAll, onOpenSponsor }: MobileSponsorsC
           type="button"
           onClick={() => onOpenSponsor(sponsor.id)}
           aria-label={`See items donated by ${sponsor.name}`}
-          className={`cursor-pointer ${MOBILE_SPONSOR_LOGO[sponsor.id].card}`}
+          className={`cursor-pointer ${mobileSponsorLogo(sponsor.id).card}`}
         >
           <img src={sponsor.logo} alt={sponsor.logoAlt} className="size-full object-contain" />
         </button>
