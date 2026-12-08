@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import chevronIcon from '../../../../assets/admin/incident-report/chevron-down.svg';
 import { REVIEW_STATUSES, type ReviewStatus } from '../../../../data/admin/incidentReports';
+import { useCloseOnOutside } from '../useCloseOnOutside';
 import { StatusMenu } from './StatusMenu';
 
 interface StatusSelectProps {
@@ -14,14 +15,7 @@ export function StatusSelect({ value, onChange }: StatusSelectProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const current = REVIEW_STATUSES.find((status) => status.value === value) ?? REVIEW_STATUSES[0];
 
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    window.addEventListener('pointerdown', onPointerDown);
-    return () => window.removeEventListener('pointerdown', onPointerDown);
-  }, [open]);
+  useCloseOnOutside(rootRef, open, useCallback(() => setOpen(false), []));
 
   return (
     <div ref={rootRef} className="relative">

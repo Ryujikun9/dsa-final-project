@@ -1,0 +1,42 @@
+import {
+  DATE_FILTERS,
+  PRIORITY_FILTERS,
+  STATUS_FILTERS,
+  type DateFilter,
+  type PriorityFilter,
+  type StatusFilter,
+} from '../../../../data/admin/incidentReports';
+import { FilterSelect } from './FilterSelect';
+
+export interface ReportFilters {
+  search: string;
+  status: StatusFilter;
+  priority: PriorityFilter;
+  date: DateFilter;
+}
+
+interface ReportFilterBarProps {
+  filters: ReportFilters;
+  onChange: (filters: ReportFilters) => void;
+}
+
+/** Search box and Status / Priority / Date dropdowns above the admin ticket list (Figma 1503:9189). */
+export function ReportFilterBar({ filters, onChange }: ReportFilterBarProps) {
+  const set = <K extends keyof ReportFilters>(key: K, value: ReportFilters[K]) => onChange({ ...filters, [key]: value });
+
+  return (
+    <div className="mt-3 flex h-26 items-center gap-2 rounded-search bg-card pl-5.75 shadow-raised">
+      <input
+        type="search"
+        value={filters.search}
+        onChange={(event) => set('search', event.target.value)}
+        placeholder="Search Ticket ID (e.g. BRGY-2026-087) or Purok"
+        aria-label="Search Ticket ID or Purok"
+        className="h-14.75 w-97 rounded-search border border-filter-border bg-transparent px-5 text-sm text-ink-soft outline-none placeholder:text-filter-border focus:border-primary"
+      />
+      <FilterSelect label="Status" options={STATUS_FILTERS} value={filters.status} onChange={(value) => set('status', value)} />
+      <FilterSelect label="Priority" options={PRIORITY_FILTERS} value={filters.priority} onChange={(value) => set('priority', value)} />
+      <FilterSelect label="Date & time" options={DATE_FILTERS} value={filters.date} onChange={(value) => set('date', value)} alignEnd />
+    </div>
+  );
+}

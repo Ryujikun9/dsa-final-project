@@ -186,6 +186,9 @@
   --color-remarks-border: #b5b5b5;
   --color-cancel-border: #a0a0a0;
   --color-finish: #002c59;
+  /* Admin Incident Report filter bar (Figma 1503:9189) */
+  --color-filter-border: #afafaf;
+  --color-showing: #e0e0e0;
   --color-review-pending: #ffd500;
   --color-review-ongoing: #ff5d00;
   --color-review-resolved: #0bd436;
