@@ -1,11 +1,12 @@
 import factEarthquake from '../../assets/info-center/fact-earthquake.jpg';
-import factEye from '../../assets/info-center/fact-eye.jpg';
 import factFlood from '../../assets/info-center/fact-flood.jpg';
-import factLahar from '../../assets/info-center/fact-lahar.jpg';
 import weatherVolcanic from '../../assets/info-center/weather-volcanic.jpg';
 import { GO_BAG_COLUMNS } from '../../data/informationCenter';
 import type { InfoTopic } from '../../routes';
 import type { GoBagItem } from '../../types/infoCenter';
+
+const factEye = '/info-center/fact-eye.jpg';
+const factLahar = '/info-center/fact-lahar.jpg';
 
 export interface MobileFactArticle {
   title: string;

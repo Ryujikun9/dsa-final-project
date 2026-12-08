@@ -9,14 +9,14 @@ interface FactPanelProps {
 }
 
 /**
- * Body of an Educational Facts panel (Figma 1607:8995 and its copies): Step-by-Step Care
- * on the left; the fact's photo above the DON'Ts on the right.
+ * Body of an Educational Facts panel (Figma 1607:8995 and its copies): Key Facts about the
+ * hazard on the left; the fact's photo above the DON'Ts on the right.
  */
 export function FactPanel({ care, image }: FactPanelProps) {
   return (
     <div className="flex min-h-0 flex-1 gap-7">
-      <CareSection title="Step-by-Step Care" className="flex-1 pr-7">
-        <CareList items={care.steps} />
+      <CareSection title="Key Facts" className="flex-1 pr-7">
+        <CareList items={care.facts} />
       </CareSection>
       <div className="flex min-w-0 flex-1 flex-col gap-5">
         <div className="relative h-care-steps shrink-0 overflow-hidden rounded-sheet">
