@@ -3,10 +3,11 @@ import calendarIcon from '../../../../assets/admin/queue/calendar-range.svg';
 import checkGreenIcon from '../../../../assets/admin/queue/check-green.svg';
 import chevronIcon from '../../../../assets/admin/queue/chevron-down.svg';
 import docsIcon from '../../../../assets/admin/queue/docs.svg';
-import filterIcon from '../../../../assets/admin/queue/filter.svg';
 import viewChevronIcon from '../../../../assets/admin/queue/view-chevron.svg';
 import searchIcon from '../../../../assets/hotlines/search.png';
-import { HOUSEHOLD_REQUESTS, REQUEST_COUNTS, type ClaimStatus, type HouseholdRequest } from '../../../../data/admin/queue';
+import type { ClaimStatus, HouseholdRequest } from '../../../../data/admin/queue';
+import { BatchHistoryMenu } from '../../../../features/admin/queue/components/BatchHistoryMenu';
+import type { BatchSummaryDto } from '../../../../services/adminQueue';
 import { DateRangeCalendar, type DateRange } from '../../../../features/admin/queue/components/DateRangeCalendar';
 import { clockLabel, dateParts, matchesRequest, rangeLabel, type RequestTab } from '../../../../features/admin/queue/requestFilters';
 import { PRIORITY_TAG } from './priorityTag';
@@ -131,18 +132,34 @@ function RequestCard({ request, menuOpen, onToggleMenu, onOpenDetails, onMarkCla
 }
 
 interface MobileRequestHistoryProps {
+  /** Every request from the backend (the live list, or one batch's history). */
+  requests: readonly HouseholdRequest[];
   /** Claim status, including rows marked as claimed on this page. */
   statusOf: (request: HouseholdRequest) => ClaimStatus;
-  newlyClaimed: number;
   onMarkClaimed: (id: number) => void;
   onOpenDetails: (id: number) => void;
+  /** Shown when there are no rows yet (loading or offline). */
+  emptyMessage?: string;
+  /** Release history menu (filter icon), same as desktop. */
+  batches: readonly BatchSummaryDto[];
+  viewBatch: number | null;
+  onViewBatch: (batch: number | null) => void;
 }
 
 /**
  * "Household Request History" (Figma 1789:16359, lower half): search, the date range calendar (1925:21772),
  * the filter icon and the claim-status tabs, then one card per request. Same filtering as the desktop table.
  */
-export function MobileRequestHistory({ statusOf, newlyClaimed, onMarkClaimed, onOpenDetails }: MobileRequestHistoryProps) {
+export function MobileRequestHistory({
+  requests,
+  statusOf,
+  onMarkClaimed,
+  onOpenDetails,
+  emptyMessage,
+  batches,
+  viewBatch,
+  onViewBatch,
+}: MobileRequestHistoryProps) {
   const [tab, setTab] = useState<RequestTab>('all');
   const [query, setQuery] = useState('');
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
@@ -151,17 +168,14 @@ export function MobileRequestHistory({ statusOf, newlyClaimed, onMarkClaimed, on
   const rangeRef = useRef<HTMLDivElement>(null);
   useDismiss(calendarOpen, rangeRef, () => setCalendarOpen(false));
 
-  const handleFilter = () => {
-    // TODO(unconnected): the filter icon has no design or action yet, like desktop.
-  };
-
+  const claimedCount = requests.filter((request) => statusOf(request) === 'claimed').length;
   const counts: Record<RequestTab, number> = {
-    all: REQUEST_COUNTS.all,
-    unclaimed: REQUEST_COUNTS.unclaimed - newlyClaimed,
-    claimed: REQUEST_COUNTS.claimed + newlyClaimed,
+    all: requests.length,
+    unclaimed: requests.length - claimedCount,
+    claimed: claimedCount,
   };
 
-  const rows = HOUSEHOLD_REQUESTS.map((request) => ({ ...request, status: statusOf(request) })).filter((request) =>
+  const rows = requests.map((request) => ({ ...request, status: statusOf(request) })).filter((request) =>
     matchesRequest(request, tab, query, range),
   );
 
@@ -179,12 +193,12 @@ export function MobileRequestHistory({ statusOf, newlyClaimed, onMarkClaimed, on
       <div className="mt-2.5 flex items-center gap-2.5">
         <label className="flex h-9.25 min-w-0 flex-1 items-center gap-3 rounded-[5px] bg-[#f7f9fb] px-3.75 shadow-raised">
           <img src={searchIcon} alt="" className="size-4" />
-          <span className="sr-only">Search for Reference No.</span>
+          <span className="sr-only">Search by reference no. or name</span>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search for Reference No."
+            placeholder="Reference No. or Name"
             className="min-w-0 flex-1 bg-transparent text-sm text-black outline-none placeholder:text-[#606266]"
           />
         </label>
@@ -205,14 +219,12 @@ export function MobileRequestHistory({ statusOf, newlyClaimed, onMarkClaimed, on
           </button>
           {calendarOpen && (
             <div className="absolute top-11 right-0 z-30">
-              <DateRangeCalendar range={range} onChange={setRange} initialMonth={range.start ?? '2026-12-01'} />
+              <DateRangeCalendar range={range} onChange={setRange} initialMonth={range.start ?? `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-01`} />
             </div>
           )}
         </div>
 
-        <button type="button" onClick={handleFilter} aria-label="Filter" className="flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-tile hover:bg-surface">
-          <img src={filterIcon} alt="" className="size-6.5" />
-        </button>
+        <BatchHistoryMenu batches={batches} selected={viewBatch} onSelect={onViewBatch} />
       </div>
 
       {range.start && (
@@ -255,7 +267,11 @@ export function MobileRequestHistory({ statusOf, newlyClaimed, onMarkClaimed, on
             onMarkClaimed={() => choose(onMarkClaimed, request.id)}
           />
         ))}
-        {rows.length === 0 && <p className="py-6 text-center text-sm text-placeholder">No requests match.</p>}
+        {rows.length === 0 && (
+          <p className="py-6 text-center text-sm text-placeholder">
+            {emptyMessage ?? (requests.length === 0 ? 'No requests yet.' : 'No requests match.')}
+          </p>
+        )}
       </div>
     </section>
   );

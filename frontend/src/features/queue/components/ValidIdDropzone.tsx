@@ -1,19 +1,27 @@
-import { useId, useRef } from 'react';
+import { useState, type DragEvent } from 'react';
 import uploadIcon from '../../../assets/queue/upload-id.svg';
-import { VALID_ID_ACCEPT, VALID_ID_MAX_MB } from '../requestForm';
+import { describeFile } from '../requestValidation';
+import { FilePicker } from './FilePicker';
 import { RequiredMark } from './RequiredMark';
 
 interface ValidIdDropzoneProps {
   file: File | null;
   onFile: (file: File | null) => void;
-  /** Shown under the box in red. */
   error?: string;
 }
 
-/** "Upload proof of Valid ID" dashed box in the Request popup (Figma 1562:5041), 25% larger. Opens the file picker. */
+/** "Upload proof of Valid ID" dashed box in the Request popup (Figma 1562:5041). Click or drop a file. */
 export function ValidIdDropzone({ file, onFile, error }: ValidIdDropzoneProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const errorId = useId();
+  const [dragging, setDragging] = useState(false);
+
+  const handleDrop = (event: DragEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    setDragging(false);
+    const dropped = event.dataTransfer.files?.[0];
+    if (dropped) onFile(dropped);
+  };
+
+  const border = error ? 'border-priority-high-border' : dragging ? 'border-primary' : 'border-primary/57';
 
   return (
     <div className="flex flex-col">
@@ -21,40 +29,39 @@ export function ValidIdDropzone({ file, onFile, error }: ValidIdDropzoneProps) {
         Upload proof of Valid ID
         <RequiredMark />
       </span>
-      <input
-        ref={inputRef}
-        type="file"
-        accept={VALID_ID_ACCEPT}
-        className="sr-only"
-        tabIndex={-1}
-        aria-hidden
-        onChange={(event) => {
-          onFile(event.target.files?.[0] ?? null);
-          // Let the same file be chosen again after a fix.
-          event.target.value = '';
-        }}
-      />
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        className={`mt-2 flex h-40 w-full cursor-pointer flex-col items-center rounded-search border border-dashed bg-dropzone pt-6.5 ${
-          error ? 'border-danger' : 'border-primary/57'
-        }`}
-      >
-        <img src={uploadIcon} alt="" className="size-12.25" />
-        <span className="mt-2.5 max-w-full truncate px-6 text-lg font-bold tracking-wide text-black">
-          {file ? file.name : 'Click to upload Valid ID'}
-        </span>
-        <span className="mt-1 text-xs text-request-hint">
-          {file
-            ? 'Click to choose a different file'
-            : `Barangay ID, PhilSys, Voter's ID, or Driver's License (JPG, PNG, PDF up to ${VALID_ID_MAX_MB} MB)`}
-        </span>
-      </button>
+      <FilePicker label="Upload proof of Valid ID" onPick={onFile}>
+        {(open) => (
+          <button
+            type="button"
+            onClick={open}
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={handleDrop}
+            aria-describedby={error ? 'valid-id-error' : undefined}
+            className={`mt-2 flex h-40 w-full cursor-pointer flex-col items-center rounded-search border border-dashed bg-dropzone pt-6.5 ${border}`}
+          >
+            <img src={uploadIcon} alt="" className="size-12.25" />
+            {file ? (
+              <>
+                <span className="mt-2.5 max-w-[90%] truncate text-lg font-bold tracking-wide text-black">{describeFile(file)}</span>
+                <span className="mt-1 text-xs text-request-hint">Click to choose a different file</span>
+              </>
+            ) : (
+              <>
+                <span className="mt-2.5 text-lg font-bold tracking-wide text-black">Click to upload Valid ID</span>
+                <span className="mt-1 text-xs text-request-hint">
+                  Barangay ID, PhilSys, Voter&apos;s ID, or Driver&apos;s License (JPG, PNG, PDF · max 5 MB)
+                </span>
+              </>
+            )}
+          </button>
+        )}
+      </FilePicker>
       {error && (
-        <span id={errorId} className="mt-1.5 ml-0.5 text-sm text-danger">
+        <span id="valid-id-error" role="alert" className="mt-1.5 ml-0.5 text-sm text-priority-high-border">
           {error}
         </span>
       )}

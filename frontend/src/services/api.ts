@@ -73,14 +73,22 @@ export interface FollowUpPayload {
   estimatedAffectedPeople?: number;
 }
 
-/** A response with an error status, so callers can tell 404 (not found) from other failures. */
+/** Full URL for a backend path, e.g. apiUrl('/admin/x') -> http://localhost:8080/api/admin/x (for <img src>, links). */
+export function apiUrl(path: string): string {
+  return `${BASE_URL.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
+}
+
+/** Error from apiFetch that keeps the HTTP status, so callers can tell 404 from other failures. */
 export class ApiError extends Error {
   readonly status: number;
+  /** Parsed JSON error body from the backend, when it sent one (e.g. { message, errors }). */
+  readonly body: unknown;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, body?: unknown) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.body = body;
   }
 }
 
@@ -118,17 +126,19 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
   if (!response.ok) {
     const errorText = await response.text().catch(() => '');
     let message = errorText || url;
+    let body: unknown;
     try {
-      const parsed = JSON.parse(errorText) as { message?: string; error?: string };
-      if (parsed.message) {
+      body = errorText ? JSON.parse(errorText) : undefined;
+      const parsed = body as { message?: string; error?: string } | undefined;
+      if (parsed?.message) {
         message = parsed.message;
-      } else if (parsed.error) {
+      } else if (parsed?.error) {
         message = parsed.error;
       }
     } catch {
-      // keep raw errorText if not JSON
+      body = undefined; // keep the raw text as the message when it isn't JSON
     }
-    throw new ApiError(response.status, message);
+    throw new ApiError(response.status, message, body);
   }
 
   if (response.status === 204) {

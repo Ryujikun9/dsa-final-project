@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useMatch, useNavigate } from 'react-router';
-import { QUEUE_STATUS } from '../../../data/queue';
+import { useQueueStatus } from '../../../features/queue/useQueue';
 import { useDashboardBanner } from '../../../features/dashboard/useDashboardBanner';
 import { ADMIN_ROUTES, dashboardOverlayPath } from '../../../routes';
 import { MobileQueueCard } from '../../features/dashboard/components/MobileQueueCard';
@@ -23,6 +23,7 @@ import { MobileStockDistributionCard } from './MobileStockDistributionCard';
  */
 export function MobileAdminDashboardPage() {
   const { base, banner } = useDashboardBanner(ADMIN_ROUTES);
+  const queue = useQueueStatus();
   const navigate = useNavigate();
   const back = useCallback(() => navigate(base), [navigate, base]);
   const weatherOpen = useMatch(ADMIN_ROUTES.dashboardDuringTyphoon) !== null;
@@ -35,7 +36,7 @@ export function MobileAdminDashboardPage() {
     <div className="flex flex-col gap-4 px-4 pt-4 pb-6">
       <MobileStatCards base={base} />
       {banner === 'register' && <MobileRegisterCard queueTo={ADMIN_ROUTES.queue} />}
-      {banner === 'queue' && <MobileQueueCard status={QUEUE_STATUS} queueTo={ADMIN_ROUTES.queue} />}
+      {banner === 'queue' && <MobileQueueCard status={queue.status} loading={queue.loading} queueTo={ADMIN_ROUTES.queue} />}
       {banner === 'weather' && <MobileWeatherCarousel weatherTo={ADMIN_ROUTES.dashboardDuringTyphoon} />}
       <MobileInventoryTiles />
       <MobileAdminIncidentsCard />

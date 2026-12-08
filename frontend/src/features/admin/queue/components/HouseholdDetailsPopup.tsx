@@ -34,6 +34,8 @@ const PRIORITY_CHIP: Record<QueuePriority, { label: string; star: string; classN
 const VULNERABILITY_CHIP: Record<Vulnerability, { label: string; icon: string; className: string; iconClass: string }> = {
   senior: { label: 'Senior Citizen', icon: elderlyIcon, className: 'w-31.75 border-aq-senior-border bg-aq-senior text-aq-senior-ink', iconClass: 'size-4.75' },
   pwd: { label: 'Person with Disability (PWD)', icon: wheelchairIcon, className: 'w-53.5 border-aq-pwd-border bg-aq-pwd text-primary', iconClass: 'ml-0.75 size-4' },
+  'single-parent': { label: 'Single Parent', icon: familyIcon, className: 'pr-2.5 border-aq-senior-border bg-aq-senior text-aq-senior-ink', iconClass: 'size-4.75' },
+  pregnant: { label: 'Pregnant / Lactating', icon: heartIcon, className: 'pr-2.5 border-aq-pwd-border bg-aq-pwd text-primary', iconClass: 'size-4.5' },
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -84,7 +86,10 @@ interface HouseholdDetailsPopupProps {
 export function HouseholdDetailsPopup({ request, status, onMarkClaimed, onClose }: HouseholdDetailsPopupProps) {
   const [documentsOpen, setDocumentsOpen] = useState(false);
   const priority = PRIORITY_CHIP[request.priority];
-  const documents = request.vulnerabilities.map((item) => VULNERABILITY_DOCUMENTS[item]);
+  // Live requests carry their uploaded IDs; the old sample rows fall back to the sample images.
+  const documents =
+    request.documents ??
+    request.vulnerabilities.flatMap((item) => (VULNERABILITY_DOCUMENTS[item] ? [VULNERABILITY_DOCUMENTS[item]] : []));
   const claimed = status === 'claimed';
 
   return (
@@ -175,7 +180,7 @@ export function HouseholdDetailsPopup({ request, status, onMarkClaimed, onClose 
               <div className="mt-4.5">
                 <SectionTitle icon={uploadIcon} iconClass="mr-1.75 -ml-0.25 size-6">UPLOADED DOCUMENTATION</SectionTitle>
               </div>
-              <div className="mt-3.25 ml-2.75 flex h-43 gap-5.5">
+              <div className="mt-3.25 ml-2.75 flex h-43 gap-5.5 overflow-x-auto">
                 {documents.length === 0 ? (
                   <span className="text-caption text-aq-section">No documents uploaded</span>
                 ) : (

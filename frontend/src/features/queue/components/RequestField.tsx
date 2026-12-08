@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import type { InputHTMLAttributes } from 'react';
 import { RequiredMark } from './RequiredMark';
 
 interface RequestFieldProps {
@@ -8,18 +8,20 @@ interface RequestFieldProps {
   /** The taller multi-line box (Request Relief Goods, Reason for Relief Request). */
   multiline?: boolean;
   className?: string;
+  /** Controlled value. Leave out (with onChange) for the old static, uncontrolled box. */
   value?: string;
   onChange?: (value: string) => void;
-  /** Shown under the box in red; also marks the box invalid for screen readers. */
+  onBlur?: () => void;
+  /** Message shown in red under the box; also marks the box invalid. */
   error?: string;
-  /** e.g. "numeric" for Age, "tel" for Contact Number: picks the right on-screen keyboard. */
-  inputMode?: 'text' | 'numeric' | 'tel';
+  inputMode?: InputHTMLAttributes<HTMLInputElement>['inputMode'];
+  maxLength?: number;
+  autoComplete?: string;
+  /** Used for the error message's id. */
+  name?: string;
 }
 
-/**
- * Label and box in the Request popup (Figma Components 352:239).
- * Takes focus with a 3px blue border; controlled when value/onChange are given.
- */
+/** Label and box in the Request popup (Figma Components 352:239), with an optional error line. */
 export function RequestField({
   label,
   placeholder,
@@ -28,20 +30,19 @@ export function RequestField({
   className = '',
   value,
   onChange,
+  onBlur,
   error,
   inputMode,
+  maxLength,
+  autoComplete,
+  name,
 }: RequestFieldProps) {
-  const errorId = useId();
-  const box = `mt-2.5 w-full rounded-search border bg-white px-5 text-lg text-black outline-none placeholder:text-request-placeholder focus:border-3 focus:border-primary focus:px-4.5 ${
-    error ? 'border-danger' : 'border-request-border'
-  }`;
-  const common = {
-    placeholder,
-    value,
-    onChange: onChange ? (event: { target: { value: string } }) => onChange(event.target.value) : undefined,
-    'aria-invalid': error ? true : undefined,
-    'aria-describedby': error ? errorId : undefined,
-  };
+  const border = error ? 'border-priority-high-border focus:border-priority-high-border' : 'border-request-border focus:border-primary';
+  const box = `mt-2.5 w-full rounded-search border bg-white px-5 text-lg text-black outline-none placeholder:text-request-placeholder focus:border-3 focus:px-4.5 ${border}`;
+  const errorId = name ? `${name}-error` : undefined;
+  const controlled = onChange
+    ? { value: value ?? '', onChange: (event: { target: { value: string } }) => onChange(event.target.value) }
+    : {};
 
   return (
     <label className={`flex flex-col ${className}`}>
@@ -50,12 +51,32 @@ export function RequestField({
         {required && <RequiredMark />}
       </span>
       {multiline ? (
-        <textarea {...common} className={`${box} h-24 resize-none pt-3.75 focus:pt-3.25`} />
+        <textarea
+          placeholder={placeholder}
+          {...controlled}
+          onBlur={onBlur}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? errorId : undefined}
+          className={`${box} h-24 resize-none pt-3.75 focus:pt-3.25`}
+        />
       ) : (
-        <input type="text" inputMode={inputMode} {...common} className={`${box} h-15`} />
+        <input
+          type="text"
+          name={name}
+          placeholder={placeholder}
+          {...controlled}
+          onBlur={onBlur}
+          inputMode={inputMode}
+          maxLength={maxLength}
+          autoComplete={autoComplete}
+          aria-required={required}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? errorId : undefined}
+          className={`${box} h-15`}
+        />
       )}
       {error && (
-        <span id={errorId} className="mt-1.5 ml-2.5 text-sm text-danger">
+        <span id={errorId} role="alert" className="mt-1.5 ml-2.5 text-sm leading-tight text-priority-high-border">
           {error}
         </span>
       )}

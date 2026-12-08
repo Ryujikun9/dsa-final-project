@@ -12,31 +12,35 @@ interface QueueRowDetailsProps {
 export function QueueRowDetails({ entry, tinted }: QueueRowDetailsProps) {
   return (
     <div
-      className={`mr-4.5 ml-5.5 flex h-35.5 justify-between rounded-tile pt-7 pr-7.25 pl-3.5 text-base text-black ${
+      className={`mr-4.5 ml-5.5 flex min-h-35.5 justify-between gap-6 rounded-tile py-6 pr-7.25 pl-4 text-xl text-black ${
         tinted ? 'bg-white' : 'bg-status-dispatched/45'
       }`}
     >
-      <dl className="grid grid-cols-[2.25rem_auto_auto_1fr] content-start items-start gap-y-6 whitespace-nowrap">
-        <img src={scheduleIcon} alt="" className="mt-px ml-1.25 h-3.5 w-5.5 max-w-none" />
-        <dt className="leading-none font-bold">Schedule</dt>
-        <span aria-hidden className="ml-1 leading-none">
+      <dl className="grid grid-cols-[2.5rem_auto_auto_1fr] content-start items-start gap-y-5">
+        <img src={scheduleIcon} alt="" className="mt-1.5 ml-1 h-4.5 w-7 max-w-none" />
+        <dt className="leading-snug font-bold">Schedule</dt>
+        <span aria-hidden className="ml-1.5 leading-snug">
           :
         </span>
-        <dd className="ml-1 leading-none">
+        <dd className="ml-1.5 leading-snug">
           {entry.scheduleDate}
-          <br />
-          {entry.scheduleTime}
+          {entry.scheduleTime && (
+            <>
+              <br />
+              {entry.scheduleTime}
+            </>
+          )}
         </dd>
-        <img src={siteIcon} alt="" className="-mt-1 size-6.25 max-w-none" />
-        <dt className="font-bold">Site</dt>
-        <span aria-hidden className="ml-1">
+        <img src={siteIcon} alt="" className="size-7.5 max-w-none" />
+        <dt className="leading-snug font-bold">Site</dt>
+        <span aria-hidden className="ml-1.5 leading-snug">
           :
         </span>
-        <dd className="ml-1">{entry.site}</dd>
+        <dd className="ml-1.5 leading-snug">{entry.site}</dd>
       </dl>
-      <div className="flex flex-col items-center gap-4.5">
-        <span className="text-lg leading-none font-bold">Queue No.</span>
-        <span className="flex h-9.25 w-39.75 items-center justify-center rounded-field border border-black bg-white">
+      <div className="flex shrink-0 flex-col items-center gap-3">
+        <span className="text-xl leading-none font-bold">Queue No.</span>
+        <span className="flex h-11 w-39.75 items-center justify-center rounded-field border border-black bg-white text-2xl">
           {entry.queueNumber}
         </span>
       </div>
