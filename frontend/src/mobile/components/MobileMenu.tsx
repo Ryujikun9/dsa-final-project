@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
-import { MOBILE_NAV } from '../data/mobileNavigation';
+import type { MobileNavEntry } from '../data/mobileNavigation';
 import { findActiveSubItem, isEntryActive } from '../data/activeNav';
 import { CloseIcon } from './CloseIcon';
 import { MobileBrand } from './MobileBrand';
@@ -8,6 +8,7 @@ import { MobileNavGroup } from './MobileNavGroup';
 import { MobileNavLink } from './MobileNavLink';
 
 interface MobileMenuProps {
+  nav: readonly MobileNavEntry[];
   onClose: () => void;
 }
 
@@ -16,10 +17,10 @@ interface MobileMenuProps {
  * One dropdown is open at a time; it starts on the group of the current page.
  * Choosing a page, the X button or Escape closes the menu.
  */
-export function MobileMenu({ onClose }: MobileMenuProps) {
+export function MobileMenu({ nav, onClose }: MobileMenuProps) {
   const { pathname } = useLocation();
   const [expanded, setExpanded] = useState<string | null>(
-    () => MOBILE_NAV.find((entry) => entry.children && isEntryActive(entry, pathname))?.to ?? null,
+    () => nav.find((entry) => entry.children && isEntryActive(entry, pathname))?.to ?? null,
   );
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -54,7 +55,7 @@ export function MobileMenu({ onClose }: MobileMenuProps) {
 
       <nav aria-label="Main" className="pt-9 pb-6">
         <ul className="flex flex-col gap-[11px]">
-          {MOBILE_NAV.map((entry) => {
+          {nav.map((entry) => {
             const active = isEntryActive(entry, pathname);
             const { children } = entry;
             return (
