@@ -23,6 +23,9 @@ import { MobileInventoryItemsPage } from './admin/inventory/MobileInventoryItems
 import { MobileInventoryBundlesPage } from './admin/inventory/MobileInventoryBundlesPage';
 import { MobileInventoryLogPage } from './admin/inventory/MobileInventoryLogPage';
 
+/** The Information Center's index route draws no panel over the dashboard (an element keeps React Router from warning). */
+const NO_PANEL = <></>;
+
 /**
  * Mobile routes use the same paths as the desktop view, so a link or a resize keeps the page.
  * Screens without a mobile Figma frame yet show a placeholder.
@@ -46,7 +49,7 @@ export function createMobileRouter() {
           children: [
             {
               element: <MobileInfoCenterHome />,
-              children: [{ index: true }, { path: 'first-aid/:aid', element: <MobileFirstAidRoute /> }],
+              children: [{ index: true, element: NO_PANEL }, { path: 'first-aid/:aid', element: <MobileFirstAidRoute /> }],
             },
             { path: ':topic', element: <MobilePlaceholderPage title="Disaster Guide" /> },
           ],
@@ -94,7 +97,7 @@ export function createMobileRouter() {
             {
               // The home page stays rendered under each first-aid popup.
               element: <MobileInfoCenterHome />,
-              children: [{ index: true }, { path: 'first-aid/:aid', element: <MobileFirstAidRoute /> }],
+              children: [{ index: true, element: NO_PANEL }, { path: 'first-aid/:aid', element: <MobileFirstAidRoute /> }],
             },
             // TODO(mobile): the disaster guides get their own mobile frames in a later phase.
             { path: ':topic', element: <MobilePlaceholderPage title="Disaster Guide" /> },

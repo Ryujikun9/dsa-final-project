@@ -34,9 +34,8 @@ const INPUT_BOX =
 export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps) {
   const [catalog, setCatalog] = useState<LoadedUiItem[]>([]);
   const [selected, setSelected] = useState<Record<number, { checked: boolean; qty: number }>>({});
-  const [bundleCode, setBundleCode] = useState(
-    bundle?.bundleCode ?? `BND-${Date.now().toString().slice(-4)}`,
-  );
+  // Lazy, so the suggested code is picked once rather than on every render.
+  const [bundleCode, setBundleCode] = useState(() => bundle?.bundleCode ?? `BND-${Date.now().toString().slice(-4)}`);
   const [name, setName] = useState(bundle?.name ?? '');
   const [description, setDescription] = useState(bundle?.description ?? '');
   // Add: number of bundles to assemble now. Edit: additional bundles to assemble on save.
@@ -260,7 +259,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
                   className={INPUT_BOX}
                 />
               </FormField>
-              <FormField label={bundle ? `Make more bundles (${bundle.count} available)` : 'Bundle quantity'}>
+              <FormField label={bundle ? `Make more bundles (${bundle.count} available)` : 'Bundle quantity'} control={false}>
                 <QuantityStepper
                   value={quantity}
                   min={minQuantity}
