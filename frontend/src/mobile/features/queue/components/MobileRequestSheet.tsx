@@ -41,13 +41,13 @@ export function MobileRequestSheet({ onCancel, onSubmit }: MobileRequestSheetPro
           <span className="mx-auto mt-6.25 flex h-6 w-34 items-center justify-center rounded-md bg-status-dispatched/27 text-mobile-caption font-bold text-request-chip-ink">
             RESIDENT VERIFICATION
           </span>
-          <h2 id="mobile-request-title" className="mt-2.5 text-center text-mobile-record-popup-title font-bold tracking-tight whitespace-nowrap text-black">
+          <h2 id="mobile-request-title" className="mt-2.5 text-center text-mobile-record-popup-title font-bold tracking-tight text-balance text-black">
             Request Relief Goods/ Queue Number
           </h2>
           <p className="text-center text-mobile-caption text-request-muted">
             Please fill out your details to request relief goods and receive queue number.
           </p>
-          <p className="mt-1.5 flex h-8.75 items-center rounded-lg bg-request-note px-3.5 text-mobile-footnote text-request-note-ink">
+          <p className="mt-1.5 flex min-h-8.75 items-center rounded-lg bg-request-note py-1 px-3.5 text-mobile-footnote text-request-note-ink">
             <strong className="mr-1 font-bold">Note:</strong> Only one (1) representative per household is authorized to
             request relief goods.
           </p>
@@ -64,7 +64,7 @@ export function MobileRequestSheet({ onCancel, onSubmit }: MobileRequestSheetPro
           <p className="mt-5.5 ml-3.5 text-xs leading-[13px] text-black">
             Household Vulnerabilities <span className="text-request-optional">(Optional)</span>
           </p>
-          <fieldset className="mt-0.5 grid grid-cols-[159px_1fr] gap-y-10.25 rounded-lg border border-black/34 px-4.25 pt-4.25 pb-5.75">
+          <fieldset className="mt-0.5 grid grid-cols-[minmax(0,159px)_minmax(0,1fr)] gap-x-2 gap-y-10.25 rounded-lg border border-black/34 px-4.25 pt-4.25 pb-5.75">
             <legend className="sr-only">Household Vulnerabilities</legend>
             {VULNERABILITIES.map((option) => {
               const checked = ticked.has(option.id);
@@ -77,7 +77,7 @@ export function MobileRequestSheet({ onCancel, onSubmit }: MobileRequestSheetPro
                       onChange={(event) => toggle(option.id, event.target.checked)}
                       className="size-5.5 shrink-0 cursor-pointer appearance-none rounded-sm border border-field-border bg-white checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-primary"
                     />
-                    <span className="text-sm whitespace-nowrap text-black">{option.label}</span>
+                    <span className="text-sm leading-tight text-black">{option.label}</span>
                   </label>
                   {checked && (
                     <div className="mt-1 ml-8 flex flex-col">
@@ -97,18 +97,18 @@ export function MobileRequestSheet({ onCancel, onSubmit }: MobileRequestSheetPro
             })}
           </fieldset>
 
-          <div className="mt-5.75 flex justify-between border-t border-panel-grey px-4 pt-4.25">
+          <div className="mt-5.75 flex gap-3 border-t border-panel-grey px-4 pt-4.25">
             <button
               type="button"
               onClick={close}
-              className="flex h-8.75 w-37.5 cursor-pointer items-center justify-center rounded-lg border border-request-border bg-white text-xs font-bold text-black shadow-raised transition hover:bg-mobile-cancel-hover"
+              className="flex h-8.75 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center rounded-lg border border-request-border bg-white text-xs font-bold text-black shadow-raised transition hover:bg-mobile-cancel-hover"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={() => onSubmit(ticked.size > 0)}
-              className="flex h-8.75 w-37.5 cursor-pointer items-center justify-center rounded-lg bg-primary text-xs font-bold text-white shadow-raised transition hover:bg-navy"
+              className="flex h-8.75 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center rounded-lg bg-primary text-xs font-bold text-white shadow-raised transition hover:bg-navy"
             >
               Submit Request
             </button>

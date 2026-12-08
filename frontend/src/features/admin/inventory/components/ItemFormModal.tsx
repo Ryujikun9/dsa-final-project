@@ -62,10 +62,10 @@ export function ItemFormModal({ item, onClose }: ItemFormModalProps) {
         </div>
 
         <div className="mt-13.5 flex gap-3.5">
-          <Button variant="plain" size="form" className="w-67.25" onClick={onClose}>
+          <Button variant="plain" size="form" className="min-w-0 flex-1 basis-0" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="navy" size="form" className="flex-1" onClick={handleSubmit}>
+          <Button variant="navy" size="form" className="min-w-0 flex-1 basis-0" onClick={handleSubmit}>
             {item ? 'Save Changes' : 'Add item'}
           </Button>
         </div>

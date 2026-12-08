@@ -16,6 +16,7 @@ import { MobilePlaceholderPage } from './pages/MobilePlaceholderPage';
 import { MOBILE_ADMIN_NAV } from './data/mobileAdminNavigation';
 import { MobileAdminDashboardPage } from './admin/dashboard/MobileAdminDashboardPage';
 import { MobileAdminIncidentReportPage } from './admin/incident-report/MobileAdminIncidentReportPage';
+import { MobileAdminQueuePage } from './admin/queue/MobileAdminQueuePage';
 import { MobileInventoryLayout } from './admin/inventory/MobileInventoryLayout';
 import { MobileInventoryDashboardPage } from './admin/inventory/MobileInventoryDashboardPage';
 import { MobileInventoryItemsPage } from './admin/inventory/MobileInventoryItemsPage';
@@ -50,8 +51,7 @@ export function createMobileRouter() {
             { path: ':topic', element: <MobilePlaceholderPage title="Disaster Guide" /> },
           ],
         },
-        // TODO(mobile): no mobile admin Relief Goods frame was in this brief.
-        { path: ADMIN_ROUTES.queue, element: <MobilePlaceholderPage title="Relief Goods Distribution" /> },
+        { path: ADMIN_ROUTES.queue, element: <MobileAdminQueuePage /> },
         { path: ADMIN_ROUTES.incidentReport, element: <MobileAdminIncidentReportPage /> },
         { path: `${ADMIN_ROUTES.incidentReport}/*`, element: <Navigate to={ADMIN_ROUTES.incidentReport} replace /> },
         {

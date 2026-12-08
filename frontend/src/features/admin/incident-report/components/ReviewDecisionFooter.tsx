@@ -42,14 +42,14 @@ export function ReviewDecisionFooter({ decision, responseUnit, remarks, onClose 
         <button
           type="button"
           onClick={onClose}
-          className="h-14 w-134.5 cursor-pointer rounded-search border border-cancel-border bg-white text-xl font-bold text-review-caption hover:bg-notes"
+          className="h-14 min-w-0 flex-1 basis-0 cursor-pointer rounded-search border border-cancel-border bg-white text-xl font-bold text-review-caption hover:bg-notes"
         >
           Cancel
         </button>
         <button
           type="button"
           onClick={handleFinish}
-          className="h-14 flex-1 cursor-pointer rounded-search bg-finish text-xl font-bold text-white hover:brightness-125"
+          className="h-14 min-w-0 flex-1 basis-0 cursor-pointer rounded-search bg-finish text-xl font-bold text-white hover:brightness-125"
         >
           Finish
         </button>
