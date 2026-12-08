@@ -1,7 +1,5 @@
 import downloadIcon from '../../../assets/dashboard/download.png';
-import { DANGER_ZONES, SAFE_ZONES } from '../../../data/barangayMap';
-import type { Map as LeafletMap } from 'leaflet';
-import type { MapLayerKey, MapSize } from '../../../types/dashboard';
+import type { MapSize } from '../../../types/dashboard';
 import { MAP_SIZES } from './mapSizes';
 import { useState, type RefObject } from 'react';
 
@@ -10,8 +8,6 @@ type MapFormat = 'png' | 'pdf';
 interface DownloadMapButtonProps {
   size: MapSize;
   mapViewRef: RefObject<HTMLDivElement | null>;
-  mapRef: RefObject<LeafletMap | null>;
-  visible: Readonly<Record<MapLayerKey, boolean>>;
 }
 
 function waitForImage(image: HTMLImageElement): Promise<void> {
@@ -29,26 +25,33 @@ function waitForImage(image: HTMLImageElement): Promise<void> {
   });
 }
 
-function drawPolygon(
-  context: CanvasRenderingContext2D,
-  map: LeafletMap,
-  polygon: readonly (readonly [number, number])[],
-  color: string,
-) {
-  const points = polygon.map(([latitude, longitude]) => map.latLngToContainerPoint([latitude, longitude]));
-  if (points.length < 3) return;
+function drawVisibleZones(context: CanvasRenderingContext2D, mapElement: HTMLElement, mapRect: DOMRect, scale: number) {
+  const paths = mapElement.querySelectorAll<SVGPathElement>('.leaflet-overlay-pane path.map-zone');
+  for (const path of paths) {
+    const matrix = path.getScreenCTM();
+    const pathData = path.getAttribute('d');
+    if (!matrix || !pathData) continue;
 
-  context.beginPath();
-  context.moveTo(points[0].x, points[0].y);
-  for (const point of points.slice(1)) context.lineTo(point.x, point.y);
-  context.closePath();
-  context.fillStyle = color;
-  context.globalAlpha = 0.4;
-  context.fill();
-  context.globalAlpha = 1;
-  context.strokeStyle = color;
-  context.lineWidth = 1;
-  context.stroke();
+    const styles = getComputedStyle(path);
+    context.save();
+    context.setTransform(
+      scale * matrix.a,
+      scale * matrix.b,
+      scale * matrix.c,
+      scale * matrix.d,
+      scale * (matrix.e - mapRect.left),
+      scale * (matrix.f - mapRect.top),
+    );
+    context.fillStyle = styles.fill;
+    context.strokeStyle = styles.stroke;
+    context.lineWidth = Number.parseFloat(styles.strokeWidth) || 1;
+    context.globalAlpha = Number.parseFloat(styles.opacity) || 1;
+    context.globalAlpha *= Number.parseFloat(styles.fillOpacity) || 1;
+    context.fill(new Path2D(pathData));
+    context.globalAlpha = (Number.parseFloat(styles.opacity) || 1) * (Number.parseFloat(styles.strokeOpacity) || 1);
+    context.stroke(new Path2D(pathData));
+    context.restore();
+  }
 }
 
 function canvasToBlob(canvas: HTMLCanvasElement, type: string): Promise<Blob> {
@@ -117,15 +120,14 @@ async function createPdf(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Blob([pdfBuffer], { type: 'application/pdf' });
 }
 
-export function DownloadMapButton({ size, mapViewRef, mapRef, visible }: DownloadMapButtonProps) {
+export function DownloadMapButton({ size, mapViewRef }: DownloadMapButtonProps) {
   const classes = MAP_SIZES[size];
   const [downloading, setDownloading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const downloadMap = async (format: MapFormat) => {
     const mapElement = mapViewRef.current?.querySelector<HTMLElement>('.leaflet-container');
-    const map = mapRef.current;
-    if (!mapElement || !map) return;
+    if (!mapElement) return;
 
     setDownloading(true);
     setMenuOpen(false);
@@ -154,15 +156,7 @@ export function DownloadMapButton({ size, mapViewRef, mapRef, visible }: Downloa
         );
       }
 
-      const rootStyles = getComputedStyle(document.documentElement);
-      if (visible.safe) {
-        const color = rootStyles.getPropertyValue('--color-zone-safe').trim();
-        SAFE_ZONES.forEach((zone) => drawPolygon(context, map, zone.polygon, color));
-      }
-      if (visible.danger) {
-        const color = rootStyles.getPropertyValue('--color-zone-danger').trim();
-        DANGER_ZONES.forEach((zone) => drawPolygon(context, map, zone.polygon, color));
-      }
+      drawVisibleZones(context, mapElement, mapRect, scale);
 
       const markers = Array.from(mapElement.querySelectorAll<HTMLImageElement>('.leaflet-marker-pane img.leaflet-marker-icon'));
       await Promise.all(markers.map(waitForImage));
