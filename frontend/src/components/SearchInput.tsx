@@ -10,6 +10,8 @@ interface SearchInputProps {
   label: string;
   /** Leave out for a static box that only shows the placeholder (not clickable yet). */
   onSearch?: (query: string) => void;
+/** Pass the current text to control the field (so the page can clear it). Leave out for an uncontrolled field. */
+  value?: string;
   /** raised: Hotlines search box. compact: Track Status search. inset: Historical Records search well. wide: Queue search (takes focus, no search yet). pill: admin Inventory navy search bar. table: admin Queue table search. */
   variant?: SearchInputVariant;
 }
@@ -70,7 +72,7 @@ const VARIANTS: Record<
 };
 
 /** Rounded search field with a magnifier. */
-export function SearchInput({ placeholder, label, onSearch, variant = 'raised' }: SearchInputProps) {
+export function SearchInput({ placeholder, label, onSearch, value, variant = 'raised' }: SearchInputProps) {
   const styles = VARIANTS[variant];
 
   if (!onSearch && styles.focusState) {
@@ -103,6 +105,7 @@ export function SearchInput({ placeholder, label, onSearch, variant = 'raised' }
         type="search"
         aria-label={label}
         placeholder={placeholder}
+        value={value}
         onChange={(event) => onSearch(event.target.value)}
         className={`min-w-0 flex-1 bg-transparent outline-none ${styles.ink ?? 'text-ink'} ${styles.input}`}
       />

@@ -5,9 +5,10 @@ import type {
   IncidentSummaryDto,
 } from '../features/incident-report/types';
 
-// Set VITE_API_BASE_URL=/api to go through the Vite proxy (start-local-weather does) or when the
-// frontend is served by the backend itself (the Docker image does).
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
+// Relative by default: the Vite dev server proxies /api to the backend (so phones on the same Wi-Fi
+// work too), and the Docker image serves the frontend from the backend itself. Set VITE_API_BASE_URL
+// to call a backend elsewhere, e.g. http://localhost:8080/api.
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 export interface BackendHealthResponse {
   status: string;

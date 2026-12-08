@@ -3,13 +3,13 @@ import searchIcon from '../../../../assets/hotlines/search.png';
 
 interface MobileHotlinesHeaderProps {
   query: string;
-  onSearch: (query: string) => void;
+  onQueryChange: (query: string) => void;
 }
 
-/** Navy banner with the title and the hotline search, like the desktop Hotlines header. */
-export function MobileHotlinesHeader({ query, onSearch }: MobileHotlinesHeaderProps) {
+/** Navy banner with the title and the hotline search box. It grows with its content, so nothing is squeezed. */
+export function MobileHotlinesHeader({ query, onQueryChange }: MobileHotlinesHeaderProps) {
   return (
-    <header className="flex h-mobile-hotlines-header flex-col rounded-aid bg-navy px-3 pt-4.75">
+    <header className="flex flex-col gap-3.5 rounded-aid bg-navy px-3 pt-4.75 pb-4">
       <div className="flex items-center gap-2.5">
         <span className="flex size-mobile-hotlines-phone shrink-0 items-center justify-center rounded-full bg-white">
           <img src={phoneIcon} alt="" className="h-14.25 w-14" />
@@ -18,18 +18,18 @@ export function MobileHotlinesHeader({ query, onSearch }: MobileHotlinesHeaderPr
           <h1 className="text-mobile-hotlines-title font-extrabold tracking-mobile-hotlines-title text-white">
             Emergency Hotlines
           </h1>
-          <p className="text-mobile-field text-mobile-mist">Tap the green button to call.</p>
+          <p className="text-mobile-field text-mobile-mist">Tap Copy to copy a number.</p>
         </div>
       </div>
-      <label className="mt-3 flex h-mobile-search-h items-center gap-2.5 rounded-panel bg-white px-4">
-        <img src={searchIcon} alt="" className="size-5" />
+      <label className="flex h-11 items-center gap-2.5 rounded-panel bg-white px-4">
+        <img src={searchIcon} alt="" className="size-5 shrink-0" />
         <input
           type="search"
           value={query}
-          onChange={(event) => onSearch(event.target.value)}
-          placeholder="Search hotline…"
+          onChange={(event) => onQueryChange(event.target.value)}
           aria-label="Search hotlines"
-          className="min-w-0 flex-1 bg-transparent text-base text-black outline-none placeholder:text-muted"
+          placeholder="Search hotline…"
+          className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-placeholder"
         />
       </label>
     </header>

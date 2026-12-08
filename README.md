@@ -52,7 +52,7 @@ Keep the opened frontend window running while using the local page. Close that w
    ```bash
    npm run dev
    ```
-   The app calls the backend at `http://localhost:8080/api` by default. To go through the Vite proxy instead (for example when sharing the dev server through a tunnel), set `VITE_API_BASE_URL=/api`; the proxy forwards `/api` to `http://localhost:8080`, or to `WEATHER_BACKEND_URL` when that is set.
+   The app calls the backend at `/api` by default, and the Vite dev server forwards that to `http://localhost:8080` (or to `WEATHER_BACKEND_URL` when that is set), so tunnel links and phones on the same Wi-Fi work too. To call a backend directly instead, set `VITE_API_BASE_URL`, e.g. `http://localhost:8080/api`.
 
 ---
 
