@@ -5,6 +5,7 @@ import com.barangay.drrm.model.ReliefRequest;
 import com.barangay.drrm.repository.ReliefDistributionRepository;
 import com.barangay.drrm.repository.ReliefRequestRepository;
 import com.barangay.drrm.service.IdUploadStorage;
+import com.barangay.drrm.service.QueueOrderService;
 import com.barangay.drrm.service.ReliefRequestService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -35,6 +36,8 @@ import java.util.regex.Pattern;
  *         pwdId, seniorCitizenId, singleParentId, pregnancyRecord (file, required when its box is ticked)
  *
  * 201 -> { referenceNumber, queueNumber, priorityLevel }
+ *        queueNumber is the household's current place in line (priority first, then arrival),
+ *        so it can move later if a higher-priority household joins.
  * 400 -> { message, errors: { field: message } }
  * 409 -> { message } when no relief distribution exists yet
  */
@@ -52,15 +55,18 @@ public class ReliefRequestSubmitController {
     private final ReliefRequestRepository reliefRequestRepository;
     private final ReliefDistributionRepository reliefDistributionRepository;
     private final IdUploadStorage storage;
+    private final QueueOrderService queueOrder;
 
     public ReliefRequestSubmitController(ReliefRequestService reliefRequestService,
                                          ReliefRequestRepository reliefRequestRepository,
                                          ReliefDistributionRepository reliefDistributionRepository,
-                                         IdUploadStorage storage) {
+                                         IdUploadStorage storage,
+                                         QueueOrderService queueOrder) {
         this.reliefRequestService = reliefRequestService;
         this.reliefRequestRepository = reliefRequestRepository;
         this.reliefDistributionRepository = reliefDistributionRepository;
         this.storage = storage;
+        this.queueOrder = queueOrder;
     }
 
     public record SubmitResult(String referenceNumber, Integer queueNumber, String priorityLevel) {
@@ -161,7 +167,8 @@ public class ReliefRequestSubmitController {
             request.setDistribution(distribution.get());
             // Default pickup day = the distribution's date. Time and site stay "To be announced" until an admin sets them.
             request.setScheduleDate(distribution.get().getDistributionDate());
-            // Next number in line (1, 2, 3, ...). Priority order is applied when the queue is listed.
+            // Arrival number (1, 2, 3, ...), kept for records. The number shown to people is their
+            // current place in line from QueueOrderService, which puts higher priorities first.
             request.setQueueNumber((int) reliefRequestRepository.count() + 1);
 
             request.setValidIdFile(keep(stored, storage.store(validId)));
@@ -173,8 +180,9 @@ public class ReliefRequestSubmitController {
             // Sets priorityLevel (LOW / MEDIUM / HIGH from the vulnerabilities) and the reference number.
             ReliefRequest saved = reliefRequestService.saveRequest(request);
 
+            Integer placeInLine = queueOrder.queueNumberOf(saved.getReferenceNumber());
             return ResponseEntity.status(HttpStatus.CREATED).body(new SubmitResult(
-                    saved.getReferenceNumber(), saved.getQueueNumber(), saved.getPriorityLevel()));
+                    saved.getReferenceNumber(), placeInLine, saved.getPriorityLevel()));
         } catch (IOException | RuntimeException e) {
             stored.forEach(storage::deleteQuietly);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(

@@ -92,8 +92,8 @@ function ResultDetails({ result }: { result: ReferenceSearchResult }) {
       </div>
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 rounded-tile bg-status-dispatched/45 px-6 py-5 text-xl text-black">
-        <dt className="font-bold">Queue No.</dt>
-        <dd>{result.queueNumber ?? '—'}</dd>
+        <dt className="font-bold">Current queue no.</dt>
+        <dd>{result.queueNumber ?? (claimed ? 'Already claimed' : '—')}</dd>
         <dt className="font-bold">Distribution date</dt>
         <dd>{formatDate(result.distributionDate)}</dd>
         <dt className="font-bold">Submitted</dt>

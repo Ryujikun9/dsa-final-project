@@ -3,6 +3,7 @@ package com.barangay.drrm.controller;
 import com.barangay.drrm.model.ReliefDistribution;
 import com.barangay.drrm.model.ReliefRequest;
 import com.barangay.drrm.repository.ReliefRequestRepository;
+import com.barangay.drrm.service.QueueOrderService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,9 +29,12 @@ public class ReliefRequestSearchController {
     private static final Pattern REFERENCE_FORMAT = Pattern.compile("\\d{2}-\\d{5}-\\d{4}");
 
     private final ReliefRequestRepository reliefRequestRepository;
+    private final QueueOrderService queueOrder;
 
-    public ReliefRequestSearchController(ReliefRequestRepository reliefRequestRepository) {
+    public ReliefRequestSearchController(ReliefRequestRepository reliefRequestRepository,
+                                         QueueOrderService queueOrder) {
         this.reliefRequestRepository = reliefRequestRepository;
+        this.queueOrder = queueOrder;
     }
 
     /** What the frontend receives (matches frontend/src/services/reliefRequests.ts). */
@@ -51,18 +55,19 @@ public class ReliefRequestSearchController {
         }
 
         return reliefRequestRepository.findByReferenceNumber(reference)
-                .map(ReliefRequestSearchController::toResult)
+                .map(this::toResult)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    private static ReferenceSearchResult toResult(ReliefRequest request) {
+    private ReferenceSearchResult toResult(ReliefRequest request) {
         ReliefDistribution distribution = request.getDistribution();
         return new ReferenceSearchResult(
                 request.getReferenceNumber(),
                 request.getPriorityLevel(),
                 request.getClaimStatus(),
-                request.getQueueNumber(),
+                // Current place in line (null once claimed)
+                queueOrder.queueNumberOf(request.getReferenceNumber()),
                 distribution == null ? null : distribution.getDistributionDate(),
                 request.getSubmittedAt());
     }

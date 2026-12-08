@@ -39,8 +39,12 @@ export function RequestSubmittedModal({ result, onDone }: RequestSubmittedModalP
           {banner.label}
         </p>
         <div className="mt-8 grid w-full grid-cols-2 gap-x-6 gap-y-8.25">
-          <ReferenceNumberBox size="lg" label="QUEUEING NUMBER" value={String(result.queueNumber)} />
+          <ReferenceNumberBox size="lg" label="QUEUEING NUMBER" value={result.queueNumber == null ? '—' : String(result.queueNumber)} />
           <ReferenceNumberBox size="lg" label="REFERENCE NUMBER" value={result.referenceNumber} />
+          <p className="col-span-2 -mt-4 text-center text-base leading-snug text-popup-muted">
+            Your queueing number is your current place in line. Higher-priority households are served first, so it
+            may move back if one joins. Search your reference number anytime to check it.
+          </p>
           <Button variant="muted" size="bare" onClick={copy} className="h-17.25 gap-3 rounded-aid text-2xl font-bold">
             <img src={copyIcon} alt="" className="size-7.5" />
             {copied ? 'Copied!' : 'Copy Reference'}
