@@ -45,18 +45,25 @@ export interface HouseholdRequest {
   contact: string;
   address: string;
   vulnerabilities: readonly Vulnerability[];
+  /** Uploaded IDs from the backend. Sample rows leave this out and use VULNERABILITY_DOCUMENTS. */
+  documents?: readonly UploadedDocument[];
 }
 
-export type Vulnerability = 'senior' | 'pwd';
+export type Vulnerability = 'senior' | 'pwd' | 'single-parent' | 'pregnant';
 
 export interface UploadedDocument {
   name: string;
+  /** Image URL. For a PDF this is the file's URL and isPdf is true. */
   image: string;
   size: string;
+  /** Set for files uploaded through the request form (served by the backend). */
+  isPdf?: boolean;
+  /** True for live uploads: shown as "Uploaded" rather than "Verified". */
+  live?: boolean;
 }
 
 /** The ID uploaded for each declared vulnerability (Figma 1887:11245). */
-export const VULNERABILITY_DOCUMENTS: Record<Vulnerability, UploadedDocument> = {
+export const VULNERABILITY_DOCUMENTS: Partial<Record<Vulnerability, UploadedDocument>> = {
   senior: { name: 'Senior Citizen ID', image: seniorIdImage, size: '420 KB' },
   pwd: { name: 'PWD ID', image: pwdIdImage, size: '490 KB' },
 };

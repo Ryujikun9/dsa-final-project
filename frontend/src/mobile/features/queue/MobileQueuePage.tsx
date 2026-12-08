@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import plusIcon from '../../../assets/queue/plus.svg';
-import { QUEUE_STATUS, SPONSORS, type SponsorId } from '../../../data/queue';
+import { QUEUE_STATUS, type SponsorId } from '../../../data/queue';
 import { MobileDonatedItemsPopup } from './components/MobileDonatedItemsPopup';
 import { MobileNowServingCard } from './components/MobileNowServingCard';
 import { MobileQueueHeader } from './components/MobileQueueHeader';
@@ -9,16 +9,27 @@ import { MobileRequestSheet } from './components/MobileRequestSheet';
 import { MobileSponsorsCard } from './components/MobileSponsorsCard';
 import { MobileSubmittedPopup } from './components/MobileSubmittedPopup';
 import { MobileViewAllGoodsSheet } from './components/MobileViewAllGoodsSheet';
+import { useSponsors } from '../../../features/queue/useSponsors';
 
-/** Which popup is open. A sponsor id opens that sponsor's Donated Relief Items popup. */
-type QueuePopup = 'request' | 'submitted' | 'goods' | SponsorId | null;
+/** Which popup is open. A sponsor's Donated Relief Items popup has its own state below. */
+type QueuePopup = 'request' | 'submitted' | 'goods' | null;
 
 /** Relief Goods Distribution on mobile (Figma Android - Relief Goods Distribution 1114:182). Same flow as desktop. */
 export function MobileQueuePage() {
   const [popup, setPopup] = useState<QueuePopup>(null);
   const [highPriority, setHighPriority] = useState(false);
-  const closePopup = () => setPopup(null);
-  const openSponsor = SPONSORS.find((sponsor) => sponsor.id === popup);
+  const [sponsorId, setSponsorId] = useState<SponsorId | null>(null);
+  const sponsors = useSponsors();
+  const closePopup = () => {
+    setPopup(null);
+    setSponsorId(null);
+  };
+  /** Opening a sponsor closes View All Goods, as before. */
+  const openSponsorPopup = (id: SponsorId) => {
+    setPopup(null);
+    setSponsorId(id);
+  };
+  const openSponsor = sponsors.find((sponsor) => sponsor.id === sponsorId);
 
   return (
     <div className="flex flex-1 flex-col bg-white px-3.5 pt-2.5 pb-4">
@@ -38,7 +49,7 @@ export function MobileQueuePage() {
         Request Relief Goods
       </button>
       <div className="mt-6.5 -mx-0.75">
-        <MobileSponsorsCard onViewAll={() => setPopup('goods')} onOpenSponsor={setPopup} />
+        <MobileSponsorsCard sponsors={sponsors} onViewAll={() => setPopup('goods')} onOpenSponsor={openSponsorPopup} />
       </div>
 
       {popup === 'request' && (
@@ -51,7 +62,7 @@ export function MobileQueuePage() {
         />
       )}
       {popup === 'submitted' && <MobileSubmittedPopup highPriority={highPriority} onDone={closePopup} />}
-      {popup === 'goods' && <MobileViewAllGoodsSheet onClose={closePopup} onOpenSponsor={setPopup} />}
+      {popup === 'goods' && <MobileViewAllGoodsSheet sponsors={sponsors} onClose={closePopup} onOpenSponsor={openSponsorPopup} />}
       {openSponsor && <MobileDonatedItemsPopup sponsor={openSponsor} onClose={closePopup} />}
     </div>
   );
