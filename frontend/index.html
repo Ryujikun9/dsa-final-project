@@ -3,6 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Tablets (touch screens at least 768px on the short side, e.g. iPads) get the desktop design
+      // at its 1440px width and let the browser shrink the page itself. Safari mis-sizes text and
+      // images under the CSS zoom the desktop layout otherwise uses. Phones keep device-width.
+      if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) >= 768) {
+        document.querySelector('meta[name=viewport]').content = 'width=1440';
+      }
+    </script>
     <title>SINAG · Barangay DRRM</title>
     <meta
       name="description"
