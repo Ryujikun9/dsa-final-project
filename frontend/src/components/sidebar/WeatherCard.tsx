@@ -98,7 +98,7 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({
           Peak 3-hour rain chance today <b className="font-mono">{weather ? `${weather.today.rainChancePercent}%` : '—'}</b>
         </div>
         <div className="col-span-2 text-slate-600">
-          Today’s high / low <b className="font-mono">{weather ? `${Math.round(weather.today.highC)}° / ${Math.round(weather.today.lowC)}°C` : '—'}</b>
+          Today’s remaining forecast high / low <b className="font-mono">{weather ? `${Math.round(weather.today.highC)}° / ${Math.round(weather.today.lowC)}°C` : '—'}</b>
         </div>
       </div>
 
