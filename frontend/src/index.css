@@ -439,6 +439,43 @@
   --tracking-mobile-hero: -1.76px;
   --spacing-mobile-back: 36px;
 
+  /* Mobile incident report (Figma: incident report 1 / 2) */
+  --color-mobile-tab-border: #dee6ee;
+  --color-mobile-tab-active: #ccdef2;
+  --color-mobile-tab-text: #52677b;
+  --spacing-mobile-report-tabs: 60px;
+  --spacing-mobile-report-progress: 98px;
+  --spacing-mobile-report-card: 646px;
+  --spacing-mobile-step-dot: 33px;
+  --spacing-mobile-field: 50px;
+  --spacing-mobile-check: 19.5px;
+  --spacing-mobile-category: 56px;
+  --spacing-mobile-priority: 69px;
+  --spacing-mobile-step-button: 106px;
+  --spacing-mobile-step-button-h: 31px;
+  --spacing-mobile-sla: 111px;
+  --spacing-mobile-sla-h: 18px;
+  --spacing-mobile-sla-dot: 6.8px;
+  --radius-mobile-report: 24px;
+  --radius-mobile-field: 19.5px;
+  --radius-mobile-step-button: 14.6px;
+  --text-mobile-step-eyebrow: 19px;
+  --text-mobile-step-eyebrow--line-height: 23px;
+  --text-mobile-step-title: 21px;
+  --text-mobile-step-title--line-height: 25px;
+  --text-mobile-field-label: 17px;
+  --text-mobile-field-label--line-height: 21px;
+  --text-mobile-stage: 11px;
+  --text-mobile-stage--line-height: 18px;
+  --text-mobile-field: 15px;
+  --text-mobile-field--line-height: 20px;
+  --text-mobile-check: 14px;
+  --text-mobile-check--line-height: 18px;
+  --text-mobile-priority: 13px;
+  --text-mobile-priority--line-height: 16px;
+  --text-mobile-sla: 8px;
+  --text-mobile-sla--line-height: 10px;
+
   /* Letter spacing */
   --tracking-heading: 0.72px;
   --tracking-stat: 2.24px;

@@ -2,6 +2,8 @@ import { Navigate, createBrowserRouter } from 'react-router';
 import { ROUTES } from '../routes';
 import { MobileLayout } from './layouts/MobileLayout';
 import { MobileDashboardPage } from './features/dashboard/MobileDashboardPage';
+import { MobileIncidentReportLayout } from './features/incident-report/MobileIncidentReportLayout';
+import { MobileReportStepRoute } from './features/incident-report/MobileReportStepRoute';
 import { MobilePlaceholderPage } from './pages/MobilePlaceholderPage';
 
 /**
@@ -17,8 +19,15 @@ export function createMobileRouter() {
         { path: `${ROUTES.dashboard}/*`, element: <MobileDashboardPage /> },
         { path: ROUTES.evacuation, element: <MobilePlaceholderPage title="Evacuation Plans" /> },
         { path: ROUTES.records, element: <MobilePlaceholderPage title="Historical Records" /> },
-        { path: ROUTES.trackStatus, element: <MobilePlaceholderPage title="Track Status" /> },
-        { path: `${ROUTES.incidentReport}/*`, element: <MobilePlaceholderPage title="New Report" /> },
+        {
+          path: ROUTES.incidentReport,
+          element: <MobileIncidentReportLayout />,
+          children: [
+            { index: true, element: <Navigate to="1" replace /> },
+            { path: 'track-status', element: <MobilePlaceholderPage title="Track Status" /> },
+            { path: ':step', element: <MobileReportStepRoute /> },
+          ],
+        },
         { path: `${ROUTES.hotlines}/*`, element: <MobilePlaceholderPage title="Hotlines" /> },
         { path: `${ROUTES.infoCenter}/*`, element: <MobilePlaceholderPage title="Information Center" /> },
         { path: ROUTES.queue, element: <MobilePlaceholderPage title="Queue" /> },
