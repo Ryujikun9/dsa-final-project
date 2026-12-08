@@ -1,14 +1,14 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
+import { hotlinesPath } from '../../../routes';
 import { MobileEvacuationCenters } from './components/MobileEvacuationCenters';
 import { MobileEvacuationMap } from './components/MobileEvacuationMap';
+import { useWithBase } from '../../../lib/routeBase';
 
 /** Evacuation Plans on mobile: full-screen map with the centers in a collapsible sheet at the bottom. */
 export function MobileEvacuationPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  const handleHotlines = () => {
-    // TODO(unconnected): Emergency Hotlines has no prototype destination on this screen, same as desktop.
-  };
+  const withBase = useWithBase();
 
   return (
     <section aria-label="Evacuation map" className="relative flex-1 overflow-hidden">
@@ -19,13 +19,12 @@ export function MobileEvacuationPage() {
             <span aria-hidden className="size-3 rounded-full bg-you" />
             Your location
           </p>
-          <button
-            type="button"
-            onClick={handleHotlines}
-            className="h-10 w-mobile-evac-hotlines cursor-pointer rounded-xl bg-primary text-mobile-priority font-bold text-card shadow-mobile-button hover:brightness-110"
+          <Link
+            to={withBase(hotlinesPath('police'))}
+            className="flex h-10 w-mobile-evac-hotlines items-center justify-center rounded-xl bg-primary text-mobile-priority font-bold text-card shadow-mobile-button hover:brightness-110"
           >
             Emergency Hotlines
-          </button>
+          </Link>
         </div>
         <div className="pointer-events-auto">
           <MobileEvacuationCenters selectedId={selectedId} onSelect={setSelectedId} />

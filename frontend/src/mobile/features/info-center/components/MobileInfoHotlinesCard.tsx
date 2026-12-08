@@ -3,9 +3,11 @@ import phoneIcon from '../../../../assets/info-center/phone-call.svg';
 import { BARANGAY_HOTLINES } from '../../../../data/dashboard';
 import { hotlinesPath } from '../../../../routes';
 import { MobileHotlineItem } from '../../dashboard/components/MobileHotlineItem';
+import { useWithBase } from '../../../../lib/routeBase';
 
 /** Emergency Hotlines card (Figma emergencyHotlines 1661:14857). See More opens Hotlines - Police, like desktop. */
 export function MobileInfoHotlinesCard() {
+  const withBase = useWithBase();
   return (
     <section
       aria-labelledby="mobile-info-hotlines-title"
@@ -28,7 +30,7 @@ export function MobileInfoHotlinesCard() {
         ))}
       </ul>
       <Link
-        to={hotlinesPath('police')}
+        to={withBase(hotlinesPath('police'))}
         className="mx-3.25 mt-2.5 flex h-12 items-center justify-center rounded-full bg-ink text-sm font-bold text-white shadow-raised"
       >
         See More Hotlines →
