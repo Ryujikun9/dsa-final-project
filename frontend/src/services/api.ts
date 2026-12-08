@@ -12,6 +12,11 @@ export interface HealthCheckResult {
   details?: unknown;
 }
 
+/** Full URL for a backend path, e.g. apiUrl('/admin/x') -> http://localhost:8080/api/admin/x (for <img src>, links). */
+export function apiUrl(path: string): string {
+  return `${BASE_URL.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
+}
+
 /** Error from apiFetch that keeps the HTTP status, so callers can tell 404 from other failures. */
 export class ApiError extends Error {
   readonly status: number;

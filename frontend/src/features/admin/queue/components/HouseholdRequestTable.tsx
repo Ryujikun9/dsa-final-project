@@ -9,7 +9,7 @@ import peopleRoofIcon from '../../../../assets/admin/queue/people-roof.svg';
 import timeIcon from '../../../../assets/admin/queue/time.svg';
 import viewChevronIcon from '../../../../assets/admin/queue/view-chevron.svg';
 import { SearchInput } from '../../../../components/SearchInput';
-import { HOUSEHOLD_REQUESTS, REQUEST_COUNTS, type ClaimStatus, type HouseholdRequest } from '../../../../data/admin/queue';
+import type { ClaimStatus, HouseholdRequest } from '../../../../data/admin/queue';
 import { DateRangeCalendar, type DateRange } from './DateRangeCalendar';
 import { PriorityPill } from './PriorityPill';
 
@@ -95,15 +95,17 @@ function ClaimPill({ status }: { status: ClaimStatus }) {
  * View opens the Actions menu (Figma 1851:21623 / 1851:22050): Household Details or Mark as Claimed.
  */
 interface HouseholdRequestTableProps {
+  /** Every request from the backend (waiting ones first, in serving order). */
+  requests: readonly HouseholdRequest[];
   /** Claim status, including rows marked as claimed on this page. */
   statusOf: (request: HouseholdRequest) => ClaimStatus;
-  /** How many unclaimed rows were marked as claimed, to update the tab counts. */
-  newlyClaimed: number;
   onMarkClaimed: (id: number) => void;
   onOpenDetails: (id: number) => void;
+  /** Shown in the table body while loading or when the backend can't be reached. */
+  emptyMessage?: string;
 }
 
-export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, onOpenDetails }: HouseholdRequestTableProps) {
+export function HouseholdRequestTable({ requests, statusOf, onMarkClaimed, onOpenDetails, emptyMessage }: HouseholdRequestTableProps) {
   const [tab, setTab] = useState<Tab>('all');
   const [query, setQuery] = useState('');
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
@@ -166,17 +168,18 @@ export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, o
     action(id);
   };
 
+  const claimedCount = requests.filter((request) => statusOf(request) === 'claimed').length;
   const counts: Record<Tab, number> = {
-    all: REQUEST_COUNTS.all,
-    unclaimed: REQUEST_COUNTS.unclaimed - newlyClaimed,
-    claimed: REQUEST_COUNTS.claimed + newlyClaimed,
+    all: requests.length,
+    unclaimed: requests.length - claimedCount,
+    claimed: claimedCount,
   };
-  const menuRow = menu ? HOUSEHOLD_REQUESTS.find((request) => request.id === menu.id) : undefined;
+  const menuRow = menu ? requests.find((request) => request.id === menu.id) : undefined;
   const handleFilter = () => {
     // TODO(unconnected): the filter icon has no design or action yet.
   };
 
-  const rows = HOUSEHOLD_REQUESTS.map((request) => ({ ...request, status: statusOf(request) })).filter((request) =>
+  const rows = requests.map((request) => ({ ...request, status: statusOf(request) })).filter((request) =>
     matches(request, tab, query, range),
   );
 
@@ -229,7 +232,7 @@ export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, o
           </button>
           {calendarOpen && (
             <div className="absolute top-14.5 right-0">
-              <DateRangeCalendar range={range} onChange={setRange} initialMonth={range.start ?? '2026-12-01'} />
+              <DateRangeCalendar range={range} onChange={setRange} initialMonth={range.start ?? `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-01`} />
             </div>
           )}
         </div>
@@ -264,11 +267,11 @@ export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, o
           ))}
         </div>
         <div role="rowgroup" onScroll={() => setMenu(null)} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto">
-          {rows.map((request) => {
+          {rows.map((request, index) => {
             const [day, time] = submittedLines(request.submittedAt);
             return (
               <div role="row" key={request.id} className={`grid h-17.5 shrink-0 border-b border-aq-grid text-black ${COLUMNS}`}>
-                <span role="cell" className="flex items-center justify-center text-xl">{request.id}</span>
+                <span role="cell" className="flex items-center justify-center text-xl">{index + 1}</span>
                 <span role="cell" className="flex items-center justify-center font-display text-aq-heading">{request.referenceNo}</span>
                 <span role="cell" className="flex items-center justify-center font-display text-aq-heading">{request.representative}</span>
                 <span role="cell" className="flex items-center justify-center"><PriorityPill priority={request.priority} /></span>
@@ -301,7 +304,11 @@ export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, o
               </div>
             );
           })}
-          {rows.length === 0 && <p className="py-6 text-center text-lg text-placeholder">No requests match.</p>}
+          {rows.length === 0 && (
+            <p className="py-6 text-center text-lg text-placeholder">
+              {emptyMessage ?? (requests.length === 0 ? 'No requests yet.' : 'No requests match.')}
+            </p>
+          )}
         </div>
       </div>
 

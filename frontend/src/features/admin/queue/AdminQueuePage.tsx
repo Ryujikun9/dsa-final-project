@@ -1,25 +1,26 @@
 import { useState } from 'react';
-import { HOUSEHOLD_REQUESTS, type ClaimStatus, type HouseholdRequest } from '../../../data/admin/queue';
+import type { ClaimStatus, HouseholdRequest } from '../../../data/admin/queue';
 import { DistributionConfigCard } from './components/DistributionConfigCard';
 import { HouseholdDetailsPopup } from './components/HouseholdDetailsPopup';
 import { HouseholdRequestTable } from './components/HouseholdRequestTable';
 import { PriorityStatCard } from './components/PriorityStatCard';
 import { QueueOverviewCard } from './components/QueueOverviewCard';
 import { ReliefBannerToggle } from './components/ReliefBannerToggle';
+import { useAdminQueue } from './useAdminQueue';
 
 /**
  * Admin Queue, Relief Goods Distribution (Figma 895:5101): distribution settings, the queue overview,
- * approved totals per priority, and the household request table with its date range calendar.
- * Rows marked as claimed and the open Household Details popup live here, so the popup covers the whole page.
+ * totals per priority, and the household request table with its date range calendar.
+ * Everything comes from /api/admin/relief-queue and refreshes every 15 s.
+ * Mark as Claimed is saved to the backend, so the public Now Serving card moves on too.
  */
 export function AdminQueuePage() {
-  const [markedIds, setMarkedIds] = useState<ReadonlySet<number>>(new Set());
+  const { overview, requests, state, reload, markClaimed, claimError } = useAdminQueue();
   const [detailsId, setDetailsId] = useState<number | null>(null);
 
-  const statusOf = (request: HouseholdRequest): ClaimStatus => (markedIds.has(request.id) ? 'claimed' : request.status);
-  const markClaimed = (id: number) => setMarkedIds((current) => new Set(current).add(id));
-  const newlyClaimed = HOUSEHOLD_REQUESTS.filter((request) => request.status === 'unclaimed' && markedIds.has(request.id)).length;
-  const details = HOUSEHOLD_REQUESTS.find((request) => request.id === detailsId);
+  const statusOf = (request: HouseholdRequest): ClaimStatus => request.status;
+  const details = requests.find((request) => request.id === detailsId);
+  const totals = overview?.priorityTotals ?? { high: 0, mid: 0, low: 0 };
 
   return (
     <div className="min-h-full bg-white pt-6.25 pr-6.25 pb-10.75 pl-8.25">
@@ -33,23 +34,33 @@ export function AdminQueuePage() {
         </div>
       </div>
 
+      {(state === 'error' || claimError) && (
+        <p role="alert" className="mt-3 ml-1.25 rounded-md border border-aq-high-border bg-aq-high/40 px-4 py-2 text-base text-black">
+          {claimError ?? "Couldn't reach the server, so the numbers below may be out of date."}{' '}
+          <button type="button" onClick={reload} className="cursor-pointer font-bold text-primary hover:underline">
+            Try again
+          </button>
+        </p>
+      )}
+
       <div className="mt-3.75 ml-1.25 flex gap-4.5">
-        <DistributionConfigCard />
-        <QueueOverviewCard />
+        <DistributionConfigCard distribution={overview?.distribution ?? null} />
+        <QueueOverviewCard serving={overview?.serving ?? null} next={overview?.next ?? null} />
       </div>
 
       <div className="mt-6 ml-1.25 grid grid-cols-3 gap-3">
-        <PriorityStatCard priority="high" />
-        <PriorityStatCard priority="mid" />
-        <PriorityStatCard priority="low" />
+        <PriorityStatCard priority="high" total={totals.high} />
+        <PriorityStatCard priority="mid" total={totals.mid} />
+        <PriorityStatCard priority="low" total={totals.low} />
       </div>
 
       <div className="mt-3.75">
         <HouseholdRequestTable
+          requests={requests}
           statusOf={statusOf}
-          newlyClaimed={newlyClaimed}
-          onMarkClaimed={markClaimed}
+          onMarkClaimed={(id) => void markClaimed(id)}
           onOpenDetails={setDetailsId}
+          emptyMessage={state === 'loading' ? 'Loading requests…' : state === 'error' && requests.length === 0 ? "Couldn't load requests." : undefined}
         />
       </div>
 
@@ -57,7 +68,7 @@ export function AdminQueuePage() {
         <HouseholdDetailsPopup
           request={details}
           status={statusOf(details)}
-          onMarkClaimed={() => markClaimed(details.id)}
+          onMarkClaimed={() => void markClaimed(details.id)}
           onClose={() => setDetailsId(null)}
         />
       )}

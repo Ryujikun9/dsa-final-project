@@ -68,6 +68,14 @@ public class IdUploadStorage {
         return storedName;
     }
 
+    /** Path of a stored file, or null if the name is empty, outside the folder, or the file is gone. */
+    public Path resolve(String storedName) {
+        if (storedName == null || storedName.isBlank()) return null;
+        Path target = folder.resolve(storedName).normalize();
+        if (!target.startsWith(folder) || !Files.isRegularFile(target)) return null;
+        return target;
+    }
+
     /** Deletes a stored file (used to clean up when saving the request fails). */
     public void deleteQuietly(String storedName) {
         if (storedName == null) return;

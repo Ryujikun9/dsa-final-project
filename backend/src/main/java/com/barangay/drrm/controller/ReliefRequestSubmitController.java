@@ -2,8 +2,8 @@ package com.barangay.drrm.controller;
 
 import com.barangay.drrm.model.ReliefDistribution;
 import com.barangay.drrm.model.ReliefRequest;
-import com.barangay.drrm.repository.ReliefDistributionRepository;
 import com.barangay.drrm.repository.ReliefRequestRepository;
+import com.barangay.drrm.service.CurrentDistributionService;
 import com.barangay.drrm.service.IdUploadStorage;
 import com.barangay.drrm.service.QueueOrderService;
 import com.barangay.drrm.service.ReliefRequestService;
@@ -17,9 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,18 +51,18 @@ public class ReliefRequestSubmitController {
 
     private final ReliefRequestService reliefRequestService;
     private final ReliefRequestRepository reliefRequestRepository;
-    private final ReliefDistributionRepository reliefDistributionRepository;
+    private final CurrentDistributionService currentDistribution;
     private final IdUploadStorage storage;
     private final QueueOrderService queueOrder;
 
     public ReliefRequestSubmitController(ReliefRequestService reliefRequestService,
                                          ReliefRequestRepository reliefRequestRepository,
-                                         ReliefDistributionRepository reliefDistributionRepository,
+                                         CurrentDistributionService currentDistribution,
                                          IdUploadStorage storage,
                                          QueueOrderService queueOrder) {
         this.reliefRequestService = reliefRequestService;
         this.reliefRequestRepository = reliefRequestRepository;
-        this.reliefDistributionRepository = reliefDistributionRepository;
+        this.currentDistribution = currentDistribution;
         this.storage = storage;
         this.queueOrder = queueOrder;
     }
@@ -146,7 +144,7 @@ public class ReliefRequestSubmitController {
                     "errors", errors));
         }
 
-        Optional<ReliefDistribution> distribution = pickDistribution();
+        Optional<ReliefDistribution> distribution = currentDistribution.current();
         if (distribution.isEmpty()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                     "message", "No relief distribution is scheduled yet. Please try again later."));
@@ -167,8 +165,7 @@ public class ReliefRequestSubmitController {
             request.setDistribution(distribution.get());
             // Default pickup day = the distribution's date. Time and site stay "To be announced" until an admin sets them.
             request.setScheduleDate(distribution.get().getDistributionDate());
-            // Arrival number (1, 2, 3, ...), kept for records. The number shown to people is their
-            // current place in line from QueueOrderService, which puts higher priorities first.
+            // Next number in line (1, 2, 3, ...). Priority order is applied when the queue is listed.
             request.setQueueNumber((int) reliefRequestRepository.count() + 1);
 
             request.setValidIdFile(keep(stored, storage.store(validId)));
@@ -210,18 +207,5 @@ public class ReliefRequestSubmitController {
         if (value == null) return null;
         String trimmed = value.trim();
         return WHOLE_NUMBER.matcher(trimmed).matches() ? Integer.valueOf(trimmed) : null;
-    }
-
-    /** The next distribution from today; if all are in the past, the latest one. */
-    private Optional<ReliefDistribution> pickDistribution() {
-        List<ReliefDistribution> all = reliefDistributionRepository.findAll();
-        LocalDate today = LocalDate.now();
-        Comparator<ReliefDistribution> byDate = Comparator.comparing(
-                ReliefDistribution::getDistributionDate, Comparator.nullsLast(Comparator.naturalOrder()));
-        return all.stream()
-                .filter(d -> d.getDistributionDate() != null && !d.getDistributionDate().isBefore(today))
-                .min(byDate)
-                .or(() -> all.stream().filter(d -> d.getDistributionDate() != null).max(byDate))
-                .or(() -> all.stream().findFirst());
     }
 }

@@ -3,7 +3,7 @@ import dateIcon from '../../../../assets/admin/queue/calendar-filled.svg';
 import locationIcon from '../../../../assets/admin/queue/location.svg';
 import peopleIcon from '../../../../assets/admin/queue/people.svg';
 import pencilIcon from '../../../../assets/admin/queue/pencil.svg';
-import { DISTRIBUTION_CONFIG } from '../../../../data/admin/queue';
+import { NOT_SET, shortDate, type DistributionDto } from '../../../../services/adminQueue';
 
 function ConfigItem({ icon, iconClass, label, value, bold = false }: { icon: string; iconClass: string; label: string; value: string; bold?: boolean }) {
   return (
@@ -18,7 +18,12 @@ function ConfigItem({ icon, iconClass, label, value, bold = false }: { icon: str
 }
 
 /** "Distribution Configuration" panel (Figma 1769:14300): date, location and capacity, with Edit. */
-export function DistributionConfigCard() {
+export function DistributionConfigCard({ distribution }: { distribution: DistributionDto | null }) {
+  const date = distribution ? shortDate(distribution.date) : 'No distribution yet';
+  const location = distribution?.location?.trim() || NOT_SET;
+  const capacity =
+    distribution?.capacity != null ? `${distribution.capacity.toLocaleString('en-US')} Families` : NOT_SET;
+
   const handleEdit = () => {
     // TODO(unconnected): Edit has no design or action yet.
   };
@@ -40,15 +45,15 @@ export function DistributionConfigCard() {
       {/* Three columns under the rule (Location is widest), each item centered in its column. */}
       <div className="absolute inset-x-6 top-16 bottom-0 grid grid-cols-[0.9fr_auto_1.3fr_auto_0.9fr] items-center">
         <div className="flex justify-center px-2">
-          <ConfigItem icon={dateIcon} iconClass="size-7" label="Distribution Date" value={DISTRIBUTION_CONFIG.date} bold />
+          <ConfigItem icon={dateIcon} iconClass="size-7" label="Distribution Date" value={date} bold />
         </div>
         <span aria-hidden className="h-20.75 w-px bg-aq-rule" />
         <div className="flex justify-center px-2">
-          <ConfigItem icon={locationIcon} iconClass="size-7.25" label="Location" value={DISTRIBUTION_CONFIG.location} />
+          <ConfigItem icon={locationIcon} iconClass="size-7.25" label="Location" value={location} />
         </div>
         <span aria-hidden className="h-20.75 w-px bg-aq-rule" />
         <div className="flex justify-center px-2">
-          <ConfigItem icon={peopleIcon} iconClass="-mt-0.5 size-8.5" label="Capacity" value={DISTRIBUTION_CONFIG.capacity} />
+          <ConfigItem icon={peopleIcon} iconClass="-mt-0.5 size-8.5" label="Capacity" value={capacity} />
         </div>
       </div>
     </section>
