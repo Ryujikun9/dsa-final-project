@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { MapContainer, TileLayer } from 'react-leaflet';
 import { MAP_CENTER, MAP_ZOOM } from '../../../data/barangayMap';
 import type { MapLayerKey, MapSize } from '../../../types/dashboard';
@@ -15,6 +15,7 @@ interface BarangayMapViewProps {
 
 /** The interactive map with its controls. Map Layers open state and zone checkboxes are local state. */
 export function BarangayMapView({ size }: BarangayMapViewProps) {
+  const mapViewRef = useRef<HTMLDivElement>(null);
   const [layersOpen, setLayersOpen] = useState(false);
   const [visible, setVisible] = useState<Record<MapLayerKey, boolean>>({
     safe: false,
@@ -25,9 +26,9 @@ export function BarangayMapView({ size }: BarangayMapViewProps) {
   const toggleLayer = (key: MapLayerKey) => setVisible((current) => ({ ...current, [key]: !current[key] }));
 
   return (
-    <div className="relative size-full">
+    <div ref={mapViewRef} className="relative size-full">
       <MapContainer center={MAP_CENTER} zoom={MAP_ZOOM} zoomControl={false} className="size-full">
-        <TileLayer attribution={MAP_ATTRIBUTION} url={MAP_TILE_URL} />
+        <TileLayer attribution={MAP_ATTRIBUTION} url={MAP_TILE_URL} crossOrigin="anonymous" />
         <ZoneLayers visible={visible} />
         <MapZoomControls size={size} />
       </MapContainer>
@@ -38,7 +39,7 @@ export function BarangayMapView({ size }: BarangayMapViewProps) {
         visible={visible}
         onToggleLayer={toggleLayer}
       />
-      <DownloadMapButton size={size} />
+      <DownloadMapButton size={size} mapViewRef={mapViewRef} />
     </div>
   );
 }

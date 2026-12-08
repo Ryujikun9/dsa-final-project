@@ -24,7 +24,8 @@ function Meta({ icon, iconClass, children }: { icon: string; iconClass: string; 
 /** Typhoon details popup: the desktop detail panel's content, with larger text for phones. */
 export function MobileTyphoonDetailPopup({ record, onClose }: MobileTyphoonDetailPopupProps) {
   const handleViewAreas = () => {
-    // TODO(unconnected): View affected areas has no prototype destination, same as desktop.
+    const query = encodeURIComponent(`${record.name}, ${record.affectedAreas}`);
+    window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
