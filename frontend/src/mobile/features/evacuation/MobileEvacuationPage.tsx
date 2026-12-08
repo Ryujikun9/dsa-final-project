@@ -5,26 +5,34 @@ import { hotlinesPath } from '../../../routes';
 import { MobileEvacuationCenters } from './components/MobileEvacuationCenters';
 import { MobileEvacuationMap } from './components/MobileEvacuationMap';
 
-/** Evacuation Plans on mobile: full-screen map with the centers in a collapsible sheet at the bottom. */
+/**
+ * Evacuation Plans on mobile: the map on top, the controls and the collapsible centers list underneath.
+ * `isolate` keeps the map's own layers (z-index up to 1000) inside this section, so the full-screen menu opens over everything.
+ */
 export function MobileEvacuationPage() {
   const navigate = useNavigate();
   const withBase = useWithBase();
-  const { centers, selectedId, select, userLocation, locate, route, toggleRoute, focus } = useEvacuationRouting();
+  const { centers, selectedId, select, userLocation, setUserLocation, locate, route, toggleRoute, focus } =
+    useEvacuationRouting();
 
   const routing = route !== null && route.id === selectedId;
 
   return (
-    <section aria-label="Evacuation map" className="relative flex-1 overflow-hidden">
-      <MobileEvacuationMap
-        centers={centers}
-        selectedId={selectedId}
-        onSelect={select}
-        userLocation={userLocation}
-        route={route}
-        focus={focus}
-      />
-      <div className="pointer-events-none absolute inset-x-0 bottom-7 z-500 flex flex-col gap-3.25 pr-7 pl-8.5">
-        <div className="pointer-events-auto flex justify-between">
+    <section aria-label="Evacuation plans" className="relative isolate flex flex-1 flex-col">
+      <div className="relative min-h-72 flex-1">
+        <MobileEvacuationMap
+          centers={centers}
+          selectedId={selectedId}
+          onSelect={select}
+          userLocation={userLocation}
+          route={route}
+          focus={focus}
+          onPickLocation={setUserLocation}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2.5 rounded-t-slide bg-white px-3.5 pt-3 pb-4 shadow-mobile-sheet">
+        <div className="flex justify-between">
           <button
             type="button"
             onClick={locate}
@@ -45,7 +53,7 @@ export function MobileEvacuationPage() {
           type="button"
           onClick={toggleRoute}
           disabled={selectedId === null}
-          className={`pointer-events-auto h-10 w-full cursor-pointer rounded-xl border border-primary text-mobile-priority font-bold shadow-mobile-button disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`h-10 w-full cursor-pointer rounded-xl border border-primary text-mobile-priority font-bold shadow-mobile-button disabled:cursor-not-allowed disabled:opacity-50 ${
             routing ? 'bg-white text-primary' : 'bg-primary text-card hover:brightness-110'
           }`}
         >
@@ -55,9 +63,7 @@ export function MobileEvacuationPage() {
               ? 'Select a center to start a route'
               : 'Start Route'}
         </button>
-        <div className="pointer-events-auto">
-          <MobileEvacuationCenters centers={centers} selectedId={selectedId} onSelect={select} />
-        </div>
+        <MobileEvacuationCenters centers={centers} selectedId={selectedId} onSelect={select} />
       </div>
     </section>
   );

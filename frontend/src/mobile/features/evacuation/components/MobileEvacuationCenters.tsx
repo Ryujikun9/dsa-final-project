@@ -29,7 +29,7 @@ export function MobileEvacuationCenters({ centers, selectedId, onSelect }: Mobil
         </button>
       </h2>
       {open && (
-        <ul id={listId} className="flex max-h-mobile-evac-list flex-col gap-3 overflow-y-auto pr-3 pb-4 pl-3.5">
+        <ul id={listId} className="flex max-h-48 flex-col gap-3 overflow-y-auto pr-3 pb-4 pl-3.5">
           {centers.map((center) => (
             <li key={center.id}>
               <MobileEvacuationCenterItem
