@@ -14,37 +14,59 @@ A monorepo for the Barangay Disaster Risk Reduction and Management (DRRM) Geospa
 
 ---
 
-## How to Run It
+## Getting Started
 
-### First time only
+### Prerequisites
 
-1. **Install:** [Git](https://git-scm.com), [Node.js LTS](https://nodejs.org), [Java JDK 25+](https://adoptium.net), [PostgreSQL 17](https://www.postgresql.org/download/) (remember the password you set).
-2. **Create the database:** open **pgAdmin** → right-click **Databases** → **Create → Database** → name it `barangay_drrm` → **Save**.
-3. **Get the code:**
+- **Node.js**: v18+ and `npm`
+- **Java (JDK)**: Compatible JDK installed (v21+)
+- **PostgreSQL**: Accessible PostgreSQL database or Supabase instance
+
+---
+
+### 1. Frontend Setup
+
+1. **Navigate to the frontend directory:**
    ```bash
-   git clone https://github.com/rhovienne14/dsa-final-project.git
-   cd dsa-final-project
-   git checkout demographics
+   cd frontend
    ```
-4. **Make the settings file:** copy `backend/.env.example` to `backend/.env` and fill it in:
+
+2. **Set up environment variables:**
+   ```bash
+   cp .env.example .env
    ```
-   DB_URL=jdbc:postgresql://localhost:5432/barangay_drrm
-   DB_USERNAME=postgres
-   DB_PASSWORD=your-postgres-password
-   ADMIN_USERNAME=admin
-   ADMIN_PASSWORD=your-admin-password
+   *Fill in your Supabase credentials and backend API URL in `.env`.*
+
+3. **Install dependencies:**
+   ```bash
+   npm install
    ```
-   *(The admin password needs at least 8 characters. Never commit `.env`.)*
 
-### Every time: start the app (pick one)
+4. **Run the development server:**
+   ```bash
+   npm run dev
+   ```
 
-- **VS Code / Antigravity / Cursor:** open the project folder and press **Ctrl + Shift + B** (or **Terminal → Run Task… → Run app**).
-- **Any other IDE or no IDE:** double-click **`start-app.cmd`**, or run it in a terminal.
-- **By hand:** run `scripts\backend.cmd` in one terminal and `scripts\frontend.cmd` in another.
+---
 
-Then open **http://localhost:5173**. To edit records, open **http://localhost:5173/admin/dashboard**, click a population card → **Edit records** → sign in with your admin username and password.
+### 2. Backend Setup
 
-The scripts find Java and Node by themselves and install the frontend packages when needed. To stop the app, close the terminals (or press **Ctrl + C**).
+1. **Navigate to the backend directory:**
+   ```bash
+   cd backend
+   ```
+
+2. **Set up environment variables:**
+   ```bash
+   cp .env.example .env
+   ```
+   *Configure your PostgreSQL database connection details in `.env`.*
+
+3. **Run the Spring Boot application:**
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+   *(On Windows Command Prompt, use `mvnw.cmd spring-boot:run`)*
 
 ---
 
