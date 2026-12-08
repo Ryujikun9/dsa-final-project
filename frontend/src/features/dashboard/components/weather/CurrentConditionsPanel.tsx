@@ -1,5 +1,6 @@
 import heroRainIcon from '../../../../assets/weather/hero-rain.svg';
 import mayonPhoto from '../../../../assets/weather/mayon-photo.jpg';
+import { useTemperatureUnit } from '../../../../lib/temperatureUnit';
 import type { CurrentConditions } from '../../../../types/dashboard';
 import { ConditionStat } from './ConditionStat';
 import { Eyebrow } from './Eyebrow';
@@ -15,6 +16,7 @@ interface CurrentConditionsPanelProps {
 /** Left column of the weather details panel (Figma 413:917). */
 export function CurrentConditionsPanel({ conditions, titleId, live = true }: CurrentConditionsPanelProps) {
   const c = conditions;
+  const { deg } = useTemperatureUnit();
   return (
     <section className="relative flex h-full w-conditions shrink-0 flex-col overflow-hidden bg-navy px-10 pt-8 pb-7 text-card">
       <img src={mayonPhoto} alt="" className="pointer-events-none absolute inset-0 size-full object-cover" />
@@ -31,12 +33,12 @@ export function CurrentConditionsPanel({ conditions, titleId, live = true }: Cur
         </div>
         <p className="mt-3.5 text-label text-surface/72">{c.dateLabel}</p>
         <div className="mt-2.5 flex items-end justify-between">
-          <span className="font-display text-temp font-light tracking-[-0.02em]">{c.temperatureC}°</span>
+          <span className="font-display text-temp font-light tracking-[-0.02em]">{deg(c.temperatureC)}°</span>
           <img src={heroRainIcon} alt="" className="size-23" />
         </div>
         <p className="mt-1.5 font-display text-condition italic">{c.condition}</p>
         <p className="mt-2 text-label whitespace-pre text-surface/75">
-          {`Feels like ${c.feelsLikeC}°   ·   High ${c.highC}°   ·   Low ${c.lowC}°`}
+          {`Feels like ${deg(c.feelsLikeC)}°   ·   High ${deg(c.highC)}°   ·   Low ${deg(c.lowC)}°`}
         </p>
       </div>
 

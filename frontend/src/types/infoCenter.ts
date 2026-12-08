@@ -15,6 +15,8 @@ export interface WeatherUpdateSlide {
   label: string;
   headline: string;
   image: string;
+  /** Source page of a scraped update (PAGASA / PHIVOLCS); the headline links to it. */
+  url?: string;
 }
 
 export interface AwarenessFact {
@@ -49,6 +51,8 @@ export interface GoBagItem {
 
 export interface InfoHotline {
   id: string;
+  /** Agency name, for the copy button's label and the hover tip. */
+  name: string;
   number: string;
 }
 

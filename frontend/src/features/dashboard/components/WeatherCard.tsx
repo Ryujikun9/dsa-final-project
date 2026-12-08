@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import weatherPhoto from '../../../assets/dashboard/weather-photo.jpg';
-import { NEWS_SLIDES } from '../../../data/dashboard';
 import { ROUTES } from '../../../routes';
 import { CarouselArrow } from '../../../components/CarouselArrow';
+import { useDashboardNews } from '../useDashboardNews';
 import { useWeather } from '../weatherStore';
 import { NewsSlide } from './NewsSlide';
 import { WeatherSlide } from './WeatherSlide';
 
 /**
  * Weather and news carousel (Figma: Group 36, variants Default / Variant2 / Variant3).
- * Arrows switch slides as local state; the weather slide opens During Typhoon.
+ * Today's weather, then the scraped PAGASA / PHIVOLCS news. The weather slide opens During Typhoon.
  */
 interface WeatherCardProps {
   /** Where the weather slide leads. Defaults to the public During Typhoon panel. */
@@ -19,12 +19,15 @@ interface WeatherCardProps {
 }
 
 export function WeatherCard({ weatherTo = ROUTES.dashboardDuringTyphoon, heightClass = 'h-weather-banner' }: WeatherCardProps) {
-  const slideCount = NEWS_SLIDES.length + 1;
-  const [index, setIndex] = useState(0);
+  const newsSlides = useDashboardNews();
+  const slideCount = newsSlides.length + 1;
+  const [rawIndex, setIndex] = useState(0);
+  // The slide count can change when the scraped news arrives.
+  const index = rawIndex % slideCount;
   const { reading } = useWeather();
   const step = (delta: number) => setIndex((current) => (current + delta + slideCount) % slideCount);
 
-  const news = index === 0 ? undefined : NEWS_SLIDES[index - 1];
+  const news = index === 0 ? undefined : newsSlides[index - 1];
   const background = news ? news.image : weatherPhoto;
 
   return (

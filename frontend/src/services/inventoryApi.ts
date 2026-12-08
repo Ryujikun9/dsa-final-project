@@ -6,9 +6,7 @@ import type {
   ItemStatus as UiItemStatus,
   ReliefBundle as UiReliefBundle,
 } from '../data/admin/inventory';
-import { apiFetch } from './api';
-
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api').replace(/\/+$/, '');
+import { apiFetch, apiUrl } from './api';
 
 export type BackendItemCategory =
   | 'FOOD_AND_WATER'
@@ -18,7 +16,7 @@ export type BackendItemCategory =
   | 'SHELTER_MATERIALS'
   | 'EQUIPMENT';
 
-export type BackendItemStatus =
+type BackendItemStatus =
   | 'AVAILABLE'
   | 'LOW_STOCK'
   | 'RESTOCK_NEEDED'
@@ -41,7 +39,7 @@ export interface BackendInventoryItem {
   updatedAt?: string;
 }
 
-export interface ItemCreatePayload {
+interface ItemCreatePayload {
   sku: string;
   name: string;
   category: BackendItemCategory;
@@ -52,7 +50,7 @@ export interface ItemCreatePayload {
   supplier?: string | null;
 }
 
-export interface ItemUpdatePayload {
+interface ItemUpdatePayload {
   name?: string;
   category?: BackendItemCategory;
   unit?: string;
@@ -61,18 +59,18 @@ export interface ItemUpdatePayload {
   supplier?: string | null;
 }
 
-export interface StockAdjustmentPayload {
+interface StockAdjustmentPayload {
   adjustmentQuantity: number;
   remarks?: string;
 }
 
-export interface BackendBundleItem {
+interface BackendBundleItem {
   id: number;
   item: BackendInventoryItem;
   quantityRequired: number;
 }
 
-export interface BackendBundleWithCalc {
+interface BackendBundleWithCalc {
   id: number;
   bundleCode: string;
   name: string;
@@ -89,7 +87,7 @@ export interface BackendBundleWithCalc {
   recipeItems: BackendBundleItem[];
 }
 
-export interface BundleCreatePayload {
+interface BundleCreatePayload {
   bundleCode: string;
   name: string;
   description?: string;
@@ -98,7 +96,7 @@ export interface BundleCreatePayload {
   quantity?: number;
 }
 
-export interface BackendDashboardSummary {
+interface BackendDashboardSummary {
   totalItems: number;
   totalStockQuantity: number;
   availableCount: number;
@@ -111,7 +109,7 @@ export interface BackendDashboardSummary {
   readyBundlesCount?: number;
 }
 
-export interface BackendStockTransaction {
+interface BackendStockTransaction {
   id: number;
   itemId: number | null;
   itemSku: string | null;
@@ -142,21 +140,7 @@ export function toUiCategory(category: BackendItemCategory): StockCategoryKey {
   }
 }
 
-export function toBackendCategory(category: StockCategoryKey): BackendItemCategory {
-  switch (category) {
-    case 'food':
-      return 'FOOD_AND_WATER';
-    case 'medical':
-      return 'MEDICAL';
-    case 'rescue':
-      return 'RESCUE_GEAR';
-    case 'other':
-    default:
-      return 'EQUIPMENT';
-  }
-}
-
-export function toUiStatus(status: BackendItemStatus): UiItemStatus {
+function toUiStatus(status: BackendItemStatus): UiItemStatus {
   switch (status) {
     case 'AVAILABLE':
       return 'in-stock';
@@ -173,7 +157,7 @@ export function toUiStatus(status: BackendItemStatus): UiItemStatus {
   }
 }
 
-export function formatExpirationDate(dateStr: string | null): string {
+function formatExpirationDate(dateStr: string | null): string {
   if (!dateStr) return 'No expiration';
   const parsed = new Date(`${dateStr}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return dateStr;
@@ -352,5 +336,5 @@ export async function fetchAllTransactions(): Promise<BackendStockTransaction[]>
 }
 
 export function downloadInventoryExcel(): void {
-  window.open(`${BASE_URL}/v1/inventory/export/excel`, '_blank', 'noopener');
+  window.open(apiUrl('/v1/inventory/export/excel'), '_blank', 'noopener');
 }

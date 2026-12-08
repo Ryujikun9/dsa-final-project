@@ -14,7 +14,7 @@ export interface DemographicsData {
   asOfLabel: string | null;
 }
 
-export interface DemographicTotals {
+interface DemographicTotals {
   totalPopulation: number;
   seniorCitizens: number;
   pwdCount: number;

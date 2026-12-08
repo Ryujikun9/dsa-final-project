@@ -11,7 +11,7 @@ import redCrossLogo from '../assets/hotlines/red-cross.png';
 import type { HotlineAgency } from '../routes';
 import type { HotlineEntry } from '../types/dashboard';
 
-export interface HotlineTabItem {
+interface HotlineTabItem {
   key: HotlineAgency;
   label: string;
 }

@@ -423,8 +423,9 @@
   --text-label: 15px;
   --text-incident: 17px;
   --text-headline: 28px;
-  --text-news: 45px;
-  --text-news--line-height: 50px;
+  /* Scraped summaries run longer than the design's headlines, hence smaller than Figma's 45px. */
+  --text-news: 32px;
+  --text-news--line-height: 38px;
   --text-hero: 80px;
   --text-search: 17px;
   --text-hotline-number: 26px;
@@ -448,8 +449,8 @@
   --text-mobile-register: 48px;
   --text-slide-title: 32px;
   --text-slide-title--line-height: 35px;
-  --text-slide-headline: 24px;
-  --text-slide-headline--line-height: 35px;
+  --text-slide-headline: 20px;
+  --text-slide-headline--line-height: 28px;
   --text-fact: 15px;
   --text-fact--line-height: 30px;
   --text-advice: 15px;

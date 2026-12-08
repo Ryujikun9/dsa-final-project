@@ -24,6 +24,7 @@ import aidBone from '../assets/info-center/aid-bone.svg';
 import aidCpr from '../assets/info-center/aid-cpr.svg';
 import aidChoking from '../assets/info-center/aid-choking.svg';
 import { BLEEDING_DONTS, BLEEDING_STEPS } from './firstAid';
+import { HOTLINES } from './hotlines';
 import type {
   AwarenessFact,
   EducationalFactCare,
@@ -125,12 +126,10 @@ export function goBagReadiness(checkedCount: number, totalItems: number): string
   return `${totalItems === 0 ? 0 : Math.round((checkedCount / totalItems) * 100)}%`;
 }
 
-/** Emergency hotline pills (Group 175). The design shows the same placeholder number six times. */
-export const INFO_HOTLINES: readonly InfoHotline[] = [
-  { id: 'hotline-1', number: '0909-090-09090' },
-  { id: 'hotline-2', number: '0909-090-09090' },
-  { id: 'hotline-3', number: '0909-090-09090' },
-  { id: 'hotline-4', number: '0909-090-09090' },
-  { id: 'hotline-5', number: '0909-090-09090' },
-  { id: 'hotline-6', number: '0909-090-09090' },
-];
+/** Emergency hotline pills (Group 175): local mobile numbers, one or two per agency, from the Emergency Hotlines page. */
+const INFO_HOTLINE_IDS = ['bacacay-police', 'red-cross', 'albay-ems', 'bfp-bacacay', 'bacacay-mdrrmo', 'lgu-bacacay'];
+const ALL_HOTLINES = Object.values(HOTLINES).flat();
+export const INFO_HOTLINES: readonly InfoHotline[] = INFO_HOTLINE_IDS.flatMap((id) => {
+  const hotline = ALL_HOTLINES.find((entry) => entry.id === id);
+  return hotline ? [{ id: hotline.id, name: hotline.name, number: hotline.number }] : [];
+});

@@ -50,8 +50,8 @@ export function EvacuationMap({
         </CircleMarker>
         {centers.map((center) => (
           <Marker key={center.id} position={center.position} icon={EVAC_ICON} eventHandlers={{ click: () => onSelect(center.id) }}>
+            {/* Name shows on hover only, so the labels don't cover the map. */}
             <Tooltip
-              permanent
               direction="right"
               offset={[14, -10]}
               className={`evac-label ${center.id === selectedId ? 'evac-label--selected' : ''}`}

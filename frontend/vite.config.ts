@@ -1,10 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
   plugins: [
@@ -31,9 +27,16 @@ export default defineConfig({
   },
   build: {
     rolldownOptions: {
-      input: {
-        dashboard: resolve(projectRoot, 'index.html'),
-        weatherReport: resolve(projectRoot, 'Weather-report-popup/index.html'),
+      output: {
+        // Libraries in their own long-cached files: a redeploy that only changes app code
+        // doesn't make returning visitors download React, React Router or Leaflet again.
+        advancedChunks: {
+          groups: [
+            { name: 'vendor-react', test: /node_modules[\/](react|react-dom|scheduler)[\/]/ },
+            { name: 'vendor-router', test: /node_modules[\/]react-router[\/]/ },
+            { name: 'vendor-leaflet', test: /node_modules[\/](leaflet|react-leaflet|@react-leaflet)[\/]/ },
+          ],
+        },
       },
     },
   },

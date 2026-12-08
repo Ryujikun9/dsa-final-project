@@ -54,11 +54,6 @@ export function useReliefStatus(): RegistrationStatus | null {
   return useSyncExternalStore(subscribe, () => status, () => null);
 }
 
-/** True while the relief goods banner is on (registration open). */
-export function useReliefBannerActive(): boolean {
-  return useSyncExternalStore(subscribe, () => status?.open ?? false, () => false);
-}
-
 /**
  * Admin switch. On opens registration (a new batch after a closed one); off closes it and
  * clears claimed records from the admin list. Throws if the server refuses.

@@ -12,7 +12,7 @@ import { MobileQueuePage } from './features/queue/MobileQueuePage';
 import { MobileFirstAidRoute } from './features/info-center/MobileFirstAidRoute';
 import { MobileInfoCenterHome } from './features/info-center/MobileInfoCenterHome';
 import { MobileInfoCenterLayout } from './features/info-center/MobileInfoCenterLayout';
-import { MobilePlaceholderPage } from './pages/MobilePlaceholderPage';
+import { MobileDisasterGuideRoute } from './features/info-center/MobileDisasterGuidePage';
 import { MOBILE_ADMIN_NAV } from './data/mobileAdminNavigation';
 import { MobileAdminDashboardPage } from './admin/dashboard/MobileAdminDashboardPage';
 import { MobileAdminIncidentReportPage } from './admin/incident-report/MobileAdminIncidentReportPage';
@@ -51,7 +51,7 @@ export function createMobileRouter() {
               element: <MobileInfoCenterHome />,
               children: [{ index: true, element: NO_PANEL }, { path: 'first-aid/:aid', element: <MobileFirstAidRoute /> }],
             },
-            { path: ':topic', element: <MobilePlaceholderPage title="Disaster Guide" /> },
+            { path: ':topic', element: <MobileDisasterGuideRoute /> },
           ],
         },
         { path: ADMIN_ROUTES.queue, element: <MobileAdminQueuePage /> },
@@ -99,8 +99,7 @@ export function createMobileRouter() {
               element: <MobileInfoCenterHome />,
               children: [{ index: true, element: NO_PANEL }, { path: 'first-aid/:aid', element: <MobileFirstAidRoute /> }],
             },
-            // TODO(mobile): the disaster guides get their own mobile frames in a later phase.
-            { path: ':topic', element: <MobilePlaceholderPage title="Disaster Guide" /> },
+            { path: ':topic', element: <MobileDisasterGuideRoute /> },
           ],
         },
         { path: ROUTES.queue, element: <MobileQueuePage /> },

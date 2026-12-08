@@ -4,7 +4,7 @@ import type { CurrentConditions, ForecastDay, ForecastIcon, WeatherReading } fro
 /**
  * Turns the backend's OpenWeather snapshot (GET /api/weather) into the shapes the dashboard
  * weather card and weather details already draw. Dates use the location's own UTC offset, so
- * labels show Legazpi's day even when the browser is in another time zone.
+ * labels show Bacacay's day even when the browser is in another time zone.
  */
 
 /** The weather location's wall-clock time for an epoch second, as a Date read with timeZone 'UTC'. */
@@ -17,6 +17,8 @@ function format(epochSeconds: number, offsetSeconds: number, options: Intl.DateT
 }
 
 const round = (value: number) => Math.round(value);
+/** UV index to one decimal, like the design's 2.1 (Open-Meteo sends e.g. 6.35). */
+const uvLabel = (value: number | null) => (value === null ? null : Math.round(value * 10) / 10);
 
 /** "light rain" → "Light rain", as the design writes conditions. */
 function sentenceCase(text: string): string {
@@ -24,7 +26,7 @@ function sentenceCase(text: string): string {
 }
 
 /** OpenWeather condition codes (https://openweathermap.org/weather-conditions) to the design's four icons. */
-export function forecastIcon(weatherId: number): ForecastIcon {
+function forecastIcon(weatherId: number): ForecastIcon {
   if (weatherId >= 200 && weatherId < 600) return 'rain'; // thunderstorm, drizzle, rain
   if (weatherId === 800) return 'sun';
   if (weatherId === 801 || weatherId === 802) return 'partly';
@@ -42,7 +44,7 @@ export function weatherReadingFrom(report: WeatherReport): WeatherReading {
     windKph: round(current.windKph),
     humidityPct: current.humidityPercent,
     rainChancePct: today.rainChancePercent,
-    uvIndex: today.uvIndex,
+    uvIndex: uvLabel(today.uvIndex),
   };
 }
 
@@ -59,7 +61,7 @@ export function currentConditionsFrom(report: WeatherReport): CurrentConditions 
     windKph: round(current.windKph),
     humidityPct: current.humidityPercent,
     rainChancePct: today.rainChancePercent,
-    uvIndex: today.uvIndex,
+    uvIndex: uvLabel(today.uvIndex),
     updatedAt: format(current.observedAtEpoch, offset, { hour: 'numeric', minute: '2-digit' }),
   };
 }

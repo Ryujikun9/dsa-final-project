@@ -8,9 +8,6 @@ import java.util.List;
 
 @Repository
 public interface StockTransactionRepository extends JpaRepository<StockTransaction, Long> {
-
-    List<StockTransaction> findByItemIdOrderByTimestampDesc(Long itemId);
-
     List<StockTransaction> findTop50ByOrderByTimestampDesc();
 
     List<StockTransaction> findAllByOrderByTimestampDesc();

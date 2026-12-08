@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ClaimStatus, HouseholdRequest } from '../../../data/admin/queue';
 import { useAdminQueue } from '../../../features/admin/queue/useAdminQueue';
+import { CloseRegistrationConfirm } from '../../../features/admin/queue/components/CloseRegistrationConfirm';
 import { setReliefBannerActive, useReliefStatus } from '../../../lib/reliefBanner';
 import { batchLabel, releasedLabel } from '../../../services/adminQueue';
 import { MobileHouseholdSheet } from './components/MobileHouseholdSheet';
@@ -21,16 +22,11 @@ function MobileReliefBannerToggle({ onChanged }: { onChanged: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const toggle = async () => {
+  const [confirming, setConfirming] = useState(false);
+
+  const change = async () => {
     if (busy || !status) return;
-    if (
-      active &&
-      !window.confirm(
-        `Close registration for ${batchLabel(status.batchNumber)}?\n\nThe public form will stop accepting requests, and claimed records will be cleared from the list.`,
-      )
-    ) {
-      return;
-    }
+    setConfirming(false);
     setBusy(true);
     setError(null);
     try {
@@ -44,14 +40,15 @@ function MobileReliefBannerToggle({ onChanged }: { onChanged: () => void }) {
   };
 
   return (
-    <div className="flex flex-col items-end">
+    <div className="relative flex flex-col items-end">
       <button
         type="button"
         role="switch"
         aria-checked={active}
         aria-busy={busy}
         disabled={busy || !status}
-        onClick={() => void toggle()}
+        // Turning it off asks first (in the page); turning it on happens straight away.
+        onClick={() => (active ? setConfirming((open) => !open) : void change())}
         className="flex h-7.75 shrink-0 cursor-pointer items-center gap-1.5 rounded-[12px] bg-ink px-2.5 text-xs font-bold whitespace-nowrap text-white transition hover:brightness-125 disabled:cursor-wait disabled:opacity-70"
       >
         <span aria-hidden className={`size-3 rounded-full transition-colors ${active ? 'bg-success' : 'bg-danger'}`} />
@@ -60,6 +57,14 @@ function MobileReliefBannerToggle({ onChanged }: { onChanged: () => void }) {
       <span className="mt-0.5 text-[10px] text-black/70">
         {status ? `${batchLabel(status.batchNumber)} · ${active ? 'Registration open' : 'Registration closed'}` : 'Loading…'}
       </span>
+      {confirming && status && (
+        <CloseRegistrationConfirm
+          compact
+          batchLabel={batchLabel(status.batchNumber)}
+          onConfirm={() => void change()}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
       {error && (
         <span role="alert" className="text-[10px] text-aq-high-title">
           {error}

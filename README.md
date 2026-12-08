@@ -67,7 +67,7 @@ Keep the opened frontend window running while using the local page. Close that w
    ```bash
    cp .env.example .env
    ```
-   Fill in the PostgreSQL `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` (or uncomment the H2 lines to run without PostgreSQL), and set `ADMIN_PASSWORD` to create the first admin account. The backend listens on port 8080 unless `PORT` or `SERVER_PORT` is set. To run the backend locally with live weather, create an OpenWeather account and put your key in `backend/.env` as `OPENWEATHER_API_KEY=...`; keep that file untracked. The shared hosted backend lets teammates run the frontend without creating or sharing a key. The free OpenWeather API plan provides current conditions and a five-day forecast in three-hour intervals. Change `drrm.weather.latitude`, `drrm.weather.longitude`, and `drrm.weather.display-name` in `application.properties` to use another location.
+   Fill in the PostgreSQL `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` (or uncomment the H2 lines to run without PostgreSQL). The backend listens on port 8080 unless `PORT` or `SERVER_PORT` is set. To run the backend locally with live weather, create an OpenWeather account and put your key in `backend/.env` as `OPENWEATHER_API_KEY=...`; keep that file untracked. The shared hosted backend lets teammates run the frontend without creating or sharing a key. The free OpenWeather API plan provides current conditions and a five-day forecast in three-hour intervals. Change `drrm.weather.latitude`, `drrm.weather.longitude`, and `drrm.weather.display-name` in `application.properties` to use another location.
 
 3. **Run the Spring Boot application:**
    ```bash
@@ -89,7 +89,17 @@ The free Render service sleeps after 15 minutes without incoming traffic and can
 
 ---
 
-## Git Rules
+### Deploying the frontend to Vercel
+
+Vercel hosts the React frontend only; the Spring Boot backend needs an always-on server (Render, see `render.yaml` / `Dockerfile`).
+
+1. Import the repository in Vercel. Keep the **root directory** as the repository root: `vercel.json` already sets the install command, build command and output folder (`frontend/dist`).
+2. In **Settings → Environment Variables**, set `VITE_API_BASE_URL` to the backend's API address, e.g. `https://your-backend.onrender.com/api`. It is read at build time, so redeploy after changing it.
+3. The backend already accepts requests from `*.vercel.app`. For a custom domain, set `CORS_ALLOWED_ORIGINS=https://your-domain.com` on the backend.
+
+`vercel.json` also sends every page route to the app (so refreshing `/admin/queue` works) and caches the hashed files in `/assets` for a year. `.vercelignore` keeps the backend out of the upload.
+
+
 
 All team members must adhere to the following workflow rules:
 

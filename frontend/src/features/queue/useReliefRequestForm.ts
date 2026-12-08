@@ -27,9 +27,9 @@ interface UseReliefRequestFormOptions {
   onUnavailable: (reason: 'closed' | 'full') => void;
 }
 
-export type TextField = 'firstName' | 'middleInitial' | 'lastName' | 'age' | 'contactNumber' | 'householdSize';
+type TextField = 'firstName' | 'middleInitial' | 'lastName' | 'age' | 'contactNumber' | 'householdSize';
 
-export const TEXT_VALIDATORS: Record<TextField, (value: string) => string | undefined> = {
+const TEXT_VALIDATORS: Record<TextField, (value: string) => string | undefined> = {
   firstName: validateFirstName,
   middleInitial: validateMiddleInitial,
   lastName: validateLastName,

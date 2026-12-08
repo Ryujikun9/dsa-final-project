@@ -20,7 +20,7 @@ export interface DistributionDto {
   full: boolean;
 }
 
-export interface BatchConfigInput {
+interface BatchConfigInput {
   /** "2026-12-15" */
   date: string;
   /** "09:30", or "" for not set */
@@ -43,7 +43,7 @@ export interface AdminOverviewDto {
   counts: { all: number; unclaimed: number; claimed: number };
 }
 
-export interface AdminDocumentDto {
+interface AdminDocumentDto {
   kind: string;
   label: string;
   fileName: string;
@@ -52,7 +52,7 @@ export interface AdminDocumentDto {
   url: string;
 }
 
-export interface AdminRequestDto {
+interface AdminRequestDto {
   id: number;
   referenceNumber: string;
   representativeName: string;

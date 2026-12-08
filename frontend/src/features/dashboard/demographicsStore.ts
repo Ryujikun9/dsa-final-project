@@ -12,9 +12,9 @@ import { fetchDemographicSummary } from '../../services/demographics';
  * - live: numbers come from the backend.
  * - sample: the backend couldn't be reached, so the sample numbers stay up.
  */
-export type DemographicsSource = 'loading' | 'live' | 'sample';
+type DemographicsSource = 'loading' | 'live' | 'sample';
 
-export interface DemographicsState {
+interface DemographicsState {
   data: DemographicsData;
   source: DemographicsSource;
   /** Number of purok records behind the live numbers. */

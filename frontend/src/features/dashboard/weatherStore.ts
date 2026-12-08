@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { WEATHER_TODAY } from '../../data/dashboard';
-import { CURRENT_CONDITIONS, NEXT_THREE_DAYS, SEVEN_DAY_FORECAST } from '../../data/forecast';
+import { CURRENT_CONDITIONS, FIVE_DAY_FORECAST, FORECAST_DAYS, NEXT_THREE_DAYS } from '../../data/forecast';
 import { currentConditionsFrom, forecastDaysFrom, nextDaysCaption, weatherReadingFrom } from '../../data/weather';
 import { fetchWeatherReport, refreshWeatherReport } from '../../services/weather';
 import type { WeatherReport } from '../../types/drrm';
@@ -11,9 +11,9 @@ import type { CurrentConditions, ForecastDay, WeatherReading } from '../../types
  * - live: numbers come from the backend's OpenWeather snapshot.
  * - sample: the backend couldn't be reached or has no snapshot yet, so the design's sample stays up.
  */
-export type WeatherSource = 'loading' | 'live' | 'sample';
+type WeatherSource = 'loading' | 'live' | 'sample';
 
-export interface WeatherState {
+interface WeatherState {
   source: WeatherSource;
   /** Banner slide on the dashboard. */
   reading: WeatherReading;
@@ -33,7 +33,7 @@ const SAMPLE: WeatherState = {
   source: 'loading',
   reading: WEATHER_TODAY,
   conditions: CURRENT_CONDITIONS,
-  days: SEVEN_DAY_FORECAST,
+  days: FIVE_DAY_FORECAST,
   nextDays: NEXT_THREE_DAYS,
   nextDaysCaption: nextDaysCaption(NEXT_THREE_DAYS, null),
   refreshError: null,
@@ -53,7 +53,7 @@ function setState(next: WeatherState) {
 }
 
 function applyReport(report: WeatherReport) {
-  const days = forecastDaysFrom(report);
+  const days = forecastDaysFrom(report).slice(0, FORECAST_DAYS);
   const nextDays = days.slice(1, 4);
   setState({
     source: 'live',
@@ -67,7 +67,7 @@ function applyReport(report: WeatherReport) {
 }
 
 /** Reads the backend's cached snapshot again. */
-export function loadWeather(): Promise<void> {
+function loadWeather(): Promise<void> {
   inFlight ??= fetchWeatherReport()
     .then(applyReport)
     .catch(() => {

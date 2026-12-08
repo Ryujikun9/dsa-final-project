@@ -2,15 +2,6 @@ import dswdLogo from '../assets/queue/sponsor-dswd.png';
 import prcLogo from '../assets/queue/sponsor-prc.png';
 import smFoundationLogo from '../assets/queue/sponsor-sm-foundation.png';
 import donationBoxLogo from '../assets/queue/donation-box.png';
-import type { QueueStatus } from '../types/dashboard';
-
-/** Mock queue status from the After Typhoon banner (Figma 413:568). */
-export const QUEUE_STATUS: QueueStatus = {
-  line: 'Line 1',
-  priority: 'Urgent',
-  nowServing: '2025-01-00245',
-  upNext: '2025-01-40937',
-};
 
 export interface QueueEntry {
   /** Unique key for the row. Live rows use the queue position; sample rows use a reference number. */
@@ -24,16 +15,6 @@ export interface QueueEntry {
   site: string;
   queueNumber: string;
 }
-
-/** Rows of the Queue list (Figma 352:282). The design repeats one sample row; the queue number counts up. */
-export const QUEUE_ENTRIES: readonly QueueEntry[] = Array.from({ length: 12 }, (_, index) => ({
-  reference: '2025-01-03492',
-  prioritization: 'Neutral',
-  scheduleDate: 'November 20, 2026',
-  scheduleTime: '9:30 AM',
-  site: 'Brgy. 8 - Baranggay Hall',
-  queueNumber: String(index + 1),
-}));
 
 /** Sponsor code from the backend, e.g. "dswd", "redcross", "smfoundation". */
 export type SponsorId = string;
@@ -121,10 +102,10 @@ export const allSponsorsTotal = (sponsors: readonly Sponsor[]): number =>
   sponsors.reduce((sum, sponsor) => sum + sponsorTotal(sponsor), 0);
 
 /** Look of a sponsor (logo and logo sizes). Kept on the frontend; the backend sends only the data. */
-export type SponsorStyle = Pick<Sponsor, 'logo' | 'logoAlt' | 'logoClass' | 'popupLogoClass'>;
+type SponsorStyle = Pick<Sponsor, 'logo' | 'logoAlt' | 'logoClass' | 'popupLogoClass'>;
 
 /** Styles for the sponsors in the design, keyed by sponsor code. */
-export const SPONSOR_STYLES: Readonly<Record<string, SponsorStyle>> = Object.fromEntries(
+const SPONSOR_STYLES: Readonly<Record<string, SponsorStyle>> = Object.fromEntries(
   SPONSORS.map(({ id, logo, logoAlt, logoClass, popupLogoClass }) => [id, { logo, logoAlt, logoClass, popupLogoClass }]),
 );
 
@@ -156,8 +137,3 @@ export const VULNERABILITIES: readonly Vulnerability[] = [
   { id: 'pregnant', label: 'Pregnant / Lactating', hint: 'Upload Medical Record (required)', upload: 'Upload Medical Record ID' },
 ];
 
-/** Placeholder numbers on the "Request Submitted!" popup (Figma 1541:4831). */
-export const REQUEST_SUBMITTED = {
-  queueingNumber: '1',
-  referenceNumber: '2025-XX-XXXXX',
-} as const;

@@ -1,17 +1,15 @@
 
 package com.barangay.drrm.service;
 
-import com.barangay.drrm.dto.ReliefRequestQueueDTO;
 import com.barangay.drrm.model.ReliefRequest;
 import com.barangay.drrm.repository.ReliefRequestRepository;
 
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.ArrayList;
 import java.time.Year;
 import java.security.SecureRandom;
 
+/** Sets a new relief request's priority from its vulnerabilities, gives it a reference number and saves it. */
 @Service
 public class ReliefRequestService {
 
@@ -21,19 +19,6 @@ public class ReliefRequestService {
     public ReliefRequestService(
             ReliefRequestRepository reliefRequestRepository) {
         this.reliefRequestRepository = reliefRequestRepository;
-    }
-
-    // Get all requests sorted by priority and submission date
-    public List<ReliefRequest> getAllRequests() {
-        return reliefRequestRepository
-                .findAllOrderByPriorityAndSubmission();
-    }
-
-    // Get request by ID
-    public ReliefRequest getRequestById(Long id) {
-        return reliefRequestRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Relief request not found"));
     }
 
     // Generate unique reference number
@@ -81,35 +66,5 @@ public class ReliefRequestService {
         }
 
         return reliefRequestRepository.save(request);
-    }
-
-    // Generate dynamic queue positions
-    public List<ReliefRequestQueueDTO> getQueue() {
-
-        List<ReliefRequest> requests =
-                reliefRequestRepository
-                        .findAllOrderByPriorityAndSubmission();
-
-        List<ReliefRequestQueueDTO> queue =
-                new ArrayList<>();
-
-        int position = 1;
-
-        for (ReliefRequest request : requests) {
-
-            queue.add(new ReliefRequestQueueDTO(
-                    position,
-                    request.getId(),
-                    request.getReferenceNumber(),
-                    request.getRepresentativeName(),
-                    request.getPriorityLevel(),
-                    request.getClaimStatus(),
-                    request.getSubmittedAt()
-            ));
-
-            position++;
-        }
-
-        return queue;
     }
 }

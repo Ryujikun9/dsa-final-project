@@ -44,7 +44,7 @@ public class IncidentService {
     private static final Logger log = LoggerFactory.getLogger(IncidentService.class);
 
     public static final long MAX_EVIDENCE_SIZE_BYTES = 50L * 1024L * 1024L; // 50MB
-    public static final String BDRRMC_HOTLINE = "0920-555-0102";
+    public static final String BDRRMC_HOTLINE = "0917-516-0037";
 
     private static final Set<String> VALID_CATEGORIES = Set.of(
             "FIRE", "CRIME", "MEDICAL", "RESCUE", "UTILITY", "OTHER", "FLOODING", "LANDSLIDE", "ROAD_BLOCKAGE"
@@ -87,26 +87,26 @@ public class IncidentService {
             ),
             new SuggestedHotlineInfo(
                     "drrmo",
-                    "Legazpi City DRRMO / Rescue",
-                    "0920-555-0102 / (052) 480-1234",
+                    "Bacacay MDRRMO / Rescue",
+                    "0917-516-0037",
                     "Applicable for typhoons, flooding, landslides, earthquakes, and search-and-rescue operations."
             ),
             new SuggestedHotlineInfo(
                     "pnp",
-                    "Legazpi City Police (PNP)",
-                    "(052) 480-2222 / 0998-598-5952",
+                    "Bacacay Municipal Police (PNP)",
+                    "0998-598-5935 / 0908-571-5110",
                     "Applicable for crimes in progress, physical threats, theft, disturbances, and traffic accidents."
             ),
             new SuggestedHotlineInfo(
                     "bfp",
-                    "Bureau of Fire Protection (BFP)",
-                    "(052) 480-3333 / 0917-123-4567",
+                    "BFP Bacacay",
+                    "0917-524-0697 / (052) 481-5013",
                     "Applicable for structural fires, grass/brush fires, gas leaks, and hazardous chemical spills."
             ),
             new SuggestedHotlineInfo(
                     "barangay",
-                    "Barangay Action Desk (Direct Line)",
-                    "(052) 481-0005",
+                    "LGU Bacacay / Municipal Hall",
+                    "0930-793-7842 / (052) 558-3243",
                     "Applicable for neighborhood disputes, clogged drainage, downed branches, streetlights, and local barangay assistance."
             )
     );
@@ -137,6 +137,11 @@ public class IncidentService {
             return;
         }
         try (Connection conn = dataSource.getConnection(); Statement stmt = conn.createStatement()) {
+            // Only older PostgreSQL schemas need this. On H2 (local runs, the Render blueprint) the table is
+            // always fresh, and a CHECK added here breaks every insert once its connection is closed.
+            if (!"PostgreSQL".equalsIgnoreCase(conn.getMetaData().getDatabaseProductName())) {
+                return;
+            }
             stmt.execute("ALTER TABLE incidents DROP CONSTRAINT IF EXISTS incidents_category_check");
             stmt.execute("ALTER TABLE incidents ADD CONSTRAINT incidents_category_check CHECK (category IN ('FIRE','CRIME','MEDICAL','RESCUE','UTILITY','OTHER','FLOODING','LANDSLIDE','ROAD_BLOCKAGE'))");
             stmt.execute("ALTER TABLE incidents DROP CONSTRAINT IF EXISTS incidents_status_check");
@@ -210,8 +215,8 @@ public class IncidentService {
         incident.setReporterContact(reporterContact);
         incident.setKeepConfidential(Boolean.TRUE.equals(request.keepConfidential()));
         incident.setStatus("PENDING");
-        incident.setLatitude(latitude != null ? latitude : 13.1391);
-        incident.setLongitude(longitude != null ? longitude : 123.7438);
+        incident.setLatitude(latitude != null ? latitude : 13.2934);
+        incident.setLongitude(longitude != null ? longitude : 123.7919);
         incident.setGpsAccuracyMeters(request.gpsAccuracyMeters());
         incident.setLocationText(locationText != null ? locationText : formatCoordinateFallback(incident.getLatitude(), incident.getLongitude()));
         incident.setObservedAt(request.observedAt() != null ? request.observedAt() : now);

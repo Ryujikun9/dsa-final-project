@@ -1,6 +1,5 @@
 package com.barangay.drrm.controller;
 
-import com.barangay.drrm.auth.AdminOnly;
 import com.barangay.drrm.dto.DemographicRequest;
 import com.barangay.drrm.dto.DemographicResponse;
 import com.barangay.drrm.dto.DemographicSummary;
@@ -43,7 +42,6 @@ public class DemographicController {
     // Reading is public (the dashboard shows it to everyone); editing needs a signed-in admin.
     // Records can only be edited here, not added or deleted.
     @PutMapping("/{id}")
-    @AdminOnly
     public DemographicResponse update(@PathVariable Long id, @RequestBody DemographicRequest request) {
         return service.update(id, request);
     }

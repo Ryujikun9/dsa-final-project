@@ -82,7 +82,7 @@ export interface CurrentConditions {
 
 export interface ForecastDay {
   id: string;
-  /** Short label for the 7-day table, e.g. "Today" or "Thu". */
+  /** Short label for the 5-day table, e.g. "Today" or "Thu". */
   day: string;
   date: string;
   icon: ForecastIcon;
@@ -167,7 +167,7 @@ export type TicketStatus =
   | 'duplicate'
   | 'rejected';
 
-export interface TicketTimelineItem {
+interface TicketTimelineItem {
   status: string;
   eventType: string;
   note: string;
@@ -175,7 +175,7 @@ export interface TicketTimelineItem {
   createdAt: string;
 }
 
-export interface TicketEvidenceItem {
+interface TicketEvidenceItem {
   attachmentId: string;
   fileName: string;
   contentType: string;

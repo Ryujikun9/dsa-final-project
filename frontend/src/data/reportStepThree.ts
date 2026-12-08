@@ -5,7 +5,7 @@ export interface SuggestedHotline {
   appliesTo: string;
 }
 
-/** "Suggested Emergency Hotlines (Legazpi City & National)" on step 03.1. The last one spans the full row. */
+/** "Suggested Emergency Hotlines (Bacacay & National)" on step 03.1. The last one spans the full row. */
 export const SUGGESTED_HOTLINES: readonly SuggestedHotline[] = [
   {
     id: 'national',
@@ -15,26 +15,26 @@ export const SUGGESTED_HOTLINES: readonly SuggestedHotline[] = [
   },
   {
     id: 'drrmo',
-    name: 'Legazpi City DRRMO / Rescue',
-    numbers: '0920-555-0102 / (052) 480-1234',
+    name: 'Bacacay MDRRMO / Rescue',
+    numbers: '0917-516-0037',
     appliesTo: 'Applicable for typhoons, flooding, landslides, earthquakes, and search-and-rescue operations.',
   },
   {
     id: 'pnp',
-    name: 'Legazpi City Police (PNP)',
-    numbers: '(052) 480-2222 / 0998-598-5952',
+    name: 'Bacacay Municipal Police (PNP)',
+    numbers: '0998-598-5935 / 0908-571-5110',
     appliesTo: 'Applicable for crimes in progress, physical threats, theft, disturbances, and traffic accidents.',
   },
   {
     id: 'bfp',
-    name: 'Bureau of Fire Protection (BFP)',
-    numbers: '(052) 480-3333 / 0917-123-4567',
+    name: 'BFP Bacacay',
+    numbers: '0917-524-0697 / (052) 481-5013',
     appliesTo: 'Applicable for structural fires, grass/brush fires, gas leaks, and hazardous chemical spills.',
   },
   {
     id: 'barangay',
-    name: 'Barangay Action Desk (Direct Line)',
-    numbers: '(052) 481-0005',
+    name: 'LGU Bacacay / Municipal Hall',
+    numbers: '0930-793-7842 / (052) 558-3243',
     appliesTo:
       'Applicable for neighborhood disputes, clogged drainage, downed branches, streetlights, and local barangay assistance.',
   },

@@ -106,9 +106,9 @@ export function IncidentPriorityStep() {
                 : 'For Critical Fire, Rescue, or Utility emergencies, check Disaster Safeway for immediate evacuation facilities and emergency hotlines.'}
             </p>
             <div className="mt-4 flex flex-col gap-2 rounded-card border border-banner-critical-line/60 bg-banner-critical/30 p-4 text-sm font-bold text-navy">
-              <span>Primary Hotline: 911 / 0920-555-0102 (Legazpi City DRRMO)</span>
-              <span>Fallback 1 (PNP): (052) 480-2222 / 0998-598-5952</span>
-              <span>Fallback 2 (BFP): (052) 480-3333 / 0917-123-4567</span>
+              <span>Primary Hotline: 911 / 0917-516-0037 (Bacacay MDRRMO)</span>
+              <span>Fallback 1 (PNP): 0998-598-5935 / 0908-571-5110</span>
+              <span>Fallback 2 (BFP): 0917-524-0697 / (052) 481-5013</span>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button

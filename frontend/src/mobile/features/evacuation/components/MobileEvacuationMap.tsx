@@ -28,7 +28,6 @@ function InvalidateOnResize() {
 
 interface MobileEvacuationMapProps {
   centers: readonly RoutedCenter[];
-  selectedId: string | null;
   onSelect: (id: string) => void;
   userLocation: LatLng;
   route: RoutedCenter | null;
@@ -40,7 +39,6 @@ interface MobileEvacuationMapProps {
 /** Evacuation map. It fills the space above the controls and is never covered by them. */
 export function MobileEvacuationMap({
   centers,
-  selectedId,
   onSelect,
   userLocation,
   route,
@@ -61,13 +59,10 @@ export function MobileEvacuationMap({
         <Tooltip>Your location. Tap the map to move it.</Tooltip>
       </CircleMarker>
       {centers.map((center) => {
-        const selected = center.id === selectedId;
         return (
           <Marker key={center.id} position={center.position} icon={EVAC_ICON} eventHandlers={{ click: () => onSelect(center.id) }}>
-            {/* Only the selected center keeps its name on the map; the others would pile up on a small screen. */}
+            {/* Names stay hidden on the map; the list below names each center. */}
             <Tooltip
-              key={selected ? 'selected' : 'idle'}
-              permanent={selected}
               direction="top"
               offset={[0, -30]}
               className="evac-label evac-label--selected"

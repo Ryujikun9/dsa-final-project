@@ -16,7 +16,7 @@ export interface DemographicRecord {
 export type DemographicInput = Omit<DemographicRecord, 'id' | 'updatedAt' | 'infantsToddlers'>;
 
 /** Barangay-wide totals, as GET /api/demographics/summary returns them. */
-export interface DemographicSummaryResponse {
+interface DemographicSummaryResponse {
   purokCount: number;
   totalPopulation: number;
   seniorCitizens: number;

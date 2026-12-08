@@ -135,7 +135,7 @@ export function TicketCard({ ticket, isAdmin = false, onUpdated, action }: Ticke
               href="tel:09205550102"
               className="rounded-pill border border-primary/40 bg-white px-4 py-1.5 text-sm font-bold text-primary hover:bg-primary/5"
             >
-              Call Desk (0920-555-0102)
+              Call Desk (0917-516-0037)
             </a>
             {evidence.length > 0 && (
               <div className="ml-auto flex flex-wrap items-center gap-2">

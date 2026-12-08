@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /** Widths below this show the mobile view; this width and wider show the desktop view. */
-export const MOBILE_BREAKPOINT = 768;
+const MOBILE_BREAKPOINT = 768;
 
 const QUERY = `(max-width: ${MOBILE_BREAKPOINT - 0.02}px)`;
 

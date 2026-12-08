@@ -12,7 +12,7 @@ import {
 
 const REFRESH_MS = 15_000;
 
-export type AdminLoadState = 'loading' | 'ready' | 'error';
+type AdminLoadState = 'loading' | 'ready' | 'error';
 
 /**
  * Live data for the Admin Queue page: the overview (batch, serving / next, totals), the batch history,

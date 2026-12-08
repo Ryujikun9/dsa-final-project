@@ -1,28 +1,11 @@
-import { clearSession, getSession } from './session';
-import type {
-  IncidentMetadataDto,
-  IncidentResponseDto,
-  IncidentSummaryDto,
-} from '../features/incident-report/types';
+import type { IncidentResponseDto, IncidentSummaryDto } from '../features/incident-report/types';
 
 // Relative by default: the Vite dev server proxies /api to the backend (so phones on the same Wi-Fi
 // work too), and the Docker image serves the frontend from the backend itself. Set VITE_API_BASE_URL
 // to call a backend elsewhere, e.g. http://localhost:8080/api.
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
-export interface BackendHealthResponse {
-  status: string;
-  timestamp?: string;
-  [key: string]: unknown;
-}
-
-export interface HealthCheckResult {
-  isHealthy: boolean;
-  status: string;
-  details?: unknown;
-}
-
-export interface CreateIncidentPayload {
+interface CreateIncidentPayload {
   category: string;
   priority: string;
   description: string;
@@ -43,7 +26,7 @@ export interface CreateIncidentPayload {
   hazardTags?: string[];
 }
 
-export interface SosIncidentPayload {
+interface SosIncidentPayload {
   category?: string;
   description?: string;
   reporterName?: string;
@@ -57,7 +40,7 @@ export interface SosIncidentPayload {
   authoritiesNotified?: boolean;
 }
 
-export interface UpdateIncidentStatusPayload {
+interface UpdateIncidentStatusPayload {
   status?: string;
   assignedResponseUnit?: string;
   dispatchUpdate?: string;
@@ -66,7 +49,7 @@ export interface UpdateIncidentStatusPayload {
   actor?: string;
 }
 
-export interface FollowUpPayload {
+interface FollowUpPayload {
   message: string;
   reporterName?: string;
   visibleHazards?: string;
@@ -107,21 +90,10 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
   if (!headers.has('Accept')) {
     headers.set('Accept', 'application/json');
   }
-  // Signed-in admins send their token; the backend ignores it on public endpoints.
-  const session = getSession();
-  if (session && !headers.has('Authorization')) {
-    headers.set('Authorization', `Bearer ${session.token}`);
-  }
-
   const response = await fetch(url, {
     ...options,
     headers,
   });
-
-  // The token was rejected (expired or signed out elsewhere): drop it so the app asks to sign in again.
-  if (response.status === 401 && session) {
-    clearSession();
-  }
 
   if (!response.ok) {
     const errorText = await response.text().catch(() => '');
@@ -167,28 +139,6 @@ export function describeApiError(error: unknown): string {
   return error.message;
 }
 
-/**
- * Checks backend health by querying GET /health.
- */
-export async function checkBackendHealth(): Promise<HealthCheckResult> {
-  try {
-    const data = await apiFetch<BackendHealthResponse>('/health', {
-      method: 'GET',
-    });
-    return {
-      isHealthy: true,
-      status: data.status || 'UP',
-      details: data,
-    };
-  } catch (error) {
-    return {
-      isHealthy: false,
-      status: 'DOWN',
-      details: error instanceof Error ? error.message : 'Backend unreachable',
-    };
-  }
-}
-
 export function buildApiAssetUrl(path: string): string {
   const root = BASE_URL.replace(/\/api\/?$/, '').replace(/\/+$/, '');
   return path.startsWith('http') ? path : `${root}${path.startsWith('/') ? '' : '/'}${path}`;
@@ -198,7 +148,7 @@ const INCIDENTS_CHANGED_EVENT = 'drrm:incidents-changed';
 const INCIDENTS_CHANNEL_NAME = 'drrm-incidents-sync';
 
 /** Notify listeners in the current tab and other open browser tabs that incident data changed. */
-export function notifyIncidentsChanged(): void {
+function notifyIncidentsChanged(): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new Event(INCIDENTS_CHANGED_EVENT));
   if (typeof BroadcastChannel !== 'undefined') {
@@ -281,10 +231,6 @@ export async function getIncidentSummary(): Promise<IncidentSummaryDto> {
   return apiFetch<IncidentSummaryDto>('/incidents/summary');
 }
 
-export async function getIncidentMetadata(): Promise<IncidentMetadataDto> {
-  return apiFetch<IncidentMetadataDto>('/incidents/metadata');
-}
-
 export async function getIncidentByIdentifier(
   identifier: string,
   view: 'public' | 'admin' = 'public',
@@ -296,19 +242,6 @@ export async function addIncidentFollowUp(identifier: string, payload: FollowUpP
   const updated = await apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(identifier)}/follow-up`, {
     method: 'POST',
     body: JSON.stringify(payload),
-  });
-  notifyIncidentsChanged();
-  return updated;
-}
-
-export async function uploadIncidentEvidence(identifier: string, files: File[]): Promise<IncidentResponseDto> {
-  const formData = new FormData();
-  for (const file of files) {
-    formData.append('files', file);
-  }
-  const updated = await apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(identifier)}/evidence`, {
-    method: 'POST',
-    body: formData,
   });
   notifyIncidentsChanged();
   return updated;

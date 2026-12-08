@@ -20,7 +20,7 @@ export type RequestFieldKey =
 
 export type RequestErrors = Partial<Record<RequestFieldKey, string>>;
 
-export const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export const ACCEPTED_FILE_TYPES = '.jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf';
 
 const NAME = /^\p{L}[\p{L} .'-]*$/u;

@@ -21,7 +21,7 @@ export const INVENTORY_STATS: readonly InventoryStat[] = [
   { key: 'deployed', label: 'Deployed', value: 5789, illustration: deployedIllustration },
 ];
 
-export type IncidentType = 'crime' | 'fire' | 'flooding';
+type IncidentType = 'crime' | 'fire' | 'flooding';
 
 export interface IncidentReportSummary {
   id: string;
@@ -45,7 +45,7 @@ export const RECENT_INCIDENTS: readonly IncidentReportSummary[] = [
     ticketId: 'BRGY-2026-090',
     type: 'crime',
     reporter: 'Maria Santos',
-    location: 'Em’s Barrio, Legazpi City',
+    location: 'Barangay 1 (Poblacion), Bacacay',
     preview: 'ninakaw wallet ko. papatayin ako ni mam...',
     timeAgo: '1 min ago',
     contact: '0909-090-0909',
@@ -67,7 +67,7 @@ export const RECENT_INCIDENTS: readonly IncidentReportSummary[] = [
     ticketId: 'BRGY-2026-088',
     type: 'flooding',
     reporter: 'Maria Santos Santos',
-    location: 'Em’s Barrio, Legazpi City',
+    location: 'Barangay 1 (Poblacion), Bacacay',
     preview: 'ADGHAJHGFGGHHJHGHFHJJHGHipsumlorem...',
     timeAgo: '8 hour ago',
     contact: '0909-090-0909',

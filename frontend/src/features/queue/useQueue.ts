@@ -6,7 +6,7 @@ import { fetchQueue, type QueueEntryDto } from '../../services/reliefRequests';
 /** How often the public queue refreshes on its own. */
 const REFRESH_MS = 15_000;
 
-export const TO_BE_ANNOUNCED = 'To be announced';
+const TO_BE_ANNOUNCED = 'To be announced';
 
 /** HIGH -> "High", MEDIUM -> "Medium", LOW -> "Neutral" (the design's word for regular priority). */
 const PRIORITY_LABEL: Record<string, string> = { HIGH: 'High', MEDIUM: 'Medium', LOW: 'Neutral' };
@@ -27,7 +27,7 @@ function formatScheduleTime(time: string | null): string {
   return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 }
 
-export function toQueueEntry(dto: QueueEntryDto): QueueEntry {
+function toQueueEntry(dto: QueueEntryDto): QueueEntry {
   return {
     // Rows are keyed by place in line; the public page shows names, not reference numbers.
     reference: `#${dto.queueNumber ?? dto.name}`,
@@ -80,7 +80,7 @@ export function useQueue() {
 }
 
 /** Service counter shown on the Now Serving card. There is one line for now; an admin setting can replace this later. */
-export const SERVICE_LINE = 'Line 1';
+const SERVICE_LINE = 'Line 1';
 
 /**
  * Now Serving card data from the live queue: #1 in line is being served, #2 is up next.

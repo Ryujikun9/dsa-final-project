@@ -1,14 +1,7 @@
 import cycloneImage from '../assets/dashboard/news-cyclone.jpg';
 import volcanicImage from '../assets/dashboard/news-volcanic.jpg';
 import { EVACUATION_CENTERS } from './evacuation';
-import type {
-  EvacuationCenterNearby,
-  Hotline,
-  HotlineCategory,
-  IncidentSummary,
-  NewsSlide,
-  WeatherReading,
-} from '../types/dashboard';
+import type { EvacuationCenterNearby, Hotline, HotlineCategory, NewsSlide, WeatherReading } from '../types/dashboard';
 
 /** Mock data for the Main Dashboard. Values follow the Figma frame (node 413:354). */
 
@@ -58,14 +51,6 @@ export const DISASTER_HOTLINES: Readonly<Record<HotlineCategory, Hotline>> = {
   crime: { id: 'crime', name: 'PNP Police Station', phone: '0917-555-0101' },
   rescue: { id: 'rescue', name: 'MDRRMO Rescue', phone: '0917-555-0101' },
 };
-
-export const INCIDENTS: readonly IncidentSummary[] = [
-  { id: 'i1', label: 'Fire Report', count: 10 },
-  { id: 'i2', label: 'Fire Report', count: 10 },
-  { id: 'i3', label: 'Fire Report', count: 10 },
-  { id: 'i4', label: 'Fire Report', count: 10 },
-  { id: 'i5', label: 'Fire Report', count: 10 },
-];
 
 export const NEAREST_EVACUATION: readonly EvacuationCenterNearby[] = EVACUATION_CENTERS.map(
   ({ id, name, address, distanceKm }) => ({ id, name, address, distanceKm }),

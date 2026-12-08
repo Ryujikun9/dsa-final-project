@@ -118,7 +118,6 @@ if ($Service -eq 'all') {
   } else {
     Write-Host 'Started the local frontend. Weather and API requests use the shared hosted backend.'
   }
-  Write-Host "Weather report: http://127.0.0.1:$FrontendPort/Weather-report-popup/index.html"
   if ($localBackend -and -not $env:WEATHER_BACKEND_URL) {
     Write-Host 'Leave both windows open while using the page; close them or press Ctrl+C to stop.'
   } else {

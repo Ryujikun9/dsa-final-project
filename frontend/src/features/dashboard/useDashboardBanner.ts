@@ -1,7 +1,7 @@
 import { useMatch } from 'react-router';
 import { useReliefStatus } from '../../lib/reliefBanner';
 
-export type DashboardBanner = 'weather' | 'queue' | 'register';
+type DashboardBanner = 'weather' | 'queue' | 'register';
 
 interface DashboardPaths {
   dashboard: string;

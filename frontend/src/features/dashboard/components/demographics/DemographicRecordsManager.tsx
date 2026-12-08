@@ -1,15 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { describeApiError } from '../../../../services/api';
-import { logout } from '../../../../services/auth';
 import {
   fetchDemographicRecords,
   updateDemographicRecord,
   type DemographicInput,
   type DemographicRecord,
 } from '../../../../services/demographics';
-import { getSignOutReason, useSession } from '../../../../services/session';
 import { refreshDemographics } from '../../demographicsStore';
-import { AdminSignIn } from './AdminSignIn';
 
 type CountField = Exclude<keyof DemographicInput, 'purokName'>;
 
@@ -55,18 +52,10 @@ const inputClass =
   'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none';
 
 /**
- * "Edit records" tab of the Demographics panel. Asks for an admin sign-in first, then shows
- * the per-purok records with an Edit button on each. Records can't be added or deleted here.
+ * "Edit records" tab of the Demographics panel: the per-purok records with an Edit button on each. Records can't be added or deleted here.
  * Every save refreshes the shared totals, so the cards and chart update right away.
  */
 export function DemographicRecordsManager() {
-  const session = useSession();
-  if (!session) return <AdminSignIn expired={getSignOutReason() === 'expired'} />;
-  // Keyed by token so signing in as someone else starts the editor fresh.
-  return <RecordsEditor key={session.token} displayName={session.admin.displayName} />;
-}
-
-function RecordsEditor({ displayName }: { displayName: string }) {
   const [records, setRecords] = useState<DemographicRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -140,18 +129,6 @@ function RecordsEditor({ displayName }: { displayName: string }) {
         <div>
           <h3 className="text-sm font-bold">Purok population records</h3>
           <p className="text-xs text-slate-500">The dashboard totals are the sum of these records.</p>
-        </div>
-        <div className="flex items-center gap-3 text-xs">
-          <span className="text-slate-500">
-            Signed in as <span className="font-semibold text-slate-800">{displayName}</span>
-          </span>
-          <button
-            type="button"
-            onClick={() => void logout()}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-100"
-          >
-            Sign out
-          </button>
         </div>
       </div>
 
