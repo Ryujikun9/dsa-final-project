@@ -1,15 +1,16 @@
 import { useId, useState } from 'react';
 import arrowDownIcon from '../../../../assets/records/arrow-down.svg';
-import { EVACUATION_CENTERS } from '../../../../data/evacuation';
+import type { RoutedCenter } from '../../../../types/evacuation';
 import { MobileEvacuationCenterItem } from './MobileEvacuationCenterItem';
 
 interface MobileEvacuationCentersProps {
+  centers: readonly RoutedCenter[];
   selectedId: string | null;
   onSelect: (id: string) => void;
 }
 
-/** White sheet with a collapsible list of the evacuation centers. Open at first, as in Figma. */
-export function MobileEvacuationCenters({ selectedId, onSelect }: MobileEvacuationCentersProps) {
+/** White sheet with a collapsible list of the evacuation centers, nearest first. Open at first, as in Figma. */
+export function MobileEvacuationCenters({ centers, selectedId, onSelect }: MobileEvacuationCentersProps) {
   const [open, setOpen] = useState(true);
   const listId = useId();
 
@@ -29,7 +30,7 @@ export function MobileEvacuationCenters({ selectedId, onSelect }: MobileEvacuati
       </h2>
       {open && (
         <ul id={listId} className="flex max-h-mobile-evac-list flex-col gap-3 overflow-y-auto pr-3 pb-4 pl-3.5">
-          {EVACUATION_CENTERS.map((center) => (
+          {centers.map((center) => (
             <li key={center.id}>
               <MobileEvacuationCenterItem
                 center={center}

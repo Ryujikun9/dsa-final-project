@@ -16,7 +16,7 @@ export function MobileHotlineCard({ hotline, category }: MobileHotlineCardProps)
   return (
     <article className="flex min-h-mobile-hotline-card items-center gap-2 rounded-aid border-2 border-surface bg-white py-3 pr-3.5 pl-1">
       <span className="flex h-mobile-hotline-logo-h w-mobile-hotline-logo-w shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-ink/20 bg-white shadow-inset">
-        {hotline.logo && <img src={hotline.logo} alt="" className="h-12.75 w-9 object-contain" />}
+        {hotline.logo && <img src={hotline.logo} alt="" className="size-14 object-contain" />}
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <h3 className="text-mobile-hotline-label font-semibold text-black">{hotline.name}</h3>

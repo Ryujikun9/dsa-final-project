@@ -14,7 +14,7 @@ export function HotlineCard({ hotline }: HotlineCardProps) {
   return (
     <article className="flex h-hotline-card items-center gap-3.75 rounded-pill bg-white pr-8.25 pl-5.75 shadow-raised">
       <span className="flex h-26.25 w-hotline-logo shrink-0 items-center justify-center overflow-hidden rounded-full border-3 border-ink/20 bg-white shadow-inset">
-        {hotline.logo && <img src={hotline.logo} alt="" className="h-18.25 w-13.25 object-contain" />}
+        {hotline.logo && <img src={hotline.logo} alt="" className="size-24 object-contain" />}
       </span>
       <div className="flex min-w-0 flex-1 flex-col self-start pt-10">
         <h3 className="min-h-14.75 text-2xl leading-tight font-semibold text-black">{hotline.name}</h3>
