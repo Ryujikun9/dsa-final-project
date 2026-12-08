@@ -654,3 +654,8 @@ body {
     scrollbar-color: var(--color-review-label) transparent;
   }
 }
+
+/* Mobile: the desktop Submitted popup at 64% so its 594px panel fits a 412px phone. */
+@utility zoom-mobile-popup {
+  zoom: 0.64;
+}

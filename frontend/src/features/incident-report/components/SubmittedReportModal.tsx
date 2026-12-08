@@ -16,10 +16,12 @@ interface SubmittedReportModalProps {
   priority: IncidentPriority;
   /** Escape closes the popup and stays on the form. */
   onClose: () => void;
+  /** Extra classes on the white panel (mobile shrinks the same popup). */
+  className?: string;
 }
 
 /** "Incident Report Submitted!" popup over step 03.4 (flow screens 14-17). Only the banner varies by priority. */
-export function SubmittedReportModal({ priority, onClose }: SubmittedReportModalProps) {
+export function SubmittedReportModal({ priority, onClose, className = '' }: SubmittedReportModalProps) {
   const navigate = useNavigate();
   const withBase = useWithBase();
 
@@ -29,7 +31,9 @@ export function SubmittedReportModal({ priority, onClose }: SubmittedReportModal
 
   return (
     <Modal onClose={onClose} labelledBy="submitted-title">
-      <div className="flex h-popup-h w-popup flex-col items-center rounded-popup bg-white px-16 pt-7.5 shadow-modal backdrop-blur-2xl">
+      <div
+        className={`flex h-popup-h w-popup flex-col items-center rounded-popup bg-white px-16 pt-7.5 shadow-modal backdrop-blur-2xl ${className}`}
+      >
         <img src={checkIcon} alt="" className="size-22.5" />
         <h2 id="submitted-title" className="mt-2.5 font-display text-map-title font-bold text-black">
           Incident Report Submitted!
