@@ -52,9 +52,14 @@ public class NewsScraperService {
         for (ScraperProperties.Source src : props.getSources()) {
             if (!src.isEnabled()) continue;
             try {
-                List<NewsAdvisoryDto> items = "RSS".equalsIgnoreCase(src.getType())
-                        ? fetchRss(src)
-                        : fetchHtml(src);
+                List<NewsAdvisoryDto> items;
+                if ("RSS".equalsIgnoreCase(src.getType())) {
+                    items = fetchRss(src);
+                } else if ("PAGE".equalsIgnoreCase(src.getType())) {
+                    items = fetchPage(src);
+                } else {
+                    items = fetchHtml(src);
+                }
                 for (NewsAdvisoryDto item : items) {
                     seen.putIfAbsent(item.id(), item);
                 }
@@ -172,6 +177,75 @@ public class NewsScraperService {
             if (results.size() >= props.getMaxItemsPerSource()) break;
         }
         return results;
+    }
+
+    // --- PAGE parser: one item read from the page itself (e.g. PAGASA synopsis or cyclone advisory) ---
+
+    List<NewsAdvisoryDto> fetchPage(ScraperProperties.Source src) throws Exception {
+        Document doc = Jsoup.connect(src.getUrl())
+                .sslSocketFactory(SSL_SOCKET_FACTORY)
+                .userAgent(USER_AGENT)
+                .timeout(TIMEOUT_MS)
+                .get();
+        return parsePage(doc, src);
+    }
+
+    /**
+     * Turns a fetched page into one item: title from titleSelector (or the source name),
+     * summary from summarySelector, publishedAt from the page's "Issued at" line when it has one.
+     * Not filtered by keywords: the page is relevant by definition, and synopses such as
+     * "Easterlies affecting the country." rarely contain a keyword.
+     */
+    List<NewsAdvisoryDto> parsePage(Document doc, ScraperProperties.Source src) {
+        String summary = selectText(doc, src.getSummarySelector());
+        String issuedLine = selectText(doc, src.getIssuedSelector());
+        // The issued line can sit inside the summary element; keep only the advisory text
+        if (!issuedLine.isBlank()) {
+            summary = summary.replace(issuedLine, "").trim();
+        }
+        if (summary.isBlank()) {
+            return List.of();
+        }
+
+        String title = selectText(doc, src.getTitleSelector());
+        if (title.isBlank()) title = src.getName();
+
+        String url = doc.location().isBlank() ? src.getUrl() : doc.location();
+        return List.of(new NewsAdvisoryDto(
+                // Include the summary so a new synopsis gets a new id
+                NewsAdvisoryDto.makeId(url, title + summary),
+                src.getName(), src.getCategory(), title, truncate(summary, 300), url,
+                parseIssuedAt(issuedLine)
+        ));
+    }
+
+    private static String selectText(Document doc, String selector) {
+        if (selector == null || selector.isBlank()) return "";
+        Element el = doc.selectFirst(selector);
+        return el == null ? "" : el.text().replaceAll("\\s+", " ").trim();
+    }
+
+    private static String truncate(String text, int max) {
+        return text.length() <= max ? text : text.substring(0, max - 1).trim() + "…";
+    }
+
+    private static final java.time.format.DateTimeFormatter PAGASA_ISSUED =
+            new java.time.format.DateTimeFormatterBuilder()
+                    .parseCaseInsensitive()
+                    .appendPattern("h:mm a, d MMMM yyyy")
+                    .toFormatter(Locale.ENGLISH);
+
+    /** "Issued at: 4:00 AM, 08 December 2026" (Philippine time) → ISO 8601; now if missing or unreadable. */
+    static String parseIssuedAt(String issuedLine) {
+        String value = issuedLine == null ? "" : issuedLine.replaceFirst("(?i)^\\s*issued at:?\\s*", "").trim();
+        try {
+            return java.time.LocalDateTime.parse(value, PAGASA_ISSUED)
+                    .atZone(java.time.ZoneId.of("Asia/Manila"))
+                    .toInstant()
+                    .toString();
+        } catch (Exception e) {
+            return Instant.now().toString();
+        }
     }
 
     // --- helpers ---

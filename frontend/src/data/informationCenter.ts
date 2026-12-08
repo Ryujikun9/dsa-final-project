@@ -32,21 +32,14 @@ export const INFO_TABS: readonly InfoTab[] = [
   { key: 'fire', label: 'Fire', icon: tabFire, iconClass: 'size-10' },
 ];
 
-/** Weather update carousel (Rectangle 82: Default, Variant2, Variant3). */
+/**
+ * Weather update carousel (Rectangle 82: Default, Variant2, Variant3). Each slide shows the newest
+ * scraped item of its category from GET /api/news; the label and photo stay here.
+ */
 export const WEATHER_UPDATES: readonly WeatherUpdateSlide[] = [
-  { id: 'rain', label: 'Weather Update', headline: 'Rainy weather conditions expected today', image: weatherRain },
-  {
-    id: 'volcanic',
-    label: 'Volcanic Activity',
-    headline: 'Phivolcs: Beware of possible Mayon lahar flow due to weather',
-    image: weatherVolcanic,
-  },
-  {
-    id: 'cyclone',
-    label: 'Tropical Cyclones',
-    headline: 'Typhoon Samuel exits PAR; amihan to bring strong winds, rough seas',
-    image: weatherCyclone,
-  },
+  { category: 'WEATHER', label: 'Weather Update', image: weatherRain, headline: 'summary' },
+  { category: 'VOLCANO', label: 'Volcanic Activity', image: weatherVolcanic, headline: 'title' },
+  { category: 'ADVISORY', label: 'Tropical Cyclones', image: weatherCyclone, headline: 'summary' },
 ];
 
 export const AWARENESS_TITLE = 'Disaster Awareness and Educational Facts';

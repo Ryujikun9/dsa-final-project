@@ -10,11 +10,33 @@ export interface InfoTab {
   iconClass: string;
 }
 
-export interface WeatherUpdateSlide {
+/** Categories the news scraper files items under (drrm.scraper.sources[*].category). */
+export type NewsCategory = 'WEATHER' | 'VOLCANO' | 'ADVISORY' | 'NEWS';
+
+/** GET /api/news */
+export interface NewsAdvisory {
   id: string;
+  /** Scraper source name, e.g. "PAGASA Weather". */
+  source: string;
+  category: NewsCategory;
+  title: string;
+  summary: string;
+  /** Link to the original advisory or article. */
+  url: string;
+  /** ISO 8601. For scraped web pages this is when the item was fetched. */
+  publishedAt: string;
+}
+
+/** One slide of the Weather Update carousel: its label and photo, filled with the latest item of `category`. */
+export interface WeatherUpdateSlide {
+  category: NewsCategory;
   label: string;
-  headline: string;
   image: string;
+  /**
+   * Which field becomes the headline. PAGASA pages are scraped whole, so their `summary` is the
+   * synopsis/advisory text and their `title` is only the page name.
+   */
+  headline: 'title' | 'summary';
 }
 
 /** GET /api/preparedness/facts */
