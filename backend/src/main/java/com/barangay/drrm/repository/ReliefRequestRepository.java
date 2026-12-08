@@ -7,10 +7,17 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import org.springframework.data.jpa.repository.EntityGraph;
+import java.util.Optional;
+
 
 @Repository
 public interface ReliefRequestRepository
         extends JpaRepository<ReliefRequest, Long> {
+
+    // inside the interface:
+    @EntityGraph(attributePaths = "distribution")
+    Optional<ReliefRequest> findByReferenceNumber(String referenceNumber);
 
     boolean existsByReferenceNumber(String referenceNumber);
 

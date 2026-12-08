@@ -9,6 +9,7 @@ import { RequestSubmittedModal } from './components/RequestSubmittedModal';
 import { SponsorsCard } from './components/SponsorsCard';
 import { DonatedItemsModal } from './components/donations/DonatedItemsModal';
 import { ViewAllGoodsModal } from './components/donations/ViewAllGoodsModal';
+import { ReferenceSearchModal } from './components/ReferenceSearchModal';
 import { useSponsors } from './useSponsors';
 
 /** Which popup is open over the Queue. A sponsor's Donated Relief Items popup has its own state below. */
@@ -20,6 +21,8 @@ export function QueuePage() {
   const [highPriority, setHighPriority] = useState(false);
   const [sponsorId, setSponsorId] = useState<SponsorId | null>(null);
   const sponsors = useSponsors();
+  /** Reference number being looked up from the header search. */
+  const [searchedReference, setSearchedReference] = useState<string | null>(null);
   const closePopup = () => {
     setPopup(null);
     setSponsorId(null);
@@ -33,7 +36,7 @@ export function QueuePage() {
 
   return (
     <div className="flex min-h-full flex-col bg-white pt-10.75 pr-14.75 pl-14.75 font-display">
-      <QueueHeader />
+      <QueueHeader onSearch={setSearchedReference} />
       <div className="mt-13 mr-4.25 ml-4.25 flex gap-9.5">
         <div className="flex min-w-0 grow basis-queue-list flex-col gap-7.75">
           <QueueList />
@@ -56,6 +59,9 @@ export function QueuePage() {
       {popup === 'submitted' && <RequestSubmittedModal highPriority={highPriority} onDone={closePopup} />}
       {popup === 'goods' && <ViewAllGoodsModal sponsors={sponsors} onClose={closePopup} onOpenSponsor={openSponsorPopup} />}
       {openSponsor && <DonatedItemsModal sponsor={openSponsor} onClose={closePopup} />}
+      {searchedReference && (
+        <ReferenceSearchModal reference={searchedReference} onClose={() => setSearchedReference(null)} />
+      )}
     </div>
   );
 }
