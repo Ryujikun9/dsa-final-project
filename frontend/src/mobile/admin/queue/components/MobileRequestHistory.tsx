@@ -72,11 +72,11 @@ function RequestCard({ request, menuOpen, onToggleMenu, onOpenDetails, onMarkCla
         <h3 className="min-w-0 flex-1 truncate text-inv-sm font-bold text-black">
           {request.queueNo} | {request.referenceNo}
         </h3>
-        <span className={`flex h-5.5 w-18.25 shrink-0 items-center justify-center rounded-lg font-display text-[9px] font-bold ${tag.className}`}>
+        <span className={`flex h-5.5 w-18.25 shrink-0 items-center justify-center rounded-lg font-display text-mobile-footnote font-bold ${tag.className}`}>
           {tag.label}
         </span>
         <span
-          className={`flex h-5.5 w-12.5 shrink-0 items-center justify-center rounded-[10px] font-display text-[9px] ${
+          className={`flex h-5.5 w-12.5 shrink-0 items-center justify-center rounded-[10px] font-display text-mobile-footnote ${
             claimed ? 'bg-aq-low-card text-aq-low-title' : 'bg-aq-unclaimed text-black'
           }`}
         >
@@ -84,7 +84,7 @@ function RequestCard({ request, menuOpen, onToggleMenu, onOpenDetails, onMarkCla
         </span>
       </div>
       <p className="mt-1 font-display text-inv-sm font-bold text-black">{request.representative}</p>
-      <p className="mt-1.5 text-[9px] leading-tight text-black">
+      <p className="mt-1.5 text-mobile-footnote leading-tight text-black">
         Submission: {submittedLabel(request.submittedAt)} | Distribution: {distributionLabel(request)}
       </p>
       <button
@@ -246,7 +246,7 @@ export function MobileRequestHistory({
               role="tab"
               aria-selected={active}
               onClick={() => setTab(item.id)}
-              className={`flex h-6.5 cursor-pointer items-center justify-center rounded-[14px] border border-black text-[10px] whitespace-nowrap transition ${
+              className={`flex h-6.5 cursor-pointer items-center justify-center rounded-[14px] border border-black text-mobile-caption whitespace-nowrap transition ${
                 active ? 'bg-[#2f9bff] text-white' : 'bg-white text-black hover:bg-aq-tab'
               }`}
             >

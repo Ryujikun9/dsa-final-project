@@ -766,6 +766,8 @@ body {
   background-color: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  /* Fixed-width digits app-wide so counters, phone numbers and dates never jitter or misalign. */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 

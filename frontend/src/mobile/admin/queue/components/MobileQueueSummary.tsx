@@ -60,7 +60,7 @@ export function MobileDistributionConfigCard({ distribution, onSaved }: { distri
         <h2 className="flex-1 text-inv-name font-bold text-black">Distribution Configuration</h2>
         {distribution && (
           <span
-            className={`rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${
+            className={`rounded-full px-2 py-0.5 text-mobile-caption font-bold whitespace-nowrap ${
               distribution.active ? (distribution.full ? 'bg-aq-mid text-aq-mid-ink' : 'bg-aq-claimed text-aq-claimed-ink') : 'bg-aq-unclaimed text-black'
             }`}
           >

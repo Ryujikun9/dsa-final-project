@@ -171,7 +171,7 @@ export function MobileHouseholdSheet({ request, status, onMarkClaimed, onClose }
                     type="button"
                     onClick={() => setDocumentsOpen(true)}
                     aria-haspopup="dialog"
-                    className={`flex h-5.5 cursor-pointer items-center gap-1 rounded-md border border-aq-box-border px-1.5 text-[9px] text-black transition ${
+                    className={`flex h-5.5 cursor-pointer items-center gap-1 rounded-md border border-aq-box-border px-1.5 text-mobile-footnote text-black transition ${
                       documentsOpen ? 'bg-aq-tab' : 'bg-dropzone hover:bg-aq-tab'
                     }`}
                   >

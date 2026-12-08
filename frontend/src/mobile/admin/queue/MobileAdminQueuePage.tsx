@@ -54,7 +54,7 @@ function MobileReliefBannerToggle({ onChanged }: { onChanged: () => void }) {
         <span aria-hidden className={`size-3 rounded-full transition-colors ${active ? 'bg-success' : 'bg-danger'}`} />
         Activate Relief Goods Banner
       </button>
-      <span className="mt-0.5 text-[10px] text-black/70">
+      <span className="mt-0.5 text-mobile-caption text-black/70">
         {status ? `${batchLabel(status.batchNumber)} · ${active ? 'Registration open' : 'Registration closed'}` : 'Loading…'}
       </span>
       {confirming && status && (
@@ -66,7 +66,7 @@ function MobileReliefBannerToggle({ onChanged }: { onChanged: () => void }) {
         />
       )}
       {error && (
-        <span role="alert" className="text-[10px] text-aq-high-title">
+        <span role="alert" className="text-mobile-caption text-aq-high-title">
           {error}
         </span>
       )}
