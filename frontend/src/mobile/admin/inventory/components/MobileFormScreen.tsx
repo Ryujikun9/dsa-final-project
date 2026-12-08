@@ -46,14 +46,14 @@ export function MobileFormButtons({ submitLabel, onCancel, onSubmit }: { submitL
       <button
         type="button"
         onClick={onCancel}
-        className="h-11 flex-1 cursor-pointer rounded-card border border-mobile-tab-border bg-white text-inv-base font-semibold text-inv-ink hover:bg-inv-page"
+        className="h-11 min-w-0 flex-1 basis-0 cursor-pointer rounded-card border border-mobile-tab-border bg-white text-inv-base font-semibold text-inv-ink hover:bg-inv-page"
       >
         Cancel
       </button>
       <button
         type="button"
         onClick={onSubmit}
-        className="h-11 flex-1 cursor-pointer rounded-card bg-navy text-inv-base font-semibold text-white hover:brightness-125"
+        className="h-11 min-w-0 flex-1 basis-0 cursor-pointer rounded-card bg-navy text-inv-base font-semibold text-white hover:brightness-125"
       >
         {submitLabel}
       </button>

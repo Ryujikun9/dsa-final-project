@@ -74,14 +74,14 @@ export function MobileReportFilterSheet({ filters, onChange, onClose }: MobileRe
             <button
               type="button"
               onClick={() => onChange({ ...filters, status: 'all', priority: 'all', date: 'all' })}
-              className="h-12 flex-1 cursor-pointer rounded-search border border-cancel-border bg-white text-base font-bold text-review-caption hover:bg-notes"
+              className="h-12 min-w-0 flex-1 basis-0 cursor-pointer rounded-search border border-cancel-border bg-white text-base font-bold text-review-caption hover:bg-notes"
             >
               Clear
             </button>
             <button
               type="button"
               onClick={close}
-              className="h-12 flex-1 cursor-pointer rounded-search bg-finish text-base font-bold text-white hover:brightness-125"
+              className="h-12 min-w-0 flex-1 basis-0 cursor-pointer rounded-search bg-finish text-base font-bold text-white hover:brightness-125"
             >
               Show results
             </button>
