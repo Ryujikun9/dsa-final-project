@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { Card } from '../../../../components/Card';
-import { getTriageQueue } from '../../../../services/api';
+import { ADMIN_ROUTES } from '../../../../routes';
+import { getTriageQueue, subscribeToIncidentChanges } from '../../../../services/api';
 import type { IncidentResponseDto } from '../../../incident-report/types';
 import { AdminIncidentCard, type AdminIncidentItem, type IncidentCardMode } from './AdminIncidentCard';
 
@@ -38,6 +40,7 @@ function mapDtoToAdminItem(dto: IncidentResponseDto): AdminIncidentItem {
  */
 export function AdminIncidentsPanel() {
   const [incidents, setIncidents] = useState<AdminIncidentItem[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -46,6 +49,7 @@ export function AdminIncidentsPanel() {
   const loadTriage = useCallback(async () => {
     try {
       const data = await getTriageQueue();
+      setTotalCount(data.length);
       setIncidents(data.slice(0, 3).map(mapDtoToAdminItem));
     } catch {
       // Leave empty if unreachable
@@ -55,22 +59,17 @@ export function AdminIncidentsPanel() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    void (async () => {
-      try {
-        const data = await getTriageQueue();
-        if (!active) return;
-        setIncidents(data.slice(0, 3).map(mapDtoToAdminItem));
-      } catch {
-        // Leave empty if unreachable
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
+    const timer = window.setTimeout(() => {
+      void loadTriage();
+    }, 0);
+    const unsubscribe = subscribeToIncidentChanges(() => {
+      void loadTriage();
+    });
     return () => {
-      active = false;
+      window.clearTimeout(timer);
+      unsubscribe();
     };
-  }, []);
+  }, [loadTriage]);
 
   const modeOf = (id: string): IncidentCardMode => {
     if (openId === null) return 'default';
@@ -84,7 +83,17 @@ export function AdminIncidentsPanel() {
   };
 
   return (
-    <Card title="Incidents" variant="admin" className="h-full bg-card" bodyClassName="px-7.75 pt-7.25">
+    <Card
+      title="Incidents"
+      variant="admin"
+      action={
+        <Link to={ADMIN_ROUTES.incidentReport} className="text-sm font-bold text-primary hover:underline">
+          View All{totalCount > 0 ? ` (${totalCount})` : ''}
+        </Link>
+      }
+      className="h-full bg-card"
+      bodyClassName="px-7.75 pt-7.25"
+    >
       {loading ? (
         <p className="text-sm font-semibold text-placeholder">Loading triage queue...</p>
       ) : incidents.length === 0 ? (
@@ -97,6 +106,7 @@ export function AdminIncidentsPanel() {
           {incidents.map((incident) => (
             <li key={incident.id}>
               <AdminIncidentCard
+                key={`${incident.id}-${incident.status}`}
                 incident={incident}
                 mode={modeOf(incident.id)}
                 onToggle={() => toggle(incident.id)}

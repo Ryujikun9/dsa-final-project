@@ -68,8 +68,9 @@ export function TicketCard({ ticket, isAdmin = false, onUpdated, action }: Ticke
     try {
       await updateIncidentStatus(ticket.id, {
         status: adminStatus,
-        assignedResponseUnit: responseUnit.trim() || undefined,
-        dispatchUpdate: dispatchUpdate.trim() || undefined,
+        assignedResponseUnit: responseUnit.trim(),
+        dispatchUpdate: dispatchUpdate.trim(),
+        adminNotes: dispatchUpdate.trim(),
       });
       onUpdated?.();
     } catch (err) {

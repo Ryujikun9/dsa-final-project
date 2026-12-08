@@ -89,30 +89,64 @@ export function buildApiAssetUrl(path: string): string {
   return path.startsWith('http') ? path : `${root}${path.startsWith('/') ? '' : '/'}${path}`;
 }
 
-export async function createIncident(payload: CreateIncidentPayload, files: File[] = []): Promise<IncidentResponseDto> {
-  if (files.length === 0) {
-    return apiFetch<IncidentResponseDto>('/incidents', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
+const INCIDENTS_CHANGED_EVENT = 'drrm:incidents-changed';
+const INCIDENTS_CHANNEL_NAME = 'drrm-incidents-sync';
+
+/** Notify listeners in the current tab and other open browser tabs that incident data changed. */
+export function notifyIncidentsChanged(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(INCIDENTS_CHANGED_EVENT));
+  if (typeof BroadcastChannel !== 'undefined') {
+    const channel = new BroadcastChannel(INCIDENTS_CHANNEL_NAME);
+    channel.postMessage({ type: 'changed', at: Date.now() });
+    channel.close();
+  }
+}
+
+/** Subscribe to incident data changes (same-tab mutations, cross-tab broadcasts, and window focus). */
+export function subscribeToIncidentChanges(onChange: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const handleLocal = () => onChange();
+  const handleFocus = () => onChange();
+  window.addEventListener(INCIDENTS_CHANGED_EVENT, handleLocal);
+  window.addEventListener('focus', handleFocus);
+
+  let channel: BroadcastChannel | null = null;
+  if (typeof BroadcastChannel !== 'undefined') {
+    channel = new BroadcastChannel(INCIDENTS_CHANNEL_NAME);
+    channel.onmessage = () => onChange();
   }
 
-  const formData = new FormData();
-  formData.append('report', new Blob([JSON.stringify(payload)], { type: 'application/json' }));
-  for (const file of files) {
-    formData.append('files', file);
-  }
-  return apiFetch<IncidentResponseDto>('/incidents', {
+  return () => {
+    window.removeEventListener(INCIDENTS_CHANGED_EVENT, handleLocal);
+    window.removeEventListener('focus', handleFocus);
+    channel?.close();
+  };
+}
+
+export async function createIncident(payload: CreateIncidentPayload, files: File[] = []): Promise<IncidentResponseDto> {
+  const created = await apiFetch<IncidentResponseDto>('/incidents', {
     method: 'POST',
-    body: formData,
+    body: files.length === 0 ? JSON.stringify(payload) : (() => {
+      const formData = new FormData();
+      formData.append('report', new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+      for (const file of files) {
+        formData.append('files', file);
+      }
+      return formData;
+    })(),
   });
+  notifyIncidentsChanged();
+  return created;
 }
 
 export async function triggerSosIncident(payload: SosIncidentPayload = {}): Promise<IncidentResponseDto> {
-  return apiFetch<IncidentResponseDto>('/incidents/sos', {
+  const created = await apiFetch<IncidentResponseDto>('/incidents/sos', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
+  notifyIncidentsChanged();
+  return created;
 }
 
 export async function listIncidents(params: {
@@ -154,10 +188,12 @@ export async function getIncidentByIdentifier(
 }
 
 export async function addIncidentFollowUp(identifier: string, payload: FollowUpPayload): Promise<IncidentResponseDto> {
-  return apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(identifier)}/follow-up`, {
+  const updated = await apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(identifier)}/follow-up`, {
     method: 'POST',
     body: JSON.stringify(payload),
   });
+  notifyIncidentsChanged();
+  return updated;
 }
 
 export async function uploadIncidentEvidence(identifier: string, files: File[]): Promise<IncidentResponseDto> {
@@ -165,18 +201,22 @@ export async function uploadIncidentEvidence(identifier: string, files: File[]):
   for (const file of files) {
     formData.append('files', file);
   }
-  return apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(identifier)}/evidence`, {
+  const updated = await apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(identifier)}/evidence`, {
     method: 'POST',
     body: formData,
   });
+  notifyIncidentsChanged();
+  return updated;
 }
 
 export async function updateIncidentStatus(
   identifier: string | number,
   payload: UpdateIncidentStatusPayload,
 ): Promise<IncidentResponseDto> {
-  return apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(String(identifier))}/status`, {
+  const updated = await apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(String(identifier))}/status`, {
     method: 'PATCH',
     body: JSON.stringify(payload),
   });
+  notifyIncidentsChanged();
+  return updated;
 }

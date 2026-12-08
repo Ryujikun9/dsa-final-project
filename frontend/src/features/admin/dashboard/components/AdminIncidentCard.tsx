@@ -30,7 +30,7 @@ interface AdminIncidentCardProps {
   onUpdated?: () => void;
 }
 
-const TRIAGE_STATUSES = ['PENDING', 'VERIFIED', 'DISPATCHED', 'IN_PROGRESS', 'RESOLVED'] as const;
+const TRIAGE_STATUSES = ['PENDING', 'VERIFIED', 'DISPATCHED', 'IN_PROGRESS', 'RESOLVED', 'REJECTED'] as const;
 
 /** One reported incident in the Admin Triage Queue panel. */
 export function AdminIncidentCard({ incident, mode, onToggle, onHover, onUpdated }: AdminIncidentCardProps) {

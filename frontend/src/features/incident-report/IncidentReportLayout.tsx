@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Outlet } from 'react-router';
-import { getIncidentSummary } from '../../services/api';
+import { getIncidentSummary, subscribeToIncidentChanges } from '../../services/api';
 import { ReportTabs } from './components/ReportTabs';
 import type { IncidentFormState } from './types';
 
@@ -133,6 +133,9 @@ export function IncidentReportLayout() {
         // Keep prior count if backend is unreachable
       }
     })();
+    const unsubscribe = subscribeToIncidentChanges(() => {
+      void refreshSummary();
+    });
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -155,8 +158,9 @@ export function IncidentReportLayout() {
     }
     return () => {
       active = false;
+      unsubscribe();
     };
-  }, []);
+  }, [refreshSummary]);
 
   return (
     <IncidentReportContext.Provider

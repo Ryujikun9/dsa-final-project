@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { useLocation } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { FilterDropdown, type FilterOption } from '../../components/FilterDropdown';
 import { SearchInput } from '../../components/SearchInput';
-import { listIncidents } from '../../services/api';
+import { listIncidents, subscribeToIncidentChanges } from '../../services/api';
 import type { IncidentTicket, TicketPriority, TicketStatus } from '../../types/dashboard';
 import { useOptionalIncidentReportForm } from './IncidentReportLayout';
 import type { IncidentResponseDto } from './types';
@@ -23,6 +23,7 @@ const STATUS_FILTER_OPTIONS: readonly FilterOption[] = [
   { value: 'DISPATCHED', label: 'Dispatched' },
   { value: 'IN_PROGRESS', label: 'In Progress' },
   { value: 'RESOLVED', label: 'Resolved' },
+  { value: 'REJECTED', label: 'Rejected' },
 ];
 
 function formatCategoryLabel(category: string): string {
@@ -64,9 +65,11 @@ function mapDtoToTicket(dto: IncidentResponseDto): IncidentTicket {
 /** Incident Report - Track Status (flow screen 13). Supports live /api/incidents and admin renderAction prop. */
 export function TrackStatusPage({ renderAction, tickets: providedTickets }: TrackStatusPageProps = {}) {
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isAdmin = location.pathname.startsWith('/admin');
   const formCtx = useOptionalIncidentReportForm();
   const activeCount = formCtx?.activeCount ?? null;
+  const categoryFilter = searchParams.get('category')?.toUpperCase() || undefined;
 
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -76,7 +79,6 @@ export function TrackStatusPage({ renderAction, tickets: providedTickets }: Trac
 
   const fetchTickets = useCallback(async () => {
     if (providedTickets) return;
-    setLoading(true);
     setError(null);
     try {
       const scope =
@@ -88,6 +90,7 @@ export function TrackStatusPage({ renderAction, tickets: providedTickets }: Trac
       const data = await listIncidents({
         scope,
         status,
+        category: categoryFilter,
         q: searchQuery.trim() || undefined,
         view: isAdmin ? 'admin' : 'public',
       });
@@ -97,14 +100,20 @@ export function TrackStatusPage({ renderAction, tickets: providedTickets }: Trac
     } finally {
       setLoading(false);
     }
-  }, [providedTickets, statusFilter, searchQuery, isAdmin]);
+  }, [providedTickets, statusFilter, categoryFilter, searchQuery, isAdmin]);
 
   useEffect(() => {
     if (providedTickets) return;
     const timer = window.setTimeout(() => {
       void fetchTickets();
-    }, 150);
-    return () => window.clearTimeout(timer);
+    }, 100);
+    const unsubscribe = subscribeToIncidentChanges(() => {
+      void fetchTickets();
+    });
+    return () => {
+      window.clearTimeout(timer);
+      unsubscribe();
+    };
   }, [providedTickets, fetchTickets]);
 
   const handleUpdated = () => {
@@ -138,6 +147,19 @@ export function TrackStatusPage({ renderAction, tickets: providedTickets }: Trac
               <span className="rounded-pill bg-primary/15 px-3 py-0.5 text-sm font-extrabold text-primary tabular-nums">
                 {activeCount} Active
               </span>
+            )}
+            {categoryFilter && (
+              <button
+                type="button"
+                onClick={() => {
+                  const next = new URLSearchParams(searchParams);
+                  next.delete('category');
+                  setSearchParams(next, { replace: true });
+                }}
+                className="cursor-pointer rounded-pill border border-primary/40 bg-white px-3 py-0.5 text-xs font-bold text-primary hover:bg-primary/5"
+              >
+                {formatCategoryLabel(categoryFilter)} ×
+              </button>
             )}
           </div>
           <p className="text-xl leading-normal text-ticket-ink">Live dispatch updates from Barangay Action Center</p>
@@ -174,7 +196,7 @@ export function TrackStatusPage({ renderAction, tickets: providedTickets }: Trac
         ) : (
           visibleTickets.map((ticket) => (
             <TicketCard
-              key={ticket.id}
+              key={`${ticket.id}-${ticket.status}-${ticket.responseUnit}-${ticket.dispatchUpdate}`}
               ticket={ticket}
               isAdmin={isAdmin}
               onUpdated={handleUpdated}

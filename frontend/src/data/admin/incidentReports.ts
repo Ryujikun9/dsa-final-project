@@ -4,10 +4,11 @@ import type { IncidentTicket } from '../../types/dashboard';
 import { RECENT_INCIDENTS } from './dashboard';
 
 /** Admin decision / status options (Figma 1532:12110, the status dropdown). */
-export type ReviewStatus = 'pending' | 'dispatched' | 'ongoing' | 'resolved' | 'rejected';
+export type ReviewStatus = 'pending' | 'verified' | 'dispatched' | 'ongoing' | 'resolved' | 'rejected';
 
 export const REVIEW_STATUSES: readonly { value: ReviewStatus; label: string; dot: string }[] = [
   { value: 'pending', label: 'Pending Review', dot: 'bg-review-pending' },
+  { value: 'verified', label: 'Verified', dot: 'bg-primary' },
   { value: 'dispatched', label: 'Dispatched', dot: 'bg-status-dispatched-ink' },
   { value: 'ongoing', label: 'On-Going', dot: 'bg-review-ongoing' },
   { value: 'resolved', label: 'Resolved', dot: 'bg-review-resolved' },
@@ -19,6 +20,7 @@ export interface ReportEvidence {
   /** "2.4 MB • Photo • 08:52 PM" */
   meta: string;
   image: string;
+  contentType?: string;
 }
 
 /**
