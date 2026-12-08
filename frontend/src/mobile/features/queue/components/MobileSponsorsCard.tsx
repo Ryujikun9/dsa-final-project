@@ -23,7 +23,6 @@ export function MobileSponsorsCard({ onViewAll, onOpenSponsor, sponsors }: Mobil
     <section
       aria-labelledby="mobile-sponsors-title"
       aria-roledescription="carousel"
-      {...carousel.pauseProps}
       className="relative h-mobile-queue-sponsors rounded-mobile-queue bg-white font-display shadow-mobile-queue"
     >
       <button
@@ -41,7 +40,7 @@ export function MobileSponsorsCard({ onViewAll, onOpenSponsor, sponsors }: Mobil
           type="button"
           onClick={() => onOpenSponsor(sponsor.id)}
           aria-label={`See items donated by ${sponsor.name}`}
-          aria-live={carousel.paused ? 'polite' : 'off'}
+          aria-live="off"
           className={`cursor-pointer ${mobileSponsorLogo(sponsor.id).card} transition-opacity duration-300 ease-in-out motion-reduce:transition-none ${carousel.visible ? 'opacity-100' : 'opacity-0'}`}
         >
           <img src={sponsor.logo} alt={sponsor.logoAlt} className="size-full object-contain" />
