@@ -485,7 +485,9 @@ public final class HazardMapRenderer {
             int w = image.getWidth();
             int h = image.getHeight();
             ByteArrayOutputStream compressed = new ByteArrayOutputStream(Math.max(1024, w * h / 4));
-            try (Deflater deflater = new Deflater(Deflater.BEST_SPEED)) {
+            // Deflater is only AutoCloseable from Java 25, so release its native memory with end().
+            Deflater deflater = new Deflater(Deflater.BEST_SPEED);
+            try {
                 try (DeflaterOutputStream dos = new DeflaterOutputStream(compressed, deflater)) {
                     int[] row = new int[w];
                     byte[] bytes = new byte[w * 3];
@@ -500,6 +502,8 @@ public final class HazardMapRenderer {
                         dos.write(bytes);
                     }
                 }
+            } finally {
+                deflater.end();
             }
             return compressed.toByteArray();
         }
