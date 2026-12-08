@@ -18,7 +18,8 @@
   --color-primary: #1f5fa8;
   --color-success: #1b8a72;
   --color-danger: #ff4141;
-  --color-zone-safe: #18794e;
+  /* Bright enough to read as the legend dot once drawn semi-transparent over the map. */
+  --color-zone-safe: #16a34a;
   --color-zone-danger: #ff383c;
   --color-nav-hover: rgb(255 255 255 / 0.13);
   --color-nav-active: rgb(255 255 255 / 0.24);
@@ -777,8 +778,14 @@ body {
 
 /* Barangay map zone overlays (Leaflet SVG paths). */
 .map-zone {
-  stroke-width: 1;
-  fill-opacity: 0.4;
+  stroke-width: 2.5;
+  stroke-opacity: 1;
+  fill-opacity: 0.3;
+}
+
+/* The app's fractional CSS zoom leaves hairline gaps between map tiles; blending hides the seams. */
+.leaflet-container img.leaflet-tile {
+  mix-blend-mode: plus-lighter;
 }
 .map-zone--safe {
   stroke: var(--color-zone-safe);
@@ -794,14 +801,7 @@ body {
   writing-mode: vertical-rl;
 }
 
-/* Evacuation Plans map: barangay boundary and place labels (Leaflet SVG / tooltip). */
-.map-boundary {
-  stroke: var(--color-danger);
-  stroke-width: 2;
-  stroke-dasharray: 2 4;
-  fill: white;
-  fill-opacity: 0.5;
-}
+/* Evacuation Plans map: place labels (Leaflet tooltip). */
 .leaflet-tooltip.evac-label {
   background: transparent;
   border: 0;
@@ -855,4 +855,11 @@ body {
 /* Mobile: the desktop Submitted popup at 64% so its 594px panel fits a 412px phone. */
 @utility zoom-mobile-popup {
   zoom: 0.64;
+}
+
+/* iPad Safari enlarges small text when a page is shown shrunk (tablets get the 1440px layout, see
+   index.html), overflowing fixed-size controls like the map buttons. It only honours `none` here. */
+html {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
 }

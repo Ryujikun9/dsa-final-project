@@ -1,8 +1,9 @@
 import L from 'leaflet';
 import { useEffect } from 'react';
-import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip, useMap } from 'react-leaflet';
+import { CircleMarker, MapContainer, Marker, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import evacMarkerIcon from '../../../../assets/dashboard/evac-marker.png';
-import { BARANGAY_BOUNDARY, EVACUATION_MAP_CENTER, EVACUATION_MAP_ZOOM } from '../../../../data/evacuation';
+import { EVACUATION_MAP_CENTER, EVACUATION_MAP_ZOOM } from '../../../../data/evacuation';
+import { ZoneLayers } from '../../../../features/dashboard/map/ZoneLayers';
 import { FlyToCenter } from '../../../../features/evacuation/components/FlyToCenter';
 import { RouteLayers } from '../../../../features/evacuation/components/RouteLayers';
 import '../../../../lib/map/leafletPatches';
@@ -10,9 +11,9 @@ import { MAP_ATTRIBUTION, MAP_TILE_URL } from '../../../../lib/map/mapConfig';
 import type { LatLng } from '../../../../types/dashboard';
 import type { RoutedCenter } from '../../../../types/evacuation';
 
-/** Same marker, boundary and labels as the desktop evacuation map. */
+/** Same markers, zones and labels as the desktop evacuation map. */
 const EVAC_ICON = L.icon({ iconUrl: evacMarkerIcon, iconSize: [36, 32], iconAnchor: [18, 28] });
-const BOUNDARY_STYLE = { className: 'map-boundary' };
+const ZONES_VISIBLE = { safe: true, danger: true, evacuation: false } as const;
 const USER_STYLE = { className: 'map-user' };
 
 /** Leaflet only re-measures itself on window resizes. This also re-measures when the map's own box changes (sheet opened or closed). */
@@ -54,7 +55,7 @@ export function MobileEvacuationMap({
       className="absolute inset-0"
     >
       <TileLayer attribution={MAP_ATTRIBUTION} url={MAP_TILE_URL} />
-      <Polygon positions={[...BARANGAY_BOUNDARY]} pathOptions={BOUNDARY_STYLE} />
+      <ZoneLayers visible={ZONES_VISIBLE} />
       <CircleMarker center={userLocation} radius={7} pathOptions={USER_STYLE}>
         <Tooltip>Your location. Tap the map to move it.</Tooltip>
       </CircleMarker>

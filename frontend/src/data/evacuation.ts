@@ -45,13 +45,3 @@ export const EVACUATION_CENTERS: readonly EvacuationSite[] = [
     via: 'Municipal Road',
   },
 ];
-
-/** Dotted barangay boundary drawn around the coastal evacuation area (placeholder shape from the Figma mockup). */
-export const BARANGAY_BOUNDARY: readonly LatLng[] = [
-  [13.2962, 123.7889],
-  [13.2961, 123.7938],
-  [13.2953, 123.7968],
-  [13.2938, 123.7952],
-  [13.2932, 123.7915],
-  [13.2939, 123.7896],
-];

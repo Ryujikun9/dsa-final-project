@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import L from 'leaflet';
-import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip } from 'react-leaflet';
+import { CircleMarker, MapContainer, Marker, TileLayer, Tooltip } from 'react-leaflet';
 import evacMarkerIcon from '../../../assets/dashboard/evac-marker.png';
-import { BARANGAY_BOUNDARY, EVACUATION_MAP_CENTER, EVACUATION_MAP_ZOOM } from '../../../data/evacuation';
+import { EVACUATION_MAP_CENTER, EVACUATION_MAP_ZOOM } from '../../../data/evacuation';
+import { ZoneLayers } from '../../dashboard/map/ZoneLayers';
 import '../../../lib/map/leafletPatches';
 import { MAP_ATTRIBUTION, MAP_MAX_NATIVE_ZOOM, MAP_MAX_ZOOM, MAP_TILE_URL } from '../../../lib/map/mapConfig';
 import type { LatLng } from '../../../types/dashboard';
@@ -12,7 +13,8 @@ import { MapZoomButtons } from './MapZoomButtons';
 import { RouteLayers } from './RouteLayers';
 
 const EVAC_ICON = L.icon({ iconUrl: evacMarkerIcon, iconSize: [36, 32], iconAnchor: [18, 28] });
-const BOUNDARY_STYLE = { className: 'map-boundary' };
+// The barangay map's safe and danger zones; this map draws its own evacuation center markers.
+const ZONES_VISIBLE = { safe: true, danger: true, evacuation: false } as const;
 const USER_STYLE = { className: 'map-user' };
 
 interface EvacuationMapProps {
@@ -44,7 +46,7 @@ export function EvacuationMap({
     <section aria-label="Evacuation map" className="relative h-evac-h min-w-0 flex-1 overflow-hidden rounded-panel bg-white">
       <MapContainer ref={setMap} center={EVACUATION_MAP_CENTER} zoom={EVACUATION_MAP_ZOOM} maxZoom={MAP_MAX_ZOOM} zoomControl={false} className="size-full">
         <TileLayer attribution={MAP_ATTRIBUTION} url={MAP_TILE_URL} maxZoom={MAP_MAX_ZOOM} maxNativeZoom={MAP_MAX_NATIVE_ZOOM} />
-        <Polygon positions={[...BARANGAY_BOUNDARY]} pathOptions={BOUNDARY_STYLE} />
+        <ZoneLayers visible={ZONES_VISIBLE} />
         <CircleMarker center={userLocation} radius={7} pathOptions={USER_STYLE}>
           <Tooltip>Your location. Click the map to move it.</Tooltip>
         </CircleMarker>
