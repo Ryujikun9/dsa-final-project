@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, MapPin, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { USER_LOCATION } from '../../data/evacuation';
 
 export type IncidentCategoryType =
   | 'Flooding'
@@ -32,8 +33,8 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
   const [description, setDescription] = useState('');
   const [reporterName, setReporterName] = useState('');
   const [reporterContact, setReporterContact] = useState('');
-  const [latitude, setLatitude] = useState('13.1391');
-  const [longitude, setLongitude] = useState('123.7438');
+  const [latitude, setLatitude] = useState(String(USER_LOCATION[0]));
+  const [longitude, setLongitude] = useState(String(USER_LOCATION[1]));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -50,15 +51,15 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
           setLocating(false);
         },
         () => {
-          setLatitude('13.139100');
-          setLongitude('123.743800');
+          setLatitude(USER_LOCATION[0].toFixed(6));
+          setLongitude(USER_LOCATION[1].toFixed(6));
           setLocating(false);
         },
         { timeout: 5000 }
       );
     } else {
-      setLatitude('13.139100');
-      setLongitude('123.743800');
+      setLatitude(USER_LOCATION[0].toFixed(6));
+      setLongitude(USER_LOCATION[1].toFixed(6));
       setLocating(false);
     }
   };
@@ -72,8 +73,8 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
       description,
       reporterName: reporterName.trim() || undefined,
       reporterContact: reporterContact.trim() || undefined,
-      latitude: parseFloat(latitude) || 13.1391,
-      longitude: parseFloat(longitude) || 123.7438,
+      latitude: parseFloat(latitude) || USER_LOCATION[0],
+      longitude: parseFloat(longitude) || USER_LOCATION[1],
     };
 
     if (onSubmit) {
