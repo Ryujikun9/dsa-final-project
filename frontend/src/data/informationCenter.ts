@@ -38,7 +38,7 @@ export const INFO_TABS: readonly InfoTab[] = [
  */
 export const WEATHER_UPDATES: readonly WeatherUpdateSlide[] = [
   { category: 'WEATHER', label: 'Weather Update', image: weatherRain, headline: 'summary' },
-  { category: 'VOLCANO', label: 'Volcanic Activity', image: weatherVolcanic, headline: 'title' },
+  { category: 'VOLCANO', label: 'Volcanic Activity', image: weatherVolcanic, headline: 'summary' },
   { category: 'ADVISORY', label: 'Tropical Cyclones', image: weatherCyclone, headline: 'summary' },
 ];
 

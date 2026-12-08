@@ -309,6 +309,10 @@ public class NewsScraperService {
                     .timeout(TIMEOUT_MS)
                     .get();
 
+            String readable = summarizeBulletin(detailDoc);
+            if (!readable.isBlank()) return readable;
+
+            // Layout changed: fall back to the raw text after "ALERT LEVEL"
             String text = detailDoc.body().text().replaceAll("\\s+", " ").trim();
             int start = text.indexOf("ALERT LEVEL");
             if (start == -1) start = text.indexOf("Summary of 24Hr Observation");
@@ -319,6 +323,39 @@ public class NewsScraperService {
         } catch (Exception ignored) {
         }
         return "Official DOST-PHIVOLCS 24-hour volcano monitoring bulletin.";
+    }
+
+    /**
+     * Builds a one-sentence summary from a PHIVOLCS volcano bulletin page, e.g.
+     * "Alert Level 3 (Intensified Unrest / Magmatic Unrest): 20 volcanic earthquakes and
+     * 2049 tonnes/day of sulfur dioxide." Returns "" when the alert level cannot be found.
+     */
+    static String summarizeBulletin(Document bulletin) {
+        Element level = bulletin.selectFirst(".circle");
+        if (level == null || level.text().isBlank()) return "";
+
+        StringBuilder summary = new StringBuilder("Alert Level ").append(level.text().trim());
+        Element status = bulletin.selectFirst(".txt-status");
+        if (status != null && !status.text().isBlank()) {
+            summary.append(' ').append(status.text().trim());
+        }
+
+        List<String> readings = new ArrayList<>();
+        Element quakes = bulletin.selectFirst(".txt-no-eq");
+        if (quakes != null && !quakes.text().isBlank()) {
+            readings.add(quakes.text().replaceAll("\\s+", " ").trim());
+        }
+        Element so2 = bulletin.selectFirst("tr:has(b:containsOwn(Sulfur Dioxide)) td:eq(1)");
+        if (so2 != null && !so2.text().isBlank()) {
+            // "2049 tonnes / day (07 December 2026)" -> "2049 tonnes/day"
+            String flux = so2.text().replaceAll("\\(.*?\\)", "").replaceAll("\\s*/\\s*", "/").trim();
+            readings.add(flux + " of sulfur dioxide");
+        }
+
+        if (!readings.isEmpty()) {
+            summary.append(": ").append(String.join(" and ", readings));
+        }
+        return summary.append('.').toString();
     }
 
     private static SSLSocketFactory createTrustAllSocketFactory() {
