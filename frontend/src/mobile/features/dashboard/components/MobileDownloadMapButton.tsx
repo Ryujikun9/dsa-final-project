@@ -1,7 +1,17 @@
 import downloadIcon from '../../../../assets/dashboard/download.png';
 
-/** Download Map button on the mobile map (Figma Button / Download Map), with the desktop download icon. */
-export function MobileDownloadMapButton() {
+interface MobileDownloadMapButtonProps {
+  /** card = small button in the dashboard card; wide = full-width button on the map screen. */
+  variant?: 'card' | 'wide';
+}
+
+const VARIANT = {
+  card: 'right-3.25 bottom-4 h-7.5 w-34.25 gap-2 pl-3.25 text-xs',
+  wide: 'inset-x-9.25 bottom-5.75 h-10 justify-center gap-3 text-sm',
+} as const;
+
+/** Download Map button (Figma Button / Download Map), with the desktop download icon. */
+export function MobileDownloadMapButton({ variant = 'card' }: MobileDownloadMapButtonProps) {
   const handleClick = () => {
     // TODO(unconnected): Download Map has no prototype action yet.
   };
@@ -10,7 +20,7 @@ export function MobileDownloadMapButton() {
     <button
       type="button"
       onClick={handleClick}
-      className="absolute right-3.25 bottom-4 z-500 flex h-7.5 w-34.25 cursor-pointer items-center gap-2 rounded-card bg-primary pl-3.25 text-xs font-extrabold text-white shadow-raised hover:brightness-110"
+      className={`absolute z-500 flex cursor-pointer items-center rounded-card bg-primary font-extrabold text-white shadow-raised hover:brightness-110 ${VARIANT[variant]}`}
     >
       <img src={downloadIcon} alt="" className="h-3.75 w-4 object-contain" />
       Download Map

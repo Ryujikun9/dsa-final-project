@@ -415,6 +415,29 @@
   --text-mobile-ticket--line-height: normal;
   --tracking-mobile-metric: 1.68px;
   --tracking-mobile-temp: -0.9px;
+  /* Mobile Weather (1710:14946), Map (1710:14927), Population (1733:10784) */
+  --color-mobile-page: #f1f4f8;
+  --text-mobile-eyebrow: 9px;
+  --text-mobile-date: 9.5px;
+  --text-mobile-fine: 10px;
+  --text-mobile-note: 10.5px;
+  --text-mobile-note--line-height: 15px;
+  --text-mobile-row: 11.5px;
+  --text-mobile-high: 12.5px;
+  --text-mobile-heading: 19px;
+  --text-mobile-heading--line-height: 22px;
+  --text-mobile-condition: 22px;
+  --text-mobile-condition--line-height: 26px;
+  --text-mobile-hero-temp: 88px;
+  --text-mobile-hero-temp--line-height: 84px;
+  --text-mobile-tile: 41px;
+  --text-mobile-tile--line-height: 1.2;
+  --text-mobile-tile-large: 49px;
+  --text-mobile-tile-large--line-height: 1.2;
+  --tracking-mobile-eyebrow: 1.08px;
+  --tracking-mobile-day: 0.8px;
+  --tracking-mobile-hero: -1.76px;
+  --spacing-mobile-back: 36px;
 
   /* Letter spacing */
   --tracking-heading: 0.72px;
