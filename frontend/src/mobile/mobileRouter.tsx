@@ -8,6 +8,7 @@ import { MobileIncidentReportLayout } from './features/incident-report/MobileInc
 import { MobileReportStepRoute } from './features/incident-report/MobileReportStepRoute';
 import { MobileTrackStatusPage } from './features/incident-report/track/MobileTrackStatusPage';
 import { MobileRecordsPage } from './features/records/MobileRecordsPage';
+import { MobileQueuePage } from './features/queue/MobileQueuePage';
 import { MobileFirstAidRoute } from './features/info-center/MobileFirstAidRoute';
 import { MobileInfoCenterHome } from './features/info-center/MobileInfoCenterHome';
 import { MobileInfoCenterLayout } from './features/info-center/MobileInfoCenterLayout';
@@ -50,7 +51,7 @@ export function createMobileRouter() {
             { path: ':topic', element: <MobilePlaceholderPage title="Disaster Guide" /> },
           ],
         },
-        { path: ROUTES.queue, element: <MobilePlaceholderPage title="Queue" /> },
+        { path: ROUTES.queue, element: <MobileQueuePage /> },
         { path: '*', element: <Navigate to={ROUTES.dashboard} replace /> },
       ],
     },
