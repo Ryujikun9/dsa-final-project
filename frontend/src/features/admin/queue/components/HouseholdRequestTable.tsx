@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import calendarIcon from '../../../../assets/admin/queue/calendar-range.svg';
 import chevronIcon from '../../../../assets/admin/queue/chevron-down.svg';
+import checkGreenIcon from '../../../../assets/admin/queue/check-green.svg';
 import circleCheckIcon from '../../../../assets/admin/queue/circle-check.svg';
+import docsIcon from '../../../../assets/admin/queue/docs.svg';
 import filterIcon from '../../../../assets/admin/queue/filter.svg';
 import peopleRoofIcon from '../../../../assets/admin/queue/people-roof.svg';
 import timeIcon from '../../../../assets/admin/queue/time.svg';
@@ -34,8 +36,8 @@ const TABS: { id: Tab; label: string; icon?: string; className: string }[] = [
   { id: 'claimed', label: 'Claimed', icon: circleCheckIcon, className: 'w-27.25 pl-5.75' },
 ];
 
-/** Height of the Actions menu (one 40px item plus padding). */
-const MENU_HEIGHT = 50;
+/** Height of the Actions menu (Figma 1851:22050). */
+const MENU_HEIGHT = 103;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -90,16 +92,23 @@ function ClaimPill({ status }: { status: ClaimStatus }) {
 /**
  * "Household Request History" table (Figma 1771:9323 with its three tab states, plus the date range and filter of 895:5101).
  * Tabs, search and the date range filter the rows; the list scrolls inside the table.
- * The View dropdown in Actions has one choice, Marked as Claimed, which sets the row to Claimed.
+ * View opens the Actions menu (Figma 1851:21623 / 1851:22050): Household Details or Mark as Claimed.
  */
-export function HouseholdRequestTable() {
+interface HouseholdRequestTableProps {
+  /** Claim status, including rows marked as claimed on this page. */
+  statusOf: (request: HouseholdRequest) => ClaimStatus;
+  /** How many unclaimed rows were marked as claimed, to update the tab counts. */
+  newlyClaimed: number;
+  onMarkClaimed: (id: number) => void;
+  onOpenDetails: (id: number) => void;
+}
+
+export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, onOpenDetails }: HouseholdRequestTableProps) {
   const [tab, setTab] = useState<Tab>('all');
   const [query, setQuery] = useState('');
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
   const [calendarOpen, setCalendarOpen] = useState(false);
   const rangeRef = useRef<HTMLDivElement>(null);
-  /** Rows marked as claimed from the Actions menu. */
-  const [markedIds, setMarkedIds] = useState<ReadonlySet<number>>(new Set());
   /** Open Actions menu: its row and where it sits inside the table. */
   const [menu, setMenu] = useState<{ id: number; top: number; right: number } | null>(null);
   const tableRef = useRef<HTMLElement>(null);
@@ -152,13 +161,11 @@ export function HouseholdRequestTable() {
     setMenu({ id, top, right: (box.right - rect.right) / scale });
   };
 
-  const markClaimed = (id: number) => {
-    setMarkedIds((current) => new Set(current).add(id));
+  const choose = (action: (id: number) => void, id: number) => {
     setMenu(null);
+    action(id);
   };
 
-  const statusOf = (request: HouseholdRequest): ClaimStatus => (markedIds.has(request.id) ? 'claimed' : request.status);
-  const newlyClaimed = HOUSEHOLD_REQUESTS.filter((request) => request.status === 'unclaimed' && markedIds.has(request.id)).length;
   const counts: Record<Tab, number> = {
     all: REQUEST_COUNTS.all,
     unclaimed: REQUEST_COUNTS.unclaimed - newlyClaimed,
@@ -286,10 +293,12 @@ export function HouseholdRequestTable() {
                     aria-label={`Actions for ${request.queueNo}`}
                     aria-haspopup="menu"
                     aria-expanded={menu?.id === request.id}
-                    className="flex h-10.75 w-20.75 cursor-pointer items-center justify-center gap-1.5 rounded-card border border-aq-view bg-white font-display text-base font-bold text-aq-view transition hover:bg-aq-tab"
+                    className={`flex h-11.25 w-20.75 cursor-pointer items-center justify-center gap-1.5 rounded-card border bg-white font-display text-base font-bold text-aq-view transition ${
+                      menu?.id === request.id ? 'border-aq-view drop-shadow-[0_4px_2px_rgb(0_0_0/0.25)]' : 'border-aq-view-idle hover:border-aq-view'
+                    }`}
                   >
                     View
-                    <img src={viewChevronIcon} alt="" className="size-5" />
+                    <img src={viewChevronIcon} alt="" className={`size-5 transition ${menu?.id === request.id ? 'rotate-180' : ''}`} />
                   </button>
                 </span>
               </div>
@@ -305,24 +314,27 @@ export function HouseholdRequestTable() {
           role="menu"
           aria-label={`Actions for ${menuRow.queueNo}`}
           style={{ top: menu.top, right: menu.right }}
-          className="absolute z-30 overflow-hidden whitespace-nowrap rounded-card border border-aq-grid bg-white py-1 font-display shadow-raised"
+          className="absolute z-30 flex h-25.75 w-58.75 flex-col overflow-hidden rounded-md border border-black bg-white font-display text-xl whitespace-nowrap text-black"
         >
-          {statusOf(menuRow) === 'claimed' ? (
-            <span role="menuitem" aria-disabled className="flex h-10 items-center gap-2 px-3.5 text-base text-aq-claimed-ink">
-              <img src={circleCheckIcon} alt="" className="size-5" />
-              Marked as Claimed
-            </span>
-          ) : (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => markClaimed(menuRow.id)}
-              className="flex h-10 w-full cursor-pointer items-center gap-2 px-3.5 text-left text-base text-black hover:bg-aq-tab"
-            >
-              <img src={circleCheckIcon} alt="" className="size-5" />
-              Marked as Claimed
-            </button>
-          )}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => choose(onOpenDetails, menuRow.id)}
+            className="flex h-13 shrink-0 cursor-pointer items-center gap-3 border-b border-aq-unclaimed pl-3.75 hover:bg-aq-menu-hover"
+          >
+            <img src={docsIcon} alt="" className="size-6.75" />
+            Household Details
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            disabled={statusOf(menuRow) === 'claimed'}
+            onClick={() => choose(onMarkClaimed, menuRow.id)}
+            className="flex flex-1 items-center gap-3.5 pl-5 enabled:cursor-pointer enabled:hover:bg-aq-menu-hover disabled:text-black/40"
+          >
+            <img src={checkGreenIcon} alt="" className="size-8.25" />
+            {statusOf(menuRow) === 'claimed' ? 'Claimed' : 'Mark as Claimed'}
+          </button>
         </div>
       )}
     </section>
