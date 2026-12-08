@@ -2,7 +2,7 @@ import { setReliefBannerActive, useReliefBannerActive } from '../../../../lib/re
 
 /**
  * "Activate Relief Goods Banner" (Figma 1921:22336). The dot is red while the banner is off and
- * turns green when it is on; on, the main dashboards show the Now Serving banner like /dashboard/typhoon.
+ * turns green when it is on; on, the main dashboards show Register Now until someone requests relief goods, then Now Serving.
  */
 export function ReliefBannerToggle() {
   const active = useReliefBannerActive();
