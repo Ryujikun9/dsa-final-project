@@ -1,14 +1,7 @@
 import { useSearchParams } from 'react-router';
-import {
-  DEMOGRAPHIC_VIEWS,
-  POPULATION_AS_OF,
-  PRIORITY_RESIDENTS,
-  TOTAL_RESIDENTS,
-  countFor,
-  isDemographicKey,
-  shareOfResidents,
-} from '../../../../data/demographics';
+import { DEMOGRAPHIC_VIEWS, countFor, isDemographicKey, shareOfResidents } from '../../../../data/demographics';
 import { DEMOGRAPHIC_APPEARANCE } from '../../../../features/dashboard/demographicAppearance';
+import { useDemographics } from '../../../../features/dashboard/demographicsStore';
 import type { DemographicKey } from '../../../../types/dashboard';
 import { BackButton } from '../../../components/BackButton';
 import { useScrollToTop } from '../../../useScrollToTop';
@@ -34,9 +27,15 @@ export function MobilePopulationPage({ onBack }: MobilePopulationPageProps) {
   const view = DEMOGRAPHIC_VIEWS.find((item) => item.key === activeKey) ?? DEMOGRAPHIC_VIEWS[0];
   const select = (key: DemographicKey) => setParams({ view: key }, { replace: true });
 
+  const { data, source, purokCount } = useDemographics();
   const overview = view.key === 'population';
-  const count = overview ? PRIORITY_RESIDENTS : countFor(view.key);
+  const count = overview ? data.priorityResidents : countFor(data, view.key);
   const bg = DEMOGRAPHIC_APPEARANCE[view.key].bg;
+
+  let status: string;
+  if (source === 'sample') status = 'Sample data · could not reach the server';
+  else if (source === 'live' && purokCount === 0) status = 'No purok records yet';
+  else status = `Share of the barangay population · as of ${data.asOfLabel ?? '—'}`;
 
   return (
     <div className="flex flex-1 flex-col bg-mobile-page px-2 pt-4 pb-8">
@@ -54,18 +53,18 @@ export function MobilePopulationPage({ onBack }: MobilePopulationPageProps) {
 
         <div role="tabpanel" className="flex flex-col">
           <div className="mt-6">
-            <MobilePopulationDonut focus={view.key} centerLabel={view.centerLabel} />
+            <MobilePopulationDonut data={data} focus={view.key} centerLabel={view.centerLabel} />
           </div>
           <div className="mt-4 flex gap-1.5">
             <MobileStatTile
               bg={bg}
               title={overview ? 'Priority sectors' : 'Share of population'}
-              value={`${shareOfResidents(count)}%`}
+              value={`${shareOfResidents(data, count)}%`}
               caption={overview ? `${format(count)} residents` : 'of all residents'}
             />
-            <MobileStatTile bg={bg} large title={overview ? 'Total residents' : 'Total count'} value={format(overview ? TOTAL_RESIDENTS : count)} />
+            <MobileStatTile bg={bg} large title={overview ? 'Total residents' : 'Total count'} value={format(overview ? data.totalResidents : count)} />
           </div>
-          <p className="mt-5 text-center text-xs">Share of the barangay population · as of {POPULATION_AS_OF}</p>
+          <p className={`mt-5 text-center text-xs ${source === 'sample' ? 'font-semibold text-danger' : ''}`}>{status}</p>
           <p className="mt-3 border-t border-black px-4 pt-3 text-center text-xs">{view.description}</p>
         </div>
       </section>
