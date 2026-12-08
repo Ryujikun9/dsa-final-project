@@ -1,27 +1,27 @@
 import { useState, type FormEvent } from 'react';
 import searchIcon from '../../../assets/hotlines/search.png';
 import boxIcon from '../../../assets/queue/relief-box.svg';
-import { REFERENCE_EXAMPLE, isValidReference, normalizeReference } from '../../../services/reliefRequests';
+import { isSearchableName } from '../../../services/reliefRequests';
 
 interface QueueHeaderProps {
-  /** Called with a reference number in the 01-00245-2025 format when the user presses Enter. */
-  onSearch: (reference: string) => void;
+  /** Called with the typed name when the user presses Enter. */
+  onSearch: (name: string) => void;
 }
 
-/** Navy banner: "Relief Goods Distribution" with the reference-number search. */
+/** Navy banner: "Relief Goods Distribution" with the name search. */
 export function QueueHeader({ onSearch }: QueueHeaderProps) {
   const [value, setValue] = useState('');
-  const [formatError, setFormatError] = useState(false);
+  const [tooShort, setTooShort] = useState(false);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!value.trim()) return;
-    if (!isValidReference(value)) {
-      setFormatError(true);
+    if (!isSearchableName(value)) {
+      setTooShort(true);
       return;
     }
-    setFormatError(false);
-    onSearch(normalizeReference(value));
+    setTooShort(false);
+    onSearch(value.trim().replace(/\s+/g, ' '));
   };
 
   return (
@@ -36,22 +36,23 @@ export function QueueHeader({ onSearch }: QueueHeaderProps) {
           <img src={searchIcon} alt="" className="size-6 shrink-0 group-focus-within:hidden" />
           <input
             type="search"
-            inputMode="numeric"
-            aria-label="Search for reference number"
-            aria-invalid={formatError}
-            aria-describedby={formatError ? 'reference-format-hint' : undefined}
-            placeholder="Search for Reference No."
+            aria-label="Search for a name"
+            aria-invalid={tooShort}
+            aria-describedby={tooShort ? 'name-search-hint' : undefined}
+            placeholder="Search for Name"
+            maxLength={80}
+            autoComplete="off"
             value={value}
             onChange={(event) => {
               setValue(event.target.value);
-              if (formatError) setFormatError(false);
+              if (tooShort) setTooShort(false);
             }}
             className="min-w-0 flex-1 bg-transparent text-xl text-ink outline-none placeholder:text-search-placeholder focus:placeholder:text-transparent"
           />
         </label>
-        {formatError && (
-          <p id="reference-format-hint" role="alert" className="absolute top-full left-2 mt-1.5 text-sm text-white">
-            Use the format {REFERENCE_EXAMPLE}
+        {tooShort && (
+          <p id="name-search-hint" role="alert" className="absolute top-full left-2 mt-1.5 text-sm text-white">
+            Type at least 2 letters of the name
           </p>
         )}
       </form>

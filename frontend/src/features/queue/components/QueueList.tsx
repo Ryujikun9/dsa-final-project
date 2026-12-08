@@ -19,7 +19,7 @@ export function QueueList({ entries, state, onRetry }: QueueListProps) {
       className="flex h-queue-list-h w-full flex-col overflow-hidden rounded-queue bg-white shadow-queue"
     >
       <div className="mx-6.75 flex border-b-2 border-black/60 pt-10 pr-0.75 pb-4.25 pl-7 text-2xl font-bold text-black">
-        <span>Reference No.</span>
+        <span>Name</span>
         <span className="ml-auto">Prioritization</span>
       </div>
 
@@ -41,7 +41,7 @@ export function QueueList({ entries, state, onRetry }: QueueListProps) {
       {entries.length > 0 && (
         <ul className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pt-5 pr-5.25 pb-8 pl-6">
           {entries.map((entry, index) => (
-            <QueueRow key={entry.reference} entry={entry} tinted={index % 2 === 0} />
+            <QueueRow key={`${entry.reference}-${index}`} entry={entry} tinted={index % 2 === 0} />
           ))}
         </ul>
       )}

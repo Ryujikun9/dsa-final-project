@@ -13,7 +13,10 @@ export const QUEUE_STATUS: QueueStatus = {
 };
 
 export interface QueueEntry {
+  /** Unique key for the row. Live rows use the queue position; sample rows use a reference number. */
   reference: string;
+  /** Household name shown in the public list and Now Serving (live data). Sample rows leave it out. */
+  name?: string;
   prioritization: string;
   /** Shown when the row is expanded (Figma 895:4947). */
   scheduleDate: string;

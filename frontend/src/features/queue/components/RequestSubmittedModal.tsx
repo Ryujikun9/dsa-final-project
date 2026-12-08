@@ -43,7 +43,8 @@ export function RequestSubmittedModal({ result, onDone }: RequestSubmittedModalP
           <ReferenceNumberBox size="lg" label="REFERENCE NUMBER" value={result.referenceNumber} />
           <p className="col-span-2 -mt-4 text-center text-base leading-snug text-popup-muted">
             Your queueing number is your current place in line. Higher-priority households are served first, so it
-            may move back if one joins. Search your reference number anytime to check it.
+            may move back if one joins. Search your name on this page anytime to check it. Keep your reference
+            number. The barangay staff use it to find your request.
           </p>
           <Button variant="muted" size="bare" onClick={copy} className="h-17.25 gap-3 rounded-aid text-2xl font-bold">
             <img src={copyIcon} alt="" className="size-7.5" />

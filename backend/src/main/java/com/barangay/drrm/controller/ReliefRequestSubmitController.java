@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
  * "Request Relief Goods / Queue Number" form.
  * POST /api/relief-requests  (multipart/form-data)
  *
- * Fields: fullName, age, contactNumber (optional), householdSize,
+ * Fields: firstName, middleInitial (optional), lastName, age, contactNumber (optional), householdSize,
  *         pwd, seniorCitizen, singleParent, pregnantOrLactating ("true"/"false"),
  *         validId (file, required),
  *         pwdId, seniorCitizenId, singleParentId, pregnancyRecord (file, required when its box is ticked)
@@ -42,7 +42,7 @@ import java.util.regex.Pattern;
  * 409 -> { code, message }  code = REGISTRATION_CLOSED (banner off), BATCH_FULL (capacity reached)
  *                            or NO_DISTRIBUTION (no relief distribution row exists)
  * 409 -> { code: DUPLICATE, message, errors }  same name + age, same contact number, or an ID file
- *                            already used (see DuplicateRegistrationService)
+ *                            already used (see DuplicateRegistrationService); errors.name = same full name
  */
 @RestController
 @RequestMapping("/api/relief-requests")
@@ -50,6 +50,8 @@ public class ReliefRequestSubmitController {
 
     // Letters (including ñ and accents), spaces, period, apostrophe, hyphen. Must start with a letter.
     private static final Pattern NAME = Pattern.compile("^\\p{L}[\\p{L} .'-]*$");
+    // One letter, optionally followed by a period: "D" or "D."
+    private static final Pattern INITIAL = Pattern.compile("^\\p{L}\\.?$");
     private static final Pattern WHOLE_NUMBER = Pattern.compile("^\\d{1,3}$");
     // 09XXXXXXXXX or +639XXXXXXXXX after removing spaces and dashes
     private static final Pattern PH_MOBILE = Pattern.compile("^(09|\\+639)\\d{9}$");
@@ -83,7 +85,9 @@ public class ReliefRequestSubmitController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> submit(
-            @RequestParam(required = false) String fullName,
+            @RequestParam(required = false) String firstName,
+            @RequestParam(required = false) String middleInitial,
+            @RequestParam(required = false) String lastName,
             @RequestParam(required = false) String age,
             @RequestParam(required = false) String contactNumber,
             @RequestParam(required = false) String householdSize,
@@ -105,17 +109,18 @@ public class ReliefRequestSubmitController {
 
         Map<String, String> errors = new LinkedHashMap<>();
 
-        // ---- Full name
-        String name = fullName == null ? "" : fullName.trim().replaceAll("\\s+", " ");
-        if (name.isEmpty()) {
-            errors.put("fullName", "Full name is required.");
-        } else if (name.length() < 2 || name.length() > 100) {
-            errors.put("fullName", "Full name must be 2 to 100 characters.");
-        } else if (!NAME.matcher(name).matches()) {
-            errors.put("fullName", "Use letters, spaces, periods, apostrophes or hyphens only.");
-        } else if (!name.contains(" ")) {
-            errors.put("fullName", "Enter your first and last name.");
+        // ---- Name: first name, middle initial (optional), last name
+        String first = cleanName(firstName);
+        String middle = middleInitial == null ? "" : middleInitial.trim();
+        String last = cleanName(lastName);
+        checkNamePart(errors, "firstName", "First name", first);
+        checkNamePart(errors, "lastName", "Last name", last);
+        if (!middle.isEmpty() && !INITIAL.matcher(middle).matches()) {
+            errors.put("middleInitial", "Enter one letter, e.g. D.");
         }
+        String initial = middle.isEmpty() ? "" : middle.substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+        // "Juan D. Dela Cruz"
+        String name = ReliefBatchService.toNameCase(first + (initial.isEmpty() ? "" : " " + initial + ".") + " " + last);
 
         // ---- Age
         Integer ageValue = parseWholeNumber(age);
@@ -191,7 +196,7 @@ public class ReliefRequestSubmitController {
             }
             // Checked inside the lock so two identical submissions at the same moment can't both get in.
             Map<String, String> duplicateErrors =
-                    duplicates.check(name, ageValue, contact, uploadHashes, status.batchNumber());
+                    duplicates.check(first, initial, last, name, contact, uploadHashes, status.batchNumber());
             if (!duplicateErrors.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                         "code", "DUPLICATE",
@@ -202,7 +207,10 @@ public class ReliefRequestSubmitController {
             List<String> stored = new ArrayList<>();
             try {
                 ReliefRequest request = new ReliefRequest();
-                request.setRepresentativeName(ReliefBatchService.toNameCase(name));
+                request.setRepresentativeName(name);
+                request.setFirstName(ReliefBatchService.toNameCase(first));
+                request.setMiddleInitial(initial.isEmpty() ? null : initial);
+                request.setLastName(ReliefBatchService.toNameCase(last));
                 request.setBatchNumber(status.batchNumber());
                 // Reference starts with the batch number, e.g. batch 2 -> 02-48213-2026
                 request.setReferenceNumber(batches.newReferenceNumber(status.batchNumber()));
@@ -256,6 +264,21 @@ public class ReliefRequestSubmitController {
                             + " is full. Please wait for the next release / batch."));
         }
         return null;
+    }
+
+    /** Trims and squeezes spaces. */
+    private static String cleanName(String value) {
+        return value == null ? "" : value.trim().replaceAll("\\s+", " ");
+    }
+
+    private static void checkNamePart(Map<String, String> errors, String field, String label, String value) {
+        if (value.isEmpty()) {
+            errors.put(field, label + " is required.");
+        } else if (value.length() > 50) {
+            errors.put(field, label + " must be 50 characters or fewer.");
+        } else if (!NAME.matcher(value).matches()) {
+            errors.put(field, "Use letters, spaces, periods, apostrophes or hyphens only.");
+        }
     }
 
     private void checkFile(Map<String, String> errors, String field, MultipartFile file, boolean required) {

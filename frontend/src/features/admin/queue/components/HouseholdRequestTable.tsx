@@ -226,7 +226,7 @@ export function HouseholdRequestTable({
           })}
         </div>
 
-        <SearchInput variant="table" label="Search for Reference No." placeholder="Search for Reference No." onSearch={setQuery} />
+        <SearchInput variant="table" label="Search by reference no. or name" placeholder="Reference No. or Name" onSearch={setQuery} />
 
         <div ref={rangeRef} className="relative z-20 ml-3.5">
           <button

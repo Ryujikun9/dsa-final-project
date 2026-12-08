@@ -18,8 +18,16 @@ public class ReliefRequest {
     @Column(nullable = false, unique = true)
     private String referenceNumber;
 
+    // Full display name, e.g. "Juan D. Dela Cruz" (built from the three parts below).
     @Column(nullable = false)
     private String representativeName;
+
+    // Name parts from the request form. Null on rows made before the form split the name.
+    private String firstName;
+
+    private String middleInitial;
+
+    private String lastName;
 
     // Optional in the form; stored as "" when left blank.
     @Column(nullable = false)
@@ -138,6 +146,30 @@ public class ReliefRequest {
 
     public void setRepresentativeName(String representativeName) {
         this.representativeName = representativeName;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getMiddleInitial() {
+        return middleInitial;
+    }
+
+    public void setMiddleInitial(String middleInitial) {
+        this.middleInitial = middleInitial;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
     }
 
     public String getContactNumber() {

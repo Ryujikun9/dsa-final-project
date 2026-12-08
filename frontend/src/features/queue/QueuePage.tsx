@@ -9,7 +9,7 @@ import { RequestSubmittedModal } from './components/RequestSubmittedModal';
 import { SponsorsCard } from './components/SponsorsCard';
 import { DonatedItemsModal } from './components/donations/DonatedItemsModal';
 import { ViewAllGoodsModal } from './components/donations/ViewAllGoodsModal';
-import { ReferenceSearchModal } from './components/ReferenceSearchModal';
+import { NameSearchModal } from './components/NameSearchModal';
 import { BatchUnavailableModal } from './components/BatchUnavailableModal';
 import { refreshReliefStatus, useReliefStatus } from '../../lib/reliefBanner';
 import { fetchRegistrationStatus, unavailableReason } from '../../services/reliefRequests';
@@ -48,8 +48,8 @@ export function QueuePage() {
       void refreshReliefStatus();
     }
   };
-  /** Reference number being looked up from the header search. */
-  const [searchedReference, setSearchedReference] = useState<string | null>(null);
+  /** Name being looked up from the header search. */
+  const [searchedName, setSearchedName] = useState<string | null>(null);
   const closePopup = () => {
     setPopup(null);
     setSponsorId(null);
@@ -63,7 +63,7 @@ export function QueuePage() {
 
   return (
     <div className="flex min-h-full flex-col bg-white pt-10.75 pr-14.75 pl-14.75 font-display">
-      <QueueHeader onSearch={setSearchedReference} />
+      <QueueHeader onSearch={setSearchedName} />
       <div className="mt-13 mr-4.25 ml-4.25 flex gap-9.5">
         <div className="flex min-w-0 grow basis-queue-list flex-col gap-7.75">
           <QueueList entries={queue.entries} state={queue.state} onRetry={queue.reload} />
@@ -95,9 +95,7 @@ export function QueuePage() {
       {unavailable && (
         <BatchUnavailableModal reason={unavailable} batchNumber={reliefStatus?.batchNumber} onClose={() => setUnavailable(null)} />
       )}
-      {searchedReference && (
-        <ReferenceSearchModal reference={searchedReference} onClose={() => setSearchedReference(null)} />
-      )}
+      {searchedName && <NameSearchModal name={searchedName} onClose={() => setSearchedName(null)} />}
     </div>
   );
 }

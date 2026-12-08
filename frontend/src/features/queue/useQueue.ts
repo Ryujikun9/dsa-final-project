@@ -29,7 +29,9 @@ function formatScheduleTime(time: string | null): string {
 
 export function toQueueEntry(dto: QueueEntryDto): QueueEntry {
   return {
-    reference: dto.referenceNumber,
+    // Rows are keyed by place in line; the public page shows names, not reference numbers.
+    reference: `#${dto.queueNumber ?? dto.name}`,
+    name: dto.name,
     prioritization: PRIORITY_LABEL[dto.priorityLevel?.toUpperCase()] ?? 'Neutral',
     scheduleDate: formatScheduleDate(dto.scheduleDate),
     scheduleTime: dto.scheduleDate ? formatScheduleTime(dto.scheduleTime) : '',
@@ -90,7 +92,7 @@ export function toQueueStatus(entries: readonly QueueEntry[]): QueueStatus | nul
   return {
     line: SERVICE_LINE,
     priority: current.prioritization,
-    nowServing: current.reference,
-    upNext: next ? next.reference : '—',
+    nowServing: current.name ?? current.reference,
+    upNext: next ? (next.name ?? next.reference) : '—',
   };
 }

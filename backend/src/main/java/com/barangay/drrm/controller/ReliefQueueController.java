@@ -21,7 +21,8 @@ import java.util.Map;
  * Unclaimed requests in serving order (see QueueOrderService). queueNumber is each
  * household's current place in line, so it shifts when a higher-priority request arrives.
  * Schedule and site come from the request's batch (set on the admin Distribution Configuration).
- * Only public fields are returned: no names, contact numbers or ID files.
+ * Shows each household's name instead of the reference number (references are for the admin page only).
+ * No contact numbers, ages or ID files are returned.
  *
  * GET /api/relief-requests/registration-status  -> is the form open, is the batch full, batch details
  */
@@ -44,7 +45,7 @@ public class ReliefQueueController {
 
     /** One row of the public queue (matches frontend/src/services/reliefRequests.ts). */
     public record QueueEntryView(
-            String referenceNumber,
+            String name,
             String priorityLevel,
             Integer queueNumber,
             LocalDate scheduleDate,
@@ -61,7 +62,7 @@ public class ReliefQueueController {
             ReliefRequest request = ordered.get(i);
             ReliefBatchService.Schedule schedule = ReliefBatchService.scheduleFor(request, batchMap);
             rows.add(new QueueEntryView(
-                    request.getReferenceNumber(),
+                    ReliefBatchService.toNameCase(request.getRepresentativeName()),
                     request.getPriorityLevel(),
                     i + 1, // current place in line
                     schedule.date(),

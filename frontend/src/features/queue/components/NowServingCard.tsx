@@ -20,7 +20,7 @@ export function NowServingCard({ status, loading = false }: NowServingCardProps)
       <h2 className="text-2xl font-bold text-black">NOW SERVING</h2>
       {status ? (
         <>
-          <p className="mt-1 text-now-serving leading-tight text-black">{status.nowServing}</p>
+          <p className="mt-1 line-clamp-2 text-now-serving leading-tight break-words text-black">{status.nowServing}</p>
           <span
             className={`mt-0.5 flex h-10.75 w-39.25 items-center justify-center rounded-search text-2xl ${priorityPillClass(status.priority)}`}
           >
@@ -36,7 +36,9 @@ export function NowServingCard({ status, loading = false }: NowServingCardProps)
         </span>
         <span className="flex flex-col items-end gap-1.5 text-queue-muted">
           <span>Up next</span>
-          <span>{status ? status.upNext : '—'}</span>
+          <span className="max-w-[18ch] truncate" title={status?.upNext}>
+            {status ? status.upNext : '—'}
+          </span>
         </span>
       </div>
     </section>

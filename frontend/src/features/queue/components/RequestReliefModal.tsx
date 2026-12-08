@@ -13,7 +13,9 @@ import {
   validateAge,
   validateContactNumber,
   validateFile,
-  validateFullName,
+  validateFirstName,
+  validateLastName,
+  validateMiddleInitial,
   validateHouseholdSize,
   validateRequestForm,
   type RequestErrors,
@@ -31,17 +33,21 @@ interface RequestReliefModalProps {
   onUnavailable: (reason: 'closed' | 'full') => void;
 }
 
-type TextField = 'fullName' | 'age' | 'contactNumber' | 'householdSize';
+type TextField = 'firstName' | 'middleInitial' | 'lastName' | 'age' | 'contactNumber' | 'householdSize';
 
 const TEXT_VALIDATORS: Record<TextField, (value: string) => string | undefined> = {
-  fullName: validateFullName,
+  firstName: validateFirstName,
+  middleInitial: validateMiddleInitial,
+  lastName: validateLastName,
   age: validateAge,
   contactNumber: validateContactNumber,
   householdSize: validateHouseholdSize,
 };
 
 const EMPTY_FORM: ReliefRequestForm = {
-  fullName: '',
+  firstName: '',
+  middleInitial: '',
+  lastName: '',
   age: '',
   contactNumber: '',
   householdSize: '',
@@ -73,6 +79,8 @@ export function RequestReliefModal({ onCancel, onSubmit, onUnavailable }: Reques
     setForm((current) => ({ ...current, [field]: value }));
     // Once a field shows an error, re-check it while typing so the message clears as soon as it's fixed.
     if (errors[field]) setError(field, TEXT_VALIDATORS[field](value));
+    // Editing any part of the name clears "this name is already registered".
+    if ((field === 'firstName' || field === 'middleInitial' || field === 'lastName') && errors.name) setError('name', undefined);
   };
 
   const toggleVulnerability = (id: VulnerabilityId, checked: boolean) => {
@@ -167,19 +175,51 @@ export function RequestReliefModal({ onCancel, onSubmit, onUnavailable }: Reques
           </span>
         </p>
 
-        <div className="mt-4 grid grid-cols-2 items-start gap-x-2.25 gap-y-6">
+        {/* Name: first, middle initial, last. All three together are checked for duplicates. */}
+        <div className="mt-4 grid grid-cols-[1fr_6.5rem_1fr] items-start gap-x-2.25">
           <RequestField
-            name="fullName"
-            label="Full Name"
+            name="firstName"
+            label="First Name"
             required
-            placeholder="Enter Full Name"
-            autoComplete="name"
-            maxLength={100}
-            value={form.fullName}
-            onChange={(value) => setText('fullName', value)}
-            onBlur={() => setError('fullName', validateFullName(form.fullName))}
-            error={errors.fullName}
+            placeholder="e.g., Juan"
+            autoComplete="given-name"
+            maxLength={50}
+            value={form.firstName}
+            onChange={(value) => setText('firstName', value)}
+            onBlur={() => setError('firstName', validateFirstName(form.firstName))}
+            error={errors.firstName}
           />
+          <RequestField
+            name="middleInitial"
+            label="M.I."
+            placeholder="D"
+            autoComplete="additional-name"
+            maxLength={2}
+            value={form.middleInitial}
+            onChange={(value) => setText('middleInitial', value.replace(/[^\p{L}.]/gu, '').toUpperCase())}
+            onBlur={() => setError('middleInitial', validateMiddleInitial(form.middleInitial))}
+            error={errors.middleInitial}
+          />
+          <RequestField
+            name="lastName"
+            label="Last Name"
+            required
+            placeholder="e.g., Dela Cruz"
+            autoComplete="family-name"
+            maxLength={50}
+            value={form.lastName}
+            onChange={(value) => setText('lastName', value)}
+            onBlur={() => setError('lastName', validateLastName(form.lastName))}
+            error={errors.lastName}
+          />
+        </div>
+        {errors.name && (
+          <p role="alert" className="mt-1.5 ml-2.5 text-sm leading-tight text-priority-high-border">
+            {errors.name}
+          </p>
+        )}
+
+        <div className="mt-6 grid grid-cols-3 items-start gap-x-2.25">
           <RequestField
             name="age"
             label="Age"

@@ -7,7 +7,11 @@ import type { ReliefRequestForm, VulnerabilityKey } from '../../services/reliefR
 
 /** Field keys shown in the form. Vulnerability files use "file-<id>". */
 export type RequestFieldKey =
-  | 'fullName'
+  | 'firstName'
+  | 'middleInitial'
+  | 'lastName'
+  /** The whole name (e.g. the same name is already registered). */
+  | 'name'
   | 'age'
   | 'contactNumber'
   | 'householdSize'
@@ -23,12 +27,22 @@ const NAME = /^\p{L}[\p{L} .'-]*$/u;
 const WHOLE_NUMBER = /^\d{1,3}$/;
 const PH_MOBILE = /^(09|\+639)\d{9}$/;
 
-export function validateFullName(value: string): string | undefined {
+function validateNamePart(value: string, label: string): string | undefined {
   const name = value.trim().replace(/\s+/g, ' ');
-  if (!name) return 'Full name is required.';
-  if (name.length < 2 || name.length > 100) return 'Full name must be 2 to 100 characters.';
+  if (!name) return `${label} is required.`;
+  if (name.length > 50) return `${label} must be 50 characters or fewer.`;
   if (!NAME.test(name)) return 'Use letters, spaces, periods, apostrophes or hyphens only.';
-  if (!name.includes(' ')) return 'Enter your first and last name.';
+  return undefined;
+}
+
+export const validateFirstName = (value: string) => validateNamePart(value, 'First name');
+export const validateLastName = (value: string) => validateNamePart(value, 'Last name');
+
+/** Optional; one letter, with or without a period ("D" or "D."). */
+export function validateMiddleInitial(value: string): string | undefined {
+  const text = value.trim();
+  if (!text) return undefined;
+  if (!/^\p{L}\.?$/u.test(text)) return 'Enter one letter, e.g. D.';
   return undefined;
 }
 
@@ -73,7 +87,9 @@ export function validateFile(file: File | null | undefined, required: boolean): 
 
 export function validateRequestForm(form: ReliefRequestForm): RequestErrors {
   const errors: RequestErrors = {
-    fullName: validateFullName(form.fullName),
+    firstName: validateFirstName(form.firstName),
+    middleInitial: validateMiddleInitial(form.middleInitial),
+    lastName: validateLastName(form.lastName),
     age: validateAge(form.age),
     contactNumber: validateContactNumber(form.contactNumber),
     householdSize: validateHouseholdSize(form.householdSize),
@@ -91,7 +107,10 @@ export function validateRequestForm(form: ReliefRequestForm): RequestErrors {
 
 /** Backend field name -> form field key, for errors the server sends back. */
 export const SERVER_FIELD_TO_KEY: Record<string, RequestFieldKey> = {
-  fullName: 'fullName',
+  firstName: 'firstName',
+  middleInitial: 'middleInitial',
+  lastName: 'lastName',
+  name: 'name',
   age: 'age',
   contactNumber: 'contactNumber',
   householdSize: 'householdSize',
