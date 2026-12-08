@@ -1,6 +1,8 @@
 package com.barangay.drrm.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 
 @Entity
@@ -51,6 +53,14 @@ public class ReliefRequest {
     private String singleParentIdFile;
 
     private String pregnancyRecordFile;
+
+    // Pickup schedule and site shown in the public queue. An admin can change them later.
+    // Null means "To be announced".
+    private LocalDate scheduleDate;
+
+    private LocalTime scheduleTime;
+
+    private String site;
 
     @Column(nullable = false)
     private String priorityLevel;
@@ -198,6 +208,30 @@ public class ReliefRequest {
 
     public void setPregnancyRecordFile(String pregnancyRecordFile) {
         this.pregnancyRecordFile = pregnancyRecordFile;
+    }
+
+    public LocalDate getScheduleDate() {
+        return scheduleDate;
+    }
+
+    public void setScheduleDate(LocalDate scheduleDate) {
+        this.scheduleDate = scheduleDate;
+    }
+
+    public LocalTime getScheduleTime() {
+        return scheduleTime;
+    }
+
+    public void setScheduleTime(LocalTime scheduleTime) {
+        this.scheduleTime = scheduleTime;
+    }
+
+    public String getSite() {
+        return site;
+    }
+
+    public void setSite(String site) {
+        this.site = site;
     }
 
     public String getPriorityLevel() {

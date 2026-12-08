@@ -112,3 +112,23 @@ export async function submitReliefRequest(form: ReliefRequestForm): Promise<Subm
     throw new SubmitError("Couldn't reach the server. Check your connection and try again.");
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Public queue                                                        */
+/* ------------------------------------------------------------------ */
+
+/** One row as GET /api/relief-requests/queue returns it (already in serving order). */
+export interface QueueEntryDto {
+  referenceNumber: string;
+  priorityLevel: string;
+  queueNumber: number | null;
+  /** "2026-11-20", or null if not set yet. */
+  scheduleDate: string | null;
+  /** "09:30:00", or null if not set yet. */
+  scheduleTime: string | null;
+  site: string | null;
+}
+
+export async function fetchQueue(signal?: AbortSignal): Promise<QueueEntryDto[]> {
+  return apiFetch<QueueEntryDto[]>('/relief-requests/queue', { method: 'GET', signal });
+}

@@ -159,6 +159,8 @@ public class ReliefRequestSubmitController {
             request.setSingleParent(singleParent);
             request.setPregnantOrLactating(pregnantOrLactating);
             request.setDistribution(distribution.get());
+            // Default pickup day = the distribution's date. Time and site stay "To be announced" until an admin sets them.
+            request.setScheduleDate(distribution.get().getDistributionDate());
             // Next number in line (1, 2, 3, ...). Priority order is applied when the queue is listed.
             request.setQueueNumber((int) reliefRequestRepository.count() + 1);
 
