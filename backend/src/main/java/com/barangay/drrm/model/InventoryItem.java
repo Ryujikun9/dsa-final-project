@@ -94,9 +94,9 @@ public class InventoryItem {
             this.status = ItemStatus.EXPIRED;
         } else if (quantity == null || quantity <= 0) {
             this.status = ItemStatus.OUT_OF_STOCK;
-        } else if (lowStockThreshold != null && quantity <= Math.max(1, lowStockThreshold / 2)) {
+        } else if (lowStockThreshold != null && lowStockThreshold > 0 && quantity <= Math.max(1, lowStockThreshold / 2)) {
             this.status = ItemStatus.RESTOCK_NEEDED;
-        } else if (lowStockThreshold != null && quantity <= lowStockThreshold) {
+        } else if (lowStockThreshold != null && lowStockThreshold > 0 && quantity <= lowStockThreshold) {
             this.status = ItemStatus.LOW_STOCK;
         } else {
             this.status = ItemStatus.AVAILABLE;

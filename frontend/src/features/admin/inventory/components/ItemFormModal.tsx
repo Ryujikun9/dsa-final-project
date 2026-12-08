@@ -90,6 +90,10 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
       setError('Stock quantity must be 0 or greater.');
       return;
     }
+    if (!Number.isNaN(parsedThreshold) && parsedThreshold < 0) {
+      setError('Low stock threshold must be 0 or greater.');
+      return;
+    }
 
     setSaving(true);
     setError(null);

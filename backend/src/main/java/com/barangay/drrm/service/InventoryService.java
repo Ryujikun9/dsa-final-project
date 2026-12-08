@@ -184,14 +184,15 @@ public class InventoryService {
             item.setUnit(request.getUnit());
         }
         if (request.getLowStockThreshold() != null) {
+            if (request.getLowStockThreshold() < 0) {
+                throw new IllegalArgumentException("Low stock threshold cannot be negative");
+            }
             item.setLowStockThreshold(request.getLowStockThreshold());
         }
-        if (request.getExpirationDate() != null) {
-            item.setExpirationDate(request.getExpirationDate());
-        }
-        if (request.getSupplier() != null) {
-            item.setSupplier(request.getSupplier());
-        }
+        item.setExpirationDate(request.getExpirationDate());
+        item.setSupplier(request.getSupplier() != null && !request.getSupplier().isBlank()
+                ? request.getSupplier().trim()
+                : null);
 
         item.recalculateStatus();
         InventoryItem saved = itemRepository.save(item);
