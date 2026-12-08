@@ -8,7 +8,7 @@ import { WeatherCard } from '../../dashboard/components/WeatherCard';
 import { DemographicsModal } from '../../dashboard/components/demographics/DemographicsModal';
 import { WeatherDetailsModal } from '../../dashboard/components/weather/WeatherDetailsModal';
 import { INVENTORY_STATS } from '../../../data/admin/dashboard';
-import { QUEUE_STATUS } from '../../../data/queue';
+import { useQueueStatus } from '../../queue/useQueue';
 import { ADMIN_ROUTES, dashboardOverlayPath } from '../../../routes';
 import { AdminIncidentsPanel } from './components/AdminIncidentsPanel';
 import { InventoryStatCard } from './components/InventoryStatCard';
@@ -29,6 +29,7 @@ import { StockDistributionPanel } from './components/StockDistributionPanel';
 export function AdminDashboardPage() {
   const navigate = useNavigate();
   const { base, banner } = useDashboardBanner(ADMIN_ROUTES);
+  const queue = useQueueStatus();
   const duringTyphoon = useMatch(ADMIN_ROUTES.dashboardDuringTyphoon) !== null;
   const demographicsOpen = useMatch(dashboardOverlayPath(base, 'demographics')) !== null;
   const exitToDashboard = useCallback(() => navigate(base), [navigate, base]);
@@ -38,7 +39,7 @@ export function AdminDashboardPage() {
       <div className="isolate flex flex-col gap-5 px-page-x pt-9.25 pb-4.5">
         <DemographicCards base={base} />
         {banner === 'register' && <RegisterBanner queueTo={ADMIN_ROUTES.queue} />}
-        {banner === 'queue' && <QueueBanner status={QUEUE_STATUS} queueTo={ADMIN_ROUTES.queue} />}
+        {banner === 'queue' && <QueueBanner status={queue.status} loading={queue.loading} queueTo={ADMIN_ROUTES.queue} />}
         {banner === 'weather' && <WeatherCard weatherTo={ADMIN_ROUTES.dashboardDuringTyphoon} heightClass="h-weather" />}
         <div className="grid grid-cols-4 gap-5.5">
           {INVENTORY_STATS.map((stat) => (

@@ -96,3 +96,12 @@ export function toQueueStatus(entries: readonly QueueEntry[]): QueueStatus | nul
     upNext: next ? (next.name ?? next.reference) : '—',
   };
 }
+
+/**
+ * Live "Now Serving" data for the dashboard banners: #1 and #2 of the public queue (names, not references).
+ * status is null when nobody is waiting; loading is true until the queue has loaded once.
+ */
+export function useQueueStatus() {
+  const { entries, state } = useQueue();
+  return { status: toQueueStatus(entries), loading: state === 'loading' };
+}

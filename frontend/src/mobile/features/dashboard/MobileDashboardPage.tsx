@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useMatch, useNavigate } from 'react-router';
-import { QUEUE_STATUS } from '../../../data/queue';
+import { useQueueStatus } from '../../../features/queue/useQueue';
 import { ROUTES, dashboardOverlayPath } from '../../../routes';
 import { MobileBarangayMapCard } from './components/MobileBarangayMapCard';
 import { MobileEvacuationCard } from './components/MobileEvacuationCard';
@@ -29,6 +29,7 @@ import { useDashboardBanner } from '../../../features/dashboard/useDashboardBann
  */
 export function MobileDashboardPage() {
   const { base, banner } = useDashboardBanner(ROUTES);
+  const queue = useQueueStatus();
   const navigate = useNavigate();
   const back = useCallback(() => navigate(base), [navigate, base]);
   const weatherOpen = useMatch(ROUTES.dashboardDuringTyphoon) !== null;
@@ -43,7 +44,7 @@ export function MobileDashboardPage() {
     <div className="flex flex-col gap-4 px-4 pt-4 pb-24">
       <MobileStatCards base={base} />
       {banner === 'register' && <MobileRegisterCard />}
-      {banner === 'queue' && <MobileQueueCard status={QUEUE_STATUS} />}
+      {banner === 'queue' && <MobileQueueCard status={queue.status} loading={queue.loading} />}
       {banner === 'weather' && <MobileWeatherCarousel weatherTo={ROUTES.dashboardDuringTyphoon} />}
       <MobileHotlinesCard />
       <MobileEvacuationCard />
