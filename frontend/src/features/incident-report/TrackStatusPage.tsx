@@ -8,10 +8,12 @@ import { TicketCard } from './track/TicketCard';
 interface TrackStatusPageProps {
   /** Admin only: a button on each ticket card (View Report). Public Track Status passes nothing. */
   renderAction?: (ticket: IncidentTicket) => ReactNode;
+  /** Admin only: the tickets to list. Public Track Status uses INCIDENT_TICKETS. */
+  tickets?: readonly IncidentTicket[];
 }
 
 /** Incident Report - Track Status (flow screen 13). Static tickets, no filtering. */
-export function TrackStatusPage({ renderAction }: TrackStatusPageProps = {}) {
+export function TrackStatusPage({ renderAction, tickets = INCIDENT_TICKETS }: TrackStatusPageProps = {}) {
   const handleStatusFilter = () => {
     // TODO(unconnected): All Statuses dropdown has no prototype action (flow doc, screen 13).
   };
@@ -34,7 +36,7 @@ export function TrackStatusPage({ renderAction }: TrackStatusPageProps = {}) {
         </div>
       </header>
       <div className={`mt-7.25 flex flex-col ${renderAction ? 'gap-7.25' : 'gap-6.5'}`}>
-        {INCIDENT_TICKETS.map((ticket) => (
+        {tickets.map((ticket) => (
           <TicketCard key={ticket.id} ticket={ticket} action={renderAction?.(ticket)} />
         ))}
       </div>

@@ -1,5 +1,7 @@
 import floodPhoto from '../../assets/admin/incident-report/evidence-purok2-flood.jpg';
 import type { IncidentCategory } from '../../features/incident-report/types';
+import type { IncidentTicket } from '../../types/dashboard';
+import { RECENT_INCIDENTS } from './dashboard';
 
 /** Admin decision / status options (Figma 1532:12110, the status dropdown). */
 export type ReviewStatus = 'pending' | 'dispatched' | 'ongoing' | 'resolved' | 'rejected';
@@ -18,6 +20,55 @@ export interface ReportEvidence {
   meta: string;
   image: string;
 }
+
+/**
+ * Admin-only tickets for the three reports on the admin dashboard's Incidents panel, listed
+ * above the public Track Status tickets. Reporter, place and text come from those cards.
+ */
+export const ADMIN_INCIDENT_TICKETS: readonly IncidentTicket[] = [
+  {
+    id: 'BRGY-2026-090',
+    priority: 'high',
+    category: 'Crime',
+    location: 'Em’s Barrio, Legazpi City',
+    status: 'dispatched',
+    summary: 'Wallet snatched by two suspects on a motorcycle; reporter shaken but unhurt.',
+    responseUnit: 'Barangay Tanod Patrol 1',
+    authoritiesNotified: 'Yes (PNP Bacacay)',
+    dispatchUpdate: 'Tanod en route',
+    reportedAt: 'Today, 09:10 PM',
+    reportedBy: 'Maria Santos',
+  },
+  {
+    id: 'BRGY-2026-089',
+    priority: 'critical',
+    category: 'Fire',
+    location: 'Brgy. 1, Bacacay',
+    status: 'dispatched',
+    summary: 'Residential fire reported; smoke visible from the main road.',
+    responseUnit: 'BFP Bacacay Engine 1',
+    authoritiesNotified: 'Yes (BFP)',
+    dispatchUpdate: 'On scene',
+    reportedAt: 'Today, 08:11 PM',
+    reportedBy: 'Santos Maria',
+  },
+  {
+    id: 'BRGY-2026-088',
+    priority: 'high',
+    category: 'Rescue',
+    location: 'Em’s Barrio, Legazpi City',
+    status: 'resolved',
+    summary: 'Flooded street; family of four moved to the evacuation center.',
+    responseUnit: 'BDRRMC Rescue Team Bravo',
+    authoritiesNotified: 'Yes (CDRRMO)',
+    dispatchUpdate: 'Cleared at 03:30 PM',
+    reportedAt: 'Today, 01:11 PM',
+    reportedBy: 'Maria Santos Santos',
+  },
+];
+
+/** "Details From Reporter" of the dashboard card that links to this ticket. */
+const reporterText = (ticketId: string) => RECENT_INCIDENTS.find((incident) => incident.ticketId === ticketId)?.details ?? '';
 
 export interface ReportActivity {
   time: string;
@@ -90,5 +141,64 @@ export const INCIDENT_REPORT_DETAILS: Record<string, IncidentReportDetail> = {
     decision: 'resolved',
     responseUnit: 'Barangay Maintenance & ALECO Liaison',
     remarks: 'Cleared at 06:40 PM',
+  },
+  'BRGY-2026-090': {
+    submittedAt: 'Today, 09:10 PM',
+    reporter: { name: 'Maria Santos', role: 'Barangay Resident', mobile: '0909-090-0909' },
+    privacy: 'Publicly visible on community logs',
+    category: 'crime',
+    location: 'Em’s Barrio, Legazpi City',
+    observedAt: 'December 7, 2026 at 09:05 PM',
+    authorities: 'YES — PNP',
+    hazards: [],
+    description: reporterText('BRGY-2026-090'),
+    evidence: null,
+    activity: [
+      { time: '09:10 PM', text: 'Citizen report submitted by Maria Santos (Priority 2 - HIGH).' },
+      { time: '09:12 PM', text: 'Status updated to Dispatched — Barangay Tanod Patrol 1; PNP Bacacay informed.' },
+    ],
+    decision: 'dispatched',
+    responseUnit: 'Barangay Tanod Patrol 1',
+    remarks: 'Tanod en route',
+  },
+  'BRGY-2026-089': {
+    submittedAt: 'Today, 08:11 PM',
+    reporter: { name: 'Santos Maria', role: 'Barangay Resident', mobile: '0909-090-0909' },
+    privacy: 'Publicly visible on community logs',
+    category: 'fire',
+    location: 'Brgy. 1, Bacacay',
+    observedAt: 'December 7, 2026 at 08:05 PM',
+    authorities: 'YES — BFP',
+    hazards: ['Active fire/smoke'],
+    description: reporterText('BRGY-2026-089'),
+    evidence: null,
+    activity: [
+      { time: '08:11 PM', text: 'Citizen report submitted by Santos Maria (Priority 1 - CRITICAL).' },
+      { time: '08:13 PM', text: 'Status updated to Dispatched — BFP Bacacay Engine 1.' },
+      { time: '08:24 PM', text: 'Responders on scene.' },
+    ],
+    decision: 'dispatched',
+    responseUnit: 'BFP Bacacay Engine 1',
+    remarks: 'On scene',
+  },
+  'BRGY-2026-088': {
+    submittedAt: 'Today, 01:11 PM',
+    reporter: { name: 'Maria Santos Santos', role: 'Barangay Resident', mobile: '0909-090-0909' },
+    privacy: 'Publicly visible on community logs',
+    category: 'rescue',
+    location: 'Em’s Barrio, Legazpi City',
+    observedAt: 'December 7, 2026 at 01:00 PM',
+    authorities: 'YES — CDRRMO',
+    hazards: ['Rising Flood Water'],
+    description: reporterText('BRGY-2026-088'),
+    evidence: null,
+    activity: [
+      { time: '01:11 PM', text: 'Citizen report submitted by Maria Santos Santos (Priority 2 - HIGH).' },
+      { time: '01:20 PM', text: 'Status updated to Dispatched — BDRRMC Rescue Team Bravo.' },
+      { time: '03:30 PM', text: 'Status updated to Resolved — family moved to the evacuation center.' },
+    ],
+    decision: 'resolved',
+    responseUnit: 'BDRRMC Rescue Team Bravo',
+    remarks: 'Cleared at 03:30 PM',
   },
 };
