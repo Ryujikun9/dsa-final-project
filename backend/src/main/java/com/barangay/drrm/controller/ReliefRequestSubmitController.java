@@ -9,6 +9,8 @@ import com.barangay.drrm.service.IdUploadStorage;
 import com.barangay.drrm.service.QueueOrderService;
 import com.barangay.drrm.service.ReliefBatchService;
 import com.barangay.drrm.service.ReliefRequestService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -47,6 +49,8 @@ import java.util.regex.Pattern;
 @RestController
 @RequestMapping("/api/relief-requests")
 public class ReliefRequestSubmitController {
+
+    private static final Logger log = LoggerFactory.getLogger(ReliefRequestSubmitController.class);
 
     // Letters (including ñ and accents), spaces, period, apostrophe, hyphen. Must start with a letter.
     private static final Pattern NAME = Pattern.compile("^\\p{L}[\\p{L} .'-]*$");
@@ -243,6 +247,7 @@ public class ReliefRequestSubmitController {
                 return ResponseEntity.status(HttpStatus.CREATED).body(new SubmitResult(
                         saved.getReferenceNumber(), placeInLine, saved.getPriorityLevel()));
             } catch (IOException | RuntimeException e) {
+                log.error("Saving a relief request failed", e);
                 stored.forEach(storage::deleteQuietly);
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
                         "message", "Your request could not be saved. Please try again."));

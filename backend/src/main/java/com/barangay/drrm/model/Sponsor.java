@@ -1,18 +1,13 @@
 package com.barangay.drrm.model;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/** A partner that donates relief goods (shown in the Sponsors carousel). Plain getters/setters, no Lombok. */
 @Entity
 @Table(name = "sponsors")
-@Getter
-@Setter
-@NoArgsConstructor
 public class Sponsor {
 
     @Id
@@ -31,6 +26,9 @@ public class Sponsor {
     @OneToMany(mappedBy = "sponsor", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DonationItem> items = new ArrayList<>();
 
+    public Sponsor() {
+    }
+
     public Sponsor(String code, String name, String description) {
         this.code = code;
         this.name = name;
@@ -40,5 +38,41 @@ public class Sponsor {
     public void addItem(DonationItem item) {
         item.setSponsor(this);
         items.add(item);
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public List<DonationItem> getItems() {
+        return items;
+    }
+
+    public void setItems(List<DonationItem> items) {
+        this.items = items;
     }
 }

@@ -1,44 +1,81 @@
-
 package com.barangay.drrm.model;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
+/** One donated item of a sponsor, e.g. "Potable Drinking Water (6L Gallons)", 350 gallons. Plain getters/setters, no Lombok. */
 @Entity
 @Table(name = "donation_items")
-@Getter
-@Setter
-@NoArgsConstructor
 public class DonationItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "name", nullable = false)
-    private String name;
+    @Column(nullable = false)
+    private String name;        // "Potable Drinking Water (6L Gallons)"
 
-    @Column(name = "item_name", nullable = false)
-    private String itemName;
-
-    private String category;
+    private String category;    // FOOD, WATER, MEDICAL, SHELTER, HYGIENE
 
     @Column(nullable = false)
-    private Integer quantity;
+    private Integer quantity;   // 350
 
-    private String unit;
+    private String unit;        // "gallons", "kits", "packs"
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sponsor_id")
     private Sponsor sponsor;
 
+    public DonationItem() {
+    }
+
     public DonationItem(String name, String category, Integer quantity, String unit) {
         this.name = name;
-        this.itemName = name;
         this.category = category;
         this.quantity = quantity;
         this.unit = unit;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
+
+    public void setUnit(String unit) {
+        this.unit = unit;
+    }
+
+    public Sponsor getSponsor() {
+        return sponsor;
+    }
+
+    public void setSponsor(Sponsor sponsor) {
+        this.sponsor = sponsor;
     }
 }
