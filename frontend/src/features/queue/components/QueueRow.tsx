@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { QueueEntry } from '../../../data/queue';
+import { priorityPillClass } from '../priorityStyle';
 import { QueueRowDetails } from './QueueRowDetails';
 
 interface QueueRowProps {
@@ -21,7 +22,9 @@ export function QueueRow({ entry, tinted }: QueueRowProps) {
         className="flex h-14.5 w-full cursor-pointer items-center justify-between pr-3.5 pl-7"
       >
         <span className="text-reference text-black">{entry.reference}</span>
-        <span className="flex h-10.75 w-39.25 items-center justify-center rounded-search bg-primary text-2xl text-white">
+        <span
+          className={`flex h-10.75 w-39.25 items-center justify-center rounded-search text-2xl ${priorityPillClass(entry.prioritization)}`}
+        >
           {entry.prioritization}
         </span>
       </button>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Modal } from '../../../components/Modal';
 import { searchByReference, type ReferenceSearchResult } from '../../../services/reliefRequests';
+import { priorityPillClass } from '../priorityStyle';
 
 interface ReferenceSearchModalProps {
   /** Reference number typed in the Queue search, already checked against the 01-00245-2025 format. */
@@ -79,7 +80,9 @@ function ResultDetails({ result }: { result: ReferenceSearchResult }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-4">
-        <span className="flex h-10.75 min-w-39.25 items-center justify-center rounded-search bg-primary px-5 text-2xl text-white">
+        <span
+          className={`flex h-10.75 min-w-39.25 items-center justify-center rounded-search px-5 text-2xl ${priorityPillClass(result.priorityLevel)}`}
+        >
           {titleCase(result.priorityLevel ?? '')} Priority
         </span>
         <span

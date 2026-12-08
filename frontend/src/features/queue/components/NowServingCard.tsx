@@ -1,4 +1,5 @@
 import type { QueueStatus } from '../../../types/dashboard';
+import { priorityPillClass } from '../priorityStyle';
 
 interface NowServingCardProps {
   /** #1 and #2 of the live queue (toQueueStatus), or null when nobody is waiting. */
@@ -20,7 +21,9 @@ export function NowServingCard({ status, loading = false }: NowServingCardProps)
       {status ? (
         <>
           <p className="mt-1 text-now-serving leading-tight text-black">{status.nowServing}</p>
-          <span className="mt-0.5 flex h-10.75 w-39.25 items-center justify-center rounded-search bg-navy text-2xl text-white">
+          <span
+            className={`mt-0.5 flex h-10.75 w-39.25 items-center justify-center rounded-search text-2xl ${priorityPillClass(status.priority)}`}
+          >
             {status.priority}
           </span>
         </>
