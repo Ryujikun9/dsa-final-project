@@ -10,7 +10,7 @@ interface MobileFirstAidPopupProps {
   onClose: () => void;
 }
 
-const TITLE_ID = 'mobile-first-aid-title';
+const TITLE_ID = 'mobile-first-aid-popup-title';
 
 /**
  * First-aid popup over the Information Center (Figma firstaid/pop-up 1661:14476, thermal burns 1661:14528).
