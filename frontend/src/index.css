@@ -473,6 +473,19 @@
   --text-mobile-check--line-height: 18px;
   --text-mobile-priority: 13px;
   --text-mobile-priority--line-height: 16px;
+  --text-mobile-hotline-name: 13px;
+  --text-mobile-hotline-name--line-height: 16px;
+  --text-mobile-hotline-number: 14px;
+  --text-mobile-hotline-number--line-height: 17px;
+  --text-mobile-hotline-911: 15px;
+  --text-mobile-hotline-911--line-height: 18px;
+  --text-mobile-hotline-note: 11px;
+  --text-mobile-hotline-note--line-height: 13px;
+  --spacing-mobile-hotline: 86px;
+  --spacing-mobile-siren: 33.5px;
+  --spacing-mobile-toggle: 79px;
+  --spacing-mobile-toggle-h: 18.5px;
+  --radius-mobile-hotline: 17.6px;
   --text-mobile-sla: 8px;
   --text-mobile-sla--line-height: 10px;
 
