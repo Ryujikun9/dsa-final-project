@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useAutoCarousel } from '../../../lib/useAutoCarousel';
 import prevIcon from '../../../assets/queue/sponsor-prev.svg';
 import nextIcon from '../../../assets/queue/sponsor-next.svg';
 import type { Sponsor, SponsorId } from '../../../data/queue';
@@ -12,11 +12,13 @@ interface SponsorsCardProps {
   sponsors: readonly Sponsor[];
 }
 
-/** "SPONSORS" carousel (Figma Frame 43, 1221:5084). The arrows switch slides as local state and wrap around. */
+/**
+ * "SPONSORS" carousel (Figma Frame 43, 1221:5084). Moves to the next sponsor every 4 seconds with a fade,
+ * pauses while hovered or focused, and the arrows still switch slides (wrapping around).
+ */
 export function SponsorsCard({ onViewAll, onOpenSponsor, sponsors }: SponsorsCardProps) {
-  const [index, setIndex] = useState(0);
-  const sponsor = sponsors[index % sponsors.length];
-  const step = (delta: number) => setIndex((current) => (current + delta + sponsors.length) % sponsors.length);
+  const carousel = useAutoCarousel(sponsors.length, { intervalMs: 4000, fadeMs: 300 });
+  const sponsor = sponsors[carousel.index];
 
   if (!sponsor) return null;
 
@@ -24,6 +26,7 @@ export function SponsorsCard({ onViewAll, onOpenSponsor, sponsors }: SponsorsCar
     <section
       aria-labelledby="sponsors-title"
       aria-roledescription="carousel"
+      {...carousel.pauseProps}
       className="relative flex h-sponsors-h w-full flex-col items-center rounded-queue bg-white pt-7 pb-6 shadow-queue"
     >
       <h2 id="sponsors-title" className="text-headline font-bold text-black">
@@ -33,7 +36,8 @@ export function SponsorsCard({ onViewAll, onOpenSponsor, sponsors }: SponsorsCar
         type="button"
         onClick={() => onOpenSponsor(sponsor.id)}
         aria-label={`See items donated by ${sponsor.name}`}
-        className={`cursor-pointer ${sponsor.logoClass}`}
+        aria-live={carousel.paused ? 'polite' : 'off'}
+        className={`cursor-pointer ${sponsor.logoClass} transition-opacity duration-300 ease-in-out motion-reduce:transition-none ${carousel.visible ? 'opacity-100' : 'opacity-0'}`}
       >
         <img src={sponsor.logo} alt={sponsor.logoAlt} className="size-full object-contain" />
       </button>
@@ -48,7 +52,7 @@ export function SponsorsCard({ onViewAll, onOpenSponsor, sponsors }: SponsorsCar
       <button
         type="button"
         aria-label="Previous sponsor"
-        onClick={() => step(-1)}
+        onClick={carousel.previous}
         className="absolute top-30.75 left-6.25 size-9.25 cursor-pointer"
       >
         <img src={prevIcon} alt="" className="size-full" />
@@ -56,7 +60,7 @@ export function SponsorsCard({ onViewAll, onOpenSponsor, sponsors }: SponsorsCar
       <button
         type="button"
         aria-label="Next sponsor"
-        onClick={() => step(1)}
+        onClick={carousel.next}
         className="absolute top-30.75 right-6.25 size-9.25 cursor-pointer"
       >
         <img src={nextIcon} alt="" className="size-full" />

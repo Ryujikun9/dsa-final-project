@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useAutoCarousel } from '../../../../lib/useAutoCarousel';
 import prevIcon from '../../../../assets/queue/sponsor-prev.svg';
 import nextIcon from '../../../../assets/queue/sponsor-next.svg';
 import type { Sponsor, SponsorId } from '../../../../data/queue';
@@ -12,11 +12,10 @@ interface MobileSponsorsCardProps {
   sponsors: readonly Sponsor[];
 }
 
-/** "SPONSORS" carousel (Figma 1114:11131 and its slides 1114:9654). Arrows wrap around, like desktop. */
+/** "SPONSORS" carousel (Figma 1114:11131 and its slides 1114:9654). Fades to the next sponsor every 4 s; arrows wrap around, like desktop. */
 export function MobileSponsorsCard({ onViewAll, onOpenSponsor, sponsors }: MobileSponsorsCardProps) {
-  const [index, setIndex] = useState(0);
-  const sponsor = sponsors[index % sponsors.length];
-  const step = (delta: number) => setIndex((current) => (current + delta + sponsors.length) % sponsors.length);
+  const carousel = useAutoCarousel(sponsors.length, { intervalMs: 4000, fadeMs: 300 });
+  const sponsor = sponsors[carousel.index];
 
   if (!sponsor) return null;
 
@@ -24,6 +23,7 @@ export function MobileSponsorsCard({ onViewAll, onOpenSponsor, sponsors }: Mobil
     <section
       aria-labelledby="mobile-sponsors-title"
       aria-roledescription="carousel"
+      {...carousel.pauseProps}
       className="relative h-mobile-queue-sponsors rounded-mobile-queue bg-white font-display shadow-mobile-queue"
     >
       <button
@@ -41,15 +41,16 @@ export function MobileSponsorsCard({ onViewAll, onOpenSponsor, sponsors }: Mobil
           type="button"
           onClick={() => onOpenSponsor(sponsor.id)}
           aria-label={`See items donated by ${sponsor.name}`}
-          className={`cursor-pointer ${mobileSponsorLogo(sponsor.id).card}`}
+          aria-live={carousel.paused ? 'polite' : 'off'}
+          className={`cursor-pointer ${mobileSponsorLogo(sponsor.id).card} transition-opacity duration-300 ease-in-out motion-reduce:transition-none ${carousel.visible ? 'opacity-100' : 'opacity-0'}`}
         >
           <img src={sponsor.logo} alt={sponsor.logoAlt} className="size-full object-contain" />
         </button>
       </div>
-      <button type="button" aria-label="Previous sponsor" onClick={() => step(-1)} className="absolute top-31 left-4.75 size-8 cursor-pointer">
+      <button type="button" aria-label="Previous sponsor" onClick={carousel.previous} className="absolute top-31 left-4.75 size-8 cursor-pointer">
         <img src={prevIcon} alt="" className="size-full" />
       </button>
-      <button type="button" aria-label="Next sponsor" onClick={() => step(1)} className="absolute top-31 right-4.75 size-8 cursor-pointer">
+      <button type="button" aria-label="Next sponsor" onClick={carousel.next} className="absolute top-31 right-4.75 size-8 cursor-pointer">
         <img src={nextIcon} alt="" className="size-full" />
       </button>
       <p className="absolute inset-x-0 top-63.25 text-center text-mobile-lead leading-[normal] text-black">Thank you for your service!</p>
