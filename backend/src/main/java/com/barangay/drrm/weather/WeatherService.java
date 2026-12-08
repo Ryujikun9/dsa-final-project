@@ -188,7 +188,7 @@ public class WeatherService {
                 .max((left, right) -> Double.compare(number(left, "pop", 0), number(right, "pop", 0)))
                 .orElse(entries.get(0));
         JsonNode representativePeriod = entries.stream()
-                .max(Comparator
+                
                         .
                         .thenComparingInt(candidate -> -distanceFromNoon(candidate, offset)))
                 .orElse(entries.get(0));
