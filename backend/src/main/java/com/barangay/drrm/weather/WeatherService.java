@@ -187,12 +187,7 @@ public class WeatherService {
         JsonNode peakRainPeriod = entries.stream()
                 .max((left, right) -> Double.compare(number(left, "pop", 0), number(right, "pop", 0)))
                 .orElse(entries.get(0));
-        JsonNode representativePeriod = entries.stream()
-                
-                        .
-                        .thenComparingInt(candidate -> -distanceFromNoon(candidate, offset)))
-                .orElse(entries.get(0));
-        JsonNode weather = representativePeriod.path("weather").path(0);
+        JsonNode weather = peakRainPeriod.path("weather").path(0);
         long dateEpoch = date.atStartOfDay().toEpochSecond(ZoneOffset.UTC) - offset;
         return new WeatherReport.Daily(
                 dateEpoch,
