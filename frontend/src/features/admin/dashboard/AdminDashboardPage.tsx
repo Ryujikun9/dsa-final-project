@@ -2,6 +2,8 @@ import { useCallback } from 'react';
 import { useMatch, useNavigate } from 'react-router';
 import { DemographicCards } from '../../dashboard/components/DemographicCards';
 import { QueueBanner } from '../../dashboard/components/QueueBanner';
+import { RegisterBanner } from '../../dashboard/components/RegisterBanner';
+import { useDashboardBanner } from '../../dashboard/useDashboardBanner';
 import { WeatherCard } from '../../dashboard/components/WeatherCard';
 import { DemographicsModal } from '../../dashboard/components/demographics/DemographicsModal';
 import { WeatherDetailsModal } from '../../dashboard/components/weather/WeatherDetailsModal';
@@ -16,6 +18,8 @@ import { StockDistributionPanel } from './components/StockDistributionPanel';
  * Both admin dashboards share this page, like the public dashboards:
  * - /admin/dashboard: Admin Dashboard - During Typhoon (895:17480) with the weather card.
  * - /admin/dashboard/typhoon: Admin Dashboard - After Typhoon (895:21713), Now Serving banner instead.
+ *   The Queue page's Activate Relief Goods Banner switch shows it on /admin/dashboard too.
+ * - /admin/dashboard/typhoon-no-registry: the Register Now banner (Figma 1907:22111).
  * Overlays reuse the public panels unchanged:
  * - …/demographics?view=…: demographics panel (983:9238).
  * - /admin/dashboard/during-typhoon: weather details panel (895:21963).
@@ -24,8 +28,7 @@ import { StockDistributionPanel } from './components/StockDistributionPanel';
  */
 export function AdminDashboardPage() {
   const navigate = useNavigate();
-  const afterTyphoon = useMatch(`${ADMIN_ROUTES.dashboardTyphoon}/*`) !== null;
-  const base = afterTyphoon ? ADMIN_ROUTES.dashboardTyphoon : ADMIN_ROUTES.dashboard;
+  const { base, banner } = useDashboardBanner(ADMIN_ROUTES);
   const duringTyphoon = useMatch(ADMIN_ROUTES.dashboardDuringTyphoon) !== null;
   const demographicsOpen = useMatch(dashboardOverlayPath(base, 'demographics')) !== null;
   const exitToDashboard = useCallback(() => navigate(base), [navigate, base]);
@@ -34,12 +37,9 @@ export function AdminDashboardPage() {
     <>
       <div className="isolate flex flex-col gap-5 px-page-x pt-9.25 pb-4.5">
         <DemographicCards base={base} />
-        {afterTyphoon ? (
-          // No admin Queue frame yet, so the arrow stays unconnected.
-          <QueueBanner status={QUEUE_STATUS} queueTo={ADMIN_ROUTES.queue} />
-        ) : (
-          <WeatherCard weatherTo={ADMIN_ROUTES.dashboardDuringTyphoon} heightClass="h-weather" />
-        )}
+        {banner === 'register' && <RegisterBanner queueTo={ADMIN_ROUTES.queue} />}
+        {banner === 'queue' && <QueueBanner status={QUEUE_STATUS} queueTo={ADMIN_ROUTES.queue} />}
+        {banner === 'weather' && <WeatherCard weatherTo={ADMIN_ROUTES.dashboardDuringTyphoon} heightClass="h-weather" />}
         <div className="grid grid-cols-4 gap-5.5">
           {INVENTORY_STATS.map((stat) => (
             <InventoryStatCard key={stat.key} stat={stat} />

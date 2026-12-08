@@ -297,7 +297,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
 
           <div className="mt-6 flex gap-3.75">
             {!bundle && (
-              <Button variant="plain" size="form" className="w-67.25" onClick={onClose}>
+              <Button variant="plain" size="form" className="min-w-0 flex-1 basis-0" onClick={onClose}>
                 Cancel
               </Button>
             )}
@@ -311,7 +311,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
                 {saving ? '...' : 'Delete'}
               </Button>
             )}
-            <Button variant="navy" size="form" className="flex-1" onClick={handleSubmit}>
+            <Button variant="navy" size="form" className="min-w-0 flex-1 basis-0" onClick={handleSubmit}>
               {saving ? 'Saving...' : bundle ? 'Save Changes' : `Add ${quantity} ${quantity === 1 ? 'bundle' : 'bundles'}`}
             </Button>
           </div>

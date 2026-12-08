@@ -1,15 +1,22 @@
+import type { ReactNode } from 'react';
 import type { IncidentTicket } from '../../../types/dashboard';
 import { TicketCategoryChip } from './TicketCategoryChip';
 import { TicketDetail } from './TicketDetail';
 import { TicketPriorityBadge } from './TicketPriorityBadge';
 import { TicketStatusPill } from './TicketStatusPill';
 
-/** Non-clickable ticket summary. There is no detail screen (flow doc, screen 13). */
-export function TicketCard({ ticket }: { ticket: IncidentTicket }) {
+interface TicketCardProps {
+  ticket: IncidentTicket;
+  /** Button at the bottom right (admin: View Report, Figma 1503:9189). The card grows to fit it. */
+  action?: ReactNode;
+}
+
+/** Ticket summary. Public: non-clickable, no detail screen (flow doc, screen 13). */
+export function TicketCard({ ticket, action }: TicketCardProps) {
   return (
     <article
       aria-labelledby={`ticket-${ticket.id}`}
-      className="flex h-ticket-h min-w-ticket flex-col rounded-sheet bg-card pt-8 pr-6 pl-8.75 shadow-raised"
+      className={`flex min-w-ticket flex-col rounded-sheet bg-card pt-8 pr-6 pl-8.75 shadow-raised ${action ? 'h-admin-ticket-h' : 'h-ticket-h'}`}
     >
       <div className="flex items-center">
         <h2 id={`ticket-${ticket.id}`} className="w-88.25 text-ticket-id font-bold text-ink-soft">
@@ -35,6 +42,7 @@ export function TicketCard({ ticket }: { ticket: IncidentTicket }) {
           <TicketDetail label={`Reported By (${ticket.reportedAt})`} value={ticket.reportedBy} valueClass="font-semibold text-black" />
         </div>
       </div>
+      {action && <div className="mt-auto mb-5.75 flex justify-end">{action}</div>}
     </article>
   );
 }

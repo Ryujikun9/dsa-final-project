@@ -8,16 +8,25 @@ import tabFire from '../assets/info-center/tab-fire.svg';
 import weatherRain from '../assets/info-center/weather-rain.jpg';
 import weatherVolcanic from '../assets/info-center/weather-volcanic.jpg';
 import weatherCyclone from '../assets/info-center/weather-cyclone.jpg';
-import factLahar from '../assets/info-center/fact-lahar.jpg';
-import factTsunami from '../assets/info-center/fact-tsunami.jpg';
-import factEye from '../assets/info-center/fact-eye.jpg';
+import hazardTyphoon from '../assets/info-center/hazard-typhoon.jpg';
+import hazardVolcano from '../assets/info-center/hazard-volcano.jpg';
+import hazardLandslide from '../assets/info-center/hazard-landslide.jpg';
+import hazardFlood from '../assets/info-center/hazard-flood.jpg';
+import hazardEarthquake from '../assets/info-center/hazard-earthquake.jpg';
+import hazardFire from '../assets/info-center/hazard-fire.jpg';
+import factPanelLahar from '../assets/info-center/fact-panel-lahar.jpg';
+import factPanelTyphoon from '../assets/info-center/fact-panel-typhoon.jpg';
+import factPanelEarthquake from '../assets/info-center/fact-panel-earthquake.jpg';
+import factPanelFlood from '../assets/info-center/fact-panel-flood.jpg';
 import aidWounded from '../assets/info-center/aid-wounded.svg';
 import aidBurns from '../assets/info-center/aid-burns.svg';
 import aidBone from '../assets/info-center/aid-bone.svg';
 import aidCpr from '../assets/info-center/aid-cpr.svg';
 import aidChoking from '../assets/info-center/aid-choking.svg';
+import { BLEEDING_DONTS, BLEEDING_STEPS } from './firstAid';
 import type {
   AwarenessFact,
+  EducationalFactCare,
   FirstAidProcedure,
   GoBagItem,
   InfoHotline,
@@ -55,27 +64,27 @@ export const WEATHER_UPDATES: readonly WeatherUpdateSlide[] = [
 
 export const AWARENESS_TITLE = 'Disaster Awareness and Educational Facts';
 
-/** Fact slides that follow the title slide (Rectangle 84: Variant2, Variant3, Variant5). */
+/**
+ * Hazard title cards that follow the title slide (Figma 1661:6752, Rectangle 84 Variant2-Variant7).
+ * Clicking card N opens Educational Facts panel N.
+ * TODO(content): Figma shows "INSERT TITLE CARD HERE (TYPHOON)" and so on, so each card shows
+ * the hazard name until the real titles exist. Volcano and Fire have no panel photo in Figma
+ * yet, so their panels reuse the card photo; Landslide reuses the lahar panel photo.
+ */
 export const AWARENESS_FACTS: readonly AwarenessFact[] = [
-  {
-    id: 'lahar',
-    title: 'Rain Triggers Lahar Even Without an Eruption',
-    fact: 'Heavy typhoon rains can mobilize loose volcanic ash and debris resting on volcano slopes, creating fast-moving mudflows (lahar) months or even years after an eruption ends.',
-    image: factLahar,
-  },
-  {
-    id: 'tsunami',
-    title: 'A Receding Ocean is Nature’s Tsunami Warning',
-    fact: 'Before a tsunami strikes, the ocean often pulls back dramatically, exposing the seafloor, reefs, and stranded fish.',
-    image: factTsunami,
-  },
-  {
-    id: 'eye',
-    title: 'The "Eye" of the Storm is a Trap',
-    fact: 'When the eye of a typhoon passes directly over your area, winds suddenly calm down and skies may clear, often lasting from a few minutes to over an hour before the eyewall hits from the opposite direction.',
-    image: factEye,
-  },
+  { id: 'typhoon', title: 'Typhoon', image: hazardTyphoon, panelImage: factPanelTyphoon, tint: 'navy' },
+  { id: 'volcano', title: 'Volcano', image: hazardVolcano, panelImage: hazardVolcano, tint: 'blue' },
+  { id: 'landslide', title: 'Landslide', image: hazardLandslide, panelImage: factPanelLahar, tint: 'navy' },
+  { id: 'flood', title: 'Flood', image: hazardFlood, panelImage: factPanelFlood, tint: 'blue' },
+  { id: 'earthquake', title: 'Earthquake', image: hazardEarthquake, panelImage: factPanelEarthquake, tint: 'navy' },
+  { id: 'fire', title: 'Fire', image: hazardFire, panelImage: hazardFire, tint: 'blue' },
 ];
+
+/**
+ * Text in every Educational Facts panel. TODO(content): all six Figma panels still show the
+ * "Wounded and bleeding" first-aid text, so it is reused here until real content exists.
+ */
+export const EDUCATIONAL_FACT_CARE: EducationalFactCare = { steps: BLEEDING_STEPS, donts: BLEEDING_DONTS };
 
 /** First aid buttons in Figma order (Component 15/Component 17). */
 export const FIRST_AID_PROCEDURES: readonly FirstAidProcedure[] = [

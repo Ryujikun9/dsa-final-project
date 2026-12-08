@@ -4,6 +4,8 @@ export const ROUTES = {
   /** Main Dashboard - After Typhoon, the event-dependent entry screen. */
   dashboardTyphoon: '/dashboard/typhoon',
   dashboardDuringTyphoon: '/dashboard/during-typhoon',
+  /** After a typhoon, before households register: the Register Now banner. */
+  dashboardNoRegistry: '/dashboard/typhoon-no-registry',
   evacuation: '/evacuation-plans',
   records: '/historical-records',
   incidentReport: '/incident-report',
@@ -41,6 +43,7 @@ export const ADMIN_ROUTES = {
   /** Admin Dashboard - After Typhoon. */
   dashboardTyphoon: '/admin/dashboard/typhoon',
   dashboardDuringTyphoon: '/admin/dashboard/during-typhoon',
+  dashboardNoRegistry: '/admin/dashboard/typhoon-no-registry',
   evacuation: '/admin/evacuation-plans',
   records: '/admin/historical-records',
   /** Reached from the after-typhoon dashboard's Now Serving arrow. */
@@ -55,3 +58,9 @@ export const ADMIN_ROUTES = {
   inventoryBundles: '/admin/inventory/bundles',
   inventoryLog: '/admin/inventory/log',
 } as const;
+
+/** Search param on the admin Incident Report page that names the report whose panel is open. */
+export const REPORT_PARAM = 'report';
+
+/** Admin Incident Report with one ticket's View Report panel open (linked from the dashboard Incidents). */
+export const adminReportPath = (ticketId: string) => `${ADMIN_ROUTES.incidentReport}?${REPORT_PARAM}=${ticketId}`;

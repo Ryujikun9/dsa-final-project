@@ -1,4 +1,6 @@
+import { Link } from 'react-router';
 import type { IncidentReportSummary } from '../../../../data/admin/dashboard';
+import { adminReportPath } from '../../../../routes';
 import { IncidentChip } from './IncidentChip';
 import { INCIDENT_TYPE } from './incidentColors';
 
@@ -31,31 +33,41 @@ export function AdminIncidentCard({ incident, mode, onToggle, onHover }: AdminIn
 
   const expanded = mode === 'expanded';
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      onMouseEnter={onHover}
-      aria-expanded={expanded}
-      className={`flex w-full cursor-pointer flex-col rounded-tile border border-black/4 bg-surface pt-4.25 pr-5 pl-5 text-left text-ink shadow-chip-sm ${expanded ? 'h-74.75' : 'h-29.75'}`}
-    >
-      <span className="flex w-full items-center justify-between">
-        <IncidentChip type={incident.type} />
-        <span className="text-sm leading-4.5">{incident.timeAgo}</span>
-      </span>
-      <span className="mt-1.25 flex w-full min-w-0 flex-col pl-1.75">
-        <span className="text-base leading-4.5 font-bold">{incident.reporter}</span>
-        <span className="text-sm leading-4.5 font-medium">{incident.location}</span>
-        {expanded ? (
-          <>
-            <span className="text-sm leading-4.5 font-medium">{incident.contact}</span>
-            <span className="mx-1.5 mt-1 h-px bg-ink/50" />
-            <span className="mt-3.25 text-base leading-4.5 font-bold">Details From Reporter</span>
-            <span className="mt-1.75 line-clamp-8 text-sm leading-4.5 font-medium whitespace-pre-line">{incident.details}</span>
-          </>
-        ) : (
-          <span className="mt-1.25 truncate text-sm leading-4.5 font-medium">{incident.preview}</span>
-        )}
-      </span>
-    </button>
+    <div onMouseEnter={onHover} className="relative">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        className={`flex w-full cursor-pointer flex-col rounded-tile border border-black/4 bg-surface pt-4.25 pr-5 pl-5 text-left text-ink shadow-chip-sm ${expanded ? 'h-74.75' : 'h-29.75'}`}
+      >
+        <span className="flex w-full items-center justify-between">
+          <IncidentChip type={incident.type} />
+          <span className="text-sm leading-4.5">{incident.timeAgo}</span>
+        </span>
+        <span className="mt-1.25 flex w-full min-w-0 flex-col pl-1.75">
+          <span className="text-base leading-4.5 font-bold">{incident.reporter}</span>
+          <span className="text-sm leading-4.5 font-medium">{incident.location}</span>
+          {expanded ? (
+            <>
+              <span className="text-sm leading-4.5 font-medium">{incident.contact}</span>
+              <span className="mx-1.5 mt-1 h-px bg-ink/50" />
+              <span className="mt-3.25 text-base leading-4.5 font-bold">Details From Reporter</span>
+              <span className="mt-1.75 line-clamp-6 text-sm leading-4.5 font-medium whitespace-pre-line">{incident.details}</span>
+            </>
+          ) : (
+            <span className="mt-1.25 truncate text-sm leading-4.5 font-medium">{incident.preview}</span>
+          )}
+        </span>
+      </button>
+      {/* Only on the expanded card: opens this report's View Report panel. */}
+      {expanded && (
+        <Link
+          to={adminReportPath(incident.ticketId)}
+          className="absolute right-5 bottom-3.75 flex h-7 w-24 items-center justify-center rounded-tile bg-ink text-xs font-bold text-white shadow-chip-sm hover:bg-navy"
+        >
+          View Report
+        </Link>
+      )}
+    </div>
   );
 }
