@@ -42,7 +42,7 @@ export function MobileEvacuationPage() {
           </button>
           <Link
             to={withBase(hotlinesPath('police'))}
-            className="h-10 w-mobile-evac-hotlines cursor-pointer rounded-xl bg-primary text-mobile-priority font-bold text-card shadow-mobile-button hover:brightness-110"
+            className="flex h-10 w-mobile-evac-hotlines cursor-pointer items-center justify-center rounded-xl bg-primary text-mobile-priority font-bold text-card shadow-mobile-button hover:brightness-110"
           >
             Emergency Hotlines
           </Link>
