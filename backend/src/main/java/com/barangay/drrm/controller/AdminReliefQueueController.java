@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
@@ -27,6 +28,7 @@ import java.time.format.DateTimeParseException;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -41,6 +43,8 @@ import java.util.Map;
  * POST /api/admin/relief-queue/batch/activate                   banner ON: open registration (new batch after a closed one)
  * POST /api/admin/relief-queue/batch/deactivate                 banner OFF: close registration, clear claimed records
  * GET  /api/admin/relief-queue/requests                         every request still on the list, with household details
+ * GET  /api/admin/relief-queue/requests?batch=2                 history: every request of batch 2, claimed ones included
+ * GET  /api/admin/relief-queue/batches                          past and current batches (newest first) for the history menu
  * POST /api/admin/relief-queue/requests/{id}/claim              mark a request as CLAIMED
  * GET  /api/admin/relief-queue/requests/{id}/documents/{kind}   one uploaded ID (image or PDF)
  *
@@ -91,6 +95,12 @@ public class AdminReliefQueueController {
                            PriorityTotals priorityTotals, Counts counts) {
     }
 
+    /** One release of relief goods for the history menu. openedAt = when the admin released it. */
+    public record BatchSummary(int batchNumber, OffsetDateTime openedAt, OffsetDateTime closedAt, boolean active,
+                               LocalDate distributionDate, LocalTime scheduleTime, String location,
+                               Integer capacity, long registered) {
+    }
+
     /** kind: validId, pwdId, seniorCitizenId, singleParentId, pregnancyRecord */
     public record DocumentView(String kind, String label, String fileName, long sizeBytes, String url) {
     }
@@ -134,9 +144,31 @@ public class AdminReliefQueueController {
                 new Counts(all.size(), all.size() - claimed, claimed));
     }
 
-    /** Waiting households first in serving order, then claimed ones (newest first). */
+    /** Past and current batches, newest first. */
+    @GetMapping("/batches")
+    public List<BatchSummary> batchHistory() {
+        batches.current(); // makes sure batch 1 exists
+        Map<Integer, Long> registered = new HashMap<>();
+        for (ReliefRequest request : reliefRequestRepository.findAll()) {
+            registered.merge(request.batchOrFirst(), 1L, Long::sum);
+        }
+        return batches.batchesByNumber().values().stream()
+                .sorted(Comparator.comparing(ReliefBatch::getBatchNumber).reversed())
+                .map(b -> new BatchSummary(b.getBatchNumber(), b.getOpenedAt(), b.getClosedAt(), b.isActive(),
+                        b.getDistributionDate(), b.getScheduleTime(), b.getLocation(), b.getCapacity(),
+                        registered.getOrDefault(b.getBatchNumber(), 0L)))
+                .toList();
+    }
+
+    /**
+     * Without ?batch: waiting households first in serving order, then claimed ones (newest first).
+     * With ?batch=N: the history of batch N, every request in it including cleared claimed records.
+     */
     @GetMapping("/requests")
-    public List<RequestRow> requests() {
+    public List<RequestRow> requests(@RequestParam(required = false) Integer batch) {
+        if (batch != null) {
+            return batchRequests(batch);
+        }
         List<ReliefRequest> line = queueOrder.servingOrder();
         Map<Integer, ReliefBatch> batchMap = batches.batchesByNumber();
         List<RequestRow> rows = new ArrayList<>();
@@ -212,6 +244,25 @@ public class AdminReliefQueueController {
     public DistributionView deactivate() {
         batches.deactivate();
         return batchView();
+    }
+
+    private List<RequestRow> batchRequests(int batchNumber) {
+        Map<Integer, ReliefBatch> batchMap = batches.batchesByNumber();
+        // Waiting households keep their live place in the whole queue.
+        Map<Long, Integer> placeInLine = new HashMap<>();
+        List<ReliefRequest> line = queueOrder.servingOrder();
+        for (int i = 0; i < line.size(); i++) {
+            placeInLine.put(line.get(i).getId(), i + 1);
+        }
+        List<RequestRow> rows = new ArrayList<>();
+        reliefRequestRepository.findAll().stream()
+                .filter(r -> r.batchOrFirst() == batchNumber)
+                .sorted(Comparator
+                        .comparing((ReliefRequest r) -> placeInLine.getOrDefault(r.getId(), Integer.MAX_VALUE))
+                        .thenComparing(ReliefRequest::getSubmittedAt,
+                                Comparator.nullsLast(Comparator.<OffsetDateTime>naturalOrder())))
+                .forEach(r -> rows.add(toRow(r, placeInLine.get(r.getId()), batchMap)));
+        return rows;
     }
 
     @PostMapping("/requests/{id}/claim")

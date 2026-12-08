@@ -75,8 +75,38 @@ export interface AdminRequestDto {
 export const fetchAdminOverview = (signal?: AbortSignal) =>
   apiFetch<AdminOverviewDto>('/admin/relief-queue/overview', { method: 'GET', signal });
 
-export const fetchAdminRequests = (signal?: AbortSignal) =>
-  apiFetch<AdminRequestDto[]>('/admin/relief-queue/requests', { method: 'GET', signal });
+/** Without a batch: the live list. With a batch number: that batch's history, claimed records included. */
+export const fetchAdminRequests = (signal?: AbortSignal, batch?: number | null) =>
+  apiFetch<AdminRequestDto[]>(`/admin/relief-queue/requests${batch != null ? `?batch=${batch}` : ''}`, { method: 'GET', signal });
+
+/** One release of relief goods (history menu). */
+export interface BatchSummaryDto {
+  batchNumber: number;
+  /** When the admin released (opened) it; null if never opened yet. */
+  openedAt: string | null;
+  closedAt: string | null;
+  active: boolean;
+  distributionDate: string | null;
+  scheduleTime: string | null;
+  location: string | null;
+  capacity: number | null;
+  registered: number;
+}
+
+export const fetchBatchHistory = (signal?: AbortSignal) =>
+  apiFetch<BatchSummaryDto[]>('/admin/relief-queue/batches', { method: 'GET', signal });
+
+/** "Batch 02" */
+export const batchLabel = (n: number) => `Batch ${String(n).padStart(2, '0')}`;
+
+/** ISO with offset -> "Dec. 8, 2026 · 7:40 PM" in local time, or null. */
+export function releasedLabel(iso: string | null): string | null {
+  const date = iso ? new Date(iso) : null;
+  if (!date || Number.isNaN(date.getTime())) return null;
+  const hour = date.getHours() % 12 === 0 ? 12 : date.getHours() % 12;
+  const time = `${hour}:${String(date.getMinutes()).padStart(2, '0')} ${date.getHours() < 12 ? 'AM' : 'PM'}`;
+  return `${SHORT_MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()} · ${time}`;
+}
 
 /** Saves the Distribution Configuration. Field errors come back as ApiError body { message, errors }. */
 export const saveBatchConfig = (input: BatchConfigInput) =>

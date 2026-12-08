@@ -3,9 +3,11 @@ import type { HouseholdRequest } from '../../../data/admin/queue';
 import {
   fetchAdminOverview,
   fetchAdminRequests,
+  fetchBatchHistory,
   markRequestClaimed,
   toHouseholdRequest,
   type AdminOverviewDto,
+  type BatchSummaryDto,
 } from '../../../services/adminQueue';
 
 const REFRESH_MS = 15_000;
@@ -13,24 +15,34 @@ const REFRESH_MS = 15_000;
 export type AdminLoadState = 'loading' | 'ready' | 'error';
 
 /**
- * Live data for the Admin Queue page: the overview (distribution, serving / next, totals)
- * and every household request. Refreshes every 15 s and after Mark as Claimed.
+ * Live data for the Admin Queue page: the overview (batch, serving / next, totals), the batch history,
+ * and the request table. The table shows the live queue, or one past batch when `viewBatch` is set.
+ * Refreshes every 15 s and after Mark as Claimed.
  */
 export function useAdminQueue() {
   const [overview, setOverview] = useState<AdminOverviewDto | null>(null);
+  const [batches, setBatches] = useState<readonly BatchSummaryDto[]>([]);
   const [requests, setRequests] = useState<readonly HouseholdRequest[]>([]);
   const [state, setState] = useState<AdminLoadState>('loading');
   const [claimError, setClaimError] = useState<string | null>(null);
+  /** null = live queue; a number = history of that batch. */
+  const [viewBatch, setViewBatchState] = useState<number | null>(null);
+  const viewBatchRef = useRef<number | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
 
   const reload = useCallback(() => {
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
-    Promise.all([fetchAdminOverview(controller.signal), fetchAdminRequests(controller.signal)])
-      .then(([nextOverview, rows]) => {
+    Promise.all([
+      fetchAdminOverview(controller.signal),
+      fetchAdminRequests(controller.signal, viewBatchRef.current),
+      fetchBatchHistory(controller.signal),
+    ])
+      .then(([nextOverview, rows, history]) => {
         setOverview(nextOverview);
         setRequests(rows.map(toHouseholdRequest));
+        setBatches(history);
         setState('ready');
       })
       .catch(() => {
@@ -48,6 +60,18 @@ export function useAdminQueue() {
     };
   }, [reload]);
 
+  /** Shows one batch's history in the table, or the live queue again with null. */
+  const setViewBatch = useCallback(
+    (batch: number | null) => {
+      viewBatchRef.current = batch;
+      setViewBatchState(batch);
+      setRequests([]);
+      setState('loading');
+      reload();
+    },
+    [reload],
+  );
+
   /** Marks a request as claimed on the server, shows it right away, then reloads the real numbers. */
   const markClaimed = useCallback(
     async (id: number) => {
@@ -64,5 +88,5 @@ export function useAdminQueue() {
     [reload],
   );
 
-  return { overview, requests, state, reload, markClaimed, claimError };
+  return { overview, batches, requests, state, reload, markClaimed, claimError, viewBatch, setViewBatch };
 }

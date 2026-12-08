@@ -7,6 +7,7 @@ import { PriorityStatCard } from './components/PriorityStatCard';
 import { QueueOverviewCard } from './components/QueueOverviewCard';
 import { ReliefBannerToggle } from './components/ReliefBannerToggle';
 import { useAdminQueue } from './useAdminQueue';
+import { batchLabel, releasedLabel } from '../../../services/adminQueue';
 
 /**
  * Admin Queue, Relief Goods Distribution (Figma 895:5101): distribution settings, the queue overview,
@@ -15,12 +16,22 @@ import { useAdminQueue } from './useAdminQueue';
  * Mark as Claimed is saved to the backend, so the public Now Serving card moves on too.
  */
 export function AdminQueuePage() {
-  const { overview, requests, state, reload, markClaimed, claimError } = useAdminQueue();
+  const { overview, batches, requests, state, reload, markClaimed, claimError, viewBatch, setViewBatch } = useAdminQueue();
   const [detailsId, setDetailsId] = useState<number | null>(null);
 
   const statusOf = (request: HouseholdRequest): ClaimStatus => request.status;
   const details = requests.find((request) => request.id === detailsId);
-  const totals = overview?.priorityTotals ?? { high: 0, mid: 0, low: 0 };
+  // Viewing a past batch: the priority cards count that batch's requests; otherwise the live totals.
+  const totals =
+    viewBatch != null
+      ? {
+          high: requests.filter((r) => r.priority === 'high').length,
+          mid: requests.filter((r) => r.priority === 'mid').length,
+          low: requests.filter((r) => r.priority === 'low').length,
+        }
+      : (overview?.priorityTotals ?? { high: 0, mid: 0, low: 0 });
+  const viewed = viewBatch != null ? batches.find((b) => b.batchNumber === viewBatch) : undefined;
+  const viewedReleased = viewed ? releasedLabel(viewed.openedAt) : null;
 
   return (
     <div className="min-h-full bg-white pt-6.25 pr-6.25 pb-10.75 pl-8.25">
@@ -54,8 +65,25 @@ export function AdminQueuePage() {
         <PriorityStatCard priority="low" total={totals.low} />
       </div>
 
+      {viewBatch != null && (
+        <p className="mt-3.75 flex items-center justify-between rounded-md border border-aq-overview-border bg-aq-tab px-4 py-2.5 text-lg text-black">
+          <span>
+            Viewing history: <b>{batchLabel(viewBatch)}</b>
+            {viewedReleased ? `, released ${viewedReleased}` : ''}
+            {viewed ? ` · ${viewed.active ? 'open now' : viewed.openedAt ? 'closed' : 'not released yet'}` : ''}. Claimed
+            records that were cleared are shown here too.
+          </span>
+          <button type="button" onClick={() => setViewBatch(null)} className="cursor-pointer font-bold text-primary hover:underline">
+            Back to current queue
+          </button>
+        </p>
+      )}
+
       <div className="mt-3.75">
         <HouseholdRequestTable
+          batches={batches}
+          viewBatch={viewBatch}
+          onViewBatch={setViewBatch}
           requests={requests}
           statusOf={statusOf}
           onMarkClaimed={(id) => void markClaimed(id)}

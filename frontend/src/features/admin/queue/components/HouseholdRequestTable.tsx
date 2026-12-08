@@ -4,12 +4,13 @@ import chevronIcon from '../../../../assets/admin/queue/chevron-down.svg';
 import checkGreenIcon from '../../../../assets/admin/queue/check-green.svg';
 import circleCheckIcon from '../../../../assets/admin/queue/circle-check.svg';
 import docsIcon from '../../../../assets/admin/queue/docs.svg';
-import filterIcon from '../../../../assets/admin/queue/filter.svg';
 import peopleRoofIcon from '../../../../assets/admin/queue/people-roof.svg';
 import timeIcon from '../../../../assets/admin/queue/time.svg';
 import viewChevronIcon from '../../../../assets/admin/queue/view-chevron.svg';
 import { SearchInput } from '../../../../components/SearchInput';
 import type { ClaimStatus, HouseholdRequest } from '../../../../data/admin/queue';
+import type { BatchSummaryDto } from '../../../../services/adminQueue';
+import { BatchHistoryMenu } from './BatchHistoryMenu';
 import { DateRangeCalendar, type DateRange } from './DateRangeCalendar';
 import { PriorityPill } from './PriorityPill';
 
@@ -103,9 +104,23 @@ interface HouseholdRequestTableProps {
   onOpenDetails: (id: number) => void;
   /** Shown in the table body while loading or when the backend can't be reached. */
   emptyMessage?: string;
+  /** Past and current batches for the history menu (filter icon). */
+  batches: readonly BatchSummaryDto[];
+  /** Batch whose history is shown, or null for the live queue. */
+  viewBatch: number | null;
+  onViewBatch: (batch: number | null) => void;
 }
 
-export function HouseholdRequestTable({ requests, statusOf, onMarkClaimed, onOpenDetails, emptyMessage }: HouseholdRequestTableProps) {
+export function HouseholdRequestTable({
+  requests,
+  statusOf,
+  onMarkClaimed,
+  onOpenDetails,
+  emptyMessage,
+  batches,
+  viewBatch,
+  onViewBatch,
+}: HouseholdRequestTableProps) {
   const [tab, setTab] = useState<Tab>('all');
   const [query, setQuery] = useState('');
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
@@ -175,9 +190,6 @@ export function HouseholdRequestTable({ requests, statusOf, onMarkClaimed, onOpe
     claimed: claimedCount,
   };
   const menuRow = menu ? requests.find((request) => request.id === menu.id) : undefined;
-  const handleFilter = () => {
-    // TODO(unconnected): the filter icon has no design or action yet.
-  };
 
   const rows = requests.map((request) => ({ ...request, status: statusOf(request) })).filter((request) =>
     matches(request, tab, query, range),
@@ -237,14 +249,7 @@ export function HouseholdRequestTable({ requests, statusOf, onMarkClaimed, onOpe
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={handleFilter}
-          aria-label="Filter"
-          className="ml-1.5 flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-tile hover:bg-surface"
-        >
-          <img src={filterIcon} alt="" className="size-5.75" />
-        </button>
+        <BatchHistoryMenu batches={batches} selected={viewBatch} onSelect={onViewBatch} />
       </div>
 
       {/* Column lines, from the header to the bottom of the table. */}
