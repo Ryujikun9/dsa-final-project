@@ -111,9 +111,11 @@ export function IncidentPriorityStep() {
               <span>Fallback 1 (PNP): 0998-598-5935 / 0908-571-5110</span>
               <span>Fallback 2 (BFP): 0917-524-0697 / (052) 481-5013</span>
             </div>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 grid grid-cols-2 gap-3">
               <Button
                 variant="outline"
+                size="bare"
+                className="h-auto min-h-13.5 border border-navy/40 px-4 py-2 text-sm leading-tight font-bold shadow-raised"
                 onClick={() => {
                   setShowCriticalAlert(false);
                   void navigate(withBase(isCallHotlineCategory ? ROUTES.hotlines : ROUTES.evacuation), {
@@ -123,8 +125,10 @@ export function IncidentPriorityStep() {
               >
                 {isCallHotlineCategory ? 'Open Emergency Hotlines' : 'Open Disaster Safeway'}
               </Button>
+              {/* Long labels: equal columns that wrap, instead of the fixed form-button width. */}
               <Button
-                className="ml-auto"
+                size="bare"
+                className="h-auto min-h-13.5 border border-navy/40 px-4 py-2 text-sm leading-tight font-bold shadow-raised"
                 onClick={() => {
                   setShowCriticalAlert(false);
                   if (form.category) {
