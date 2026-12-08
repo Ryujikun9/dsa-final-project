@@ -10,7 +10,7 @@ import type { LatLng } from '../../../types/dashboard';
 import type { RoutedCenter } from '../../../types/evacuation';
 import { FlyToCenter } from './FlyToCenter';
 import { MapZoomButtons } from './MapZoomButtons';
-import { RouteLayers } from './RouteLayers';
+import { PickLocationOnClick } from './PickLocationOnClick';
 
 const EVAC_ICON = L.icon({ iconUrl: evacMarkerIcon, iconSize: [36, 32], iconAnchor: [18, 28] });
 // The barangay map's safe and danger zones; this map draws its own evacuation center markers.
@@ -22,21 +22,18 @@ interface EvacuationMapProps {
   selectedId: string | null;
   onSelect: (id: string) => void;
   userLocation: LatLng;
-  /** The route being shown, or null. */
-  route: RoutedCenter | null;
   /** Where the map should fly to. */
   focus: LatLng | null;
   onPickLocation: (position: LatLng) => void;
   onLocate: () => void;
 }
 
-/** Map of the evacuation centers (Figma 832:5096), with the shortest route drawn when one is started. */
+/** Map of the evacuation centers (Figma 832:5096). */
 export function EvacuationMap({
   centers,
   selectedId,
   onSelect,
   userLocation,
-  route,
   focus,
   onPickLocation,
   onLocate,
@@ -62,7 +59,7 @@ export function EvacuationMap({
             </Tooltip>
           </Marker>
         ))}
-        <RouteLayers path={route?.path ?? null} onPickLocation={onPickLocation} />
+        <PickLocationOnClick onPick={onPickLocation} />
         <FlyToCenter position={focus} />
       </MapContainer>
 
@@ -75,14 +72,6 @@ export function EvacuationMap({
         Your location
       </button>
 
-      {route && (
-        <p
-          role="status"
-          className="absolute bottom-4 left-5 z-500 max-w-md rounded-xl border border-ink-soft bg-card px-4 py-3 text-label font-bold text-ink-soft"
-        >
-          Route to {route.name} ({route.distanceKm.toFixed(2)} km, ~{route.walkMinutes} min walk via {route.via})
-        </p>
-      )}
       <MapZoomButtons map={map} />
     </section>
   );

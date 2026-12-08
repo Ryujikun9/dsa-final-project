@@ -11,10 +11,8 @@ import { useWithBase } from '../../../lib/routeBase';
  */
 export function MobileEvacuationPage() {
   const withBase = useWithBase();
-  const { centers, selectedId, select, userLocation, setUserLocation, locate, route, toggleRoute, focus } =
+  const { centers, selectedId, select, userLocation, setUserLocation, locate, focus } =
     useEvacuationRouting();
-
-  const routing = route !== null && route.id === selectedId;
 
   return (
     <section aria-label="Evacuation plans" className="relative isolate flex flex-1 flex-col">
@@ -23,7 +21,6 @@ export function MobileEvacuationPage() {
           centers={centers}
           onSelect={select}
           userLocation={userLocation}
-          route={route}
           focus={focus}
           onPickLocation={setUserLocation}
         />
@@ -46,20 +43,6 @@ export function MobileEvacuationPage() {
             Emergency Hotlines
           </Link>
         </div>
-        <button
-          type="button"
-          onClick={toggleRoute}
-          disabled={selectedId === null}
-          className={`h-10 w-full cursor-pointer rounded-xl border border-primary text-mobile-priority font-bold shadow-mobile-button disabled:cursor-not-allowed disabled:opacity-50 ${
-            routing ? 'bg-white text-primary' : 'bg-primary text-card hover:brightness-110'
-          }`}
-        >
-          {routing && route
-            ? `Stop Route · ${route.distanceKm.toFixed(2)} km · ~${route.walkMinutes} min`
-            : selectedId === null
-              ? 'Select a center to start a route'
-              : 'Start Route'}
-        </button>
         <MobileEvacuationCenters centers={centers} selectedId={selectedId} onSelect={select} />
       </div>
     </section>

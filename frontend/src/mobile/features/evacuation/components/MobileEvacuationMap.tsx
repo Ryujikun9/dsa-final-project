@@ -5,7 +5,7 @@ import evacMarkerIcon from '../../../../assets/dashboard/evac-marker.png';
 import { EVACUATION_MAP_CENTER, EVACUATION_MAP_ZOOM } from '../../../../data/evacuation';
 import { ZoneLayers } from '../../../../features/dashboard/map/ZoneLayers';
 import { FlyToCenter } from '../../../../features/evacuation/components/FlyToCenter';
-import { RouteLayers } from '../../../../features/evacuation/components/RouteLayers';
+import { PickLocationOnClick } from '../../../../features/evacuation/components/PickLocationOnClick';
 import '../../../../lib/map/leafletPatches';
 import { MAP_ATTRIBUTION, MAP_TILE_URL } from '../../../../lib/map/mapConfig';
 import type { LatLng } from '../../../../types/dashboard';
@@ -31,7 +31,6 @@ interface MobileEvacuationMapProps {
   centers: readonly RoutedCenter[];
   onSelect: (id: string) => void;
   userLocation: LatLng;
-  route: RoutedCenter | null;
   focus: LatLng | null;
   /** Tapping the map moves "your location" there, like clicking the map on desktop. */
   onPickLocation: (position: LatLng) => void;
@@ -42,7 +41,6 @@ export function MobileEvacuationMap({
   centers,
   onSelect,
   userLocation,
-  route,
   focus,
   onPickLocation,
 }: MobileEvacuationMapProps) {
@@ -73,7 +71,7 @@ export function MobileEvacuationMap({
           </Marker>
         );
       })}
-      <RouteLayers path={route?.path ?? null} onPickLocation={onPickLocation} />
+      <PickLocationOnClick onPick={onPickLocation} />
       <FlyToCenter position={focus} />
       <InvalidateOnResize />
     </MapContainer>
