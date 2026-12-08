@@ -2,6 +2,7 @@
 node_modules/
 dist/
 target/
+backend/data/
 *.jar
 .hallmark/
 
@@ -9,6 +10,7 @@ target/
 .env
 .env.*
 !.env.example
+!**/.env.example
 
 # Build Tooling
 # Keep .mvn/wrapper/maven-wrapper.properties: mvnw / mvnw.cmd can't run without it.
@@ -24,20 +26,8 @@ target/
 
 # OS Metadata
 .DS_Store
-jdk-*/
-*.tar.gz
-*.zip
-node_modules/
-target/
-.env
-.env.*
 
 # Ignore JDK, archives, build artifacts, and secrets everywhere
 **/jdk-*/
-jdk-*/
 *.tar.gz
 *.zip
-**/node_modules/
-**/target/
-.env
-.env.*

@@ -1,5 +1,7 @@
 import { clearSession, getSession } from './session';
 
+// Set VITE_API_BASE_URL=/api to go through the Vite proxy (start-local-weather does) or when the
+// frontend is served by the backend itself (the Docker image does).
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
 
 export interface BackendHealthResponse {
