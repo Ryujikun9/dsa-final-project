@@ -1,53 +1,144 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import filterIcon from '../../../assets/admin/inventory/filter-navy.svg';
 import searchIcon from '../../../assets/records/search.svg';
-import { ADMIN_INCIDENT_TICKETS, INCIDENT_REPORT_DETAILS, type DateFilter } from '../../../data/admin/incidentReports';
-import { INCIDENT_TICKETS } from '../../../data/tickets';
+import {
+  mapIncidentDtoToDetail,
+  mapIncidentDtoToTicket,
+  matchesAdminReportFilters,
+  toBackendReviewStatus,
+} from '../../../data/admin/incidentReports';
+import type { ReviewDecisionValues } from '../../../features/admin/incident-report/components/ReviewDecisionFooter';
 import type { ReportFilters } from '../../../features/admin/incident-report/components/ReportFilterBar';
+import type { IncidentResponseDto } from '../../../features/incident-report/types';
 import { REPORT_PARAM } from '../../../routes';
-import type { IncidentTicket } from '../../../types/dashboard';
+import {
+  buildApiAssetUrl,
+  getIncidentByIdentifier,
+  listIncidents,
+  subscribeToIncidentChanges,
+  updateIncidentStatus,
+} from '../../../services/api';
 import { MobileTicketCard } from '../../features/incident-report/track/MobileTicketCard';
 import { MobileReportFilterSheet } from './MobileReportFilterSheet';
 import { MobileReportReviewSheet } from './MobileReportReviewSheet';
 
-/** Same list as desktop: the dashboard reports first, then the public Track Status tickets. */
-const TICKETS = [...ADMIN_INCIDENT_TICKETS, ...INCIDENT_TICKETS];
 const NO_FILTERS: ReportFilters = { search: '', status: 'all', priority: 'all', date: 'all' };
 
-const matchesDate = (ticket: IncidentTicket, date: DateFilter) => {
-  const today = ticket.reportedAt.startsWith('Today');
-  return date === 'all' || (date === 'earlier' ? !today : today);
-};
-
-const matches = (ticket: IncidentTicket, { search, status, priority, date }: ReportFilters) => {
-  const query = search.trim().toLowerCase();
-  return (
-    (status === 'all' || ticket.status === status) &&
-    (priority === 'all' || ticket.priority === priority) &&
-    matchesDate(ticket, date) &&
-    (!query || ticket.id.toLowerCase().includes(query) || ticket.location.toLowerCase().includes(query))
-  );
-};
-
 /**
- * Admin Incident Report on mobile (Figma Incident Report 1733:16614): search, a Filter button in
- * place of the desktop dropdowns, and the ticket cards with View Report. View Report slides up the
- * report panel (Figma 1956:24337). The open report is ?report=<ticket id>, like desktop, so the
- * dashboard Incidents can open it directly.
+ * Admin Incident Report on mobile (Figma Incident Report 1733:16614), live-connected to /api/incidents?view=admin.
  */
 export function MobileAdminIncidentReportPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [filters, setFilters] = useState(NO_FILTERS);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [reports, setReports] = useState<IncidentResponseDto[]>([]);
+  const [selectedReport, setSelectedReport] = useState<IncidentResponseDto | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
   const openId = searchParams.get(REPORT_PARAM);
-  const ticket = TICKETS.find((item) => item.id === openId);
-  const detail = openId ? INCIDENT_REPORT_DETAILS[openId] : undefined;
-  const shown = TICKETS.filter((item) => matches(item, filters));
+
+  const loadReports = useCallback(async () => {
+    try {
+      const data = await listIncidents({ view: 'admin' });
+      setReports(data);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load incident reports.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadReports();
+    }, 0);
+    const unsubscribe = subscribeToIncidentChanges(() => {
+      void loadReports();
+    });
+    return () => {
+      window.clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [loadReports]);
+
+  useEffect(() => {
+    if (!openId) {
+      return;
+    }
+    const matched = reports.find((item) => item.referenceNumber.toLowerCase() === openId.toLowerCase());
+    if (matched) {
+      return;
+    }
+    let active = true;
+    void (async () => {
+      try {
+        const fetched = await getIncidentByIdentifier(openId, 'admin');
+        if (active) setSelectedReport(fetched);
+      } catch {
+        // Ignore if ticket doesn't exist
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [openId, reports]);
+
+  const activeSheetReport = openId
+    ? reports.find((item) => item.referenceNumber.toLowerCase() === openId.toLowerCase()) ??
+      (selectedReport?.referenceNumber.toLowerCase() === openId.toLowerCase() ? selectedReport : null)
+    : null;
+
+  const shown = reports.filter((item) => matchesAdminReportFilters(item, filters));
   const activeFilters = [filters.status, filters.priority, filters.date].filter((value) => value !== 'all').length;
 
-  const open = (id: string) => setSearchParams({ [REPORT_PARAM]: id });
-  const close = () => setSearchParams({}, { replace: true });
+  const open = (id: string) => {
+    setSaveError(null);
+    setSearchParams({ [REPORT_PARAM]: id });
+  };
+  const close = () => {
+    setSaveError(null);
+    setSearchParams({}, { replace: true });
+  };
+
+  const handleFinishReview = async (values: ReviewDecisionValues) => {
+    if (!activeSheetReport || saving) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const backendStatus = toBackendReviewStatus(values.decision);
+      const unit = values.responseUnit.trim();
+      const remarks = values.remarks.trim();
+      const noteParts = [`Status set to ${backendStatus}`];
+      if (unit) noteParts.push(`Assigned: ${unit}`);
+      if (remarks) noteParts.push(remarks);
+
+      const updated = await updateIncidentStatus(activeSheetReport.referenceNumber, {
+        status: backendStatus,
+        assignedResponseUnit: unit,
+        dispatchUpdate: remarks,
+        adminNotes: remarks,
+        note: noteParts.join(' — '),
+        actor: 'Barangay Action Center',
+      });
+
+      setReports((prev) =>
+        prev.some((item) => item.referenceNumber === updated.referenceNumber)
+          ? prev.map((item) => (item.referenceNumber === updated.referenceNumber ? updated : item))
+          : [updated, ...prev],
+      );
+      setSelectedReport(updated);
+      close();
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Failed to save review changes.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <section aria-labelledby="mobile-admin-tickets-title" className="flex flex-col px-6 pt-6 pb-8">
@@ -81,35 +172,60 @@ export function MobileAdminIncidentReportPage() {
           )}
         </button>
       </div>
-      <p className="mt-3 text-xs font-medium text-ticket-ink">
-        Showing {shown.length} of {TICKETS.length} reports
+      <p className="mt-3 text-xs font-medium text-ticket-ink tabular-nums">
+        Showing {shown.length} of {reports.length} reports
       </p>
 
       <div className="mt-3 flex flex-col gap-5">
-        {shown.map((item) => (
-          <MobileTicketCard
-            key={item.id}
-            ticket={item}
-            action={
-              INCIDENT_REPORT_DETAILS[item.id] ? (
-                <button
-                  type="button"
-                  onClick={() => open(item.id)}
-                  className="flex h-9.5 w-full cursor-pointer items-center justify-center rounded-card border border-chip-border bg-ink text-sm font-bold text-white shadow-raised hover:bg-navy"
-                >
-                  View Report
-                </button>
-              ) : null
-            }
-          />
-        ))}
-        {shown.length === 0 && (
-          <p className="rounded-search bg-card py-8 text-center text-base text-ticket-ink shadow-raised">No reports match these filters.</p>
+        {loading && shown.length === 0 ? (
+          <p className="rounded-search bg-card py-8 text-center text-base text-ticket-ink shadow-raised">
+            Loading incident reports...
+          </p>
+        ) : error ? (
+          <p role="alert" className="rounded-search bg-card py-8 text-center text-base text-exit shadow-raised">
+            {error}
+          </p>
+        ) : (
+          <>
+            {shown.map((item) => {
+              const ticket = mapIncidentDtoToTicket(item);
+              return (
+                <MobileTicketCard
+                  key={ticket.id}
+                  ticket={ticket}
+                  action={
+                    <button
+                      type="button"
+                      onClick={() => open(ticket.id)}
+                      className="flex h-9.5 w-full cursor-pointer items-center justify-center rounded-card border border-chip-border bg-ink text-sm font-bold text-white shadow-raised hover:bg-navy"
+                    >
+                      View Report
+                    </button>
+                  }
+                />
+              );
+            })}
+            {shown.length === 0 && (
+              <p className="rounded-search bg-card py-8 text-center text-base text-ticket-ink shadow-raised">
+                {reports.length === 0 ? 'No incident reports have been submitted yet.' : 'No reports match these filters.'}
+              </p>
+            )}
+          </>
         )}
       </div>
 
       {filterOpen && <MobileReportFilterSheet filters={filters} onChange={setFilters} onClose={() => setFilterOpen(false)} />}
-      {ticket && detail && <MobileReportReviewSheet ticket={ticket} detail={detail} onClose={close} />}
+      {activeSheetReport && (
+        <MobileReportReviewSheet
+          key={`${activeSheetReport.referenceNumber}-${activeSheetReport.updatedAt}`}
+          ticket={mapIncidentDtoToTicket(activeSheetReport)}
+          detail={mapIncidentDtoToDetail(activeSheetReport, buildApiAssetUrl)}
+          saving={saving}
+          saveError={saveError}
+          onFinish={handleFinishReview}
+          onClose={close}
+        />
+      )}
     </section>
   );
 }

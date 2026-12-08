@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import copyOnDark from '../../../../assets/incident-report/copy-light.svg';
 import copyOnLight from '../../../../assets/incident-report/copy-dark.svg';
 import type { SuggestedHotline } from '../../../../data/reportStepThree';
@@ -8,8 +9,21 @@ interface MobileSuggestedHotlineCardProps {
   highlighted: boolean;
 }
 
-/** One suggested hotline on step 03.1 (static, like desktop). */
+/** One suggested hotline on step 03.1 with clickable copy button and dial link. */
 export function MobileSuggestedHotlineCard({ hotline, highlighted }: MobileSuggestedHotlineCardProps) {
+  const [copied, setCopied] = useState(false);
+  const firstNumber = hotline.numbers.split('/')[0]?.trim() || hotline.numbers;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(firstNumber);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
   return (
     <div
       className={`relative flex min-h-mobile-hotline flex-col rounded-mobile-hotline px-3 pt-2.5 pb-2 shadow-tile ${
@@ -19,13 +33,14 @@ export function MobileSuggestedHotlineCard({ hotline, highlighted }: MobileSugge
       <h3 className={`pr-10 text-mobile-hotline-name font-extrabold ${highlighted ? 'text-white' : 'text-black'}`}>
         {hotline.name}
       </h3>
-      <p
-        className={`font-extrabold ${
+      <a
+        href={`tel:${firstNumber.replace(/[^+\d]/g, '')}`}
+        className={`font-extrabold hover:underline ${
           highlighted ? 'text-mobile-hotline-911 text-success' : 'text-mobile-hotline-number text-primary'
         }`}
       >
         {hotline.numbers}
-      </p>
+      </a>
       <p
         className={`mt-1 border-t pt-1 text-mobile-hotline-note ${
           highlighted ? 'border-white/40 text-white' : 'border-divider text-placeholder'
@@ -33,7 +48,18 @@ export function MobileSuggestedHotlineCard({ hotline, highlighted }: MobileSugge
       >
         {hotline.appliesTo}
       </p>
-      <img src={highlighted ? copyOnDark : copyOnLight} alt="" className="absolute top-3.5 right-6.5 size-5.25" />
+      <button
+        type="button"
+        onClick={() => void handleCopy()}
+        aria-label={`Copy ${hotline.name} number`}
+        className="absolute top-3 right-5 cursor-pointer rounded-pill p-1"
+      >
+        {copied ? (
+          <span className={`text-2xs font-bold ${highlighted ? 'text-success' : 'text-primary'}`}>Copied</span>
+        ) : (
+          <img src={highlighted ? copyOnDark : copyOnLight} alt="" className="size-5.25" />
+        )}
+      </button>
     </div>
   );
 }

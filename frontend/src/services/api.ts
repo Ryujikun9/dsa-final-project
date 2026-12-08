@@ -1,3 +1,9 @@
+import type {
+  IncidentMetadataDto,
+  IncidentResponseDto,
+  IncidentSummaryDto,
+} from '../features/incident-report/types';
+
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
 
 export interface BackendHealthResponse {
@@ -10,6 +16,68 @@ export interface HealthCheckResult {
   isHealthy: boolean;
   status: string;
   details?: unknown;
+}
+
+export interface CreateIncidentPayload {
+  category: string;
+  priority: string;
+  description: string;
+  visibleHazards?: string;
+  estimatedAffectedPeople?: number;
+  reporterName: string;
+  reporterAffiliation?: string;
+  reporterContact: string;
+  keepConfidential: boolean;
+  latitude?: number;
+  longitude?: number;
+  gpsAccuracyMeters?: number;
+  locationText: string;
+  observedAt?: string;
+  authoritiesNotified: boolean;
+  authoritiesNotifiedDetail?: string;
+  isSos?: boolean;
+  hazardTags?: string[];
+}
+
+export interface SosIncidentPayload {
+  category?: string;
+  description?: string;
+  reporterName?: string;
+  reporterAffiliation?: string;
+  reporterContact?: string;
+  keepConfidential?: boolean;
+  latitude?: number;
+  longitude?: number;
+  gpsAccuracyMeters?: number;
+  locationText?: string;
+  authoritiesNotified?: boolean;
+}
+
+export interface UpdateIncidentStatusPayload {
+  status?: string;
+  assignedResponseUnit?: string;
+  dispatchUpdate?: string;
+  adminNotes?: string;
+  note?: string;
+  actor?: string;
+}
+
+export interface FollowUpPayload {
+  message: string;
+  reporterName?: string;
+  visibleHazards?: string;
+  estimatedAffectedPeople?: number;
+}
+
+/** A response with an error status, so callers can tell 404 (not found) from other failures. */
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
 }
 
 /**
@@ -35,7 +103,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
 
   if (!response.ok) {
     const errorText = await response.text().catch(() => '');
-    throw new Error(`API Request failed [${response.status} ${response.statusText}]: ${errorText || url}`);
+    throw new ApiError(response.status, `API Request failed [${response.status} ${response.statusText}]: ${errorText || url}`);
   }
 
   if (response.status === 204) {
@@ -65,4 +133,141 @@ export async function checkBackendHealth(): Promise<HealthCheckResult> {
       details: error instanceof Error ? error.message : 'Backend unreachable',
     };
   }
+}
+
+export function buildApiAssetUrl(path: string): string {
+  const root = BASE_URL.replace(/\/api\/?$/, '').replace(/\/+$/, '');
+  return path.startsWith('http') ? path : `${root}${path.startsWith('/') ? '' : '/'}${path}`;
+}
+
+const INCIDENTS_CHANGED_EVENT = 'drrm:incidents-changed';
+const INCIDENTS_CHANNEL_NAME = 'drrm-incidents-sync';
+
+/** Notify listeners in the current tab and other open browser tabs that incident data changed. */
+export function notifyIncidentsChanged(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(INCIDENTS_CHANGED_EVENT));
+  if (typeof BroadcastChannel !== 'undefined') {
+    const channel = new BroadcastChannel(INCIDENTS_CHANNEL_NAME);
+    channel.postMessage({ type: 'changed', at: Date.now() });
+    channel.close();
+  }
+}
+
+/** Subscribe to incident data changes (same-tab mutations, cross-tab broadcasts, and window focus). */
+export function subscribeToIncidentChanges(onChange: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const handleLocal = () => onChange();
+  const handleFocus = () => onChange();
+  window.addEventListener(INCIDENTS_CHANGED_EVENT, handleLocal);
+  window.addEventListener('focus', handleFocus);
+
+  let channel: BroadcastChannel | null = null;
+  if (typeof BroadcastChannel !== 'undefined') {
+    channel = new BroadcastChannel(INCIDENTS_CHANNEL_NAME);
+    channel.onmessage = () => onChange();
+  }
+
+  return () => {
+    window.removeEventListener(INCIDENTS_CHANGED_EVENT, handleLocal);
+    window.removeEventListener('focus', handleFocus);
+    channel?.close();
+  };
+}
+
+export async function createIncident(payload: CreateIncidentPayload, files: File[] = []): Promise<IncidentResponseDto> {
+  const created = await apiFetch<IncidentResponseDto>('/incidents', {
+    method: 'POST',
+    body: files.length === 0 ? JSON.stringify(payload) : (() => {
+      const formData = new FormData();
+      formData.append('report', new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+      for (const file of files) {
+        formData.append('files', file);
+      }
+      return formData;
+    })(),
+  });
+  notifyIncidentsChanged();
+  return created;
+}
+
+export async function triggerSosIncident(payload: SosIncidentPayload = {}): Promise<IncidentResponseDto> {
+  const created = await apiFetch<IncidentResponseDto>('/incidents/sos', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  notifyIncidentsChanged();
+  return created;
+}
+
+export async function listIncidents(params: {
+  scope?: 'ACTIVE' | 'RESOLVED' | 'ALL';
+  status?: string;
+  category?: string;
+  priority?: string;
+  q?: string;
+  view?: 'public' | 'admin';
+} = {}): Promise<IncidentResponseDto[]> {
+  const search = new URLSearchParams();
+  if (params.scope) search.set('scope', params.scope);
+  if (params.status) search.set('status', params.status);
+  if (params.category) search.set('category', params.category);
+  if (params.priority) search.set('priority', params.priority);
+  if (params.q) search.set('q', params.q);
+  if (params.view) search.set('view', params.view);
+  const qs = search.toString();
+  return apiFetch<IncidentResponseDto[]>(`/incidents${qs ? `?${qs}` : ''}`);
+}
+
+export async function getTriageQueue(): Promise<IncidentResponseDto[]> {
+  return apiFetch<IncidentResponseDto[]>('/incidents/triage');
+}
+
+export async function getIncidentSummary(): Promise<IncidentSummaryDto> {
+  return apiFetch<IncidentSummaryDto>('/incidents/summary');
+}
+
+export async function getIncidentMetadata(): Promise<IncidentMetadataDto> {
+  return apiFetch<IncidentMetadataDto>('/incidents/metadata');
+}
+
+export async function getIncidentByIdentifier(
+  identifier: string,
+  view: 'public' | 'admin' = 'public',
+): Promise<IncidentResponseDto> {
+  return apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(identifier)}?view=${view}`);
+}
+
+export async function addIncidentFollowUp(identifier: string, payload: FollowUpPayload): Promise<IncidentResponseDto> {
+  const updated = await apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(identifier)}/follow-up`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  notifyIncidentsChanged();
+  return updated;
+}
+
+export async function uploadIncidentEvidence(identifier: string, files: File[]): Promise<IncidentResponseDto> {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append('files', file);
+  }
+  const updated = await apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(identifier)}/evidence`, {
+    method: 'POST',
+    body: formData,
+  });
+  notifyIncidentsChanged();
+  return updated;
+}
+
+export async function updateIncidentStatus(
+  identifier: string | number,
+  payload: UpdateIncidentStatusPayload,
+): Promise<IncidentResponseDto> {
+  const updated = await apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(String(identifier))}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+  notifyIncidentsChanged();
+  return updated;
 }
