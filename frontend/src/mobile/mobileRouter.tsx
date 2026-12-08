@@ -8,6 +8,9 @@ import { MobileIncidentReportLayout } from './features/incident-report/MobileInc
 import { MobileReportStepRoute } from './features/incident-report/MobileReportStepRoute';
 import { MobileTrackStatusPage } from './features/incident-report/track/MobileTrackStatusPage';
 import { MobileRecordsPage } from './features/records/MobileRecordsPage';
+import { MobileFirstAidRoute } from './features/info-center/MobileFirstAidRoute';
+import { MobileInfoCenterHome } from './features/info-center/MobileInfoCenterHome';
+import { MobileInfoCenterLayout } from './features/info-center/MobileInfoCenterLayout';
 import { MobilePlaceholderPage } from './pages/MobilePlaceholderPage';
 
 /**
@@ -34,7 +37,19 @@ export function createMobileRouter() {
         },
         { path: ROUTES.hotlines, element: <Navigate to={hotlinesPath('police')} replace /> },
         { path: `${ROUTES.hotlines}/:agency`, element: <MobileHotlinesPage /> },
-        { path: `${ROUTES.infoCenter}/*`, element: <MobilePlaceholderPage title="Information Center" /> },
+        {
+          path: ROUTES.infoCenter,
+          element: <MobileInfoCenterLayout />,
+          children: [
+            {
+              // The home page stays rendered under each first-aid popup.
+              element: <MobileInfoCenterHome />,
+              children: [{ index: true }, { path: 'first-aid/:aid', element: <MobileFirstAidRoute /> }],
+            },
+            // TODO(mobile): the disaster guides get their own mobile frames in a later phase.
+            { path: ':topic', element: <MobilePlaceholderPage title="Disaster Guide" /> },
+          ],
+        },
         { path: ROUTES.queue, element: <MobilePlaceholderPage title="Queue" /> },
         { path: '*', element: <Navigate to={ROUTES.dashboard} replace /> },
       ],
