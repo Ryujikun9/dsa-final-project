@@ -1,7 +1,7 @@
 import copyIcon from '../../../../assets/dashboard/copy-dark.png';
 import checkIcon from '../../../../assets/incident-report/check-circle.svg';
 import type { HotlineEntry } from '../../../../types/dashboard';
-import { useCopyFeedback } from '../../../useCopyFeedback';
+import { useCopyFeedback } from '../../../../lib/useCopyFeedback';
 
 interface MobileHotlineCardProps {
   hotline: HotlineEntry;

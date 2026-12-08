@@ -21,7 +21,7 @@ export function MobileHotlineItem({ hotline, tone, compact = false }: MobileHotl
         <span className={`font-bold ${dark ? 'text-white' : 'text-ink'}`}>{hotline.name}</span>
         <span className={dark ? 'text-surface' : 'text-muted'}>{hotline.phone}</span>
       </div>
-      <MobileCopyButton label={hotline.name} tone={tone} />
+      <MobileCopyButton label={hotline.name} text={hotline.phone} tone={tone} />
     </div>
   );
 }

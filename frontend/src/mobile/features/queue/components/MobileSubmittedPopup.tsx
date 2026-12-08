@@ -2,7 +2,7 @@ import checkIcon from '../../../../assets/incident-report/check-circle.svg';
 import copyIcon from '../../../../assets/incident-report/copy.svg';
 import { Modal } from '../../../../components/Modal';
 import { REQUEST_SUBMITTED } from '../../../../data/queue';
-import { useCopyFeedback } from '../../../useCopyFeedback';
+import { useCopyFeedback } from '../../../../lib/useCopyFeedback';
 
 interface MobileSubmittedPopupProps {
   highPriority: boolean;
