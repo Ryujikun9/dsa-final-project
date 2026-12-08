@@ -7,7 +7,12 @@ interface AwarenessFactSlideProps {
   onOpen: () => void;
 }
 
-/** Fact slide: light gradient panel with the fact, photo on the right third. The whole slide opens its panel. */
+const TINT_FROM: Record<AwarenessFact['tint'], string> = {
+  navy: 'from-hazard-navy',
+  blue: 'from-hazard-blue',
+};
+
+/** Hazard title card: full-bleed photo, dark navy overlay and the centered title. The whole card opens its panel. */
 export function AwarenessFactSlide({ fact, onOpen }: AwarenessFactSlideProps) {
   const clickHandlers = useClickWithoutDrag(onOpen);
 
@@ -17,17 +22,15 @@ export function AwarenessFactSlide({ fact, onOpen }: AwarenessFactSlideProps) {
       {...clickHandlers}
       aria-haspopup="dialog"
       aria-label={`${fact.title}. Open educational facts`}
-      className="group relative flex size-full cursor-pointer text-left"
+      className="group relative flex size-full cursor-pointer items-center justify-center px-20"
     >
-      <div className="relative z-1 flex h-full basis-2/3 flex-col justify-center gap-2 bg-linear-to-b from-fact-from to-fact-to pr-6 pl-17.5 shadow-raised">
-        <h3 className="leading-8.75 font-bold text-ink">{fact.title}</h3>
-        <p className="text-fact text-ink">
-          <span className="font-bold">Fact:</span> {fact.fact}
-        </p>
-      </div>
-      <img src={fact.image} alt="" className="h-full min-w-0 flex-1 object-cover" />
-      {/* Dark blue hover / focus overlay showing the slide opens a panel. */}
-      <span className="pointer-events-none absolute inset-0 z-2 bg-navy/35 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100" />
+      <img src={fact.image} alt="" className="absolute inset-0 size-full object-cover" />
+      <span
+        className={`absolute inset-0 bg-linear-to-r from-23% to-hazard-to opacity-75 ${TINT_FROM[fact.tint]}`}
+      />
+      <h3 className="relative text-xl font-bold text-white uppercase">{fact.title}</h3>
+      {/* Dark blue hover / focus overlay showing the card opens a panel. */}
+      <span className="pointer-events-none absolute inset-0 bg-navy/35 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100" />
     </button>
   );
 }
