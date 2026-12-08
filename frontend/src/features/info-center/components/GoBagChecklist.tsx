@@ -36,7 +36,7 @@ export function GoBagChecklist({ className = '' }: GoBagChecklistProps) {
     });
 
   const checkedCount = items?.filter((item) => checked.has(item.id)).length ?? 0;
-  const readiness = items?.length ? Math.round((checkedCount / items.length) * 100) : 0;
+  const readiness = items?.length ? (checkedCount / items.length) * 100 : 0;
 
   return (
     <section aria-labelledby="go-bag-title" className={`relative flex flex-col ${className}`}>
@@ -71,7 +71,7 @@ export function GoBagChecklist({ className = '' }: GoBagChecklistProps) {
           <LoadStatus what="the checklist" error={error} />
         )}
         <div className="ml-auto pr-12">
-          <ReadinessRing value={`${readiness}%`} />
+          <ReadinessRing percent={readiness} />
         </div>
       </div>
     </section>

@@ -380,3 +380,17 @@ body {
   fill: var(--color-you);
   fill-opacity: 1;
 }
+
+/*
+ * Readiness ring (ReadinessRing). --ring-progress (0%-100%) is set from JavaScript on every animation frame.
+ * The filled arc runs from 12 o’clock clockwise: light blue at the start, navy at the leading edge,
+ * and the color stops stretch with the arc so the whole gradient is always visible.
+ */
+.readiness-ring {
+  background: conic-gradient(
+    var(--color-sky) 0%,
+    var(--color-accent) calc(var(--ring-progress) * 0.55),
+    var(--color-navy) var(--ring-progress),
+    var(--color-panel-grey) 0
+  );
+}
