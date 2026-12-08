@@ -14,7 +14,6 @@ import type { RoutedCenter } from '../../../../types/evacuation';
 /** Same markers, zones and labels as the desktop evacuation map. */
 const EVAC_ICON = L.icon({ iconUrl: evacMarkerIcon, iconSize: [36, 32], iconAnchor: [18, 28] });
 const ZONES_VISIBLE = { safe: true, danger: true, evacuation: false } as const;
-const USER_STYLE = { className: 'map-user' };
 
 /** Leaflet only re-measures itself on window resizes. This also re-measures when the map's own box changes (sheet opened or closed). */
 function InvalidateOnResize() {
@@ -54,7 +53,7 @@ export function MobileEvacuationMap({
     >
       <TileLayer attribution={MAP_ATTRIBUTION} url={MAP_TILE_URL} />
       <ZoneLayers visible={ZONES_VISIBLE} />
-      <CircleMarker center={userLocation} radius={7} pathOptions={USER_STYLE}>
+      <CircleMarker center={userLocation} radius={7} className="map-user">
         <Tooltip>Your location. Tap the map to move it.</Tooltip>
       </CircleMarker>
       {centers.map((center) => {

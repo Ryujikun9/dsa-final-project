@@ -15,7 +15,6 @@ import { PickLocationOnClick } from './PickLocationOnClick';
 const EVAC_ICON = L.icon({ iconUrl: evacMarkerIcon, iconSize: [36, 32], iconAnchor: [18, 28] });
 // The barangay map's safe and danger zones; this map draws its own evacuation center markers.
 const ZONES_VISIBLE = { safe: true, danger: true, evacuation: false } as const;
-const USER_STYLE = { className: 'map-user' };
 
 interface EvacuationMapProps {
   centers: readonly RoutedCenter[];
@@ -44,7 +43,7 @@ export function EvacuationMap({
       <MapContainer ref={setMap} center={EVACUATION_MAP_CENTER} zoom={EVACUATION_MAP_ZOOM} maxZoom={MAP_MAX_ZOOM} zoomControl={false} className="size-full">
         <TileLayer attribution={MAP_ATTRIBUTION} url={MAP_TILE_URL} maxZoom={MAP_MAX_ZOOM} maxNativeZoom={MAP_MAX_NATIVE_ZOOM} />
         <ZoneLayers visible={ZONES_VISIBLE} />
-        <CircleMarker center={userLocation} radius={7} pathOptions={USER_STYLE}>
+        <CircleMarker center={userLocation} radius={7} className="map-user">
           <Tooltip>Your location. Click the map to move it.</Tooltip>
         </CircleMarker>
         {centers.map((center) => (
