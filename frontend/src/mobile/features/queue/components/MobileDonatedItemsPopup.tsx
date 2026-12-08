@@ -1,6 +1,6 @@
 import { Modal } from '../../../../components/Modal';
 import { sponsorTotal, type Sponsor } from '../../../../data/queue';
-import { MOBILE_SPONSOR_LOGO } from '../../../data/queue';
+import { mobileSponsorLogo } from '../../../data/queue';
 
 interface MobileDonatedItemsPopupProps {
   sponsor: Sponsor;
@@ -15,7 +15,7 @@ export function MobileDonatedItemsPopup({ sponsor, onClose }: MobileDonatedItems
         {(close) => (
           <div className="flex w-mobile-donated-w flex-col items-center rounded-[30px] bg-white pb-7.75 font-display shadow-raised">
             <div className="flex h-32.5 shrink-0 justify-center">
-              <img src={sponsor.logo} alt={sponsor.logoAlt} className={`object-contain ${MOBILE_SPONSOR_LOGO[sponsor.id].popup}`} />
+              <img src={sponsor.logo} alt={sponsor.logoAlt} className={`object-contain ${mobileSponsorLogo(sponsor.id).popup}`} />
             </div>
             <section className="w-88 overflow-hidden rounded-[26px] border border-donated-border bg-donated-panel pb-6.5">
               <div className="flex h-19.5 items-center justify-between border-b border-donated-border pr-4.25 pl-5.25">

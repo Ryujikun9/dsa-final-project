@@ -1,42 +1,49 @@
-
 package com.barangay.drrm.controller;
 
+import com.barangay.drrm.model.DonationItem;
 import com.barangay.drrm.model.Sponsor;
-import com.barangay.drrm.service.SponsorService;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
+import com.barangay.drrm.repository.SponsorRepository;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/sponsors")
-@CrossOrigin(origins = "http://localhost:5173")
 public class SponsorController {
 
-    private final SponsorService sponsorService;
+    private final SponsorRepository sponsorRepository;
 
-    public SponsorController(SponsorService sponsorService) {
-        this.sponsorService = sponsorService;
+    public SponsorController(SponsorRepository sponsorRepository) {
+        this.sponsorRepository = sponsorRepository;
     }
 
-    // GET: Retrieve all sponsors and their donated items
+    // What the frontend receives (plain records, so there's no Sponsor <-> Item JSON loop)
+    // Matches frontend/src/services/sponsors.ts
+    public record ItemView(String name, String category, int quantity, String unit) {}
+
+    public record SponsorView(String code, String name, String description,
+                              int totalUnits, List<ItemView> items) {}
+
+    // GET /api/sponsors -> every sponsor with its items and total units
     @GetMapping
-    public List<Sponsor> getAllSponsors() {
-        return sponsorService.getAllSponsors();
+    public List<SponsorView> getSponsors() {
+        return sponsorRepository.findAll().stream()
+                .map(SponsorController::toView)
+                .toList();
     }
 
-    // GET: Retrieve a sponsor by ID
-    @GetMapping("/{id}")
-    public Optional<Sponsor> getSponsorById(@PathVariable Long id) {
-        return sponsorService.getSponsorById(id);
+    private static SponsorView toView(Sponsor s) {
+        List<ItemView> items = s.getItems().stream()
+                .map(SponsorController::toView)
+                .toList();
+        int total = items.stream().mapToInt(ItemView::quantity).sum();
+        return new SponsorView(s.getCode(), s.getName(), s.getDescription(), total, items);
     }
 
-    // POST: Add a new sponsor with donated items
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Sponsor createSponsor(@RequestBody Sponsor sponsor) {
-        return sponsorService.createSponsor(sponsor);
+    private static ItemView toView(DonationItem i) {
+        return new ItemView(i.getName(), i.getCategory(),
+                i.getQuantity() == null ? 0 : i.getQuantity(), i.getUnit());
     }
 }

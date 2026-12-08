@@ -1,6 +1,7 @@
 import dswdLogo from '../assets/queue/sponsor-dswd.png';
 import prcLogo from '../assets/queue/sponsor-prc.png';
 import smFoundationLogo from '../assets/queue/sponsor-sm-foundation.png';
+import donationBoxLogo from '../assets/queue/donation-box.png';
 import type { QueueStatus } from '../types/dashboard';
 
 /** Mock queue status from the After Typhoon banner (Figma 413:568). */
@@ -31,7 +32,8 @@ export const QUEUE_ENTRIES: readonly QueueEntry[] = Array.from({ length: 12 }, (
   queueNumber: String(index + 1),
 }));
 
-export type SponsorId = 'dswd' | 'redcross' | 'smfoundation';
+/** Sponsor code from the backend, e.g. "dswd", "redcross", "smfoundation". */
+export type SponsorId = string;
 export type DonationCategory = 'FOOD' | 'HYGIENE' | 'SHELTER' | 'WATER' | 'MEDICAL';
 
 export interface DonatedItem {
@@ -58,6 +60,8 @@ export interface Sponsor {
 
 /**
  * Sponsors on the carousel, in View All Goods and in the Donated Relief Items popups.
+ * The live list comes from GET /api/sponsors (see useSponsors); this list is shown
+ * while it loads and if the backend can't be reached.
  * Quantities follow the per-sponsor popups; the Figma View All Goods frame disagreed in
  * two places (First Aid 150 vs 120, SM total 900 vs 800) and Kath asked for totals that add up.
  */
@@ -110,7 +114,25 @@ export const SPONSORS: readonly Sponsor[] = [
 export const sponsorTotal = (sponsor: Sponsor): number => sponsor.items.reduce((sum, item) => sum + item.quantity, 0);
 
 /** Units donated by every sponsor (View All Goods footer). */
-export const ALL_SPONSORS_TOTAL = SPONSORS.reduce((sum, sponsor) => sum + sponsorTotal(sponsor), 0);
+export const allSponsorsTotal = (sponsors: readonly Sponsor[]): number =>
+  sponsors.reduce((sum, sponsor) => sum + sponsorTotal(sponsor), 0);
+
+/** Look of a sponsor (logo and logo sizes). Kept on the frontend; the backend sends only the data. */
+export type SponsorStyle = Pick<Sponsor, 'logo' | 'logoAlt' | 'logoClass' | 'popupLogoClass'>;
+
+/** Styles for the sponsors in the design, keyed by sponsor code. */
+export const SPONSOR_STYLES: Readonly<Record<string, SponsorStyle>> = Object.fromEntries(
+  SPONSORS.map(({ id, logo, logoAlt, logoClass, popupLogoClass }) => [id, { logo, logoAlt, logoClass, popupLogoClass }]),
+);
+
+/** Style for a sponsor added later in the database that has no logo in the app yet. */
+export const sponsorStyle = (id: SponsorId, name: string): SponsorStyle =>
+  SPONSOR_STYLES[id] ?? {
+    logo: donationBoxLogo,
+    logoAlt: name,
+    logoClass: 'mt-11.5 size-19.5',
+    popupLogoClass: 'mt-9.5 size-28',
+  };
 
 export type VulnerabilityId = 'pwd' | 'single-parent' | 'senior' | 'pregnant';
 

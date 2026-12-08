@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { QUEUE_STATUS, SPONSORS, type SponsorId } from '../../data/queue';
+import { QUEUE_STATUS, type SponsorId } from '../../data/queue';
 import { NowServingCard } from './components/NowServingCard';
 import { QueueHeader } from './components/QueueHeader';
 import { QueueList } from './components/QueueList';
@@ -9,16 +9,27 @@ import { RequestSubmittedModal } from './components/RequestSubmittedModal';
 import { SponsorsCard } from './components/SponsorsCard';
 import { DonatedItemsModal } from './components/donations/DonatedItemsModal';
 import { ViewAllGoodsModal } from './components/donations/ViewAllGoodsModal';
+import { useSponsors } from './useSponsors';
 
-/** Which popup is open over the Queue. A sponsor id opens that sponsor's Donated Relief Items popup. */
-type QueuePopup = 'request' | 'submitted' | 'goods' | SponsorId | null;
+/** Which popup is open over the Queue. A sponsor's Donated Relief Items popup has its own state below. */
+type QueuePopup = 'request' | 'submitted' | 'goods' | null;
 
 /** Queue (Figma 352:282), opened from the After Typhoon dashboard's queue banner arrow. */
 export function QueuePage() {
   const [popup, setPopup] = useState<QueuePopup>(null);
   const [highPriority, setHighPriority] = useState(false);
-  const closePopup = () => setPopup(null);
-  const openSponsor = SPONSORS.find((sponsor) => sponsor.id === popup);
+  const [sponsorId, setSponsorId] = useState<SponsorId | null>(null);
+  const sponsors = useSponsors();
+  const closePopup = () => {
+    setPopup(null);
+    setSponsorId(null);
+  };
+  /** Opening a sponsor closes View All Goods, as before. */
+  const openSponsorPopup = (id: SponsorId) => {
+    setPopup(null);
+    setSponsorId(id);
+  };
+  const openSponsor = sponsors.find((sponsor) => sponsor.id === sponsorId);
 
   return (
     <div className="flex min-h-full flex-col bg-white pt-10.75 pr-14.75 pl-14.75 font-display">
@@ -30,7 +41,7 @@ export function QueuePage() {
         </div>
         <div className="flex grow basis-queue-serving flex-col gap-15.25">
           <NowServingCard status={QUEUE_STATUS} />
-          <SponsorsCard onViewAll={() => setPopup('goods')} onOpenSponsor={setPopup} />
+          <SponsorsCard sponsors={sponsors} onViewAll={() => setPopup('goods')} onOpenSponsor={openSponsorPopup} />
         </div>
       </div>
       {popup === 'request' && (
@@ -43,7 +54,7 @@ export function QueuePage() {
         />
       )}
       {popup === 'submitted' && <RequestSubmittedModal highPriority={highPriority} onDone={closePopup} />}
-      {popup === 'goods' && <ViewAllGoodsModal onClose={closePopup} onOpenSponsor={setPopup} />}
+      {popup === 'goods' && <ViewAllGoodsModal sponsors={sponsors} onClose={closePopup} onOpenSponsor={openSponsorPopup} />}
       {openSponsor && <DonatedItemsModal sponsor={openSponsor} onClose={closePopup} />}
     </div>
   );
