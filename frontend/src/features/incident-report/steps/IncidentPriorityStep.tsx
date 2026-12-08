@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { Button } from '../../../components/Button';
 import { Modal } from '../../../components/Modal';
 import { INCIDENT_CATEGORIES, INCIDENT_PRIORITIES } from '../../../data/incidentReport';
@@ -18,6 +18,7 @@ import type { IncidentPriority } from '../types';
 /** Step 02: Incident & Priority (flow screen 8). */
 export function IncidentPriorityStep() {
   const navigate = useNavigate();
+  const location = useLocation();
   const withBase = useWithBase();
   const { form, updateForm } = useIncidentReportForm();
   const [error, setError] = useState<string | null>(null);
@@ -115,7 +116,9 @@ export function IncidentPriorityStep() {
                 variant="outline"
                 onClick={() => {
                   setShowCriticalAlert(false);
-                  void navigate(withBase(isCallHotlineCategory ? ROUTES.hotlines : ROUTES.evacuation));
+                  void navigate(withBase(isCallHotlineCategory ? ROUTES.hotlines : ROUTES.evacuation), {
+                    state: { returnTo: location.pathname },
+                  });
                 }}
               >
                 {isCallHotlineCategory ? 'Open Emergency Hotlines' : 'Open Disaster Safeway'}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { createIncident } from '../../../services/api';
 import { useWithBase } from '../../../lib/routeBase';
-import { useIncidentReportForm } from '../IncidentReportLayout';
+import { clearIncidentDraft, useIncidentReportForm } from '../IncidentReportLayout';
 import { EvidenceDropzone } from '../components/EvidenceDropzone';
 import { LocationDetailsCard } from '../components/LocationDetailsCard';
 import { SectionHeading } from '../components/SectionHeading';
@@ -92,6 +92,7 @@ export function EvidenceStep() {
         form.evidenceFiles,
       );
 
+      clearIncidentDraft();
       setSubmittedReport(created);
       await refreshSummary();
     } catch (err) {

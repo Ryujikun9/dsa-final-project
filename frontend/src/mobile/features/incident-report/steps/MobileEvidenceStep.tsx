@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useIncidentReportForm } from '../../../../features/incident-report/IncidentReportLayout';
+import { clearIncidentDraft, useIncidentReportForm } from '../../../../features/incident-report/IncidentReportLayout';
 import { SubmittedReportModal } from '../../../../features/incident-report/components/SubmittedReportModal';
 import { reportStepPath } from '../../../../features/incident-report/steps';
 import type { IncidentPriority, IncidentResponseDto } from '../../../../features/incident-report/types';
@@ -88,6 +88,7 @@ export function MobileEvidenceStep() {
         form.evidenceFiles,
       );
 
+      clearIncidentDraft();
       setSubmittedReport(created);
       await refreshSummary();
     } catch (err) {
