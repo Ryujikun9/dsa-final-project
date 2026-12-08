@@ -5,8 +5,9 @@ import incidentReportIcon from '../../assets/sidebar/incident-report.png';
 import infoCenterIcon from '../../assets/sidebar/info-center.png';
 import inventoryIcon from '../../assets/sidebar/inventory.png';
 import reliefIcon from '../../assets/queue/relief-box.svg';
+import publicViewIcon from '../../assets/sidebar/public-view.svg';
 import type { NavItem } from '../navigation';
-import { ADMIN_ROUTES } from '../../routes';
+import { ADMIN_ROUTES, ROUTES } from '../../routes';
 
 /**
  * Admin sidebar items in Figma order (Desktop - Admin, Sidebar component set, node 895:7532).
@@ -22,4 +23,6 @@ export const ADMIN_NAV_ITEMS: readonly NavItem[] = [
   { label: 'Inventory', to: ADMIN_ROUTES.inventory, icon: inventoryIcon, iconClass: 'size-12.5 ml-2.5' },
   // Relief goods distribution (the admin queue). "Relief Goods Distribution" is too wide for the expanded sidebar.
   { label: 'Relief Distribution', to: ADMIN_ROUTES.queue, icon: reliefIcon, iconClass: 'size-10.5 ml-3.75' },
+  // Back to the public dashboard, mirroring the public sidebar's Admin item.
+  { label: 'Public View', to: ROUTES.dashboard, icon: publicViewIcon, iconClass: 'size-11 ml-3.5' },
 ];
