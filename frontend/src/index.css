@@ -379,6 +379,25 @@
   --text-temp: 150px;
   --text-temp--line-height: 140px;
 
+  /* Mobile shell (Figma Mobile page: Nav Bar 1713:11127, Sidebar Navigation 1710:15312) */
+  --color-nav-indicator: #2f9bff;
+  --color-mobile-nav-active: rgb(255 255 255 / 0.12);
+  --spacing-mobile-bar: 64px;
+  --spacing-mobile-logo: 49px;
+  --spacing-mobile-menu-bar: 39px;
+  --spacing-mobile-nav-row: 52px;
+  --spacing-mobile-nav-sub: 44px;
+  --spacing-mobile-nav-icon: 26px;
+  --spacing-mobile-nav-x: 27px;
+  --spacing-mobile-nav-sub-x: 85px;
+  --spacing-mobile-nav-top: 100px;
+  --text-mobile-brand: 36px;
+  --text-mobile-brand--line-height: normal;
+  --text-mobile-nav: 26px;
+  --text-mobile-nav--line-height: 38px;
+  --text-mobile-nav-sub: 22px;
+  --text-mobile-nav-sub--line-height: 32px;
+
   /* Letter spacing */
   --tracking-heading: 0.72px;
   --tracking-stat: 2.24px;
