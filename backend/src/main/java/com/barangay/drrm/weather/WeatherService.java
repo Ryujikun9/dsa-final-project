@@ -189,7 +189,7 @@ public class WeatherService {
                 .orElse(entries.get(0));
         JsonNode representativePeriod = entries.stream()
                 .max(Comparator
-                        .comparingInt((JsonNode candidate) -> conditionFrequency(entries, weatherId(candidate)))
+                        .comparingDouble((JsonNode candidate) -> number(candida
                         .thenComparingInt(candidate -> -distanceFromNoon(candidate, offset)))
                 .orElse(entries.get(0));
         JsonNode weather = representativePeriod.path("weather").path(0);
