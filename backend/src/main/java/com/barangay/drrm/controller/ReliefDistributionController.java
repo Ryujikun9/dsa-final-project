@@ -11,7 +11,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/relief-distributions")
-@CrossOrigin(origins = "*")
 public class ReliefDistributionController {
 
     private final ReliefDistributionService service;
