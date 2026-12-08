@@ -64,7 +64,7 @@ export function BatchHistoryMenu({ batches, selected, onSelect }: BatchHistoryMe
         <div
           role="menu"
           aria-label="Release history"
-          className="absolute top-10.5 right-0 flex max-h-96 w-96 flex-col overflow-y-auto rounded-md border border-black bg-white font-display text-black shadow-raised"
+          className="absolute top-10.5 right-0 flex max-h-96 w-96 max-w-[calc(100vw-2rem)] flex-col overflow-y-auto rounded-md border border-black bg-white font-display text-black shadow-raised"
         >
           <p className="border-b border-aq-unclaimed px-4 pt-3 pb-2 text-sm font-bold text-black/60">RELEASE HISTORY</p>
           <button type="button" role="menuitemradio" aria-checked={selected == null} onClick={() => choose(null)} className={item(selected == null)}>

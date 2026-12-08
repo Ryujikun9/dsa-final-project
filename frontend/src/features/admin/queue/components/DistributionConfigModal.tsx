@@ -12,6 +12,8 @@ interface DistributionConfigModalProps {
   distribution: DistributionDto;
   onSaved: () => void;
   onClose: () => void;
+  /** Phone layout: full-screen dimmed backdrop, narrower form, one column. */
+  mobile?: boolean;
 }
 
 const todayIso = () => {
@@ -24,7 +26,7 @@ const todayIso = () => {
  * Date, time and site are what households see as Schedule and Site in the public queue.
  * Checked here and again on the server.
  */
-export function DistributionConfigModal({ distribution, onSaved, onClose }: DistributionConfigModalProps) {
+export function DistributionConfigModal({ distribution, onSaved, onClose, mobile = false }: DistributionConfigModalProps) {
   const registered = distribution.registered ?? 0;
   const batchNumber = distribution.batchNumber ?? 1;
   const [date, setDate] = useState(distribution.date ?? '');
@@ -82,11 +84,15 @@ export function DistributionConfigModal({ distribution, onSaved, onClose }: Dist
       </span>
     );
 
-  return (
+  const content = (
     <Modal onClose={onClose} labelledBy={TITLE_ID} contained closeOnBackdrop tinted>
       {(close) => (
-        <form noValidate onSubmit={(event) => void handleSubmit(event)} className="w-150 rounded-[18px] bg-white font-sans shadow-raised">
-          <header className="border-b border-aq-rule px-8 pt-6 pb-4">
+        <form
+          noValidate
+          onSubmit={(event) => void handleSubmit(event)}
+          className={`rounded-[18px] bg-white font-sans shadow-raised ${mobile ? 'w-[calc(100vw-2rem)] max-w-150' : 'w-150'}`}
+        >
+          <header className={`border-b border-aq-rule pt-6 pb-4 ${mobile ? 'px-5' : 'px-8'}`}>
             <h2 id={TITLE_ID} className="font-display text-aq-detail-title font-bold text-black">
               Distribution Configuration
             </h2>
@@ -96,7 +102,7 @@ export function DistributionConfigModal({ distribution, onSaved, onClose }: Dist
             </p>
           </header>
 
-          <div className="grid grid-cols-2 gap-x-5 gap-y-4 px-8 pt-5">
+          <div className={`grid gap-x-5 gap-y-4 pt-5 ${mobile ? 'grid-cols-1 px-5' : 'grid-cols-2 px-8'}`}>
             <label className="flex flex-col text-base text-black">
               Distribution Date
               <input type="date" min={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} className={input('date')} />
@@ -109,7 +115,7 @@ export function DistributionConfigModal({ distribution, onSaved, onClose }: Dist
               <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={input('time')} />
               {message('time')}
             </label>
-            <label className="col-span-2 flex flex-col text-base text-black">
+            <label className={`flex flex-col text-base text-black ${mobile ? '' : 'col-span-2'}`}>
               Location / Site
               <input
                 type="text"
@@ -155,4 +161,7 @@ export function DistributionConfigModal({ distribution, onSaved, onClose }: Dist
       )}
     </Modal>
   );
+
+  // On phones the popup covers the whole screen, like the other mobile popups.
+  return mobile ? <div className="fixed inset-0 z-1000">{content}</div> : content;
 }
