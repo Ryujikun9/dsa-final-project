@@ -1,7 +1,7 @@
 import type { CareItem, FirstAidContent } from '../types/infoCenter';
 
 /** Copied from Information Center - Wounded and Bleeding (Figma 776:4123). */
-const BLEEDING_STEPS: readonly CareItem[] = [
+export const BLEEDING_STEPS: readonly CareItem[] = [
   {
     label: 'Stop the bleeding',
     text: 'Apply firm, direct pressure with a clean cloth or gauze; stack another layer on top if blood soaks through without removing the first. Raise an injured arm or leg above heart level if possible, and wash hands before and after care.',
@@ -23,7 +23,7 @@ const BLEEDING_DOS: readonly CareItem[] = [
   { label: 'Keep it clean and dry', text: 'Change the dressing whenever it gets wet, dirty, or soaked through.' },
 ];
 
-const BLEEDING_DONTS: readonly CareItem[] = [
+export const BLEEDING_DONTS: readonly CareItem[] = [
   {
     label: 'Avoid tissue damage',
     text: 'Do not use hydrogen peroxide, rubbing alcohol, or iodine on open wounds, as they can harm healthy tissue.',
