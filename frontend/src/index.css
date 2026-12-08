@@ -114,6 +114,9 @@
   --color-slide-to: #093263;
   --color-awareness-from: #041c36;
   --color-awareness-to: #1b8872;
+  --color-hazard-navy: #05172b;
+  --color-hazard-blue: #031c36;
+  --color-hazard-to: #030312;
   --color-fact-from: #f5f5f5;
   --color-fact-to: #839a95;
   --color-care: #fafafb;
@@ -183,10 +186,67 @@
   --color-remarks-border: #b5b5b5;
   --color-cancel-border: #a0a0a0;
   --color-finish: #002c59;
+  /* Admin Incident Report filter bar (Figma 1503:9189) */
+  --color-filter-border: #afafaf;
+  --color-showing: #e0e0e0;
   --color-review-pending: #ffd500;
   --color-review-ongoing: #ff5d00;
   --color-review-resolved: #0bd436;
   --color-review-rejected: #ff0000;
+
+  /* Admin Queue: Relief Goods Distribution (Figma 895:5101, 1771:9323, 1805:16601) */
+  --color-aq-config: #ededed;
+  --color-aq-config-border: #939393;
+  --color-aq-rule: #c3c3c3;
+  --color-aq-edit-border: #d9ebff;
+  --color-aq-overview: #d9ebff;
+  --color-aq-overview-border: #9cc2f0;
+  --color-aq-overview-label: #0f62a1;
+  --color-aq-high: #eaa9a9;
+  --color-aq-high-border: #790b0b;
+  --color-aq-high-ink: #a02121;
+  --color-aq-high-title: #900b0b;
+  --color-aq-mid: #f5cf85;
+  --color-aq-mid-ink: #a06900;
+  --color-aq-mid-title: #a86f00;
+  --color-aq-low: #a5ceff;
+  --color-aq-low-card: #b5eaa9;
+  --color-aq-low-title: #1b9300;
+  --color-aq-table-border: #919191;
+  --color-aq-grid: #b3b6b9;
+  --color-aq-tab: #d9ebff;
+  --color-aq-tab-active: #1785ff;
+  --color-aq-unclaimed: #c4c4c4;
+  --color-aq-claimed: #b4ffc7;
+  --color-aq-claimed-ink: #2f6518;
+  --color-aq-view: #1d5ca8;
+  --color-aq-calendar-link: #0095ff;
+  --color-aq-calendar-muted: #737373;
+  --color-aq-view-idle: #a6a6a6;
+  --color-aq-menu-hover: #dbdbdb;
+  --color-aq-avatar: #d4eeff;
+  --color-aq-box-border: #d8d8d8;
+  --color-aq-field-border: #545454;
+  --color-aq-section: #808080;
+  --color-aq-submitted: #9d9d9d;
+  --color-aq-chip-high: #ffd5d5;
+  --color-aq-chip-high-border: #f7b1b1;
+  --color-aq-chip-queue: #c7e1ff;
+  --color-aq-chip-queue-border: #add3ff;
+  --color-aq-senior: #fff7cf;
+  --color-aq-senior-border: #ffe566;
+  --color-aq-senior-ink: #ac8f00;
+  --color-aq-pwd: #c1e6ff;
+  --color-aq-pwd-border: #7eb9ff;
+  --color-aq-doc-border: #c7c7c7;
+  --color-aq-caption-border: #878787;
+  --color-aq-verified: #37c083;
+  --color-aq-file-size: #919191;
+  --color-aq-close: #f2f2f2;
+  --color-aq-close-border: #cbcbcb;
+  --color-aq-close-ink: #686868;
+  --color-aq-claim: #00c407;
+  --color-aq-claim-pressed: #007c04;
 
   /* Fonts */
   --font-sans: "Inter", system-ui, sans-serif;
@@ -329,6 +389,15 @@
 
   /* Type sizes used by the sidebar brand and nav labels */
   --text-nav: 20px;
+  /* Admin Queue type sizes */
+  --text-aq-title: 40px;
+  --text-aq-toggle: 22px;
+  --text-aq-heading: 22px;
+  --text-aq-now: 32px;
+  --text-aq-cell: 19px;
+  --text-aq-range: 15px;
+  --text-aq-detail-title: 25px;
+  --text-aq-tiny: 11px;
   --text-brand: 64px;
   --text-2xs: 10px;
   --text-2xs--line-height: 15.4px;
@@ -357,6 +426,9 @@
   --text-stat-label: 20px;
   --text-page-title: 26px;
   --text-stat-value: 46px;
+  --text-register: 64px;
+  --text-register--line-height: 55px;
+  --text-mobile-register: 48px;
   --text-slide-title: 32px;
   --text-slide-title--line-height: 35px;
   --text-slide-headline: 24px;

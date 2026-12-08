@@ -19,12 +19,14 @@ export interface WeatherUpdateSlide {
 
 export interface AwarenessFact {
   id: string;
+  /** Hazard name shown on the card. */
   title: string;
-  fact: string;
-  /** Photo on the right third of the carousel slide. */
+  /** Full-bleed card photo. */
   image: string;
   /** Photo in the Educational Facts pop-up panel. */
   panelImage: string;
+  /** Start colour of the dark overlay; Figma alternates two navy shades. */
+  tint: 'navy' | 'blue';
 }
 
 /** Text in an Educational Facts pop-up panel. */
