@@ -2,7 +2,7 @@ import addIcon from '../../../../assets/admin/inventory/add.svg';
 import exportIcon from '../../../../assets/admin/inventory/export.svg';
 import filterIcon from '../../../../assets/admin/inventory/filter.svg';
 import { SearchInput } from '../../../../components/SearchInput';
-import { downloadInventoryCsv } from '../../../../services/inventoryApi';
+import { downloadInventoryExcel } from '../../../../services/inventoryApi';
 import { ToolbarButton } from './ToolbarButton';
 
 export type ItemSortMode = 'default' | 'name' | 'qty-asc' | 'qty-desc' | 'exp-asc';
@@ -43,10 +43,10 @@ export function ItemsToolbar({ onAdd, onSearch, sortMode, onCycleSort }: ItemsTo
           onClick={onCycleSort}
         />
         <ToolbarButton
-          label="Export CSV"
+          label="Export Excel"
           icon={exportIcon}
           iconClass="h-6.25 w-7.25"
-          onClick={downloadInventoryCsv}
+          onClick={downloadInventoryExcel}
           className="pl-3"
         />
         <ToolbarButton label="Add" icon={addIcon} iconClass="h-5.5 w-4.75" onClick={onAdd} className="text-lg" />

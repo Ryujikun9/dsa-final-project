@@ -37,11 +37,11 @@ function computeStockDistribution(items: BackendInventoryItem[]): StockShare[] {
 
   return keys.map((key) => {
     const qty = counts[key];
-    const percent = total > 0 ? Math.round((qty / total) * 100) : 25;
+    const percent = total > 0 ? Math.round((qty / total) * 100) : 0;
     return {
       key,
       label: CATEGORY_LABELS[key],
-      share: total > 0 ? Math.max(1, qty) : 1,
+      share: qty,
       percent,
     };
   });

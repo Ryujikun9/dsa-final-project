@@ -49,7 +49,7 @@ export function MobileTicketPriority({ priority: value, width = 'w-mobile-ticket
   const priority = PRIORITY[value];
   return (
     <span
-      className={`flex h-mobile-ticket-badge-h ${width} items-center justify-between rounded-mobile-badge pr-2.5 pl-2 shadow-raised ${priority.bg}`}
+      className={`flex h-mobile-ticket-badge-h ${width} items-center justify-center gap-1 rounded-mobile-badge px-1.5 shadow-raised ${priority.bg}`}
     >
       <span className="text-sm font-black text-white uppercase">{value}</span>
       <img src={priority.icon} alt="" className="size-mobile-ticket-alert" />

@@ -9,6 +9,7 @@ import { MobileRequestSheet } from './components/MobileRequestSheet';
 import { MobileSponsorsCard } from './components/MobileSponsorsCard';
 import { MobileSubmittedPopup } from './components/MobileSubmittedPopup';
 import { MobileViewAllGoodsSheet } from './components/MobileViewAllGoodsSheet';
+import { markReliefRequested } from '../../../lib/reliefBanner';
 
 /** Which popup is open. A sponsor id opens that sponsor's Donated Relief Items popup. */
 type QueuePopup = 'request' | 'submitted' | 'goods' | SponsorId | null;
@@ -46,6 +47,7 @@ export function MobileQueuePage() {
         <MobileRequestSheet
           onCancel={closePopup}
           onSubmit={(high) => {
+            markReliefRequested();
             setHighPriority(high);
             setPopup('submitted');
           }}

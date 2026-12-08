@@ -351,6 +351,6 @@ export async function fetchAllTransactions(): Promise<BackendStockTransaction[]>
   return apiFetch<BackendStockTransaction[]>('/v1/inventory/transactions');
 }
 
-export function downloadInventoryCsv(): void {
-  window.open(`${BASE_URL}/v1/inventory/export/csv`, '_blank', 'noopener');
+export function downloadInventoryExcel(): void {
+  window.open(`${BASE_URL}/v1/inventory/export/excel`, '_blank', 'noopener');
 }

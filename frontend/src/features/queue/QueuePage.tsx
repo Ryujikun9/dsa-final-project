@@ -9,6 +9,7 @@ import { RequestSubmittedModal } from './components/RequestSubmittedModal';
 import { SponsorsCard } from './components/SponsorsCard';
 import { DonatedItemsModal } from './components/donations/DonatedItemsModal';
 import { ViewAllGoodsModal } from './components/donations/ViewAllGoodsModal';
+import { markReliefRequested } from '../../lib/reliefBanner';
 
 /** Which popup is open over the Queue. A sponsor id opens that sponsor's Donated Relief Items popup. */
 type QueuePopup = 'request' | 'submitted' | 'goods' | SponsorId | null;
@@ -38,6 +39,7 @@ export function QueuePage() {
         <RequestReliefModal
           onCancel={closePopup}
           onSubmit={(high) => {
+            markReliefRequested();
             setHighPriority(high);
             setPopup('submitted');
           }}

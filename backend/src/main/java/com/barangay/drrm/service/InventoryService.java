@@ -19,6 +19,7 @@ import com.barangay.drrm.repository.BundleItemRepository;
 import com.barangay.drrm.repository.BundleRepository;
 import com.barangay.drrm.repository.InventoryItemRepository;
 import com.barangay.drrm.repository.StockTransactionRepository;
+import com.barangay.drrm.util.ExcelExportUtil;
 import com.barangay.drrm.util.NameFormatter;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
@@ -74,6 +75,12 @@ public class InventoryService {
         if (itemRepository.existsBySku(request.getSku().trim())) {
             throw new IllegalArgumentException("ID already exists");
         }
+        if (request.getSupplier() == null || request.getSupplier().isBlank()) {
+            throw new IllegalArgumentException("Supplier is required");
+        }
+        if (request.getCategory() == ItemCategory.FOOD_AND_WATER && request.getExpirationDate() == null) {
+            throw new IllegalArgumentException("Expiration date is required for Food & Water items");
+        }
 
         InventoryItem item = new InventoryItem(
                 request.getSku().trim(),
@@ -83,7 +90,7 @@ public class InventoryService {
                 request.getUnit(),
                 request.getLowStockThreshold(),
                 request.getExpirationDate(),
-                request.getSupplier()
+                request.getSupplier().trim()
         );
 
         InventoryItem saved = itemRepository.save(item);
@@ -183,6 +190,13 @@ public class InventoryService {
         if (request.getUnit() != null) {
             item.setUnit(request.getUnit());
         }
+        ItemCategory effectiveCategory = request.getCategory() != null ? request.getCategory() : item.getCategory();
+        if (request.getSupplier() == null || request.getSupplier().isBlank()) {
+            throw new IllegalArgumentException("Supplier is required");
+        }
+        if (effectiveCategory == ItemCategory.FOOD_AND_WATER && request.getExpirationDate() == null) {
+            throw new IllegalArgumentException("Expiration date is required for Food & Water items");
+        }
         if (request.getLowStockThreshold() != null) {
             if (request.getLowStockThreshold() < 0) {
                 throw new IllegalArgumentException("Low stock threshold cannot be negative");
@@ -190,9 +204,7 @@ public class InventoryService {
             item.setLowStockThreshold(request.getLowStockThreshold());
         }
         item.setExpirationDate(request.getExpirationDate());
-        item.setSupplier(request.getSupplier() != null && !request.getSupplier().isBlank()
-                ? request.getSupplier().trim()
-                : null);
+        item.setSupplier(request.getSupplier().trim());
 
         item.recalculateStatus();
         InventoryItem saved = itemRepository.save(item);
@@ -393,6 +405,13 @@ public class InventoryService {
     @Transactional(readOnly = true)
     public List<StockTransaction> getAllTransactions() {
         return transactionRepository.findAllByOrderByTimestampDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] exportToExcel() {
+        List<InventoryItem> items = itemRepository.findAll();
+        items.sort(Comparator.comparingLong(InventoryItem::getId).reversed());
+        return ExcelExportUtil.exportInventoryToXlsx(items);
     }
 
     @Transactional(readOnly = true)

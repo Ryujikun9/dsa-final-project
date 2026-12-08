@@ -93,8 +93,33 @@ export function Modal({
       close();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [close]);
+
+    const locked: { el: HTMLElement; overflow: string }[] = [];
+    if (!contained && !passThrough) {
+      const lock = (el: HTMLElement | null) => {
+        if (!el) return;
+        locked.push({ el, overflow: el.style.overflow });
+        el.style.overflow = 'hidden';
+      };
+      lock(document.documentElement);
+      lock(document.body);
+      let parent = dialogRef.current?.parentElement?.parentElement ?? null;
+      while (parent && parent !== document.body) {
+        const style = window.getComputedStyle(parent);
+        if (style.overflowY === 'auto' || style.overflowY === 'scroll') {
+          lock(parent);
+        }
+        parent = parent.parentElement;
+      }
+    }
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      for (const entry of locked) {
+        entry.el.style.overflow = entry.overflow;
+      }
+    };
+  }, [close, contained, passThrough]);
 
   const trapTab = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (!contained || event.key !== 'Tab' || !dialogRef.current) return;
