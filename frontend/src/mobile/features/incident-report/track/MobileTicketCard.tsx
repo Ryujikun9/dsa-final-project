@@ -1,11 +1,11 @@
 import criticalIcon from '../../../../assets/incident-report/alert-ticket-critical.svg';
 import mediumIcon from '../../../../assets/incident-report/alert-ticket-medium.svg';
-import highIcon from '../../../../assets/incident-report/alert-high.svg';
+import highIcon from '../../../../assets/incident-report/alert-ticket-high.svg';
 import lowIcon from '../../../../assets/incident-report/alert-low.svg';
 import type { ReactNode } from 'react';
 import type { IncidentTicket, TicketPriority, TicketStatus } from '../../../../types/dashboard';
 
-/** Same colours and icons as the desktop priority badge. */
+/** Same colours and warning triangles as the desktop priority badge (High uses the darker orange triangle). */
 const PRIORITY: Record<TicketPriority, { bg: string; icon: string }> = {
   critical: { bg: 'bg-exit', icon: criticalIcon },
   high: { bg: 'bg-warning', icon: highIcon },
@@ -25,18 +25,18 @@ const LONG_PLACE = 12;
 function Detail({ label, value, valueClass }: { label: string; value: string; valueClass: string }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-mobile-ticket-detail tracking-tight whitespace-nowrap text-placeholder">{label}</span>
+      <span className="text-mobile-ticket-detail tracking-tight text-placeholder">{label}</span>
       <span className={`text-mobile-ticket-detail ${valueClass}`}>{value}</span>
     </div>
   );
 }
 
 /** Status pill (Dispatched / Resolved) on a mobile ticket. */
-export function MobileTicketStatus({ status: value }: { status: TicketStatus }) {
+export function MobileTicketStatus({ status: value, width = 'w-mobile-ticket-status shrink-0' }: { status: TicketStatus; width?: string }) {
   const status = STATUS[value];
   return (
     <span
-      className={`flex h-mobile-ticket-status-h w-mobile-ticket-status shrink-0 items-center justify-center gap-2 rounded-pill text-sm font-semibold shadow-raised ${status.pill}`}
+      className={`flex h-mobile-ticket-status-h ${width} items-center justify-center gap-1.5 rounded-pill px-1 text-sm font-semibold whitespace-nowrap shadow-raised ${status.pill}`}
     >
       <span className={`size-mobile-ticket-dot rounded-full ${status.dot}`} />
       {status.label}
@@ -45,11 +45,11 @@ export function MobileTicketStatus({ status: value }: { status: TicketStatus }) 
 }
 
 /** Priority badge (CRITICAL, HIGH, ...) with its alert icon on a mobile ticket. */
-export function MobileTicketPriority({ priority: value }: { priority: TicketPriority }) {
+export function MobileTicketPriority({ priority: value, width = 'w-mobile-ticket-badge shrink-0' }: { priority: TicketPriority; width?: string }) {
   const priority = PRIORITY[value];
   return (
     <span
-      className={`flex h-mobile-ticket-badge-h w-mobile-ticket-badge shrink-0 items-center justify-between rounded-mobile-badge pr-2.5 pl-2 shadow-raised ${priority.bg}`}
+      className={`flex h-mobile-ticket-badge-h ${width} items-center justify-between rounded-mobile-badge pr-2.5 pl-2 shadow-raised ${priority.bg}`}
     >
       <span className="text-sm font-black text-white uppercase">{value}</span>
       <img src={priority.icon} alt="" className="size-mobile-ticket-alert" />
@@ -58,9 +58,9 @@ export function MobileTicketPriority({ priority: value }: { priority: TicketPrio
 }
 
 /** Category chip (Rescue, Utility, ...) on a mobile ticket. */
-export function MobileTicketCategory({ label }: { label: string }) {
+export function MobileTicketCategory({ label, width = 'w-mobile-ticket-chip shrink-0' }: { label: string; width?: string }) {
   return (
-    <span className="flex h-mobile-ticket-chip-h w-mobile-ticket-chip shrink-0 items-center justify-center rounded-mobile-badge border border-chip-border bg-card text-sm font-semibold text-ticket-ink shadow-raised">
+    <span className={`flex h-mobile-ticket-chip-h ${width} items-center justify-center rounded-mobile-badge border border-chip-border bg-card text-sm font-semibold text-ticket-ink shadow-raised`}>
       {label}
     </span>
   );
@@ -81,25 +81,23 @@ export function MobileTicketCard({ ticket, action }: MobileTicketCardProps) {
       aria-labelledby={`mobile-ticket-${ticket.id}`}
       className="flex min-h-mobile-ticket flex-col rounded-mobile-report bg-card px-2.5 pt-5 pb-4 shadow-raised"
     >
-      <div className="flex items-center justify-between pl-1.5">
-        <h2 id={`mobile-ticket-${ticket.id}`} className="text-mobile-ticket-id font-bold text-ink-soft">
-          {ticket.id}
-        </h2>
-        <MobileTicketStatus status={ticket.status} />
-      </div>
-      <div className="mt-1.5 flex items-center gap-1.5 pl-1.5">
-        <p
-          className={`flex-1 font-bold text-navy ${longPlace ? 'text-mobile-ticket-place-long' : 'text-mobile-ticket-place'}`}
-        >
-          {ticket.location}
-        </p>
+      <h2 id={`mobile-ticket-${ticket.id}`} className="pl-1.5 text-mobile-ticket-id font-bold text-ink-soft">
+        {ticket.id}
+      </h2>
+      <p className={`mt-0.5 pl-1.5 font-bold text-navy ${longPlace ? 'text-mobile-ticket-place-long' : 'text-mobile-ticket-place'}`}>
+        {ticket.location}
+      </p>
+      {/* Priority, category and status share one line; on narrow phones the category and status shrink. */}
+      <div className="mt-2.5 flex items-center gap-1.5 pl-1.5">
         <MobileTicketPriority priority={ticket.priority} />
-        <MobileTicketCategory label={ticket.category} />
+        <MobileTicketCategory label={ticket.category} width="min-w-0 max-w-mobile-ticket-chip flex-[87_1_0]" />
+        <span aria-hidden className="flex-1" />
+        <MobileTicketStatus status={ticket.status} width="min-w-0 max-w-mobile-ticket-status flex-[118_1_0]" />
       </div>
       <hr className="mt-2.5 border-ticket-rule" />
       <p className="mt-3.5 px-0.5 text-sm tracking-tight text-ticket-ink">{ticket.summary}</p>
       <hr className="mt-3 border-ticket-rule" />
-      <div className="mt-2.5 grid grid-cols-[192px_1fr] gap-x-2 gap-y-3 px-0.5">
+      <div className="mt-2.5 grid grid-cols-[minmax(0,192px)_minmax(0,1fr)] gap-x-2 gap-y-3 px-0.5">
         <Detail label="Assigned Response Unit" value={ticket.responseUnit} valueClass="font-bold text-ink-soft" />
         <Detail label="Authorities Notified" value={ticket.authoritiesNotified} valueClass="font-semibold text-success" />
         <Detail label={`Reported By (${ticket.reportedAt})`} value={ticket.reportedBy} valueClass="font-semibold text-black" />
