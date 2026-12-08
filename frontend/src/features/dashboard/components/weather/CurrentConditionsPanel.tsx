@@ -8,10 +8,12 @@ import { UnitToggle } from './UnitToggle';
 interface CurrentConditionsPanelProps {
   conditions: CurrentConditions;
   titleId: string;
+  /** False while the design's sample numbers are shown because live weather is unavailable. */
+  live?: boolean;
 }
 
 /** Left column of the weather details panel (Figma 413:917). */
-export function CurrentConditionsPanel({ conditions, titleId }: CurrentConditionsPanelProps) {
+export function CurrentConditionsPanel({ conditions, titleId, live = true }: CurrentConditionsPanelProps) {
   const c = conditions;
   return (
     <section className="relative flex h-full w-conditions shrink-0 flex-col overflow-hidden bg-navy px-10 pt-8 pb-7 text-card">
@@ -46,14 +48,14 @@ export function CurrentConditionsPanel({ conditions, titleId }: CurrentCondition
         </div>
         <div className="flex border-t border-card/12">
           <ConditionStat label="Rain chance" value={String(c.rainChancePct)} unit="% today" />
-          <ConditionStat label="UV index" value={String(c.uvIndex)} unit="daily max" divided />
+          <ConditionStat label="UV index" value={String(c.uvIndex ?? '—')} unit="daily max" divided />
         </div>
       </div>
 
       <footer className="relative mt-4 flex flex-col gap-1.5">
         <p className="flex items-center gap-2.5 text-xs text-surface/85">
-          <span className="size-2 rounded-full bg-success" />
-          Latest forecast · conditions as of {c.updatedAt}
+          <span className={`size-2 rounded-full ${live ? 'bg-success' : 'bg-warning'}`} />
+          {live ? `Latest forecast · conditions as of ${c.updatedAt}` : 'Sample data · live weather unavailable'}
         </p>
         <p className="text-layer text-surface/50">Forecasts can change. It’s important to stay updated.</p>
       </footer>

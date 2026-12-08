@@ -27,7 +27,7 @@ export function MobileWeatherSlide({ weather, to }: MobileWeatherSlideProps) {
         <MobileWeatherMetric label="Wind" value={String(weather.windKph)} unit="km/h" />
         <MobileWeatherMetric label="Humidity" value={String(weather.humidityPct)} unit="%" />
         <MobileWeatherMetric label="Rain chance" value={String(weather.rainChancePct)} unit="% today" />
-        <MobileWeatherMetric label="UV index" value={String(weather.uvIndex)} unit="daily max" />
+        <MobileWeatherMetric label="UV index" value={String(weather.uvIndex ?? '—')} unit="daily max" />
       </div>
     </Link>
   );

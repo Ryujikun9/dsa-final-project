@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import weatherPhoto from '../../../../assets/dashboard/weather-photo.jpg';
-import { NEWS_SLIDES, WEATHER_TODAY } from '../../../../data/dashboard';
+import { NEWS_SLIDES } from '../../../../data/dashboard';
+import { useWeather } from '../../../../features/dashboard/weatherStore';
 import { CarouselDots } from './CarouselDots';
 import { MobileNewsSlide } from './MobileNewsSlide';
 import { MobileWeatherSlide } from './MobileWeatherSlide';
@@ -17,6 +18,7 @@ interface MobileWeatherCarouselProps {
 export function MobileWeatherCarousel({ weatherTo }: MobileWeatherCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const { reading } = useWeather();
   const slideCount = NEWS_SLIDES.length + 1;
 
   const onScroll = () => {
@@ -45,7 +47,7 @@ export function MobileWeatherCarousel({ weatherTo }: MobileWeatherCarouselProps)
             <img src={news ? news.image : weatherPhoto} alt="" className="absolute inset-0 size-full object-cover" />
             <div className="absolute inset-0 bg-linear-to-b from-navy/44 via-navy/40 via-45% to-navy/72" />
             <div className="relative size-full">
-              {news ? <MobileNewsSlide slide={news} /> : <MobileWeatherSlide weather={WEATHER_TODAY} to={weatherTo} />}
+              {news ? <MobileNewsSlide slide={news} /> : <MobileWeatherSlide weather={reading} to={weatherTo} />}
             </div>
           </div>
         ))}

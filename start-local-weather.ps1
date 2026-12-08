@@ -237,6 +237,8 @@ if ($Service -eq 'frontend') {
   } else {
     $env:WEATHER_BACKEND_URL = 'https://dsa-final-project-5ro0.onrender.com'
   }
+  # Send the app's API calls through the Vite proxy, which forwards them to WEATHER_BACKEND_URL.
+  $env:VITE_API_BASE_URL = '/api'
   Set-Location (Join-Path $projectRoot 'frontend')
   Write-Host "Starting the frontend on port $FrontendPort with API backend $env:WEATHER_BACKEND_URL..."
   & npm.cmd run dev -- --host 127.0.0.1 --port $FrontendPort --strictPort

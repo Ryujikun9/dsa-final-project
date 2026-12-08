@@ -20,7 +20,7 @@ A monorepo for the Barangay Disaster Risk Reduction and Management (DRRM) Geospa
 
 - **Node.js**: v20.19+ or v22.12+ and `npm` (required by Vite 8)
 - **Java (JDK)**: JDK 17 or newer only if running the backend locally
-- **Database**: Optional for local startup; backend defaults to an H2 file database. Set PostgreSQL credentials to use the team's shared database.
+- **Database**: PostgreSQL (or Supabase) by default, configured in `backend/.env`. The Windows launcher and the Render deployment use an H2 database instead, so they need no PostgreSQL.
 
 ---
 
@@ -52,7 +52,7 @@ Keep the opened frontend window running while using the local page. Close that w
    ```bash
    npm run dev
    ```
-   The Vite development server proxies `/api` requests to the backend at `http://localhost:18081` by default. Set `WEATHER_BACKEND_URL` if the backend uses another address.
+   The app calls the backend at `http://localhost:8080/api` by default. To go through the Vite proxy instead (for example when sharing the dev server through a tunnel), set `VITE_API_BASE_URL=/api`; the proxy forwards `/api` to `http://localhost:8080`, or to `WEATHER_BACKEND_URL` when that is set.
 
 ---
 
@@ -63,11 +63,11 @@ Keep the opened frontend window running while using the local page. Close that w
    cd backend
    ```
 
-2. **Optional local configuration:**
+2. **Local configuration:**
    ```bash
    cp .env.example .env
    ```
-   The default configuration uses a local H2 database. To run the backend locally with live weather, create an OpenWeather account and put your key in `backend/.env` as `OPENWEATHER_API_KEY=...`; keep that file untracked. The shared hosted backend lets teammates run the frontend without creating or sharing a key. The free OpenWeather API plan provides current conditions and a five-day forecast in three-hour intervals. Change `drrm.weather.latitude`, `drrm.weather.longitude`, and `drrm.weather.display-name` in `application.properties` to use another location.
+   Fill in the PostgreSQL `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` (or uncomment the H2 lines to run without PostgreSQL), and set `ADMIN_PASSWORD` to create the first admin account. The backend listens on port 8080 unless `PORT` or `SERVER_PORT` is set. To run the backend locally with live weather, create an OpenWeather account and put your key in `backend/.env` as `OPENWEATHER_API_KEY=...`; keep that file untracked. The shared hosted backend lets teammates run the frontend without creating or sharing a key. The free OpenWeather API plan provides current conditions and a five-day forecast in three-hour intervals. Change `drrm.weather.latitude`, `drrm.weather.longitude`, and `drrm.weather.display-name` in `application.properties` to use another location.
 
 3. **Run the Spring Boot application:**
    ```bash
@@ -83,7 +83,7 @@ The protected refresh endpoint is `POST /api/weather/refresh`. The team's cron-j
 
 ### Shared hosted weather site (Render)
 
-The repository includes a Render Blueprint and a Dockerfile that build the frontend into the Spring Boot app, so the dashboard and `/api` share one hosted URL. To deploy it, connect the `Seffeu/dsa-final-project` GitHub repository to Render and create the service from `render.yaml`. Enter the OpenWeather key as the `OPENWEATHER_API_KEY` secret and a private random value as `WEATHER_CRON_SECRET` when Render prompts for them; do not add secrets to GitHub. Teammates can use the hosted URL without configuring a key, or clone the repository and run the local frontend against that shared hosted backend.
+The repository includes a Render Blueprint and a Dockerfile that build the frontend into the Spring Boot app, so the dashboard and `/api` share one hosted URL. To deploy it, connect this GitHub repository to Render and create the service from `render.yaml`. Enter the OpenWeather key as the `OPENWEATHER_API_KEY` secret and a private random value as `WEATHER_CRON_SECRET` when Render prompts for them; do not add secrets to GitHub. Teammates can use the hosted URL without configuring a key, or clone the repository and run the local frontend against that shared hosted backend.
 
 The free Render service sleeps after 15 minutes without incoming traffic and can take about a minute to wake. Its in-process three-hour refresh schedule only runs while the service is awake, and the in-memory weather snapshot is fetched again after a restart. Use an always-on hosting plan or an external scheduler that calls the deployed refresh endpoint if the service must refresh on schedule while idle.
 

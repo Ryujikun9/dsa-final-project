@@ -14,7 +14,8 @@ export interface WeatherReading {
   windKph: number;
   humidityPct: number;
   rainChancePct: number;
-  uvIndex: number;
+  /** Daily max; null when the UV source had no value. */
+  uvIndex: number | null;
 }
 
 export interface NewsSlide {
@@ -74,7 +75,8 @@ export interface CurrentConditions {
   windKph: number;
   humidityPct: number;
   rainChancePct: number;
-  uvIndex: number;
+  /** Daily max; null when the UV source had no value. */
+  uvIndex: number | null;
   updatedAt: string;
 }
 

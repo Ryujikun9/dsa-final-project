@@ -38,7 +38,7 @@ export function WeatherSlide({ weather, to }: WeatherSlideProps) {
           <StatDivider />
           <WeatherStat label="Rain chance" value={String(weather.rainChancePct)} unit="% today" />
           <StatDivider />
-          <WeatherStat label="UV index" value={String(weather.uvIndex)} unit="daily max" />
+          <WeatherStat label="UV index" value={String(weather.uvIndex ?? '—')} unit="daily max" />
         </div>
       </div>
     </Link>

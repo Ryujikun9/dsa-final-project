@@ -1,7 +1,8 @@
 import { useId } from 'react';
 import reloadIcon from '../../../../assets/weather/reload.svg';
 import { UnderlineTab } from '../../../../components/UnderlineTab';
-import { FORECAST_TABS, NEXT_THREE_DAYS, SEVEN_DAY_FORECAST } from '../../../../data/forecast';
+import { FORECAST_TABS } from '../../../../data/forecast';
+import { refreshWeather, useWeather } from '../../weatherStore';
 import { DayForecastCard } from './DayForecastCard';
 import { Eyebrow } from './Eyebrow';
 import { ForecastRow } from './ForecastRow';
@@ -9,13 +10,12 @@ import { ForecastRow } from './ForecastRow';
 /** Right column of the weather details panel (Figma 413:979). */
 export function ForecastPanel() {
   const headingId = useId();
+  const { days, nextDays, nextDaysCaption, refreshError } = useWeather();
 
   const handleTab = () => {
     // TODO(unconnected): Today / 3-Day / 7-Day Forecast have no prototype destination yet.
   };
-  const handleReload = () => {
-    // TODO(unconnected): refresh the forecast.
-  };
+  const handleReload = () => void refreshWeather();
 
   return (
     <section aria-labelledby={headingId} className="flex flex-1 flex-col px-12 pt-7 pb-6 text-forecast-ink">
@@ -43,13 +43,18 @@ export function ForecastPanel() {
         <p className="mt-2.5 text-caption leading-5.5 text-slate/87">
           Real-time conditions and short-term forecasts to help you plan the day and stay prepared.
         </p>
+        {refreshError && (
+          <p role="status" className="mt-1 text-caption text-danger">
+            {refreshError}
+          </p>
+        )}
       </header>
 
       <div className="mt-4 border-t border-forecast-ink/14 pt-3">
         <h4 className="font-display text-headline leading-8">The next 3 days</h4>
-        <p className="mt-1 text-caption text-slate/84">Tomorrow through Saturday · local time</p>
+        <p className="mt-1 text-caption text-slate/84">{nextDaysCaption} · local time</p>
         <div className="mt-3 flex">
-          {NEXT_THREE_DAYS.map((day, index) => (
+          {nextDays.map((day, index) => (
             <DayForecastCard key={day.id} day={day} first={index === 0} />
           ))}
         </div>
@@ -57,11 +62,11 @@ export function ForecastPanel() {
 
       <div className="mt-4 border-t border-forecast-ink/14 pt-3">
         <div className="flex items-end justify-between">
-          <h4 className="font-display text-headline leading-8">7-Day Forecast</h4>
+          <h4 className="font-display text-headline leading-8">{days.length}-Day Forecast</h4>
           <Eyebrow tone="dark">High / Low</Eyebrow>
         </div>
         <ul className="mt-1.5">
-          {SEVEN_DAY_FORECAST.map((day, index) => (
+          {days.map((day, index) => (
             <ForecastRow key={day.id} day={day} isToday={index === 0} />
           ))}
         </ul>

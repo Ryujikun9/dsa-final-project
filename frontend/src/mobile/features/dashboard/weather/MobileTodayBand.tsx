@@ -8,10 +8,12 @@ import { MobileUnderlineTab } from './MobileUnderlineTab';
 interface MobileTodayBandProps {
   conditions: CurrentConditions;
   onBack: () => void;
+  /** False while the design's sample numbers are shown because live weather is unavailable. */
+  live?: boolean;
 }
 
 /** Navy photo band with today's conditions (Figma Today band 1510:7584). Same photo and icon as desktop. */
-export function MobileTodayBand({ conditions: c, onBack }: MobileTodayBandProps) {
+export function MobileTodayBand({ conditions: c, onBack, live = true }: MobileTodayBandProps) {
   const handleUnit = () => {
     // TODO(unconnected): switch between Celsius and Fahrenheit.
   };
@@ -53,13 +55,13 @@ export function MobileTodayBand({ conditions: c, onBack }: MobileTodayBandProps)
           <MobileConditionStat label="Wind" value={String(c.windKph)} unit="km/h" />
           <MobileConditionStat label="Humidity" value={String(c.humidityPct)} unit="%" divided />
           <MobileConditionStat label="Rain" value={String(c.rainChancePct)} unit="%" divided />
-          <MobileConditionStat label="UV index" value={String(c.uvIndex)} unit="max" divided />
+          <MobileConditionStat label="UV index" value={String(c.uvIndex ?? '—')} unit="max" divided />
         </div>
       </div>
 
       <p className="relative mt-2 flex items-center gap-1.5 text-mobile-fine text-surface/88">
-        <span aria-hidden className="size-1.5 rounded-full bg-success" />
-        Latest forecast · conditions as of {c.updatedAt}
+        <span aria-hidden className={`size-1.5 rounded-full ${live ? 'bg-success' : 'bg-warning'}`} />
+        {live ? `Latest forecast · conditions as of ${c.updatedAt}` : 'Sample data · live weather unavailable'}
       </p>
       <p className="relative mt-0.5 text-mobile-eyebrow text-surface/55">Forecasts can change. It’s important to stay updated.</p>
     </section>
