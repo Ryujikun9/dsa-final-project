@@ -1,44 +1,187 @@
-import type { ReactNode } from 'react';
-import { FilterDropdown } from '../../components/FilterDropdown';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router';
+import { FilterDropdown, type FilterOption } from '../../components/FilterDropdown';
 import { SearchInput } from '../../components/SearchInput';
-import { INCIDENT_TICKETS } from '../../data/tickets';
-import type { IncidentTicket } from '../../types/dashboard';
+import { listIncidents } from '../../services/api';
+import type { IncidentTicket, TicketPriority, TicketStatus } from '../../types/dashboard';
+import { useOptionalIncidentReportForm } from './IncidentReportLayout';
+import type { IncidentResponseDto } from './types';
 import { TicketCard } from './track/TicketCard';
 
 interface TrackStatusPageProps {
   /** Admin only: a button on each ticket card (View Report). Public Track Status passes nothing. */
   renderAction?: (ticket: IncidentTicket) => ReactNode;
-  /** Admin only: the tickets to list. Public Track Status uses INCIDENT_TICKETS. */
+  /** Admin only: optional static/custom tickets to list. Public Track Status fetches from /api/incidents. */
   tickets?: readonly IncidentTicket[];
 }
 
-/** Incident Report - Track Status (flow screen 13). Static tickets, no filtering. */
-export function TrackStatusPage({ renderAction, tickets = INCIDENT_TICKETS }: TrackStatusPageProps = {}) {
-  const handleStatusFilter = () => {
-    // TODO(unconnected): All Statuses dropdown has no prototype action (flow doc, screen 13).
+const STATUS_FILTER_OPTIONS: readonly FilterOption[] = [
+  { value: 'ALL', label: 'All Statuses' },
+  { value: 'ACTIVE', label: 'Active Reports' },
+  { value: 'PENDING', label: 'Pending' },
+  { value: 'VERIFIED', label: 'Verified' },
+  { value: 'DISPATCHED', label: 'Dispatched' },
+  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'RESOLVED', label: 'Resolved' },
+];
+
+function formatCategoryLabel(category: string): string {
+  const lower = category.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
+function formatReportedTime(iso: string): string {
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  return parsed.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+function mapDtoToTicket(dto: IncidentResponseDto): IncidentTicket {
+  return {
+    id: dto.referenceNumber,
+    priority: (dto.priority?.toLowerCase() || 'medium') as TicketPriority,
+    category: formatCategoryLabel(dto.category || 'OTHER'),
+    location: dto.locationText || `GPS (${dto.latitude.toFixed(4)}, ${dto.longitude.toFixed(4)})`,
+    status: (dto.status?.toLowerCase() || 'pending') as TicketStatus,
+    summary: dto.description,
+    responseUnit: dto.assignedResponseUnit || 'Pending Assignment',
+    authoritiesNotified: dto.authoritiesNotifiedDetail || (dto.authoritiesNotified ? 'Yes (Police / 911 / BFP)' : 'No (Handled by Barangay Desk)'),
+    dispatchUpdate: dto.dispatchUpdate || dto.slaTarget || 'Awaiting dispatch',
+    reportedAt: formatReportedTime(dto.reportedAt),
+    reportedBy: dto.reporterName || 'Confidential Reporter',
+    queueingNumber: dto.queueingNumber,
+    slaTarget: dto.slaTarget,
+    timeline: dto.timeline,
+    evidenceFiles: dto.evidenceFiles,
   };
-  const handleSearch = () => {
-    // TODO(unconnected): Search Ticket ID or Purok has no prototype action (flow doc, screen 13).
+}
+
+/** Incident Report - Track Status (flow screen 13). Supports live /api/incidents and admin renderAction prop. */
+export function TrackStatusPage({ renderAction, tickets: providedTickets }: TrackStatusPageProps = {}) {
+  const location = useLocation();
+  const isAdmin = location.pathname.startsWith('/admin');
+  const formCtx = useOptionalIncidentReportForm();
+  const activeCount = formCtx?.activeCount ?? null;
+
+  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [fetchedTickets, setFetchedTickets] = useState<IncidentTicket[]>([]);
+  const [loading, setLoading] = useState<boolean>(!providedTickets);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchTickets = useCallback(async () => {
+    if (providedTickets) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const scope =
+        statusFilter === 'ALL' || statusFilter === 'ACTIVE' || statusFilter === 'RESOLVED'
+          ? statusFilter
+          : undefined;
+      const status = scope ? undefined : statusFilter;
+
+      const data = await listIncidents({
+        scope,
+        status,
+        q: searchQuery.trim() || undefined,
+        view: isAdmin ? 'admin' : 'public',
+      });
+      setFetchedTickets(data.map(mapDtoToTicket));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load incident tickets.');
+    } finally {
+      setLoading(false);
+    }
+  }, [providedTickets, statusFilter, searchQuery, isAdmin]);
+
+  useEffect(() => {
+    if (providedTickets) return;
+    const timer = window.setTimeout(() => {
+      void fetchTickets();
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [providedTickets, fetchTickets]);
+
+  const handleUpdated = () => {
+    void fetchTickets();
+    void formCtx?.refreshSummary();
   };
+
+  const visibleTickets = providedTickets
+    ? providedTickets.filter((ticket) => {
+        if (statusFilter !== 'ALL') {
+          if (statusFilter === 'ACTIVE' && (ticket.status === 'resolved' || ticket.status === 'closed')) return false;
+          if (statusFilter !== 'ACTIVE' && ticket.status.toUpperCase() !== statusFilter) return false;
+        }
+        if (searchQuery.trim()) {
+          const q = searchQuery.trim().toLowerCase();
+          return ticket.id.toLowerCase().includes(q) || ticket.location.toLowerCase().includes(q);
+        }
+        return true;
+      })
+    : fetchedTickets;
 
   return (
     <section aria-labelledby="track-status-title" className="pr-24.5 pl-25.5">
       <header className="flex items-start">
         <div className="flex flex-col gap-1.75">
-          <h1 id="track-status-title" className="text-step-title font-bold text-navy">
-            Active &amp; Recent Incident Tickets
-          </h1>
+          <div className="flex items-center gap-3">
+            <h1 id="track-status-title" className="text-step-title font-bold text-navy">
+              Active &amp; Recent Incident Tickets
+            </h1>
+            {activeCount !== null && (
+              <span className="rounded-pill bg-primary/15 px-3 py-0.5 text-sm font-extrabold text-primary tabular-nums">
+                {activeCount} Active
+              </span>
+            )}
+          </div>
           <p className="text-xl leading-normal text-ticket-ink">Live dispatch updates from Barangay Action Center</p>
         </div>
         <div className="mt-2.5 mr-8.75 ml-auto flex gap-5.25">
-          <FilterDropdown variant="raised" label="All Statuses" onOpen={handleStatusFilter} />
-          <SearchInput variant="compact" placeholder="Search Ticket ID or Purok" label="Search Ticket ID or Purok" onSearch={handleSearch} />
+          <FilterDropdown
+            variant="raised"
+            label="All Statuses"
+            options={STATUS_FILTER_OPTIONS}
+            value={statusFilter}
+            onSelect={setStatusFilter}
+          />
+          <SearchInput
+            variant="compact"
+            placeholder="Search Ticket ID or Purok"
+            label="Search Ticket ID or Purok"
+            onSearch={setSearchQuery}
+          />
         </div>
       </header>
       <div className={`mt-7.25 flex flex-col ${renderAction ? 'gap-7.25' : 'gap-6.5'}`}>
-        {tickets.map((ticket) => (
-          <TicketCard key={ticket.id} ticket={ticket} action={renderAction?.(ticket)} />
-        ))}
+        {loading && visibleTickets.length === 0 ? (
+          <p className="rounded-sheet bg-card px-8 py-6 text-lg font-semibold text-placeholder shadow-raised">
+            Loading incident tickets...
+          </p>
+        ) : error ? (
+          <p role="alert" className="rounded-sheet bg-card px-8 py-6 text-lg font-semibold text-exit shadow-raised">
+            {error}
+          </p>
+        ) : visibleTickets.length === 0 ? (
+          <p className="rounded-sheet bg-card px-8 py-6 text-lg font-semibold text-placeholder shadow-raised">
+            No incident tickets found matching your filter.
+          </p>
+        ) : (
+          visibleTickets.map((ticket) => (
+            <TicketCard
+              key={ticket.id}
+              ticket={ticket}
+              isAdmin={isAdmin}
+              onUpdated={handleUpdated}
+              action={renderAction?.(ticket)}
+            />
+          ))
+        )}
       </div>
     </section>
   );

@@ -155,9 +155,34 @@ export interface TyphoonRecord {
 }
 
 export type TicketPriority = 'critical' | 'high' | 'medium' | 'low';
-export type TicketStatus = 'dispatched' | 'resolved';
+export type TicketStatus =
+  | 'pending'
+  | 'verified'
+  | 'dispatched'
+  | 'in_progress'
+  | 'resolved'
+  | 'closed'
+  | 'duplicate'
+  | 'rejected';
 
-/** One card on Incident Report - Track Status. No detail screen (flow doc, screen 13). */
+export interface TicketTimelineItem {
+  status: string;
+  eventType: string;
+  note: string;
+  actor: string;
+  createdAt: string;
+}
+
+export interface TicketEvidenceItem {
+  attachmentId: string;
+  fileName: string;
+  contentType: string;
+  fileSizeBytes: number;
+  downloadUrl: string;
+  uploadedAt: string;
+}
+
+/** One card on Incident Report - Track Status. */
 export interface IncidentTicket {
   id: string;
   priority: TicketPriority;
@@ -170,4 +195,8 @@ export interface IncidentTicket {
   dispatchUpdate: string;
   reportedAt: string;
   reportedBy: string;
+  queueingNumber?: string;
+  slaTarget?: string;
+  timeline?: TicketTimelineItem[];
+  evidenceFiles?: TicketEvidenceItem[];
 }

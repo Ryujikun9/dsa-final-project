@@ -14,8 +14,14 @@ const PRIORITY: Record<TicketPriority, { bg: string; icon: string }> = {
 
 /** Same colours as the desktop status pill. */
 const STATUS: Record<TicketStatus, { pill: string; dot: string; label: string }> = {
+  pending: { pill: 'bg-banner-high/70 text-banner-high-ink', dot: 'bg-warning', label: 'Pending' },
+  verified: { pill: 'bg-banner-medium/70 text-banner-medium-ink', dot: 'bg-primary', label: 'Verified' },
   dispatched: { pill: 'bg-status-dispatched text-status-dispatched-ink', dot: 'bg-status-dispatched-ink', label: 'Dispatched' },
+  in_progress: { pill: 'bg-status-dispatched text-status-dispatched-ink', dot: 'bg-status-dispatched-ink', label: 'In Progress' },
   resolved: { pill: 'bg-status-resolved text-status-resolved-ink', dot: 'bg-status-resolved-ink', label: 'Resolved' },
+  closed: { pill: 'bg-status-resolved text-status-resolved-ink', dot: 'bg-status-resolved-ink', label: 'Closed' },
+  duplicate: { pill: 'bg-panel-grey text-ink-soft', dot: 'bg-ink-soft', label: 'Duplicate' },
+  rejected: { pill: 'bg-banner-critical/70 text-banner-critical-ink', dot: 'bg-exit', label: 'Rejected' },
 };
 
 /** Long places (Figma: "Purok 4, Rizal Street Corner") use the smaller size and wrap. */
@@ -33,7 +39,7 @@ function Detail({ label, value, valueClass }: { label: string; value: string; va
 /** Ticket summary on mobile Track Status. Not clickable, like desktop. */
 export function MobileTicketCard({ ticket }: { ticket: IncidentTicket }) {
   const priority = PRIORITY[ticket.priority];
-  const status = STATUS[ticket.status];
+  const status = STATUS[ticket.status] ?? STATUS.pending;
   const longPlace = ticket.location.length > LONG_PLACE;
 
   return (
