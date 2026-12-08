@@ -71,7 +71,7 @@ export function RequestReliefModal({ onCancel, onSubmit }: RequestReliefModalPro
         </div>
 
         <div className="mt-7 flex items-center justify-end gap-5.25 border-t border-panel-grey pt-7 pr-3">
-          <Button variant="plain" size="bare" onClick={onCancel} className="h-11 w-23 rounded-card text-label font-bold text-black">
+          <Button variant="plain" size="bare" onClick={onCancel} className="h-12 w-46.25 rounded-card border border-panel-grey text-lg font-bold text-black">
             Cancel
           </Button>
           <Button

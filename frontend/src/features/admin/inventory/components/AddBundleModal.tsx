@@ -64,10 +64,10 @@ export function AddBundleModal({ onClose }: AddBundleModalProps) {
 
           <p className="mt-auto text-caption text-hint-ink">Choose a bundle template; use − / + to set the batch size.</p>
           <div className="mt-7.5 flex gap-3.75">
-            <Button variant="plain" size="form" className="w-67.25" onClick={onClose}>
+            <Button variant="plain" size="form" className="min-w-0 flex-1 basis-0" onClick={onClose}>
               Cancel
             </Button>
-            <Button variant="navy" size="form" className="flex-1" onClick={handleSubmit}>
+            <Button variant="navy" size="form" className="min-w-0 flex-1 basis-0" onClick={handleSubmit}>
               Add bundle
             </Button>
           </div>

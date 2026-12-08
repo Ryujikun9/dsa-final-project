@@ -18,55 +18,15 @@ export interface HealthCheckResult {
   details?: unknown;
 }
 
-export interface CreateIncidentPayload {
-  category: string;
-  priority: string;
-  description: string;
-  visibleHazards?: string;
-  estimatedAffectedPeople?: number;
-  reporterName: string;
-  reporterAffiliation?: string;
-  reporterContact: string;
-  keepConfidential: boolean;
-  latitude?: number;
-  longitude?: number;
-  gpsAccuracyMeters?: number;
-  locationText: string;
-  observedAt?: string;
-  authoritiesNotified: boolean;
-  authoritiesNotifiedDetail?: string;
-  isSos?: boolean;
-  hazardTags?: string[];
-}
+/** A response with an error status, so callers can tell 404 (not found) from other failures. */
+export class ApiError extends Error {
+  readonly status: number;
 
-export interface SosIncidentPayload {
-  category?: string;
-  description?: string;
-  reporterName?: string;
-  reporterAffiliation?: string;
-  reporterContact?: string;
-  keepConfidential?: boolean;
-  latitude?: number;
-  longitude?: number;
-  gpsAccuracyMeters?: number;
-  locationText?: string;
-  authoritiesNotified?: boolean;
-}
-
-export interface UpdateIncidentStatusPayload {
-  status?: string;
-  assignedResponseUnit?: string;
-  dispatchUpdate?: string;
-  adminNotes?: string;
-  note?: string;
-  actor?: string;
-}
-
-export interface FollowUpPayload {
-  message: string;
-  reporterName?: string;
-  visibleHazards?: string;
-  estimatedAffectedPeople?: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
 }
 
 /**
@@ -92,16 +52,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
 
   if (!response.ok) {
     const errorText = await response.text().catch(() => '');
-    let parsedMessage = '';
-    if (errorText) {
-      try {
-        const parsed = JSON.parse(errorText) as { message?: string };
-        if (parsed.message) parsedMessage = parsed.message;
-      } catch {
-        parsedMessage = errorText;
-      }
-    }
-    throw new Error(parsedMessage || `API Request failed [${response.status} ${response.statusText}]: ${url}`);
+    throw new ApiError(response.status, `API Request failed [${response.status} ${response.statusText}]: ${errorText || url}`);
   }
 
   if (response.status === 204) {

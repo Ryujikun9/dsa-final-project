@@ -34,11 +34,13 @@ public class ScraperProperties {
     public static class Source {
         private String name;
         private String url;
-        private String type;        // RSS | HTML
+        private String type;        // RSS | HTML | PAGE (one item read from the page itself)
         private String category;    // VOLCANO | WEATHER | ADVISORY | NEWS
         private boolean enabled = true;
         private String linkSelector = "a[href]";
         private String summarySelector;
+        private String titleSelector;   // PAGE: element holding the page title (falls back to name)
+        private String issuedSelector;  // PAGE: element holding "Issued at: 4:00 AM, 08 December 2026"
 
         public String getName() { return name; }
         public void setName(String name) { this.name = name; }
@@ -60,5 +62,11 @@ public class ScraperProperties {
 
         public String getSummarySelector() { return summarySelector; }
         public void setSummarySelector(String summarySelector) { this.summarySelector = summarySelector; }
+
+        public String getTitleSelector() { return titleSelector; }
+        public void setTitleSelector(String titleSelector) { this.titleSelector = titleSelector; }
+
+        public String getIssuedSelector() { return issuedSelector; }
+        public void setIssuedSelector(String issuedSelector) { this.issuedSelector = issuedSelector; }
     }
 }

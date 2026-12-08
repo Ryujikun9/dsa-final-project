@@ -37,7 +37,7 @@ const INCIDENT_REPORT_ITEMS: readonly MobileNavSubItem[] = [
 ];
 
 /** Information Center sub items reuse the desktop tab labels (Home, Typhoon, ... Fire). */
-const INFO_CENTER_ITEMS: readonly MobileNavSubItem[] = INFO_TABS.map((tab) =>
+export const INFO_CENTER_ITEMS: readonly MobileNavSubItem[] = INFO_TABS.map((tab) =>
   tab.key === 'home'
     ? { label: tab.label, to: ROUTES.infoCenter, match: [ROUTES.infoCenter, `${ROUTES.infoCenter}/first-aid/:aid`] }
     : { label: tab.label, to: infoGuidePath(tab.key), match: [infoGuidePath(tab.key)] },
