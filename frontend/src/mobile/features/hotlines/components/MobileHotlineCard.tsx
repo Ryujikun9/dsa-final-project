@@ -1,5 +1,4 @@
 import copyIcon from '../../../../assets/dashboard/copy-dark.png';
-import checkIcon from '../../../../assets/incident-report/check-circle.svg';
 import type { HotlineEntry } from '../../../../types/dashboard';
 import { useCopyFeedback } from '../../../../lib/useCopyFeedback';
 
@@ -9,7 +8,7 @@ interface MobileHotlineCardProps {
   category: string;
 }
 
-/** Hotline card: logo, name, category, number and Copy (same logo and copy icon as desktop). Copy turns green and says Copied after each press. */
+/** Hotline card: logo, name, category, number and Copy (same logo and copy icon as desktop). Copy gets the dashboard copy-icon tint for a moment after each press. */
 export function MobileHotlineCard({ hotline, category }: MobileHotlineCardProps) {
   const { copied, copy } = useCopyFeedback(hotline.number);
 
@@ -29,11 +28,11 @@ export function MobileHotlineCard({ hotline, category }: MobileHotlineCardProps)
             aria-label={copied ? `${hotline.name} number copied` : `Copy ${hotline.name} number`}
             aria-live="polite"
             className={`flex h-mobile-hotline-copy-h w-mobile-hotline-copy shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-card text-base font-semibold shadow-mobile-copy transition ${
-              copied ? 'bg-success/15 text-success-deep' : 'bg-white text-ink'
+              copied ? 'bg-navy/15 text-ink' : 'bg-white text-ink active:bg-navy/15'
             }`}
           >
-            {copied ? 'Copied' : 'Copy'}
-            <img src={copied ? checkIcon : copyIcon} alt="" className="size-3.5" />
+            Copy
+            <img src={copyIcon} alt="" className="size-3.5" />
           </button>
         </div>
       </div>

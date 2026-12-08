@@ -28,11 +28,14 @@ const HEADERS = [
   'Actions',
 ];
 
-const TABS: { id: Tab; label: string; count: number; icon?: string; className: string }[] = [
-  { id: 'all', label: 'All Requests', count: REQUEST_COUNTS.all, className: 'w-26.25' },
-  { id: 'unclaimed', label: 'Unclaimed', count: REQUEST_COUNTS.unclaimed, icon: timeIcon, className: 'w-30.25 pl-5' },
-  { id: 'claimed', label: 'Claimed', count: REQUEST_COUNTS.claimed, icon: circleCheckIcon, className: 'w-27.25 pl-5.75' },
+const TABS: { id: Tab; label: string; icon?: string; className: string }[] = [
+  { id: 'all', label: 'All Requests', className: 'w-26.25' },
+  { id: 'unclaimed', label: 'Unclaimed', icon: timeIcon, className: 'w-30.25 pl-5' },
+  { id: 'claimed', label: 'Claimed', icon: circleCheckIcon, className: 'w-27.25 pl-5.75' },
 ];
+
+/** Height of the Actions menu (one 40px item plus padding). */
+const MENU_HEIGHT = 50;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -87,6 +90,7 @@ function ClaimPill({ status }: { status: ClaimStatus }) {
 /**
  * "Household Request History" table (Figma 1771:9323 with its three tab states, plus the date range and filter of 895:5101).
  * Tabs, search and the date range filter the rows; the list scrolls inside the table.
+ * The View dropdown in Actions has one choice, Marked as Claimed, which sets the row to Claimed.
  */
 export function HouseholdRequestTable() {
   const [tab, setTab] = useState<Tab>('all');
@@ -94,6 +98,12 @@ export function HouseholdRequestTable() {
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
   const [calendarOpen, setCalendarOpen] = useState(false);
   const rangeRef = useRef<HTMLDivElement>(null);
+  /** Rows marked as claimed from the Actions menu. */
+  const [markedIds, setMarkedIds] = useState<ReadonlySet<number>>(new Set());
+  /** Open Actions menu: its row and where it sits inside the table. */
+  const [menu, setMenu] = useState<{ id: number; top: number; right: number } | null>(null);
+  const tableRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!calendarOpen) return;
@@ -111,17 +121,60 @@ export function HouseholdRequestTable() {
     };
   }, [calendarOpen]);
 
-  const handleView = () => {
-    // TODO(unconnected): View has no design or action yet.
+  useEffect(() => {
+    if (!menu) return;
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as Element;
+      if (!menuRef.current?.contains(target) && !target.closest('[data-actions-button]')) setMenu(null);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenu(null);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menu]);
+
+  /** Opens the Actions menu under its button. The admin canvas is zoomed, so rects are scaled back first. */
+  const toggleMenu = (id: number, button: HTMLElement) => {
+    if (menu?.id === id) return setMenu(null);
+    const table = tableRef.current;
+    if (!table) return;
+    const box = table.getBoundingClientRect();
+    const scale = box.width / table.offsetWidth || 1;
+    const rect = button.getBoundingClientRect();
+    const below = (rect.bottom - box.top) / scale + 4;
+    // Near the bottom of the table the menu opens above the button instead.
+    const top = below + MENU_HEIGHT > table.offsetHeight ? (rect.top - box.top) / scale - MENU_HEIGHT - 4 : below;
+    setMenu({ id, top, right: (box.right - rect.right) / scale });
   };
+
+  const markClaimed = (id: number) => {
+    setMarkedIds((current) => new Set(current).add(id));
+    setMenu(null);
+  };
+
+  const statusOf = (request: HouseholdRequest): ClaimStatus => (markedIds.has(request.id) ? 'claimed' : request.status);
+  const newlyClaimed = HOUSEHOLD_REQUESTS.filter((request) => request.status === 'unclaimed' && markedIds.has(request.id)).length;
+  const counts: Record<Tab, number> = {
+    all: REQUEST_COUNTS.all,
+    unclaimed: REQUEST_COUNTS.unclaimed - newlyClaimed,
+    claimed: REQUEST_COUNTS.claimed + newlyClaimed,
+  };
+  const menuRow = menu ? HOUSEHOLD_REQUESTS.find((request) => request.id === menu.id) : undefined;
   const handleFilter = () => {
     // TODO(unconnected): the filter icon has no design or action yet.
   };
 
-  const rows = HOUSEHOLD_REQUESTS.filter((request) => matches(request, tab, query, range));
+  const rows = HOUSEHOLD_REQUESTS.map((request) => ({ ...request, status: statusOf(request) })).filter((request) =>
+    matches(request, tab, query, range),
+  );
 
   return (
-    <section className="relative h-121.5 w-315.5 border border-aq-table-border bg-white">
+    <section ref={tableRef} className="relative h-121.5 w-315.5 border border-aq-table-border bg-white">
       <img src={peopleRoofIcon} alt="" className="absolute top-3 left-5.25 size-6.75" />
       <h2 className="absolute top-3.75 left-14.25 font-display text-xl font-bold text-black">Household Request History</h2>
 
@@ -147,7 +200,7 @@ export function HouseholdRequestTable() {
                 />
               )}
               <span>{item.label}</span>
-              <span>({item.count})</span>
+              <span>({counts[item.id]})</span>
             </button>
           );
         })}
@@ -206,7 +259,7 @@ export function HouseholdRequestTable() {
             </span>
           ))}
         </div>
-        <div role="rowgroup" className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto">
+        <div role="rowgroup" onScroll={() => setMenu(null)} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto">
           {rows.map((request) => {
             const [day, time] = submittedLines(request.submittedAt);
             return (
@@ -228,8 +281,11 @@ export function HouseholdRequestTable() {
                 <span role="cell" className="flex items-center justify-center">
                   <button
                     type="button"
-                    onClick={handleView}
-                    aria-label={`View request ${request.queueNo}`}
+                    data-actions-button
+                    onClick={(event) => toggleMenu(request.id, event.currentTarget)}
+                    aria-label={`Actions for ${request.queueNo}`}
+                    aria-haspopup="menu"
+                    aria-expanded={menu?.id === request.id}
                     className="flex h-10.75 w-20.75 cursor-pointer items-center justify-center gap-1.5 rounded-card border border-aq-view bg-white font-display text-base font-bold text-aq-view transition hover:bg-aq-tab"
                   >
                     View
@@ -242,6 +298,33 @@ export function HouseholdRequestTable() {
           {rows.length === 0 && <p className="py-6 text-center text-lg text-placeholder">No requests match.</p>}
         </div>
       </div>
+
+      {menu && menuRow && (
+        <div
+          ref={menuRef}
+          role="menu"
+          aria-label={`Actions for ${menuRow.queueNo}`}
+          style={{ top: menu.top, right: menu.right }}
+          className="absolute z-30 overflow-hidden whitespace-nowrap rounded-card border border-aq-grid bg-white py-1 font-display shadow-raised"
+        >
+          {statusOf(menuRow) === 'claimed' ? (
+            <span role="menuitem" aria-disabled className="flex h-10 items-center gap-2 px-3.5 text-base text-aq-claimed-ink">
+              <img src={circleCheckIcon} alt="" className="size-5" />
+              Marked as Claimed
+            </span>
+          ) : (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => markClaimed(menuRow.id)}
+              className="flex h-10 w-full cursor-pointer items-center gap-2 px-3.5 text-left text-base text-black hover:bg-aq-tab"
+            >
+              <img src={circleCheckIcon} alt="" className="size-5" />
+              Marked as Claimed
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }
