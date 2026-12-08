@@ -156,6 +156,15 @@ public class InventoryService {
         return searchTrie.searchPrefix(prefix);
     }
 
+    public void refreshSearchTrie(InventoryItem item) {
+        if (item == null || item.getId() == null) {
+            return;
+        }
+        searchTrie.removeById(item.getId());
+        searchTrie.insert(item.getName(), item);
+        searchTrie.insert(item.getSku(), item);
+    }
+
     @Transactional(readOnly = true)
     public InventoryItem getItemById(Long id) {
         return itemRepository.findById(id)

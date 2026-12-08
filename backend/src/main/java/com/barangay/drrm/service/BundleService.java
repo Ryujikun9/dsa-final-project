@@ -69,8 +69,16 @@ public class BundleService {
 
         if (request.getItems() != null && !request.getItems().isEmpty()) {
             for (BundleCreateRequest.BundleItemRequest itemReq : request.getItems()) {
+                if (itemReq.getQuantityRequired() == null || itemReq.getQuantityRequired() <= 0) {
+                    throw new IllegalArgumentException("Item quantity per bundle must be greater than zero");
+                }
                 InventoryItem item = inventoryItemRepository.findById(itemReq.getItemId())
                         .orElseThrow(() -> new IllegalArgumentException("Component item not found with ID: " + itemReq.getItemId()));
+                int requiredForAll = itemReq.getQuantityRequired() * Math.max(1, quantity);
+                if (item.getQuantity() < requiredForAll) {
+                    throw new IllegalStateException("Insufficient stock for item '" + item.getName() +
+                            "'. Required: " + requiredForAll + ", Available: " + item.getQuantity());
+                }
 
                 BundleItem bundleItem = new BundleItem(saved, item, itemReq.getQuantityRequired());
                 saved.addItem(bundleItem);
@@ -145,6 +153,7 @@ public class BundleService {
 
             item.setQuantity(updated);
             inventoryItemRepository.save(item);
+            inventoryService.refreshSearchTrie(item);
 
             StockTransaction tx = new StockTransaction(
                     item.getId(),
@@ -191,10 +200,97 @@ public class BundleService {
             bundle.setDescription(request.getDescription());
         }
         if (request.getItems() != null) {
-            bundle.getItems().clear();
+            int assembled = bundle.getAssembledCount();
+            Map<Long, Integer> oldQuantities = new HashMap<>();
+            for (BundleItem existing : bundle.getItems()) {
+                if (existing.getItem() != null && existing.getItem().getId() != null) {
+                    oldQuantities.merge(existing.getItem().getId(), existing.getQuantityRequired(), Integer::sum);
+                }
+            }
+
+            Map<Long, Integer> newQuantities = new HashMap<>();
+            Map<Long, InventoryItem> resolvedItems = new HashMap<>();
             for (BundleCreateRequest.BundleItemRequest itemReq : request.getItems()) {
+                if (itemReq.getQuantityRequired() == null || itemReq.getQuantityRequired() <= 0) {
+                    throw new IllegalArgumentException("Item quantity per bundle must be greater than zero");
+                }
                 InventoryItem item = inventoryItemRepository.findById(itemReq.getItemId())
                         .orElseThrow(() -> new IllegalArgumentException("Component item not found with ID: " + itemReq.getItemId()));
+                int oldPerBundle = oldQuantities.getOrDefault(item.getId(), 0);
+                if (assembled == 0 && itemReq.getQuantityRequired() > oldPerBundle && item.getQuantity() < itemReq.getQuantityRequired()) {
+                    throw new IllegalStateException("Insufficient stock for item '" + item.getName() +
+                            "'. Required: " + itemReq.getQuantityRequired() + ", Available: " + item.getQuantity());
+                }
+                newQuantities.put(item.getId(), itemReq.getQuantityRequired());
+                resolvedItems.put(item.getId(), item);
+            }
+
+            if (assembled > 0) {
+                List<Long> allItemIds = new ArrayList<>(oldQuantities.keySet());
+                for (Long itemId : newQuantities.keySet()) {
+                    if (!oldQuantities.containsKey(itemId)) {
+                        allItemIds.add(itemId);
+                    }
+                }
+
+                for (Long itemId : allItemIds) {
+                    int oldPerBundle = oldQuantities.getOrDefault(itemId, 0);
+                    int newPerBundle = newQuantities.getOrDefault(itemId, 0);
+                    int deltaPerBundle = newPerBundle - oldPerBundle;
+                    if (deltaPerBundle == 0) {
+                        continue;
+                    }
+
+                    InventoryItem item = resolvedItems.get(itemId);
+                    if (item == null) {
+                        item = inventoryItemRepository.findById(itemId)
+                                .orElseThrow(() -> new IllegalArgumentException("Component item not found with ID: " + itemId));
+                    }
+
+                    int stockDelta = -deltaPerBundle * assembled;
+                    int prev = item.getQuantity();
+                    if (stockDelta < 0 && prev < -stockDelta) {
+                        throw new IllegalStateException("Insufficient stock for item '" + item.getName() +
+                                "'. Required: " + (-stockDelta) + ", Available: " + prev);
+                    }
+
+                    int updated = prev + stockDelta;
+                    item.setQuantity(updated);
+                    item.recalculateStatus();
+                    inventoryItemRepository.save(item);
+                    inventoryService.refreshSearchTrie(item);
+
+                    TransactionType txType = stockDelta < 0 ? TransactionType.KIT_ASSEMBLY : TransactionType.ADD_STOCK;
+                    String remarks;
+                    if (newPerBundle == 0) {
+                        remarks = "Returned " + stockDelta + " unit(s) after removing item from bundle: " + bundle.getName();
+                    } else if (stockDelta > 0) {
+                        remarks = "Returned " + stockDelta + " unused unit(s) after reducing per-bundle quantity in " + bundle.getName();
+                    } else {
+                        remarks = "Deducted " + (-stockDelta) + " unit(s) after updating per-bundle quantity in " + bundle.getName();
+                    }
+
+                    StockTransaction tx = new StockTransaction(
+                            item.getId(),
+                            item.getSku(),
+                            item.getName(),
+                            bundle.getId(),
+                            bundle.getName(),
+                            txType,
+                            stockDelta,
+                            prev,
+                            updated,
+                            "BUNDLE_UPDATE",
+                            remarks
+                    );
+                    StockTransaction savedTx = transactionRepository.save(tx);
+                    inventoryService.enqueueTransaction(savedTx);
+                }
+            }
+
+            bundle.getItems().clear();
+            for (BundleCreateRequest.BundleItemRequest itemReq : request.getItems()) {
+                InventoryItem item = resolvedItems.get(itemReq.getItemId());
                 bundle.addItem(new BundleItem(bundle, item, itemReq.getQuantityRequired()));
             }
         }
@@ -216,6 +312,7 @@ public class BundleService {
                 item.setQuantity(updated);
                 item.recalculateStatus();
                 inventoryItemRepository.save(item);
+                inventoryService.refreshSearchTrie(item);
 
                 StockTransaction tx = new StockTransaction(
                         item.getId(),

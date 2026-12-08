@@ -74,31 +74,72 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
 
   const contents = catalog.filter((item) => selected[item.backendId]?.checked);
   const minQuantity = bundle ? 0 : 1;
+  const assembledCount = bundle?.count ?? 0;
 
-  // Greedy bottleneck on the client: how many bundles current stock allows for the checked recipe.
+  const getOriginalQty = (backendId: number) =>
+    bundle?.recipeItems.find((ri) => ri.item?.id === backendId)?.quantityRequired ?? 0;
+
+  const getMaxPerBundle = (item: LoadedUiItem) => {
+    const oldQty = getOriginalQty(item.backendId);
+    const totalAvailable = item.quantity + oldQty * assembledCount;
+    const totalBundles = assembledCount + quantity;
+    return totalBundles > 0 ? Math.floor(totalAvailable / totalBundles) : totalAvailable;
+  };
+
+  // Greedy bottleneck on the client: how many more bundles current stock allows for the checked recipe.
   const maxProducible =
     contents.length === 0
       ? 0
-      : Math.min(
-          ...contents.map((item) => Math.floor(item.quantity / Math.max(1, selected[item.backendId]?.qty ?? 1))),
+      : Math.max(
+          0,
+          Math.min(
+            ...contents.map((item) => {
+              const newQty = Math.max(1, selected[item.backendId]?.qty ?? 1);
+              const oldQty = getOriginalQty(item.backendId);
+              const availableAfterEdit = item.quantity + (oldQty - newQty) * assembledCount;
+              return Math.floor(availableAfterEdit / newQty);
+            }),
+          ),
         );
 
   const toggleItem = (backendId: number) => {
+    const item = catalog.find((c) => c.backendId === backendId);
+    const currentlyChecked = Boolean(selected[backendId]?.checked);
+
+    if (!currentlyChecked && item) {
+      if (item.status === 'no-stock' || item.status === 'expired' || item.quantity <= 0) {
+        setError(`Cannot add "${item.name}": item is ${item.status === 'expired' ? 'expired' : 'out of stock'}.`);
+        return;
+      }
+      const perBundle = Math.max(1, selected[backendId]?.qty ?? 1);
+      const maxAllowed = getMaxPerBundle(item);
+      if (maxAllowed < 1 || perBundle > maxAllowed) {
+        setError(
+          `Not enough stock for "${item.name}": ${item.quantity} ${item.unit} available, need at least ${perBundle * (assembledCount + quantity)} ${item.unit} for ${assembledCount + quantity} bundle(s).`,
+        );
+        return;
+      }
+      setError(null);
+    }
+
     setSelected((prev) => ({
       ...prev,
       [backendId]: {
-        checked: !prev[backendId]?.checked,
+        checked: !currentlyChecked,
         qty: prev[backendId]?.qty ?? 1,
       },
     }));
   };
 
   const updateItemQty = (backendId: number, qty: number) => {
+    const item = catalog.find((c) => c.backendId === backendId);
+    const maxAllowed = item ? Math.max(1, getMaxPerBundle(item)) : qty;
+    const clampedQty = Math.max(1, Math.min(qty, maxAllowed));
     setSelected((prev) => ({
       ...prev,
       [backendId]: {
         checked: prev[backendId]?.checked ?? true,
-        qty,
+        qty: clampedQty,
       },
     }));
   };
@@ -288,6 +329,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
                 <CatalogItemCard
                   item={item}
                   perBundle={selected[item.backendId]?.qty ?? 1}
+                  maxPerBundle={Math.max(1, getMaxPerBundle(item))}
                   checked={selected[item.backendId]?.checked ?? false}
                   onToggle={() => toggleItem(item.backendId)}
                   onChangeQty={(qty) => updateItemQty(item.backendId, qty)}

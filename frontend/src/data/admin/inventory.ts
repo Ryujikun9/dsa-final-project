@@ -117,7 +117,7 @@ export const ITEM_CATEGORY_CHIPS: readonly CategoryChip[] = [
   { key: 'other', label: 'Others' },
 ];
 
-export type ItemStatus = 'in-stock' | 'low-stock' | 'deployed' | 'no-stock';
+export type ItemStatus = 'in-stock' | 'low-stock' | 'deployed' | 'no-stock' | 'expired';
 
 export interface InventoryItem {
   id: string;
@@ -148,6 +148,7 @@ export const ITEM_STATUS_LABEL: Record<ItemStatus, string> = {
   'low-stock': 'Low Stock',
   deployed: 'Deployed',
   'no-stock': 'No Stock',
+  expired: 'Expired',
 };
 
 /** Values shown in the Add new item popup (Figma 895:17618). */

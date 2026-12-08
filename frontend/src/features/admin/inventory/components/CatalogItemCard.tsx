@@ -4,14 +4,15 @@ import { QuantityStepper } from './QuantityStepper';
 interface CatalogItemCardProps {
   item: InventoryItem;
   perBundle: number;
+  maxPerBundle?: number;
   checked: boolean;
   onToggle?: () => void;
   onChangeQty?: (next: number) => void;
 }
 
 /** One item in the Add bundle "Item catalog": checkbox, item details and per-bundle quantity. */
-export function CatalogItemCard({ item, perBundle, checked, onToggle, onChangeQty }: CatalogItemCardProps) {
-  const unavailable = item.status === 'no-stock';
+export function CatalogItemCard({ item, perBundle, maxPerBundle, checked, onToggle, onChangeQty }: CatalogItemCardProps) {
+  const unavailable = item.status === 'no-stock' || item.status === 'expired';
   const category = ITEM_CATEGORY_CHIPS.find((chip) => chip.key === item.category)?.label ?? item.category;
 
   return (
@@ -35,14 +36,23 @@ export function CatalogItemCard({ item, perBundle, checked, onToggle, onChangeQt
         <p className="mt-1 text-xs leading-tight text-catalog-ink">
           {item.quantity} {item.unit} · {ITEM_STATUS_LABEL[item.status]}
         </p>
-        {unavailable ? (
+        {unavailable && !checked ? (
           <p className="mt-4 text-xs text-catalog-ink">
-            {checked ? 'Out of stock · uncheck to remove from bundle' : 'Unavailable until restocked'}
+            {item.status === 'expired' ? 'Expired · cannot be bundled' : 'Unavailable until restocked'}
           </p>
         ) : (
           <div className="mt-1.5 flex items-center justify-between">
-            <span className="text-xs text-catalog-ink">Qty per bundle</span>
-            <QuantityStepper value={perBundle} unit={item.unit} size="compact" min={1} onChange={onChangeQty} />
+            <span className="text-xs text-catalog-ink">
+              {unavailable ? 'Out of stock · uncheck to remove' : 'Qty per bundle'}
+            </span>
+            <QuantityStepper
+              value={perBundle}
+              unit={item.unit}
+              size="compact"
+              min={1}
+              max={maxPerBundle}
+              onChange={onChangeQty}
+            />
           </div>
         )}
       </div>

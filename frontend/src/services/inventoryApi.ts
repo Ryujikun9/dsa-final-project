@@ -165,8 +165,9 @@ export function toUiStatus(status: BackendItemStatus): UiItemStatus {
       return 'low-stock';
     case 'DEPLOYED':
       return 'deployed';
-    case 'OUT_OF_STOCK':
     case 'EXPIRED':
+      return 'expired';
+    case 'OUT_OF_STOCK':
     default:
       return 'no-stock';
   }

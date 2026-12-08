@@ -5,6 +5,7 @@ interface QuantityStepperProps {
   /** field: Bundle quantity box. compact: catalog "Qty per bundle". */
   size?: 'field' | 'compact';
   min?: number;
+  max?: number;
   onChange?: (next: number) => void;
 }
 
@@ -22,13 +23,15 @@ const LOOK = {
 } as const;
 
 /** "− n +" control. */
-export function QuantityStepper({ value, unit, size = 'field', min = 1, onChange }: QuantityStepperProps) {
+export function QuantityStepper({ value, unit, size = 'field', min = 1, max, onChange }: QuantityStepperProps) {
   const look = LOOK[size];
+  const atMin = value <= min;
+  const atMax = max !== undefined && value >= max;
   const decrement = () => {
-    if (onChange && value > min) onChange(value - 1);
+    if (onChange && !atMin) onChange(value - 1);
   };
   const increment = () => {
-    if (onChange) onChange(value + 1);
+    if (onChange && !atMax) onChange(value + 1);
   };
 
   return (
@@ -36,8 +39,9 @@ export function QuantityStepper({ value, unit, size = 'field', min = 1, onChange
       <button
         type="button"
         aria-label="Decrease"
+        disabled={atMin}
         onClick={decrement}
-        className={`cursor-pointer leading-none font-bold text-navy ${look.button}`}
+        className={`cursor-pointer leading-none font-bold text-navy disabled:cursor-not-allowed disabled:opacity-40 ${look.button}`}
       >
         −
       </button>
@@ -48,8 +52,9 @@ export function QuantityStepper({ value, unit, size = 'field', min = 1, onChange
       <button
         type="button"
         aria-label="Increase"
+        disabled={atMax}
         onClick={increment}
-        className={`cursor-pointer leading-none font-bold text-navy ${look.button}`}
+        className={`cursor-pointer leading-none font-bold text-navy disabled:cursor-not-allowed disabled:opacity-40 ${look.button}`}
       >
         +
       </button>
