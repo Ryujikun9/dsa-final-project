@@ -4,6 +4,7 @@ import { Button } from '../../../components/Button';
 import { Modal } from '../../../components/Modal';
 import { ReferenceNumberBox } from '../../../components/ReferenceNumberBox';
 import { REQUEST_SUBMITTED } from '../../../data/queue';
+import { useCopyFeedback } from '../../../lib/useCopyFeedback';
 
 interface RequestSubmittedModalProps {
   /** Shows the red "High Priority" banner (a household vulnerability was ticked). */
@@ -13,9 +14,7 @@ interface RequestSubmittedModalProps {
 
 /** "Request Submitted!" popup over Queue (Figma 1541:4831), 25% larger. Done closes it and shows the Queue. */
 export function RequestSubmittedModal({ highPriority, onDone }: RequestSubmittedModalProps) {
-  const handleCopy = () => {
-    // TODO(unconnected): Copy Reference has no action yet (flow doc, screen 38).
-  };
+  const { copied, copy } = useCopyFeedback(REQUEST_SUBMITTED.referenceNumber);
 
   return (
     <Modal onClose={onDone} labelledBy="request-submitted-title">
@@ -35,9 +34,9 @@ export function RequestSubmittedModal({ highPriority, onDone }: RequestSubmitted
         <div className="mt-8 grid w-full grid-cols-2 gap-x-6 gap-y-8.25">
           <ReferenceNumberBox size="lg" label="QUEUEING NUMBER" value={REQUEST_SUBMITTED.queueingNumber} />
           <ReferenceNumberBox size="lg" label="REFERENCE NUMBER" value={REQUEST_SUBMITTED.referenceNumber} />
-          <Button variant="muted" size="bare" onClick={handleCopy} className="h-17.25 gap-3 rounded-aid text-2xl font-bold">
+          <Button variant="muted" size="bare" onClick={copy} className="h-17.25 gap-3 rounded-aid text-2xl font-bold">
             <img src={copyIcon} alt="" className="size-7.5" />
-            Copy Reference
+            {copied ? 'Reference Copied!' : 'Copy Reference'}
           </Button>
           <Button variant="darken" size="bare" onClick={onDone} className="h-17.25 rounded-aid text-2xl font-bold">
             Done

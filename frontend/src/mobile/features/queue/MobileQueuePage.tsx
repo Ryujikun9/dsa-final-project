@@ -17,17 +17,18 @@ type QueuePopup = 'request' | 'submitted' | 'goods' | SponsorId | null;
 export function MobileQueuePage() {
   const [popup, setPopup] = useState<QueuePopup>(null);
   const [highPriority, setHighPriority] = useState(false);
+  const [query, setQuery] = useState('');
   const closePopup = () => setPopup(null);
   const openSponsor = SPONSORS.find((sponsor) => sponsor.id === popup);
 
   return (
     <div className="flex flex-1 flex-col bg-white px-3.5 pt-2.5 pb-4">
-      <MobileQueueHeader />
+      <MobileQueueHeader onSearch={setQuery} />
       <div className="mt-2.5">
         <MobileNowServingCard status={QUEUE_STATUS} />
       </div>
       <div className="mt-4.75 -mx-1">
-        <MobileQueueList />
+        <MobileQueueList query={query} />
       </div>
       <button
         type="button"

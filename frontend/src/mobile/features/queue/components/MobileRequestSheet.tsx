@@ -2,6 +2,12 @@ import { useState } from 'react';
 import closeIcon from '../../../../assets/close.svg';
 import fileUploadIcon from '../../../../assets/queue/file-upload.png';
 import { VULNERABILITIES, type VulnerabilityId } from '../../../../data/queue';
+import {
+  EMPTY_RELIEF_REQUEST,
+  validateReliefRequest,
+  type ReliefRequestErrors,
+  type ReliefRequestValues,
+} from '../../../../features/queue/requestForm';
 import { MobileBottomSheet } from './MobileBottomSheet';
 import { MobileRequestField } from './MobileRequestField';
 
@@ -21,6 +27,20 @@ export function MobileRequestSheet({ onCancel, onSubmit }: MobileRequestSheetPro
       else next.delete(id);
       return next;
     });
+
+  const [values, setValues] = useState<ReliefRequestValues>(EMPTY_RELIEF_REQUEST);
+  // Errors show after the first Submit, then follow every edit. Contact Number is required on mobile (Figma).
+  const [attempted, setAttempted] = useState(false);
+  const errors: ReliefRequestErrors = attempted ? validateReliefRequest(values, { contactRequired: true }) : {};
+  const field = (key: keyof ReliefRequestValues) => ({
+    value: values[key],
+    onChange: (value: string) => setValues((current) => ({ ...current, [key]: value })),
+    error: errors[key],
+  });
+  const handleSubmit = () => {
+    setAttempted(true);
+    if (Object.keys(validateReliefRequest(values, { contactRequired: true })).length === 0) onSubmit(ticked.size > 0);
+  };
 
   const handleUpload = () => {
     // TODO(unconnected): the ID upload has no action yet, same as desktop.
@@ -53,11 +73,11 @@ export function MobileRequestSheet({ onCancel, onSubmit }: MobileRequestSheetPro
           </p>
 
           <div className="mt-4.5 flex flex-col gap-4">
-            <MobileRequestField label="Full Name" required placeholder="Enter Full Name" />
-            <MobileRequestField label="Contact Number" required placeholder="09XX-XXX-XXXX" />
+            <MobileRequestField label="Full Name" required placeholder="Enter Full Name" {...field('fullName')} />
+            <MobileRequestField label="Contact Number" required placeholder="09XX-XXX-XXXX" inputMode="tel" {...field('contactNumber')} />
             <div className="grid grid-cols-2 gap-1.5">
-              <MobileRequestField label="Age" required placeholder="e.g., 25" />
-              <MobileRequestField label="Household Size" required placeholder="e.g., 4" />
+              <MobileRequestField label="Age" required placeholder="e.g., 25" inputMode="numeric" {...field('age')} />
+              <MobileRequestField label="Household Size" required placeholder="e.g., 4" inputMode="numeric" {...field('householdSize')} />
             </div>
           </div>
 
@@ -107,7 +127,7 @@ export function MobileRequestSheet({ onCancel, onSubmit }: MobileRequestSheetPro
             </button>
             <button
               type="button"
-              onClick={() => onSubmit(ticked.size > 0)}
+              onClick={handleSubmit}
               className="flex h-8.75 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center rounded-lg bg-primary text-xs font-bold text-white shadow-raised transition hover:bg-navy"
             >
               Submit Request

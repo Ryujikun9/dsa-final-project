@@ -120,8 +120,10 @@ export const GO_BAG_COLUMNS: readonly (readonly GoBagItem[])[] = [
   ],
 ];
 
-/** Readiness shown in the Go-Bag ring. Static for now; it does not follow the checkboxes. */
-export const GO_BAG_READINESS = '0%';
+/** Readiness shown in the Go-Bag ring: the share of checklist items ticked, e.g. "13%". */
+export function goBagReadiness(checkedCount: number, totalItems: number): string {
+  return `${totalItems === 0 ? 0 : Math.round((checkedCount / totalItems) * 100)}%`;
+}
 
 /** Emergency hotline pills (Group 175). The design shows the same placeholder number six times. */
 export const INFO_HOTLINES: readonly InfoHotline[] = [

@@ -2,6 +2,12 @@ import { useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Modal } from '../../../components/Modal';
 import { VULNERABILITIES, type VulnerabilityId } from '../../../data/queue';
+import {
+  EMPTY_RELIEF_REQUEST,
+  validateReliefRequest,
+  type ReliefRequestErrors,
+  type ReliefRequestValues,
+} from '../requestForm';
 import { RequestField } from './RequestField';
 import { ValidIdDropzone } from './ValidIdDropzone';
 import { VulnerabilityOption } from './VulnerabilityOption';
@@ -14,7 +20,8 @@ interface RequestReliefModalProps {
 
 /**
  * "Request Relief Goods/ Queue Number" popup over Queue (Figma 1540:4691), 25% larger.
- * Fields take focus but store nothing; the vulnerability ticks are local state and decide the priority shown next.
+ * Submit checks the required fields and the Valid ID file first; errors then update as they are fixed.
+ * Nothing is sent yet (no queue backend); the vulnerability ticks decide the priority shown next.
  */
 export function RequestReliefModal({ onCancel, onSubmit }: RequestReliefModalProps) {
   const [ticked, setTicked] = useState<ReadonlySet<VulnerabilityId>>(new Set());
@@ -25,6 +32,23 @@ export function RequestReliefModal({ onCancel, onSubmit }: RequestReliefModalPro
       else next.delete(id);
       return next;
     });
+
+  const [values, setValues] = useState<ReliefRequestValues>(EMPTY_RELIEF_REQUEST);
+  const [validId, setValidId] = useState<File | null>(null);
+  // Errors show after the first Submit, then follow every edit.
+  const [attempted, setAttempted] = useState(false);
+  const errors: ReliefRequestErrors = attempted ? validateReliefRequest(values, { requireValidId: true, validId }) : {};
+  const field = (key: keyof ReliefRequestValues) => ({
+    value: values[key],
+    onChange: (value: string) => setValues((current) => ({ ...current, [key]: value })),
+    error: errors[key],
+  });
+
+  const handleSubmit = () => {
+    setAttempted(true);
+    const problems = validateReliefRequest(values, { requireValidId: true, validId });
+    if (Object.keys(problems).length === 0) onSubmit(ticked.size > 0);
+  };
 
   return (
     <Modal onClose={onCancel} labelledBy="request-relief-title">
@@ -44,10 +68,10 @@ export function RequestReliefModal({ onCancel, onSubmit }: RequestReliefModalPro
         </p>
 
         <div className="mt-4 grid grid-cols-2 gap-x-2.25 gap-y-6">
-          <RequestField label="Full Name" required placeholder="Enter Full Name" />
-          <RequestField label="Age" required placeholder="e.g., 25" />
-          <RequestField label="Contact Number" placeholder="09XX-XXX-XXXX" />
-          <RequestField label="Household Size" required placeholder="e.g., 4" />
+          <RequestField label="Full Name" required placeholder="Enter Full Name" {...field('fullName')} />
+          <RequestField label="Age" required placeholder="e.g., 25" inputMode="numeric" {...field('age')} />
+          <RequestField label="Contact Number" placeholder="09XX-XXX-XXXX" inputMode="tel" {...field('contactNumber')} />
+          <RequestField label="Household Size" required placeholder="e.g., 4" inputMode="numeric" {...field('householdSize')} />
         </div>
 
         <p className="mt-4.75 text-lg text-black">
@@ -67,7 +91,7 @@ export function RequestReliefModal({ onCancel, onSubmit }: RequestReliefModalPro
         </fieldset>
 
         <div className="mt-5">
-          <ValidIdDropzone />
+          <ValidIdDropzone file={validId} onFile={setValidId} error={errors.validId} />
         </div>
 
         <div className="mt-7 flex items-center justify-end gap-5.25 border-t border-panel-grey pt-7 pr-3">
@@ -77,7 +101,7 @@ export function RequestReliefModal({ onCancel, onSubmit }: RequestReliefModalPro
           <Button
             variant="darken"
             size="bare"
-            onClick={() => onSubmit(ticked.size > 0)}
+            onClick={handleSubmit}
             className="h-12 w-46.25 rounded-card text-lg font-bold"
           >
             Submit Request

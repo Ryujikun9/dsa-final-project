@@ -1,11 +1,13 @@
+import { useNavigate } from 'react-router';
 import { Card } from '../../../components/Card';
 import { Tile } from '../../../components/Tile';
 import { INCIDENTS } from '../../../data/dashboard';
+import { ROUTES } from '../../../routes';
 
 export function IncidentsPanel() {
-  const handleSubmitReport = () => {
-    // TODO(unconnected): "Submit an Incident Report" has no prototype action. Use the global Incident Report nav.
-  };
+  const navigate = useNavigate();
+  // Opens the same report form as the sidebar's Incident Report item.
+  const handleSubmitReport = () => navigate(ROUTES.incidentReport);
 
   return (
     <Card title="Incidents" className="h-panel" bodyClassName="flex flex-col px-6 pt-4">

@@ -17,15 +17,16 @@ type QueuePopup = 'request' | 'submitted' | 'goods' | SponsorId | null;
 export function QueuePage() {
   const [popup, setPopup] = useState<QueuePopup>(null);
   const [highPriority, setHighPriority] = useState(false);
+  const [query, setQuery] = useState('');
   const closePopup = () => setPopup(null);
   const openSponsor = SPONSORS.find((sponsor) => sponsor.id === popup);
 
   return (
     <div className="flex min-h-full flex-col bg-white pt-10.75 pr-14.75 pl-14.75 font-display">
-      <QueueHeader />
+      <QueueHeader onSearch={setQuery} />
       <div className="mt-13 mr-4.25 ml-4.25 flex gap-9.5">
         <div className="flex min-w-0 grow basis-queue-list flex-col gap-7.75">
-          <QueueList />
+          <QueueList query={query} />
           <RequestReliefButton onClick={() => setPopup('request')} />
         </div>
         <div className="flex grow basis-queue-serving flex-col gap-15.25">

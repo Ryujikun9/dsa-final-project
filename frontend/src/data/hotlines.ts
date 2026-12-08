@@ -50,3 +50,30 @@ export const HOTLINES: Record<HotlineAgency, readonly HotlineEntry[]> = {
 export function isHotlineAgency(value: string | undefined): value is HotlineAgency {
   return HOTLINE_AGENCIES.some((agency) => agency.key === value);
 }
+
+export interface HotlineSearchResult {
+  hotline: HotlineEntry;
+  /** The tab the hotline is listed under, e.g. "Medical". */
+  agencyLabel: string;
+}
+
+/**
+ * Hotlines from every tab whose name or number contains the query (case ignored; spaces, dashes and
+ * brackets ignored in numbers). A hotline listed under two tabs appears once.
+ */
+export function searchHotlines(query: string): HotlineSearchResult[] {
+  const text = query.trim().toLowerCase();
+  const digits = text.replace(/\D/g, '');
+  const seen = new Set<string>();
+  return HOTLINE_AGENCIES.flatMap(({ key, label }) =>
+    HOTLINES[key]
+      .filter((hotline) => {
+        if (seen.has(hotline.id)) return false;
+        const match =
+          hotline.name.toLowerCase().includes(text) || (digits !== '' && hotline.number.replace(/\D/g, '').includes(digits));
+        if (match) seen.add(hotline.id);
+        return match;
+      })
+      .map((hotline) => ({ hotline, agencyLabel: label })),
+  );
+}
