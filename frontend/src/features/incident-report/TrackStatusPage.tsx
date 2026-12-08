@@ -1,10 +1,19 @@
+import type { ReactNode } from 'react';
 import { FilterDropdown } from '../../components/FilterDropdown';
 import { SearchInput } from '../../components/SearchInput';
 import { INCIDENT_TICKETS } from '../../data/tickets';
+import type { IncidentTicket } from '../../types/dashboard';
 import { TicketCard } from './track/TicketCard';
 
+interface TrackStatusPageProps {
+  /** Admin only: a button on each ticket card (View Report). Public Track Status passes nothing. */
+  renderAction?: (ticket: IncidentTicket) => ReactNode;
+  /** Admin only: the tickets to list. Public Track Status uses INCIDENT_TICKETS. */
+  tickets?: readonly IncidentTicket[];
+}
+
 /** Incident Report - Track Status (flow screen 13). Static tickets, no filtering. */
-export function TrackStatusPage() {
+export function TrackStatusPage({ renderAction, tickets = INCIDENT_TICKETS }: TrackStatusPageProps = {}) {
   const handleStatusFilter = () => {
     // TODO(unconnected): All Statuses dropdown has no prototype action (flow doc, screen 13).
   };
@@ -26,9 +35,9 @@ export function TrackStatusPage() {
           <SearchInput variant="compact" placeholder="Search Ticket ID or Purok" label="Search Ticket ID or Purok" onSearch={handleSearch} />
         </div>
       </header>
-      <div className="mt-7.25 flex flex-col gap-6.5">
-        {INCIDENT_TICKETS.map((ticket) => (
-          <TicketCard key={ticket.id} ticket={ticket} />
+      <div className={`mt-7.25 flex flex-col ${renderAction ? 'gap-7.25' : 'gap-6.5'}`}>
+        {tickets.map((ticket) => (
+          <TicketCard key={ticket.id} ticket={ticket} action={renderAction?.(ticket)} />
         ))}
       </div>
     </section>

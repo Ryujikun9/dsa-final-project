@@ -55,3 +55,9 @@ export const ADMIN_ROUTES = {
   inventoryBundles: '/admin/inventory/bundles',
   inventoryLog: '/admin/inventory/log',
 } as const;
+
+/** Search param on the admin Incident Report page that names the report whose panel is open. */
+export const REPORT_PARAM = 'report';
+
+/** Admin Incident Report with one ticket's View Report panel open (linked from the dashboard Incidents). */
+export const adminReportPath = (ticketId: string) => `${ADMIN_ROUTES.incidentReport}?${REPORT_PARAM}=${ticketId}`;

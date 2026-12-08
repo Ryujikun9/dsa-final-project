@@ -16,7 +16,7 @@ export function HotlineRow({ hotline, tone }: HotlineRowProps) {
         <span className={`text-sm leading-tight font-bold ${isNavy ? 'text-white' : 'text-ink'}`}>{hotline.name}</span>
         <span className={`text-sm leading-tight ${isNavy ? 'text-surface' : 'text-muted'}`}>{hotline.phone}</span>
       </div>
-      <CopyButton label={hotline.name} tone={isNavy ? 'dark' : 'light'} />
+      <CopyButton label={hotline.name} text={hotline.phone} tone={isNavy ? 'dark' : 'light'} />
     </Tile>
   );
 }
