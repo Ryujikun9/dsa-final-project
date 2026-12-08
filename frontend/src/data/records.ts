@@ -34,6 +34,9 @@ export const TYPHOON_RECORDS: readonly TyphoonRecord[] = [
     affectedAreas: 'Albay, Camarines Sur',
     impact: 'moderate',
     image: pepitoImage,
+    hazards: 'Strong winds, Heavy rain',
+    description:
+      'Typhoon Pepito crossed the Bicol Region in November 2024, bringing strong winds and heavy rain that prompted evacuations and disrupted communities in Albay and Camarines Sur.',
   },
   {
     id: 'kristine',
@@ -42,6 +45,9 @@ export const TYPHOON_RECORDS: readonly TyphoonRecord[] = [
     affectedAreas: 'Albay, Camarines Sur',
     impact: 'high',
     image: kristineImage,
+    hazards: 'Flooding, Landslide',
+    description:
+      'Severe Tropical Storm Kristine brought prolonged heavy rain to the Bicol Region in October 2024. Flooding and landslides affected communities, displaced residents, and disrupted roads and essential services.',
   },
   {
     id: 'carina',
@@ -50,6 +56,9 @@ export const TYPHOON_RECORDS: readonly TyphoonRecord[] = [
     affectedAreas: 'Albay, Camarines Sur',
     impact: 'low',
     image: carinaImage,
+    hazards: 'Heavy rain, Flooding',
+    description:
+      'Typhoon Carina strengthened the southwest monsoon in July 2024, bringing periods of heavy rain and localized flooding to parts of Albay and Camarines Sur.',
   },
   {
     id: 'mayon-2023',

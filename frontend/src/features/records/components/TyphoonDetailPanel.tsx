@@ -13,8 +13,8 @@ interface TyphoonDetailPanelProps {
 /** Right-hand summary of the selected typhoon. */
 export function TyphoonDetailPanel({ record }: TyphoonDetailPanelProps) {
   const handleViewAreas = () => {
-  const query = encodeURIComponent(`${record.name}, ${record.affectedAreas}`);
-  window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank', 'noopener,noreferrer');
+    const query = encodeURIComponent(record.affectedAreas);
+    window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank', 'noopener,noreferrer');
   };
 
   return (

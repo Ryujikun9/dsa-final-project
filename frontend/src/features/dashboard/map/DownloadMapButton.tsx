@@ -1,11 +1,17 @@
 import downloadIcon from '../../../assets/dashboard/download.png';
-import type { MapSize } from '../../../types/dashboard';
+import { DANGER_ZONES, SAFE_ZONES } from '../../../data/barangayMap';
+import type { Map as LeafletMap } from 'leaflet';
+import type { MapLayerKey, MapSize } from '../../../types/dashboard';
 import { MAP_SIZES } from './mapSizes';
 import { useState, type RefObject } from 'react';
+
+type MapFormat = 'png' | 'pdf';
 
 interface DownloadMapButtonProps {
   size: MapSize;
   mapViewRef: RefObject<HTMLDivElement | null>;
+  mapRef: RefObject<LeafletMap | null>;
+  visible: Readonly<Record<MapLayerKey, boolean>>;
 }
 
 function waitForImage(image: HTMLImageElement): Promise<void> {
@@ -23,54 +29,106 @@ function waitForImage(image: HTMLImageElement): Promise<void> {
   });
 }
 
-function cloneSvgWithStyles(svg: SVGSVGElement): SVGSVGElement {
-  const clone = svg.cloneNode(true) as SVGSVGElement;
-  const sourceElements = [svg, ...Array.from(svg.querySelectorAll('*'))];
-  const clonedElements = [clone, ...Array.from(clone.querySelectorAll('*'))];
+function drawPolygon(
+  context: CanvasRenderingContext2D,
+  map: LeafletMap,
+  polygon: readonly (readonly [number, number])[],
+  color: string,
+) {
+  const points = polygon.map(([latitude, longitude]) => map.latLngToContainerPoint([latitude, longitude]));
+  if (points.length < 3) return;
 
-  sourceElements.forEach((source, index) => {
-    const target = clonedElements[index];
-    if (!(source instanceof Element) || !(target instanceof Element)) return;
-    const styles = window.getComputedStyle(source);
-    for (const property of ['fill', 'stroke', 'stroke-width', 'stroke-opacity', 'fill-opacity', 'opacity']) {
-      const value = styles.getPropertyValue(property);
-      if (value) target.setAttribute(property, value);
-    }
-  });
-  return clone;
+  context.beginPath();
+  context.moveTo(points[0].x, points[0].y);
+  for (const point of points.slice(1)) context.lineTo(point.x, point.y);
+  context.closePath();
+  context.fillStyle = color;
+  context.globalAlpha = 0.4;
+  context.fill();
+  context.globalAlpha = 1;
+  context.strokeStyle = color;
+  context.lineWidth = 1;
+  context.stroke();
 }
 
-function svgToImage(svg: SVGSVGElement, rect: DOMRect): Promise<HTMLImageElement> {
-  const clone = cloneSvgWithStyles(svg);
-  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  clone.setAttribute('width', String(rect.width));
-  clone.setAttribute('height', String(rect.height));
-  const markup = new XMLSerializer().serializeToString(clone);
-  const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml;charset=utf-8' }));
-
+function canvasToBlob(canvas: HTMLCanvasElement, type: string): Promise<Blob> {
   return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve(image);
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error('Map overlays could not be rendered'));
-    };
-    image.src = url;
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Map image could not be created')), type, 0.92);
   });
 }
 
-export function DownloadMapButton({ size, mapViewRef }: DownloadMapButtonProps) {
+async function createPdf(canvas: HTMLCanvasElement): Promise<Blob> {
+  const image = await canvasToBlob(canvas, 'image/jpeg');
+  const imageBytes = new Uint8Array(await image.arrayBuffer());
+  const pageWidth = 595.28;
+  const pageHeight = pageWidth * (canvas.height / canvas.width);
+  const content = new TextEncoder().encode(`q ${pageWidth} 0 0 ${pageHeight} 0 0 cm /Im0 Do Q`);
+  const objects: Uint8Array[] = [
+    new TextEncoder().encode('<< /Type /Catalog /Pages 2 0 R >>'),
+    new TextEncoder().encode('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'),
+    new TextEncoder().encode(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`,
+    ),
+    new Uint8Array(),
+    new TextEncoder().encode(`<< /Length ${content.length} >>\nstream\n${new TextDecoder().decode(content)}\nendstream`),
+  ];
+
+  const chunks: Uint8Array[] = [new TextEncoder().encode('%PDF-1.4\n')];
+  const offsets = [0];
+  let byteLength = chunks[0].length;
+
+  for (let index = 0; index < objects.length; index += 1) {
+    offsets.push(byteLength);
+    const header = new TextEncoder().encode(`${index + 1} 0 obj\n`);
+    const footer = new TextEncoder().encode('\nendobj\n');
+    let body: Uint8Array;
+    if (index === 3) {
+      body = new TextEncoder().encode(
+        `<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imageBytes.length} >>\nstream\n`,
+      );
+      const endStream = new TextEncoder().encode('\nendstream');
+      const objectBytes = [header, body, imageBytes, endStream, footer];
+      chunks.push(...objectBytes);
+      byteLength += objectBytes.reduce((length, part) => length + part.length, 0);
+      continue;
+    }
+    body = objects[index];
+    const objectBytes = [header, body, footer];
+    chunks.push(...objectBytes);
+    byteLength += objectBytes.reduce((length, part) => length + part.length, 0);
+  }
+
+  const xrefOffset = byteLength;
+  const xref = [
+    `xref\n0 ${offsets.length}\n`,
+    '0000000000 65535 f \n',
+    ...offsets.slice(1).map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`),
+    `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`,
+  ].join('');
+  const xrefBytes = new TextEncoder().encode(xref);
+  const pdfBuffer = new ArrayBuffer(byteLength + xrefBytes.length);
+  const pdfBytes = new Uint8Array(pdfBuffer);
+  let writeOffset = 0;
+  for (const chunk of chunks) {
+    pdfBytes.set(chunk, writeOffset);
+    writeOffset += chunk.length;
+  }
+  pdfBytes.set(xrefBytes, writeOffset);
+  return new Blob([pdfBuffer], { type: 'application/pdf' });
+}
+
+export function DownloadMapButton({ size, mapViewRef, mapRef, visible }: DownloadMapButtonProps) {
   const classes = MAP_SIZES[size];
   const [downloading, setDownloading] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const handleClick = async () => {
+  const downloadMap = async (format: MapFormat) => {
     const mapElement = mapViewRef.current?.querySelector<HTMLElement>('.leaflet-container');
-    if (!mapElement) return;
+    const map = mapRef.current;
+    if (!mapElement || !map) return;
 
     setDownloading(true);
+    setMenuOpen(false);
     try {
       const mapRect = mapElement.getBoundingClientRect();
       const scale = Math.max(1, window.devicePixelRatio || 1);
@@ -96,11 +154,14 @@ export function DownloadMapButton({ size, mapViewRef }: DownloadMapButtonProps) 
         );
       }
 
-      const overlay = mapElement.querySelector<SVGSVGElement>('.leaflet-overlay-pane svg');
-      if (overlay) {
-        const rect = overlay.getBoundingClientRect();
-        const image = await svgToImage(overlay, rect);
-        context.drawImage(image, rect.left - mapRect.left, rect.top - mapRect.top, rect.width, rect.height);
+      const rootStyles = getComputedStyle(document.documentElement);
+      if (visible.safe) {
+        const color = rootStyles.getPropertyValue('--color-zone-safe').trim();
+        SAFE_ZONES.forEach((zone) => drawPolygon(context, map, zone.polygon, color));
+      }
+      if (visible.danger) {
+        const color = rootStyles.getPropertyValue('--color-zone-danger').trim();
+        DANGER_ZONES.forEach((zone) => drawPolygon(context, map, zone.polygon, color));
       }
 
       const markers = Array.from(mapElement.querySelectorAll<HTMLImageElement>('.leaflet-marker-pane img.leaflet-marker-icon'));
@@ -116,17 +177,17 @@ export function DownloadMapButton({ size, mapViewRef }: DownloadMapButtonProps) 
         );
       }
 
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob((result) => result ? resolve(result) : reject(new Error('Map image could not be created')), 'image/png');
-      });
+      const blob = format === 'png'
+        ? await canvasToBlob(canvas, 'image/png')
+        : await createPdf(canvas);
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `barangay-map-${new Date().toISOString().slice(0, 10)}.png`;
+      link.download = `barangay-map-${new Date().toISOString().slice(0, 10)}.${format}`;
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
       window.alert(error instanceof Error ? error.message : 'The map could not be downloaded');
     } finally {
@@ -135,15 +196,29 @@ export function DownloadMapButton({ size, mapViewRef }: DownloadMapButtonProps) 
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      disabled={downloading}
-      aria-label={downloading ? 'Downloading map' : 'Download map as PNG'}
-      className={`absolute z-500 flex cursor-pointer items-center bg-primary font-extrabold text-white shadow-raised hover:brightness-110 ${classes.download}`}
-    >
-      <img src={downloadIcon} alt="" className={classes.downloadIcon} />
-      Download Map
-    </button>
+    <div className={`absolute z-500 ${classes.download.split(' ').filter((value) => value.startsWith('right-') || value.startsWith('bottom-')).join(' ')}`}>
+      {menuOpen && (
+        <div role="menu" aria-label="Download map format" className="absolute right-0 bottom-full mb-2 min-w-40 overflow-hidden rounded-card bg-card py-1 text-left text-sm font-semibold text-ink shadow-raised">
+          <button type="button" role="menuitem" disabled={downloading} onClick={() => void downloadMap('png')} className="block h-10 w-full cursor-pointer px-4 text-left hover:bg-surface disabled:opacity-50">
+            Download as PNG
+          </button>
+          <button type="button" role="menuitem" disabled={downloading} onClick={() => void downloadMap('pdf')} className="block h-10 w-full cursor-pointer px-4 text-left hover:bg-surface disabled:opacity-50">
+            Download as PDF
+          </button>
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={() => setMenuOpen((open) => !open)}
+        disabled={downloading}
+        aria-expanded={menuOpen}
+        aria-haspopup="menu"
+        aria-label={downloading ? 'Downloading map' : 'Choose map download format'}
+        className={`flex cursor-pointer items-center bg-primary font-extrabold text-white shadow-raised hover:brightness-110 disabled:cursor-wait disabled:opacity-70 ${classes.download.replace(/(?:right-\S+|bottom-\S+)/g, '')}`}
+      >
+        <img src={downloadIcon} alt="" className={classes.downloadIcon} />
+        {downloading ? 'Preparing Map…' : 'Download Map'}
+      </button>
+    </div>
   );
 }
