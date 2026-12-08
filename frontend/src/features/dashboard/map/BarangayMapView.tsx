@@ -18,8 +18,8 @@ export function BarangayMapView({ size }: BarangayMapViewProps) {
   const mapViewRef = useRef<HTMLDivElement>(null);
   const [layersOpen, setLayersOpen] = useState(false);
   const [visible, setVisible] = useState<Record<MapLayerKey, boolean>>({
-    safe: false,
-    danger: false,
+    safe: true,
+    danger: true,
     evacuation: false,
   });
 
