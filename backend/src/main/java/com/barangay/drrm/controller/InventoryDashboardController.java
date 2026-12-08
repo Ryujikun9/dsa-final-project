@@ -61,6 +61,16 @@ public class InventoryDashboardController {
         return ResponseEntity.ok(inventoryService.dispatchReliefGoods(request));
     }
 
+    @GetMapping("/export/excel")
+    public ResponseEntity<byte[]> exportExcel() {
+        byte[] xlsxBytes = inventoryService.exportToExcel();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"barangay_inventory.xlsx\"")
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(xlsxBytes);
+    }
+
     @GetMapping("/export/csv")
     public ResponseEntity<byte[]> exportCsv() {
         String csvContent = inventoryService.exportToCsv();

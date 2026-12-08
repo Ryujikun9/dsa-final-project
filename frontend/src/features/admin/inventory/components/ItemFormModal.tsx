@@ -71,9 +71,13 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const isFoodAndWater = category === 'FOOD_AND_WATER';
+
   const handleSubmit = async () => {
     const trimmedName = formatUniformName(name);
     const trimmedSku = sku.trim();
+    const trimmedSupplier = supplier.trim();
+    const trimmedExpiration = expirationDate.trim();
     const parsedQty = Number.parseInt(quantity, 10);
     const parsedThreshold = Number.parseInt(lowStockThreshold, 10);
 
@@ -90,8 +94,16 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
       setError('Stock quantity must be 0 or greater.');
       return;
     }
-    if (!Number.isNaN(parsedThreshold) && parsedThreshold < 0) {
+    if (Number.isNaN(parsedThreshold) || parsedThreshold < 0) {
       setError('Low stock threshold must be 0 or greater.');
+      return;
+    }
+    if (isFoodAndWater && !trimmedExpiration) {
+      setError('Expiration date is required for Food & Water items.');
+      return;
+    }
+    if (!trimmedSupplier) {
+      setError('Supplier is required.');
       return;
     }
 
@@ -103,9 +115,9 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
           name: trimmedName,
           category,
           unit: unit.trim() || 'pcs',
-          lowStockThreshold: Number.isNaN(parsedThreshold) ? 10 : parsedThreshold,
-          expirationDate: expirationDate.trim() || null,
-          supplier: supplier.trim() || null,
+          lowStockThreshold: parsedThreshold,
+          expirationDate: trimmedExpiration || null,
+          supplier: trimmedSupplier,
         });
         const delta = parsedQty - item.quantity;
         if (delta !== 0) {
@@ -121,9 +133,9 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
           category,
           quantity: parsedQty,
           unit: unit.trim() || 'pcs',
-          lowStockThreshold: Number.isNaN(parsedThreshold) ? 10 : parsedThreshold,
-          expirationDate: expirationDate.trim() || null,
-          supplier: supplier.trim() || null,
+          lowStockThreshold: parsedThreshold,
+          expirationDate: trimmedExpiration || null,
+          supplier: trimmedSupplier,
         });
       }
       onSaved();
@@ -227,9 +239,10 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
               ))}
             </select>
           </FormField>
-          <FormField label="Expiration date">
+          <FormField label={isFoodAndWater ? 'Expiration date' : 'Expiration date (optional)'}>
             <input
               type="date"
+              required={isFoodAndWater}
               value={expirationDate}
               onChange={(e) => setExpirationDate(e.target.value)}
               className={INPUT_BOX}
@@ -245,9 +258,10 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
             />
           </FormField>
           <div className="col-span-2">
-            <FormField label="Supplier (optional)">
+            <FormField label="Supplier">
               <input
                 type="text"
+                required
                 value={supplier}
                 onChange={(e) => setSupplier(e.target.value)}
                 placeholder="e.g. Dole PH / DSWD"

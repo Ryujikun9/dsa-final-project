@@ -18,6 +18,8 @@ export function StockDistributionCard({ categories }: StockDistributionCardProps
     // TODO(unconnected): the "..." menu has no prototype action.
   };
 
+  const nonZero = categories.filter((category) => (category.percent ?? 0) > 0);
+
   return (
     <section className="rounded-info border-[0.5px] border-black/20 bg-white pt-4.5 pr-4 pb-3 pl-7.75 shadow-control">
       <header className="flex items-start justify-between pr-7">
@@ -30,8 +32,8 @@ export function StockDistributionCard({ categories }: StockDistributionCardProps
         </button>
       </header>
 
-      <div className="mt-2 flex h-4.75 gap-1 overflow-hidden rounded-full" role="img" aria-label="Stock levels by category">
-        {categories.map((category) => (
+      <div className="mt-2 flex h-4.75 gap-1 overflow-hidden rounded-full bg-field-fill" role="img" aria-label="Stock levels by category">
+        {nonZero.map((category) => (
           <span key={category.key} className={COLOR[category.key]} style={{ flexGrow: category.share }} />
         ))}
       </div>
