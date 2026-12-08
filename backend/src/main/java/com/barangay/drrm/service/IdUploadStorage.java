@@ -9,6 +9,9 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -66,6 +69,38 @@ public class IdUploadStorage {
             Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
         }
         return storedName;
+    }
+
+    /** SHA-256 fingerprint of an uploaded file (same bytes -> same fingerprint, whatever the file name). */
+    public String sha256(MultipartFile file) throws IOException {
+        try (InputStream in = file.getInputStream()) {
+            return sha256(in);
+        }
+    }
+
+    /** SHA-256 fingerprint of a stored file, or null if it can't be read. */
+    public String sha256(String storedName) {
+        Path path = resolve(storedName);
+        if (path == null) return null;
+        try (InputStream in = Files.newInputStream(path)) {
+            return sha256(in);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private static String sha256(InputStream in) throws IOException {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                digest.update(buffer, 0, read);
+            }
+            return HexFormat.of().formatHex(digest.digest());
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 not available", e);
+        }
     }
 
     /** Path of a stored file, or null if the name is empty, outside the folder, or the file is gone. */

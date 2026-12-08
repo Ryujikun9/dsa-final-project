@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "relief_requests")
@@ -53,6 +55,22 @@ public class ReliefRequest {
     private String singleParentIdFile;
 
     private String pregnancyRecordFile;
+
+    // SHA-256 fingerprints of the uploaded files, used to stop the same ID being used twice.
+    @Column(length = 64)
+    private String validIdHash;
+
+    @Column(length = 64)
+    private String pwdIdHash;
+
+    @Column(length = 64)
+    private String seniorCitizenIdHash;
+
+    @Column(length = 64)
+    private String singleParentIdHash;
+
+    @Column(length = 64)
+    private String pregnancyRecordHash;
 
     // Pickup schedule and site shown in the public queue. An admin can change them later.
     // Null means "To be announced".
@@ -240,6 +258,68 @@ public class ReliefRequest {
 
     public void setSite(String site) {
         this.site = site;
+    }
+
+    public String getValidIdHash() {
+        return validIdHash;
+    }
+
+    public void setValidIdHash(String validIdHash) {
+        this.validIdHash = validIdHash;
+    }
+
+    public String getPwdIdHash() {
+        return pwdIdHash;
+    }
+
+    public void setPwdIdHash(String pwdIdHash) {
+        this.pwdIdHash = pwdIdHash;
+    }
+
+    public String getSeniorCitizenIdHash() {
+        return seniorCitizenIdHash;
+    }
+
+    public void setSeniorCitizenIdHash(String seniorCitizenIdHash) {
+        this.seniorCitizenIdHash = seniorCitizenIdHash;
+    }
+
+    public String getSingleParentIdHash() {
+        return singleParentIdHash;
+    }
+
+    public void setSingleParentIdHash(String singleParentIdHash) {
+        this.singleParentIdHash = singleParentIdHash;
+    }
+
+    public String getPregnancyRecordHash() {
+        return pregnancyRecordHash;
+    }
+
+    public void setPregnancyRecordHash(String pregnancyRecordHash) {
+        this.pregnancyRecordHash = pregnancyRecordHash;
+    }
+
+    /** Stored file names of every uploaded ID, in the same order as fileHashes(). */
+    public List<String> storedFiles() {
+        List<String> files = new ArrayList<>();
+        files.add(validIdFile);
+        files.add(pwdIdFile);
+        files.add(seniorCitizenIdFile);
+        files.add(singleParentIdFile);
+        files.add(pregnancyRecordFile);
+        return files;
+    }
+
+    /** Fingerprints of every uploaded ID (null where none was uploaded or not computed yet). */
+    public List<String> fileHashes() {
+        List<String> hashes = new ArrayList<>();
+        hashes.add(validIdHash);
+        hashes.add(pwdIdHash);
+        hashes.add(seniorCitizenIdHash);
+        hashes.add(singleParentIdHash);
+        hashes.add(pregnancyRecordHash);
+        return hashes;
     }
 
     public String getPriorityLevel() {

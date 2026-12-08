@@ -25,6 +25,8 @@ const todayIso = () => {
  * Checked here and again on the server.
  */
 export function DistributionConfigModal({ distribution, onSaved, onClose }: DistributionConfigModalProps) {
+  const registered = distribution.registered ?? 0;
+  const batchNumber = distribution.batchNumber ?? 1;
   const [date, setDate] = useState(distribution.date ?? '');
   const [time, setTime] = useState(distribution.time ? distribution.time.slice(0, 5) : '');
   const [location, setLocation] = useState(distribution.location ?? '');
@@ -44,8 +46,8 @@ export function DistributionConfigModal({ distribution, onSaved, onClose }: Dist
     const value = Number(capacity);
     if (!capacity.trim()) found.capacity = 'Capacity is required.';
     else if (!/^\d+$/.test(capacity.trim()) || value < 1 || value > 100_000) found.capacity = 'Capacity must be a whole number from 1 to 100,000.';
-    else if (value < distribution.registered)
-      found.capacity = `${distribution.registered} households are already registered in this batch, so capacity can't be lower.`;
+    else if (value < registered)
+      found.capacity = `${registered} households are already registered in this batch, so capacity can't be lower.`;
     return found;
   };
 
@@ -89,7 +91,7 @@ export function DistributionConfigModal({ distribution, onSaved, onClose }: Dist
               Distribution Configuration
             </h2>
             <p className="text-base text-black/70">
-              Batch {String(distribution.batchNumber).padStart(2, '0')} · {distribution.registered} registered so far. Date,
+              Batch {String(batchNumber).padStart(2, '0')} · {registered} registered so far. Date,
               time and site appear as the Schedule and Site in the public queue.
             </p>
           </header>

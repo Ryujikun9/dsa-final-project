@@ -28,9 +28,12 @@ export function DistributionConfigCard({ distribution, onSaved }: { distribution
   const date = distribution ? shortDate(distribution.date) : 'Loading…';
   const time = distribution?.time ? timeLabel(distribution.time) : null;
   const location = distribution?.location?.trim() || NOT_SET;
+  // `?? 0` / `?? 1` keep the card working even if an older backend leaves these fields out.
+  const registered = distribution?.registered ?? 0;
+  const batchNumber = distribution?.batchNumber ?? 1;
   const capacity =
     distribution?.capacity != null
-      ? `${distribution.registered.toLocaleString('en-US')} / ${distribution.capacity.toLocaleString('en-US')} Families`
+      ? `${registered.toLocaleString('en-US')} / ${distribution.capacity.toLocaleString('en-US')} Families`
       : NOT_SET;
 
   const handleEdit = () => {
@@ -49,7 +52,7 @@ export function DistributionConfigCard({ distribution, onSaved }: { distribution
               distribution.active ? (distribution.full ? 'bg-aq-mid text-aq-mid-ink' : 'bg-aq-claimed text-aq-claimed-ink') : 'bg-aq-unclaimed text-black'
             }`}
           >
-            Batch {String(distribution.batchNumber).padStart(2, '0')} · {distribution.active ? (distribution.full ? 'Full' : 'Open') : 'Closed'}
+            Batch {String(batchNumber).padStart(2, '0')} · {distribution.active ? (distribution.full ? 'Full' : 'Open') : 'Closed'}
           </span>
         )}
       </h2>

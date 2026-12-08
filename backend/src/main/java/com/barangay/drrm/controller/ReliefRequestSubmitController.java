@@ -4,6 +4,7 @@ import com.barangay.drrm.model.ReliefDistribution;
 import com.barangay.drrm.model.ReliefRequest;
 import com.barangay.drrm.repository.ReliefRequestRepository;
 import com.barangay.drrm.service.CurrentDistributionService;
+import com.barangay.drrm.service.DuplicateRegistrationService;
 import com.barangay.drrm.service.IdUploadStorage;
 import com.barangay.drrm.service.QueueOrderService;
 import com.barangay.drrm.service.ReliefBatchService;
@@ -40,6 +41,8 @@ import java.util.regex.Pattern;
  * 400 -> { message, errors: { field: message } }
  * 409 -> { code, message }  code = REGISTRATION_CLOSED (banner off), BATCH_FULL (capacity reached)
  *                            or NO_DISTRIBUTION (no relief distribution row exists)
+ * 409 -> { code: DUPLICATE, message, errors }  same name + age, same contact number, or an ID file
+ *                            already used (see DuplicateRegistrationService)
  */
 @RestController
 @RequestMapping("/api/relief-requests")
@@ -57,19 +60,22 @@ public class ReliefRequestSubmitController {
     private final IdUploadStorage storage;
     private final QueueOrderService queueOrder;
     private final ReliefBatchService batches;
+    private final DuplicateRegistrationService duplicates;
 
     public ReliefRequestSubmitController(ReliefRequestService reliefRequestService,
                                          ReliefRequestRepository reliefRequestRepository,
                                          CurrentDistributionService currentDistribution,
                                          IdUploadStorage storage,
                                          QueueOrderService queueOrder,
-                                         ReliefBatchService batches) {
+                                         ReliefBatchService batches,
+                                         DuplicateRegistrationService duplicates) {
         this.reliefRequestService = reliefRequestService;
         this.reliefRequestRepository = reliefRequestRepository;
         this.currentDistribution = currentDistribution;
         this.storage = storage;
         this.queueOrder = queueOrder;
         this.batches = batches;
+        this.duplicates = duplicates;
     }
 
     public record SubmitResult(String referenceNumber, Integer queueNumber, String priorityLevel) {
@@ -162,6 +168,19 @@ public class ReliefRequestSubmitController {
                     "message", "No relief distribution is scheduled yet. Please try again later."));
         }
 
+        // ---- Fingerprints of the uploaded IDs, to catch the same file being used again
+        Map<String, String> uploadHashes = new LinkedHashMap<>();
+        try {
+            uploadHashes.put("validId", storage.sha256(validId));
+            if (pwd) uploadHashes.put("pwdId", storage.sha256(pwdId));
+            if (seniorCitizen) uploadHashes.put("seniorCitizenId", storage.sha256(seniorCitizenId));
+            if (singleParent) uploadHashes.put("singleParentId", storage.sha256(singleParentId));
+            if (pregnantOrLactating) uploadHashes.put("pregnancyRecord", storage.sha256(pregnancyRecord));
+        } catch (IOException e) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "message", "An uploaded file could not be read. Please upload it again."));
+        }
+
         // ---- Save files, then the request. If anything fails, remove the files again.
         // The lock makes "check capacity, then save" one step, so the last slot can't be taken twice.
         synchronized (ReliefBatchService.REGISTRATION_LOCK) {
@@ -169,6 +188,16 @@ public class ReliefRequestSubmitController {
             ResponseEntity<?> nowUnavailable = unavailable(status);
             if (nowUnavailable != null) {
                 return nowUnavailable;
+            }
+            // Checked inside the lock so two identical submissions at the same moment can't both get in.
+            Map<String, String> duplicateErrors =
+                    duplicates.check(name, ageValue, contact, uploadHashes, status.batchNumber());
+            if (!duplicateErrors.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                        "code", "DUPLICATE",
+                        "message", "It looks like this household is already registered. "
+                                + "Search your reference number to check your place in line.",
+                        "errors", duplicateErrors));
             }
             List<String> stored = new ArrayList<>();
             try {
@@ -193,6 +222,11 @@ public class ReliefRequestSubmitController {
                 if (seniorCitizen) request.setSeniorCitizenIdFile(keep(stored, storage.store(seniorCitizenId)));
                 if (singleParent) request.setSingleParentIdFile(keep(stored, storage.store(singleParentId)));
                 if (pregnantOrLactating) request.setPregnancyRecordFile(keep(stored, storage.store(pregnancyRecord)));
+                request.setValidIdHash(uploadHashes.get("validId"));
+                request.setPwdIdHash(uploadHashes.get("pwdId"));
+                request.setSeniorCitizenIdHash(uploadHashes.get("seniorCitizenId"));
+                request.setSingleParentIdHash(uploadHashes.get("singleParentId"));
+                request.setPregnancyRecordHash(uploadHashes.get("pregnancyRecord"));
 
                 // Sets priorityLevel (LOW / MEDIUM / HIGH from the vulnerabilities). The reference is already set above.
                 ReliefRequest saved = reliefRequestService.saveRequest(request);
