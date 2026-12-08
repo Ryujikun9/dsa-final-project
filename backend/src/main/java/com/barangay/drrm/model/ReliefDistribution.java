@@ -29,16 +29,20 @@ public class ReliefDistribution {
     private LocalDate distributionDate;
 
     @Column(nullable = false)
+    private Integer capacity;
+
+    @Column(nullable = false)
     private String status = "PLANNED";
 
     public ReliefDistribution() {
     }
 
     public ReliefDistribution(String title, String location,
-                             LocalDate distributionDate) {
+                             LocalDate distributionDate, Integer capacity) {
         this.title = title;
         this.location = location;
         this.distributionDate = distributionDate;
+        this.capacity = capacity;
     }
 
     @PrePersist
@@ -74,6 +78,14 @@ public class ReliefDistribution {
 
     public void setDistributionDate(LocalDate distributionDate) {
         this.distributionDate = distributionDate;
+    }
+
+    public Integer getCapacity() {
+        return capacity;
+    }
+
+    public void setCapacity(Integer capacity) {
+        this.capacity = capacity;
     }
 
     public String getStatus() {
