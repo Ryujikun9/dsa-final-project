@@ -4,6 +4,7 @@ import { MobileLayout } from './layouts/MobileLayout';
 import { MobileDashboardPage } from './features/dashboard/MobileDashboardPage';
 import { MobileIncidentReportLayout } from './features/incident-report/MobileIncidentReportLayout';
 import { MobileReportStepRoute } from './features/incident-report/MobileReportStepRoute';
+import { MobileTrackStatusPage } from './features/incident-report/track/MobileTrackStatusPage';
 import { MobilePlaceholderPage } from './pages/MobilePlaceholderPage';
 
 /**
@@ -24,7 +25,7 @@ export function createMobileRouter() {
           element: <MobileIncidentReportLayout />,
           children: [
             { index: true, element: <Navigate to="1" replace /> },
-            { path: 'track-status', element: <MobilePlaceholderPage title="Track Status" /> },
+            { path: 'track-status', element: <MobileTrackStatusPage /> },
             { path: ':step', element: <MobileReportStepRoute /> },
           ],
         },

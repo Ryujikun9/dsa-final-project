@@ -4,13 +4,14 @@ interface MobileStepFooterProps {
   /** Omit on the first step, which has no Back button. */
   onBack?: () => void;
   onContinue: () => void;
+  continueLabel?: string;
 }
 
 const SIZE =
   'h-mobile-step-button-h w-mobile-step-button rounded-mobile-step-button border border-navy/40 text-base font-bold shadow-raised';
 
 /** Back + Continue row at the bottom of each step card. */
-export function MobileStepFooter({ onBack, onContinue }: MobileStepFooterProps) {
+export function MobileStepFooter({ onBack, onContinue, continueLabel = 'Continue' }: MobileStepFooterProps) {
   return (
     <div className="flex items-center px-0.5">
       {onBack && (
@@ -19,7 +20,7 @@ export function MobileStepFooter({ onBack, onContinue }: MobileStepFooterProps) 
         </Button>
       )}
       <Button size="bare" className={`ml-auto ${SIZE}`} onClick={onContinue}>
-        Continue
+        {continueLabel}
       </Button>
     </div>
   );

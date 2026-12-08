@@ -1,10 +1,10 @@
 import { Navigate, useParams } from 'react-router';
 import { isReportStepId, progressStageOf, reportStepPath } from '../../../features/incident-report/steps';
 import type { ReportStepId } from '../../../features/incident-report/types';
-import { MobilePlaceholderPage } from '../../pages/MobilePlaceholderPage';
 import { MobileStepProgress } from './components/MobileStepProgress';
 import { MobileAuthoritiesStep } from './steps/MobileAuthoritiesStep';
 import { MobileDetailsStep } from './steps/MobileDetailsStep';
+import { MobileEvidenceStep } from './steps/MobileEvidenceStep';
 import { MobileIncidentPriorityStep } from './steps/MobileIncidentPriorityStep';
 import { MobileLocationStep } from './steps/MobileLocationStep';
 import { MobileReporterInfoStep } from './steps/MobileReporterInfoStep';
@@ -21,9 +21,8 @@ function StepContent({ step }: { step: ReportStepId }) {
       return <MobileLocationStep />;
     case '3-3':
       return <MobileDetailsStep />;
-    default:
-      // Step 03.4 gets its mobile frame in a later phase.
-      return <MobilePlaceholderPage title="Location & Details" />;
+    case '3-4':
+      return <MobileEvidenceStep />;
   }
 }
 
