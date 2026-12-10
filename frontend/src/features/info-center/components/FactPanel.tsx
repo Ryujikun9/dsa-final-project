@@ -1,7 +1,7 @@
-import dontIcon from '../../../assets/info-center/care-dont.svg';
 import type { EducationalFactCare } from '../../../types/infoCenter';
 import { CareList } from './CareList';
 import { CareSection } from './CareSection';
+import { FactSourceList } from './FactSourceList';
 
 interface FactPanelProps {
   care: EducationalFactCare;
@@ -10,7 +10,7 @@ interface FactPanelProps {
 
 /**
  * Body of an Educational Facts panel (Figma 1607:8995 and its copies): Key Facts about the
- * hazard on the left; the fact's photo above the DON'Ts on the right.
+ * hazard on the left; the fact's photo above the linked sources on the right.
  */
 export function FactPanel({ care, image }: FactPanelProps) {
   return (
@@ -23,8 +23,8 @@ export function FactPanel({ care, image }: FactPanelProps) {
           <img src={image} alt="" className="size-full object-cover" />
           <div className="absolute inset-0 rounded-sheet shadow-field" />
         </div>
-        <CareSection title="DON’Ts" icon={dontIcon} className="min-h-0 flex-1 pr-7">
-          <CareList items={care.donts} boldLabels={false} />
+        <CareSection title="Sources" className="min-h-0 flex-1 overflow-y-auto pr-7 pb-4">
+          <FactSourceList sources={care.sources} />
         </CareSection>
       </div>
     </div>

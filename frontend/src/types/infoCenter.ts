@@ -35,8 +35,14 @@ export interface AwarenessFact {
 export interface EducationalFactCare {
   /** Key Facts about the hazard. */
   facts: readonly CareItem[];
-  /** Safety DON'Ts for the hazard. */
-  donts: readonly CareItem[];
+  /** Linked sources for the hazard's educational facts. */
+  sources: readonly FactSource[];
+}
+
+/** A linked source shown in an Educational Facts panel. */
+export interface FactSource {
+  title: string;
+  url: string;
 }
 
 export interface FirstAidProcedure {

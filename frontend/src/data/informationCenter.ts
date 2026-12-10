@@ -66,7 +66,8 @@ export const WEATHER_UPDATES: readonly WeatherUpdateSlide[] = [
 export const AWARENESS_TITLE = 'Disaster Awareness and Educational Facts';
 
 /*
- * Educational Facts panel text: Key Facts about the hazard on the left, safety DON'Ts on the right.
+ * Educational Facts panel text: Key Facts about the hazard on the left, linked sources on the right.
+ * The sources are the same articles the mobile "… facts" popups link to (mobile/data/infoCenter.ts).
  * Keep each section about as long as the first-aid panels' so the text fits the fixed-height boxes.
  */
 const TYPHOON_CARE: EducationalFactCare = {
@@ -84,10 +85,9 @@ const TYPHOON_CARE: EducationalFactCare = {
       text: 'Strong winds can push seawater far inland. In 2013, Typhoon Yolanda (Haiyan) drove a storm surge over 5 meters high into Tacloban and nearby coastal towns.',
     },
   ],
-  donts: [
-    { label: 'Don’t trust the calm', text: 'When the eye passes, winds return from the other side, often stronger.' },
-    { label: 'Don’t delay evacuating', text: 'Leave coastal and low-lying areas early once officials order it.' },
-    { label: 'Don’t go near fallen power lines', text: 'Stay away from downed wires and the water around them.' },
+  sources: [
+    { title: 'What is the difference between a typhoon, cyclone, and hurricane?', url: 'https://gpm.nasa.gov/resources/faq/what-difference-between-typhoon-cyclone-and-hurricane' },
+    { title: 'What Are Typhoons? Causes, Impacts and Solutions', url: 'https://climateimpactstracker.com/what-are-typhoons-causes-impacts-and-solutions' },
   ],
 };
 
@@ -106,10 +106,9 @@ const VOLCANO_CARE: EducationalFactCare = {
       text: 'Pyroclastic flows, ashfall, and lahar are often deadlier than lava. Lahar can strike months or years after an eruption when heavy rain washes loose ash and rock downhill.',
     },
   ],
-  donts: [
-    { label: 'Don’t enter danger zones', text: 'Stay out of the Permanent Danger Zone and any area PHIVOLCS extends.' },
-    { label: 'Don’t breathe ash unprotected', text: 'Stay indoors during ashfall, or wear an N95 mask or damp cloth.' },
-    { label: 'Don’t cross river channels', text: 'Lahar can rush down rivers from the volcano during heavy rain.' },
+  sources: [
+    { title: 'Introduction to Volcanoes', url: 'https://www.phivolcs.dost.gov.ph/introduction-to-volcanoes' },
+    { title: 'Volcanic eruptions', url: 'https://www.ifrc.org/our-work/what-disaster/volcanic-eruptions' },
   ],
 };
 
@@ -128,10 +127,9 @@ const LANDSLIDE_CARE: EducationalFactCare = {
       text: 'New cracks in the ground or walls, tilting trees and posts, sudden muddy water in streams, and rumbling sounds can mean a slope is about to give way.',
     },
   ],
-  donts: [
-    { label: 'Don’t stay near steep slopes', text: 'Leave homes on or below unstable slopes during heavy rain.' },
-    { label: 'Don’t return too soon', text: 'More slides can follow the first; wait for officials to say it is safe.' },
-    { label: 'Don’t cross moving debris', text: 'Never walk or drive across flowing mud, rock, or debris.' },
+  sources: [
+    { title: 'Introduction to Landslide', url: 'https://www.phivolcs.dost.gov.ph/introduction-to-landslide' },
+    { title: 'Understanding landslides', url: 'https://www.bgs.ac.uk' },
   ],
 };
 
@@ -150,10 +148,9 @@ const FLOOD_CARE: EducationalFactCare = {
       text: 'Wading in floodwater can expose you to leptospirosis, spread through the urine of infected rats. See a doctor if you get a fever after contact with floodwater.',
     },
   ],
-  donts: [
-    { label: 'Don’t walk or drive through floods', text: 'You cannot tell how deep or fast the water is.' },
-    { label: 'Don’t touch electrical equipment', text: 'Switch off the main power before water enters your home.' },
-    { label: 'Don’t let children play in floodwater', text: 'It can hide open manholes, debris, and sewage.' },
+  sources: [
+    { title: 'Floods', url: 'https://pagasa.dost.gov.ph/learning-tools/floods' },
+    { title: 'Severe Weather 101: Flood Basics', url: 'https://www.nssl.noaa.gov/education/svrwx101/floods' },
   ],
 };
 
@@ -172,10 +169,9 @@ const EARTHQUAKE_CARE: EducationalFactCare = {
       text: 'After strong shaking near the coast, a sudden drop or rise in sea level or a roaring sound from the sea means a tsunami may arrive within minutes. Go to high ground.',
     },
   ],
-  donts: [
-    { label: 'Don’t run outside while shaking', text: 'Drop, Cover, and Hold On until it stops.' },
-    { label: 'Don’t use elevators', text: 'Take the stairs once shaking stops, as power may fail.' },
-    { label: 'Don’t re-enter damaged buildings', text: 'Aftershocks can bring down weakened walls.' },
+  sources: [
+    { title: 'Introduction to Earthquake', url: 'https://www.phivolcs.dost.gov.ph' },
+    { title: 'Earthquake | Definition, Causes, Effects, & Facts', url: 'https://www.britannica.com' },
   ],
 };
 
@@ -194,10 +190,9 @@ const FIRE_CARE: EducationalFactCare = {
       text: 'The Bureau of Fire Protection (BFP) marks it in March, when hot, dry weather raises the risk. Faulty electrical wiring is among the leading causes of fires.',
     },
   ],
-  donts: [
-    { label: 'Don’t overload outlets', text: 'Avoid “octopus” connections and unplug unused appliances.' },
-    { label: 'Don’t go back inside', text: 'Once you are out, stay out and call the BFP or 911.' },
-    { label: 'Don’t use elevators', text: 'Use the stairs, as elevators can stop or open onto fire.' },
+  sources: [
+    { title: 'Dangers of Fire - Fire Department', url: 'https://www.purdue.edu/ehps/fire/dangers-of-fire' },
+    { title: 'Fire Hazards - an overview', url: 'https://www.sciencedirect.com/topics/engineering/fire-hazards' },
   ],
 };
 
