@@ -5,13 +5,18 @@ import com.barangay.drrm.model.Sponsor;
 import com.barangay.drrm.model.SponsorLogo;
 import com.barangay.drrm.repository.SponsorLogoRepository;
 import com.barangay.drrm.repository.SponsorRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -35,6 +40,8 @@ import java.util.Set;
 @RestController
 @RequestMapping("/api/admin/sponsors")
 public class AdminSponsorController {
+
+    private static final Logger log = LoggerFactory.getLogger(AdminSponsorController.class);
 
     public static final Set<String> CATEGORIES = Set.of("FOOD", "WATER", "MEDICAL", "SHELTER", "HYGIENE");
     private static final long MAX_LOGO_BYTES = 1024 * 1024;
@@ -80,10 +87,20 @@ public class AdminSponsorController {
 
     @DeleteMapping("/{id}")
     @Transactional
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<?> delete(@PathVariable Long id) {
         if (!sponsorRepository.existsById(id)) return ResponseEntity.notFound().build();
-        logoRepository.deleteById(id);
-        sponsorRepository.deleteById(id); // its items go with it (orphanRemoval)
+        try {
+            logoRepository.deleteById(id);
+            sponsorRepository.deleteById(id); // its items go with it (orphanRemoval)
+            sponsorRepository.flush();
+        } catch (DataIntegrityViolationException e) {
+            log.warn("Deleting sponsor {} failed", id, e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "message", "This sponsor's items are still used somewhere else (for example in inventory), "
+                            + "so the sponsor can't be removed yet.",
+                    "errors", Map.of()));
+        }
         return ResponseEntity.noContent().build();
     }
 
@@ -113,13 +130,57 @@ public class AdminSponsorController {
         }
         if (!errors.isEmpty()) return badRequest(errors);
 
-        // Replace the whole list: simple for the editor, and orphanRemoval deletes rows that were removed.
-        sponsor.getItems().clear();
-        for (ItemInput item : items) {
-            sponsor.addItem(new DonationItem(clean(item.name()), item.category().trim().toUpperCase(Locale.ROOT),
-                    item.quantity(), clean(item.unit()).toLowerCase(Locale.ROOT)));
+        // Update the rows in place instead of deleting and re-inserting them. Hibernate inserts new rows
+        // BEFORE it deletes old ones, so "delete all + insert all" breaks if the database has a unique
+        // rule on item names or another table points at these rows. Here a kept item keeps its row (and id),
+        // and only items the admin really removed are deleted.
+        List<DonationItem> existing = new ArrayList<>(sponsor.getItems());
+        List<DonationItem> unused = new ArrayList<>(existing);
+        DonationItem[] target = new DonationItem[items.size()];
+
+        // 1) same name (ignoring case) -> same row
+        for (int i = 0; i < items.size(); i++) {
+            String name = clean(items.get(i).name());
+            for (DonationItem row : unused) {
+                if (row.getName() != null && row.getName().trim().equalsIgnoreCase(name)) {
+                    target[i] = row;
+                    unused.remove(row);
+                    break;
+                }
+            }
         }
-        return ResponseEntity.ok(SponsorController.toView(sponsorRepository.save(sponsor)));
+        // 2) renamed items reuse the remaining rows in order; anything left over is new
+        for (int i = 0; i < items.size(); i++) {
+            if (target[i] == null && !unused.isEmpty()) target[i] = unused.remove(0);
+        }
+        // 3) rows nobody uses any more are the removed items
+        for (DonationItem row : unused) sponsor.getItems().remove(row); // orphanRemoval deletes it
+
+        for (int i = 0; i < items.size(); i++) {
+            ItemInput item = items.get(i);
+            DonationItem row = target[i];
+            if (row == null) {
+                row = new DonationItem();
+                sponsor.addItem(row);
+            }
+            row.setName(clean(item.name()));
+            row.setCategory(item.category().trim().toUpperCase(Locale.ROOT));
+            row.setQuantity(item.quantity());
+            row.setUnit(clean(item.unit()).toLowerCase(Locale.ROOT));
+        }
+
+        try {
+            Sponsor saved = sponsorRepository.saveAndFlush(sponsor);
+            return ResponseEntity.ok(SponsorController.toView(saved));
+        } catch (DataIntegrityViolationException e) {
+            log.warn("Saving sponsor items failed", e);
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "message", "The database refused this change. Either an item you removed is still used somewhere "
+                            + "else (for example in inventory), so set its quantity to 0 instead of removing it, or "
+                            + "another item already has this name.",
+                    "errors", Map.of()));
+        }
     }
 
     /* ------------------------------------------------------------------ logo */
