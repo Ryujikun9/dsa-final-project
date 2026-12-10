@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import arrowDownIcon from '../../../../assets/records/arrow-down.svg';
-import { EVACUATION_CENTERS } from '../../../../data/evacuation';
+import { useEvacuationCenters } from '../../../../lib/evacuationCenters';
 import { MobileEvacuationCenterItem } from './MobileEvacuationCenterItem';
 
 interface MobileEvacuationCentersProps {
@@ -12,6 +12,8 @@ interface MobileEvacuationCentersProps {
 export function MobileEvacuationCenters({ selectedId, onSelect }: MobileEvacuationCentersProps) {
   const [open, setOpen] = useState(true);
   const listId = useId();
+  const centers = useEvacuationCenters();
+  const fullCount = centers.filter((c) => c.isFull).length;
 
   return (
     <section className="rounded-slide bg-white shadow-mobile-sheet">
@@ -23,13 +25,16 @@ export function MobileEvacuationCenters({ selectedId, onSelect }: MobileEvacuati
           onClick={() => setOpen((value) => !value)}
           className="flex w-full cursor-pointer items-center justify-between py-3.5 pr-3.5 pl-4.5 text-base font-bold text-navy"
         >
-          Evacuation Centers
+          <span>
+            Evacuation Centers{' '}
+            <span className="ml-1 text-xs font-semibold text-danger">({fullCount} Full)</span>
+          </span>
           <img src={arrowDownIcon} alt="" className={`size-6 transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       </h2>
       {open && (
         <ul id={listId} className="flex max-h-mobile-evac-list flex-col gap-3 overflow-y-auto pr-3 pb-4 pl-3.5">
-          {EVACUATION_CENTERS.map((center) => (
+          {centers.map((center) => (
             <li key={center.id}>
               <MobileEvacuationCenterItem
                 center={center}
