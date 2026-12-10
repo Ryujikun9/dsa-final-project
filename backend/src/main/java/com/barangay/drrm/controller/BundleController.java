@@ -3,6 +3,7 @@ package com.barangay.drrm.controller;
 import com.barangay.drrm.dto.BundleCreateRequest;
 import com.barangay.drrm.model.Bundle;
 import com.barangay.drrm.service.BundleService;
+import com.barangay.drrm.service.InventoryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -25,8 +26,10 @@ import java.util.Map;
 public class BundleController {
 
     private final BundleService bundleService;
+    private final InventoryService inventoryService;
 
-    public BundleController(BundleService bundleService) {
+    public BundleController(BundleService bundleService, InventoryService inventoryService) {
+        this.inventoryService = inventoryService;
         this.bundleService = bundleService;
     }
 
@@ -39,6 +42,17 @@ public class BundleController {
     @GetMapping
     public ResponseEntity<List<Map<String, Object>>> getAllBundles() {
         return ResponseEntity.ok(bundleService.getAllBundlesWithCalculations());
+    }
+
+    /**
+     * Item picker for Add/Edit Bundle: one entry per product, all brands counted together.
+     * Optional search matches any brand's name, SKU, type, product, variant or brand by prefix.
+     * Send an entry's itemId as the bundle line's itemId.
+     */
+    @GetMapping("/pools")
+    public ResponseEntity<List<InventoryService.BundlePoolView>> getBundlePools(
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(inventoryService.getBundlePools(search));
     }
 
     @PostMapping("/{id}/assemble")

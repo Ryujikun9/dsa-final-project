@@ -4,6 +4,7 @@ import com.barangay.drrm.dto.ItemCreateRequest;
 import com.barangay.drrm.dto.ItemUpdateRequest;
 import com.barangay.drrm.dto.StockAdjustmentRequest;
 import com.barangay.drrm.model.InventoryItem;
+import com.barangay.drrm.model.ArchivedItemRecord;
 import com.barangay.drrm.model.ItemCategory;
 import com.barangay.drrm.model.ItemStatus;
 import com.barangay.drrm.service.InventoryService;
@@ -46,8 +47,21 @@ public class InventoryItemController {
             @RequestParam(required = false) ItemStatus status,
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String sort,
-            @RequestParam(defaultValue = "asc") String dir) {
-        return ResponseEntity.ok(inventoryService.getAllItems(category, status, search, sort, dir));
+            @RequestParam(defaultValue = "asc") String dir,
+            // Status group order: "out-first" (Out, Low, In) or "in-first" (In, Low, Out). Expired is always first.
+            @RequestParam(defaultValue = "out-first") String groupOrder) {
+        // sort (within each status group): expiration (default), name, quantity, category, status, sku, newest
+        return ResponseEntity.ok(inventoryService.getAllItems(category, status, search, sort, dir, groupOrder));
+    }
+
+    @GetMapping("/archived")
+    public ResponseEntity<List<InventoryItem>> getArchivedItems() {
+        return ResponseEntity.ok(inventoryService.getArchivedItems());
+    }
+
+    @GetMapping("/deleted-history")
+    public ResponseEntity<List<ArchivedItemRecord>> getDeletedItemHistory() {
+        return ResponseEntity.ok(inventoryService.getArchivedItemHistory());
     }
 
     @GetMapping("/{id}")
@@ -62,6 +76,7 @@ public class InventoryItemController {
         return ResponseEntity.ok(inventoryService.updateItem(id, request));
     }
 
+    /** Corrects this row's stock up or down (damage, loss, disposal, miscount). A new supply is a new row: POST /items. */
     @PatchMapping("/{id}/adjust")
     public ResponseEntity<InventoryItem> adjustStock(
             @PathVariable Long id,
@@ -73,6 +88,11 @@ public class InventoryItemController {
     public ResponseEntity<Void> deleteItem(@PathVariable Long id) {
         inventoryService.deleteItem(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/restore")
+    public ResponseEntity<InventoryItem> restoreItem(@PathVariable Long id) {
+        return ResponseEntity.ok(inventoryService.restoreItem(id));
     }
 
     @GetMapping("/expiring")
