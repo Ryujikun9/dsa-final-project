@@ -6,6 +6,7 @@ import { HouseholdRequestTable } from './components/HouseholdRequestTable';
 import { PriorityStatCard } from './components/PriorityStatCard';
 import { QueueOverviewCard } from './components/QueueOverviewCard';
 import { ReliefBannerToggle } from './components/ReliefBannerToggle';
+import { ManageSponsorsModal } from '../sponsors/ManageSponsorsModal';
 import { useAdminQueue } from './useAdminQueue';
 import { batchLabel, releasedLabel } from '../../../services/adminQueue';
 
@@ -18,6 +19,7 @@ import { batchLabel, releasedLabel } from '../../../services/adminQueue';
 export function AdminQueuePage() {
   const { overview, batches, requests, state, reload, markClaimed, claimError, viewBatch, setViewBatch } = useAdminQueue();
   const [detailsId, setDetailsId] = useState<number | null>(null);
+  const [managingSponsors, setManagingSponsors] = useState(false);
 
   const statusOf = (request: HouseholdRequest): ClaimStatus => request.status;
   const details = requests.find((request) => request.id === detailsId);
@@ -40,7 +42,14 @@ export function AdminQueuePage() {
           <h1 className="text-aq-title leading-12 font-bold text-black">Relief Goods Distribution</h1>
           <p className="mt-0.5 pl-0.5 text-xl text-black">Monitor and manage relief distribution activities.</p>
         </div>
-        <div className="mt-2.25">
+        <div className="mt-2.25 flex items-start gap-3">
+          <button
+            type="button"
+            onClick={() => setManagingSponsors(true)}
+            className="flex h-13.5 shrink-0 cursor-pointer items-center rounded-[20px] border-2 border-ink bg-white px-6 text-aq-toggle font-bold whitespace-nowrap text-ink transition hover:bg-surface"
+          >
+            Manage Sponsors
+          </button>
           <ReliefBannerToggle onChanged={reload} />
         </div>
       </div>
@@ -91,6 +100,8 @@ export function AdminQueuePage() {
           emptyMessage={state === 'loading' ? 'Loading requests…' : state === 'error' && requests.length === 0 ? "Couldn't load requests." : undefined}
         />
       </div>
+
+      {managingSponsors && <ManageSponsorsModal onClose={() => setManagingSponsors(false)} />}
 
       {details && (
         <HouseholdDetailsPopup

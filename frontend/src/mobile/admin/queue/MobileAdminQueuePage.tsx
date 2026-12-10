@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { ClaimStatus, HouseholdRequest } from '../../../data/admin/queue';
 import { useAdminQueue } from '../../../features/admin/queue/useAdminQueue';
-import { CloseRegistrationConfirm } from '../../../features/admin/queue/components/CloseRegistrationConfirm';
 import { setReliefBannerActive, useReliefStatus } from '../../../lib/reliefBanner';
 import { batchLabel, releasedLabel } from '../../../services/adminQueue';
 import { MobileHouseholdSheet } from './components/MobileHouseholdSheet';
@@ -11,6 +10,7 @@ import {
   MobileQueueOverviewCard,
 } from './components/MobileQueueSummary';
 import { MobileRequestHistory } from './components/MobileRequestHistory';
+import { ManageSponsorsModal } from '../../../features/admin/sponsors/ManageSponsorsModal';
 
 /**
  * Smaller "Activate Relief Goods Banner" switch, same behaviour as desktop: on opens registration
@@ -22,11 +22,16 @@ function MobileReliefBannerToggle({ onChanged }: { onChanged: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [confirming, setConfirming] = useState(false);
-
-  const change = async () => {
+  const toggle = async () => {
     if (busy || !status) return;
-    setConfirming(false);
+    if (
+      active &&
+      !window.confirm(
+        `Close registration for ${batchLabel(status.batchNumber)}?\n\nThe public form will stop accepting requests, and claimed records will be cleared from the list.`,
+      )
+    ) {
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -40,33 +45,24 @@ function MobileReliefBannerToggle({ onChanged }: { onChanged: () => void }) {
   };
 
   return (
-    <div className="relative flex flex-col items-end">
+    <div className="flex flex-col items-end">
       <button
         type="button"
         role="switch"
         aria-checked={active}
         aria-busy={busy}
         disabled={busy || !status}
-        // Turning it off asks first (in the page); turning it on happens straight away.
-        onClick={() => (active ? setConfirming((open) => !open) : void change())}
+        onClick={() => void toggle()}
         className="flex h-7.75 shrink-0 cursor-pointer items-center gap-1.5 rounded-[12px] bg-ink px-2.5 text-xs font-bold whitespace-nowrap text-white transition hover:brightness-125 disabled:cursor-wait disabled:opacity-70"
       >
         <span aria-hidden className={`size-3 rounded-full transition-colors ${active ? 'bg-success' : 'bg-danger'}`} />
         Activate Relief Goods Banner
       </button>
-      <span className="mt-0.5 text-mobile-caption text-black/70">
+      <span className="mt-0.5 text-[10px] text-black/70">
         {status ? `${batchLabel(status.batchNumber)} · ${active ? 'Registration open' : 'Registration closed'}` : 'Loading…'}
       </span>
-      {confirming && status && (
-        <CloseRegistrationConfirm
-          compact
-          batchLabel={batchLabel(status.batchNumber)}
-          onConfirm={() => void change()}
-          onCancel={() => setConfirming(false)}
-        />
-      )}
       {error && (
-        <span role="alert" className="text-mobile-caption text-aq-high-title">
+        <span role="alert" className="text-[10px] text-aq-high-title">
           {error}
         </span>
       )}
@@ -82,6 +78,7 @@ function MobileReliefBannerToggle({ onChanged }: { onChanged: () => void }) {
 export function MobileAdminQueuePage() {
   const { overview, batches, requests, state, reload, markClaimed, claimError, viewBatch, setViewBatch } = useAdminQueue();
   const [detailsId, setDetailsId] = useState<number | null>(null);
+  const [managingSponsors, setManagingSponsors] = useState(false);
 
   const statusOf = (request: HouseholdRequest): ClaimStatus => request.status;
   const details = requests.find((request) => request.id === detailsId);
@@ -100,7 +97,14 @@ export function MobileAdminQueuePage() {
     <div className="flex flex-col bg-white px-4 pt-3.75 pb-8 font-sans">
       <h1 className="pl-2 text-[27px] leading-9 font-bold text-black">Relief Goods Distribution</h1>
       <p className="pl-2 text-inv-name text-black">Monitor and manage relief distribution activities.</p>
-      <div className="mt-3.5 flex justify-end">
+      <div className="mt-3.5 flex items-start justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setManagingSponsors(true)}
+          className="flex h-7.75 shrink-0 cursor-pointer items-center rounded-[12px] border border-ink bg-white px-2.5 text-xs font-bold whitespace-nowrap text-ink"
+        >
+          Manage Sponsors
+        </button>
         <MobileReliefBannerToggle onChanged={reload} />
       </div>
 
@@ -145,6 +149,8 @@ export function MobileAdminQueuePage() {
           onViewBatch={setViewBatch}
         />
       </div>
+
+      {managingSponsors && <ManageSponsorsModal mobile onClose={() => setManagingSponsors(false)} />}
 
       {details && (
         <MobileHouseholdSheet
