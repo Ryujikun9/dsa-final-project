@@ -250,12 +250,12 @@
   --color-aq-claim-pressed: #007c04;
 
   /* Fonts */
-  --font-sans: "Inter", system-ui, sans-serif;
+  /* Standard: Inter for headings, Roboto for all other text. */
+  --font-sans: "Roboto", system-ui, sans-serif;
   --font-display: "Roboto", system-ui, sans-serif;
   --font-brand: "Instrument Serif", serif;
-  --font-heading: "Work Sans", system-ui, sans-serif;
-  /* Admin Inventory tab labels */
-  --font-tab: "Kedebideri", system-ui, sans-serif;
+  --font-heading: "Inter", system-ui, sans-serif;
+  --font-tab: "Roboto", system-ui, sans-serif;
 
   /* Radii */
   --radius-card: 10px;
@@ -769,6 +769,11 @@ body {
   /* Fixed-width digits app-wide so counters, phone numbers and dates never jitter or misalign. */
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Unlayered on purpose: beats per-component font-display classes so every heading is Inter. */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
 }
 
 /* Leaflet needs an explicit size to render tiles. */
