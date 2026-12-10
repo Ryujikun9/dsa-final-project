@@ -41,6 +41,7 @@
   background-color:var(--navy)}
 .wx-band .wx-eyebrow{color:rgba(227,232,238,.65)}
 .wx-today-label{font-family:var(--serif);font-size:28px;line-height:33px}
+.wx-today-place{margin-top:2px;font-size:13px;line-height:18px;color:rgba(227,232,238,.78)}
 .wx-hero{margin-top:auto}
 .wx-hero-top{display:flex;justify-content:space-between;align-items:center}
 .wx-units{display:flex;gap:18px}
