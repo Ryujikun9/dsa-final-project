@@ -2,6 +2,7 @@ import { useState } from 'react';
 import L from 'leaflet';
 import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip } from 'react-leaflet';
 import evacMarkerIcon from '../../../assets/dashboard/evac-marker.png';
+import { HAZARD_RISK_META, HAZARD_TYPE_META } from '../../../data/barangayMap';
 import { EVACUATION_MAP_CENTER, EVACUATION_MAP_ZOOM } from '../../../data/evacuation';
 import { ZoneLayers } from '../../dashboard/map/ZoneLayers';
 import '../../../lib/map/leafletPatches';
@@ -11,6 +12,7 @@ import type { RoutedCenter } from '../../../types/evacuation';
 import { FlyToCenter } from './FlyToCenter';
 import { MapZoomButtons } from './MapZoomButtons';
 import { PickLocationOnClick } from './PickLocationOnClick';
+import { PlanningZonesLegend } from './PlanningZonesLegend';
 
 const EVAC_ICON = L.icon({ iconUrl: evacMarkerIcon, iconSize: [36, 32], iconAnchor: [18, 28] });
 const USER_STYLE = { className: 'map-user' };
@@ -79,11 +81,15 @@ export function EvacuationMap({
         <ZoneLayers visible={ZONES_VISIBLE} />
 
         {activeHazards.map((zone) => {
+          const typeMeta = HAZARD_TYPE_META[zone.hazardType];
+          const riskMeta = HAZARD_RISK_META[zone.riskLevel];
           return (
-            <Polygon key={zone.id} positions={[...zone.polygon]} className="map-zone map-zone--danger">
+            <Polygon key={zone.id} positions={[...zone.polygon]} className={riskMeta.zoneClass}>
               <Tooltip sticky>
                 <div className="max-w-60 space-y-0.5">
-                  <div className="text-xs font-extrabold uppercase">Danger Zone</div>
+                  <div className="text-xs font-extrabold uppercase">
+                    {typeMeta.label} · {riskMeta.label} Risk
+                  </div>
                   <div className="text-xs font-bold">{zone.name}</div>
                   {zone.description && <div className="text-[11px] leading-snug">{zone.description}</div>}
                 </div>
@@ -184,6 +190,7 @@ export function EvacuationMap({
           {interactionHint}
         </div>
       )}
+      <PlanningZonesLegend />
       <MapZoomButtons map={map} />
     </section>
   );

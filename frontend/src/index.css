@@ -1247,12 +1247,6 @@ input, select, textarea, button {
   stroke: var(--color-zone-danger);
   fill: var(--color-zone-danger);
 }
-.map-zone--evacuation {
-  stroke: var(--color-primary);
-  fill: var(--color-primary);
-  fill-opacity: 0.22;
-  stroke-dasharray: 6 4;
-}
 .map-zone--very-high {
   stroke: #e63539;
   fill: #e63539;

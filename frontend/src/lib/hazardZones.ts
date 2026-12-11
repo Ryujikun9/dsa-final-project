@@ -19,8 +19,7 @@ function readStored(): { raw: string | null; zones: readonly HazardLandZone[] } 
     if (!raw) return { raw: null, zones: DEFAULT_HAZARD_ZONES };
     const parsed = JSON.parse(raw) as unknown;
     if (Array.isArray(parsed)) {
-      const zones = parsed as HazardLandZone[];
-      return { raw, zones: zones.length > 0 ? [zones[0]] : [] };
+      return { raw, zones: parsed as HazardLandZone[] };
     }
   } catch {
     // Ignore malformed storage or private mode restrictions.
@@ -72,6 +71,7 @@ export interface NewHazardZoneInput {
 }
 
 export function addHazardZone(input: NewHazardZoneInput): HazardLandZone {
+  const current = getSnapshot();
   const created: HazardLandZone = {
     id: `hazard-${input.hazardType}-${Date.now().toString(36)}`,
     name: input.name.trim(),
@@ -82,7 +82,7 @@ export function addHazardZone(input: NewHazardZoneInput): HazardLandZone {
     active: true,
     isDefault: false,
   };
-  writeZones([created]);
+  writeZones([created, ...current]);
   return created;
 }
 

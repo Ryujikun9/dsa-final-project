@@ -15,9 +15,9 @@ export const MAP_CENTER: LatLng = [13.2938, 123.7932];
 export const MAP_ZOOM = 15;
 
 export const MAP_LAYERS: readonly { key: MapLayerKey; label: string; dotClass: string }[] = [
-  { key: 'safe', label: 'Safe Zone', dotClass: 'bg-zone-safe' },
-  { key: 'danger', label: 'Danger Zone', dotClass: 'bg-zone-danger' },
-  { key: 'evacuation', label: 'Evacuation Zone', dotClass: 'bg-primary' },
+  { key: 'safe', label: 'Low-risk upland areas', dotClass: 'bg-zone-safe' },
+  { key: 'danger', label: 'Hazard zones (Flood / Lahar / Surge)', dotClass: 'bg-zone-danger' },
+  { key: 'evacuation', label: 'Evacuation centers', dotClass: 'bg-primary' },
 ];
 
 export const SAFE_ZONES: readonly MapZone[] = [
@@ -135,16 +135,113 @@ export const HAZARD_RISK_META: Record<
  */
 export const DEFAULT_HAZARD_ZONES: readonly HazardLandZone[] = [
   {
-    id: 'default-danger-zone',
-    name: 'Barangay 1 Danger Zone',
-    hazardType: 'lahar',
-    riskLevel: 'high',
-    description: 'Single danger zone covering the barangay areas at higher disaster risk.',
+    id: 'default-flood-purok1',
+    name: 'Purok 1 Flood Channel (Very High)',
+    hazardType: 'flood',
+    riskLevel: 'very-high',
+    description:
+      'Very High Susceptibility to Flooding — Usually flooded for several hours during heavy rains along active river channels and low-lying strips.',
     polygon: [
-      [13.2971, 123.7922],
-      [13.2969, 123.7966],
-      [13.2952, 123.7968],
-      [13.2953, 123.7920],
+      [13.2966, 123.7924],
+      [13.2965, 123.7937],
+      [13.2951, 123.7933],
+      [13.2952, 123.7920],
+    ],
+    active: true,
+    isDefault: true,
+  },
+  {
+    id: 'default-flood-purok2',
+    name: 'Purok 2 Coastal Flood Zone (High)',
+    hazardType: 'flood',
+    riskLevel: 'high',
+    description:
+      'High Susceptibility to Flooding — Coastal residential zone around Barangay Hall and Basketball Court prone to prolonged rain inundation.',
+    polygon: [
+      [13.2969, 123.7937],
+      [13.2966, 123.7966],
+      [13.2952, 123.7963],
+      [13.2953, 123.7934],
+    ],
+    active: true,
+    isDefault: true,
+  },
+  {
+    id: 'default-flood-central',
+    name: 'Central Barangay 1 & 3 Moderate Flood Belt',
+    hazardType: 'flood',
+    riskLevel: 'moderate',
+    description:
+      'Moderate Susceptibility to Flooding — Areas inundated with less than 1.0 meter flood height during prolonged heavy rainfall.',
+    polygon: [
+      [13.2955, 123.7889],
+      [13.2952, 123.7965],
+      [13.2939, 123.7959],
+      [13.2941, 123.7892],
+    ],
+    active: true,
+    isDefault: true,
+  },
+  {
+    id: 'default-lahar-purok1',
+    name: 'Purok 1 Lahar Flow Corridor (Highly Prone)',
+    hazardType: 'lahar',
+    riskLevel: 'very-high',
+    description:
+      'This zone is highly susceptible to lahar flow during volcanic eruptions or intense rainfall (Barangay 1 Lahar Susceptibility Map).',
+    polygon: [
+      [13.2967, 123.7925],
+      [13.2966, 123.7935],
+      [13.2950, 123.7931],
+      [13.2951, 123.7921],
+    ],
+    active: true,
+    isDefault: true,
+  },
+  {
+    id: 'default-lahar-purok2',
+    name: 'Purok 2 & Central Poblacion Lahar Zone (Moderate)',
+    hazardType: 'lahar',
+    riskLevel: 'moderate',
+    description:
+      'This zone is moderately prone to lahar; hazard limits are approximated from historical medium-scale volcanic eruptions.',
+    polygon: [
+      [13.2965, 123.7936],
+      [13.2962, 123.7962],
+      [13.2935, 123.7956],
+      [13.2937, 123.7920],
+    ],
+    active: true,
+    isDefault: true,
+  },
+  {
+    id: 'default-surge-5m',
+    name: 'Barangay 1 Shoreline (Storm Surge <= 5m)',
+    hazardType: 'storm-surge',
+    riskLevel: 'very-high',
+    description:
+      'Within 5 meters elevation above sea level — Immediate danger of life-threatening coastal inundation within 48 hours of a storm surge warning.',
+    polygon: [
+      [13.2971, 123.7892],
+      [13.2970, 123.7968],
+      [13.2962, 123.7966],
+      [13.2963, 123.7891],
+    ],
+    active: true,
+    isDefault: true,
+  },
+  {
+    id: 'default-surge-7m',
+    name: 'Purok 1–3 Inundation Band (Storm Surge <= 7m)',
+    hazardType: 'storm-surge',
+    riskLevel: 'moderate',
+    description:
+      'Within 7 meters elevation above sea level — Households in this coastal band should prepare for rising water moving inland.',
+    polygon: [
+      [13.2963, 123.7891],
+      [13.2962, 123.7966],
+      [13.2943, 123.7960],
+      [13.2945, 123.7893],
     ],
     active: true,
     isDefault: true,
