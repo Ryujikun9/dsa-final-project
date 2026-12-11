@@ -61,8 +61,14 @@ public class IncidentController {
             @RequestParam(value = "priority", required = false) String priority,
             @RequestParam(value = "q", required = false) String q,
             @RequestParam(value = "view", defaultValue = "public") String view) {
-        String effectiveView = ("admin".equalsIgnoreCase(view) && SecurityUtils.isAdminOrMayor()) ? "admin" : "public";
-        return ResponseEntity.ok(incidentService.getIncidents(scope, status, category, priority, q, effectiveView));
+        if (SecurityUtils.isAdminOrMayor()) {
+            return ResponseEntity.ok(incidentService.getIncidents(scope, status, category, priority, q, view, null));
+        }
+        // Residents see only the reports they filed, with their own details; signed-out visitors see none.
+        UUID userId = SecurityUtils.currentUser().map(AuthenticatedUser::userId).orElse(null);
+        return ResponseEntity.ok(userId == null
+                ? List.of()
+                : incidentService.getIncidents(scope, status, category, priority, q, "admin", userId));
     }
 
     @GetMapping("/triage")
