@@ -77,69 +77,71 @@ export function InventoryItemsPage() {
   const reload = () => void loadItems(searchQuery, sortMode);
 
   return (
-    <div className="flex flex-col page-canvas">
+    <>
       <ItemsHeader count={visibleItems.length} />
-      <div className="mt-1.75">
-        <ItemsToolbar
-          onAdd={() => setForm('add')}
-          onArchive={() => setArchiveOpen(true)}
-          searchQuery={searchQuery}
-          onSearch={setSearchQuery}
-          sortMode={sortMode}
-          onSortChange={setSortMode}
-        />
-      </div>
-      <div className="mt-6.25">
-        <CategoryChips active={category} />
-      </div>
-
-      {error && (
-        <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
-          {error}
+      <div className="flex flex-col page-canvas">
+        <div className="mt-1.75">
+          <ItemsToolbar
+            onAdd={() => setForm('add')}
+            onArchive={() => setArchiveOpen(true)}
+            searchQuery={searchQuery}
+            onSearch={setSearchQuery}
+            sortMode={sortMode}
+            onSortChange={setSortMode}
+          />
         </div>
-      )}
+        <div className="mt-6.25">
+          <CategoryChips active={category} />
+        </div>
 
-      <div className="mt-6">
-        <ItemsTableHeader />
+        {error && (
+          <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
+            {error}
+          </div>
+        )}
+
+        <div className="mt-6">
+          <ItemsTableHeader />
+        </div>
+        {loading ? (
+          <p role="status" className="mt-6 text-subtitle font-medium text-legend-ink/60">
+            Loading items...
+          </p>
+        ) : visibleItems.length === 0 ? (
+          <p className="mt-6 text-subtitle font-medium text-legend-ink/60">
+            {searchQuery.trim() ? (
+              <>
+                No items match &ldquo;{searchQuery.trim()}&rdquo;{category === 'all' ? '' : ' in this category'}.{' '}
+                <button type="button" onClick={() => setSearchQuery('')} className="cursor-pointer font-semibold text-navy underline underline-offset-2">
+                  Clear search
+                </button>
+              </>
+            ) : items.length > 0 ? (
+              'No items in this category yet.'
+            ) : (
+              <>No items yet. Click &ldquo;+ Add&rdquo; to register relief supplies.</>
+            )}
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-5.75">
+            {visibleItems.map((item) => (
+              <li key={item.id}>
+                <ItemRow
+                  item={
+                    // Under the Equipment chip the category column shows the equipment type instead.
+                    category === 'equipment' && item.subcategory ? { ...item, groupLabel: item.subcategory } : item
+                  }
+                  onEdit={() => setForm(item)}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+        {archiveOpen && <ItemArchiveModal onClose={() => setArchiveOpen(false)} onRecovered={reload} />}
+        {form && (
+          <ItemFormModal item={form === 'add' ? undefined : form} onClose={() => setForm(null)} onSaved={reload} />
+        )}
       </div>
-      {loading ? (
-        <p role="status" className="mt-6 text-subtitle font-medium text-legend-ink/60">
-          Loading items...
-        </p>
-      ) : visibleItems.length === 0 ? (
-        <p className="mt-6 text-subtitle font-medium text-legend-ink/60">
-          {searchQuery.trim() ? (
-            <>
-              No items match &ldquo;{searchQuery.trim()}&rdquo;{category === 'all' ? '' : ' in this category'}.{' '}
-              <button type="button" onClick={() => setSearchQuery('')} className="cursor-pointer font-semibold text-navy underline underline-offset-2">
-                Clear search
-              </button>
-            </>
-          ) : items.length > 0 ? (
-            'No items in this category yet.'
-          ) : (
-            <>No items yet. Click &ldquo;+ Add&rdquo; to register relief supplies.</>
-          )}
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-5.75">
-          {visibleItems.map((item) => (
-            <li key={item.id}>
-              <ItemRow
-                item={
-                  // Under the Equipment chip the category column shows the equipment type instead.
-                  category === 'equipment' && item.subcategory ? { ...item, groupLabel: item.subcategory } : item
-                }
-                onEdit={() => setForm(item)}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-      {archiveOpen && <ItemArchiveModal onClose={() => setArchiveOpen(false)} onRecovered={reload} />}
-      {form && (
-        <ItemFormModal item={form === 'add' ? undefined : form} onClose={() => setForm(null)} onSaved={reload} />
-      )}
-    </div>
+    </>
   );
 }

@@ -2,7 +2,8 @@ import { createContext, useContext } from 'react';
 
 /**
  * Prefix for paths built by screens shared between public and admin.
- * Empty on public screens; "/admin" inside AdminLayout, so a shared page's links stay in admin.
+ * Empty on public screens; "/admin" inside AdminLayout and "/mayor" inside MayorLayout,
+ * so a shared page's links stay in the view it is shown in.
  */
 export const RouteBaseContext = createContext('');
 

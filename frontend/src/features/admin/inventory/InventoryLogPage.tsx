@@ -113,80 +113,81 @@ export function InventoryLogPage() {
   };
 
   return (
-    <div className="flex flex-col page-canvas">
+    <>
       <LogHeader />
-      {error && (
-        <div role="alert" className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
-          {error}
-        </div>
-      )}
-      <div className="mt-2.75">
-        <LowStockAlert title={alert.title} detail={alert.detail} size="log" />
-      </div>
-
-      <div role="search" aria-label="Filter stock movement" className="mt-8 flex flex-wrap items-end gap-3">
-        <label className="flex min-w-60 flex-1 flex-col gap-1 text-caption font-semibold text-legend-ink/70">
-          Search
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => update(setSearch)(e.target.value)}
-            placeholder="Item, SKU, bundle or reason"
-            className={FILTER_BOX}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-caption font-semibold text-legend-ink/70">
-          Movement
-          <select value={direction} onChange={(e) => update(setDirection)(e.target.value as Direction)} className={FILTER_BOX}>
-            <option value="all">All movements</option>
-            <option value="in">Stock in</option>
-            <option value="out">Stock out</option>
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-caption font-semibold text-legend-ink/70">
-          From
-          <input type="date" value={from} max={to || undefined} onChange={(e) => update(setFrom)(e.target.value)} className={FILTER_BOX} />
-        </label>
-        <label className="flex flex-col gap-1 text-caption font-semibold text-legend-ink/70">
-          To
-          <input type="date" value={to} min={from || undefined} onChange={(e) => update(setTo)(e.target.value)} className={FILTER_BOX} />
-        </label>
-        {filtering && (
-          <button type="button" onClick={clearFilters} className="h-10 cursor-pointer px-2 text-subtitle font-semibold text-navy underline underline-offset-2">
-            Clear filters
-          </button>
-        )}
-      </div>
-
-      {loading ? (
-        <p role="status" className="mt-10 text-subtitle font-medium text-legend-ink/60">
-          Loading stock movement...
-        </p>
-      ) : filtered.length === 0 ? (
-        <p className="mt-10 text-subtitle font-medium text-legend-ink/60">
-          {filtering ? 'No stock movement matches these filters.' : 'No stock transactions recorded yet.'}
-        </p>
-      ) : (
-        <>
-          <p className="mt-6 text-caption font-medium text-legend-ink/60" aria-live="polite">
-            Showing {Math.min(shown, filtered.length)} of {filtered.length} movement{filtered.length === 1 ? '' : 's'}
-          </p>
-          <div className="mt-3 grid grid-cols-1 gap-y-4 pl-0.5">
-            {filtered.slice(0, shown).map((entry) => (
-              <ActivityCard key={entry.activity.id} activity={entry.activity} size="log" />
-            ))}
+      <div className="flex flex-col page-canvas">
+        {error && (
+          <div role="alert" className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
+            {error}
           </div>
-          {shown < filtered.length && (
-            <button
-              type="button"
-              onClick={() => setShown((prev) => prev + PAGE_SIZE)}
-              className="mx-auto mt-6 cursor-pointer rounded-card border border-black/17 bg-white px-5 py-2.5 text-subtitle font-semibold text-navy shadow-raised hover:bg-field-fill"
-            >
-              Show {Math.min(PAGE_SIZE, filtered.length - shown)} more
+        )}
+        <div>
+          <LowStockAlert title={alert.title} detail={alert.detail} size="log" />
+        </div>
+
+        <div role="search" aria-label="Filter stock movement" className="mt-8 flex flex-wrap items-end gap-3">
+          <label className="flex min-w-60 flex-1 flex-col gap-1 text-caption font-semibold text-legend-ink/70">
+            Search
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => update(setSearch)(e.target.value)}
+              placeholder="Item, SKU, bundle or reason"
+              className={FILTER_BOX}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-caption font-semibold text-legend-ink/70">
+            Movement
+            <select value={direction} onChange={(e) => update(setDirection)(e.target.value as Direction)} className={FILTER_BOX}>
+              <option value="all">All movements</option>
+              <option value="in">Stock in</option>
+              <option value="out">Stock out</option>
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-caption font-semibold text-legend-ink/70">
+            From
+            <input type="date" value={from} max={to || undefined} onChange={(e) => update(setFrom)(e.target.value)} className={FILTER_BOX} />
+          </label>
+          <label className="flex flex-col gap-1 text-caption font-semibold text-legend-ink/70">
+            To
+            <input type="date" value={to} min={from || undefined} onChange={(e) => update(setTo)(e.target.value)} className={FILTER_BOX} />
+          </label>
+          {filtering && (
+            <button type="button" onClick={clearFilters} className="h-10 cursor-pointer px-2 text-subtitle font-semibold text-navy underline underline-offset-2">
+              Clear filters
             </button>
           )}
-        </>
-      )}
-    </div>
+        </div>
+        {loading ? (
+          <p role="status" className="mt-10 text-subtitle font-medium text-legend-ink/60">
+            Loading stock movement...
+          </p>
+        ) : filtered.length === 0 ? (
+          <p className="mt-10 text-subtitle font-medium text-legend-ink/60">
+            {filtering ? 'No stock movement matches these filters.' : 'No stock transactions recorded yet.'}
+          </p>
+        ) : (
+          <>
+            <p className="mt-6 text-caption font-medium text-legend-ink/60" aria-live="polite">
+              Showing {Math.min(shown, filtered.length)} of {filtered.length} movement{filtered.length === 1 ? '' : 's'}
+            </p>
+            <div className="mt-3 grid grid-cols-1 gap-y-4 pl-0.5">
+              {filtered.slice(0, shown).map((entry) => (
+                <ActivityCard key={entry.activity.id} activity={entry.activity} size="log" />
+              ))}
+            </div>
+            {shown < filtered.length && (
+              <button
+                type="button"
+                onClick={() => setShown((prev) => prev + PAGE_SIZE)}
+                className="mx-auto mt-6 cursor-pointer rounded-card border border-black/17 bg-white px-5 py-2.5 text-subtitle font-semibold text-navy shadow-raised hover:bg-field-fill"
+              >
+                Show {Math.min(PAGE_SIZE, filtered.length - shown)} more
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </>
   );
 }

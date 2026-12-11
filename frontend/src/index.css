@@ -1274,15 +1274,22 @@ input, select, textarea, button {
   fill: var(--color-primary);
   fill-opacity: 0.22;
 }
-/* Evacuation Plans planning areas: coastal is a dashed orange outline, inland a solid green one. */
+/* Evacuation Plans planning areas (Figma 2334:5414, 2245:10392): dashed outlines over a 25% fill. */
 .map-zone--coastal {
   stroke: var(--color-zone-coastal);
-  stroke-dasharray: 4 4;
+  stroke-dasharray: 2 2;
+  /* Leaflet's default round caps would fill the 2px gaps. */
+  stroke-linecap: butt;
   fill: var(--color-zone-coastal);
+  fill-opacity: 0.25;
 }
 .map-zone--inland {
   stroke: var(--color-zone-inland);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  stroke-linecap: butt;
   fill: var(--color-zone-inland);
+  fill-opacity: 0.25;
 }
 
 /* Vertical label for the Exit tab on modal panels (writing-mode has no Tailwind utility). */

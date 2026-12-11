@@ -1,9 +1,9 @@
 import { Outlet } from 'react-router';
-import { RequireSession } from '../features/auth/RequireSession';
-import { AdminTopNav } from '../components/AdminTopNav';
-import { RouteBaseContext } from '../lib/routeBase';
-import { ADMIN_ROUTES } from '../routes';
-import { useFitScale } from './useFitScale';
+import { RequireSession } from '../auth/RequireSession';
+import { AdminTopNav } from './AdminTopNav';
+import { RouteBaseContext } from '../../lib/routeBase';
+import { ADMIN_ROUTES } from '../../routes';
+import { useFitScale } from '../../layouts/useFitScale';
 
 /**
  * Admin shell: the admin top bar (Figma 2370:7471) plus the routed /admin screen.

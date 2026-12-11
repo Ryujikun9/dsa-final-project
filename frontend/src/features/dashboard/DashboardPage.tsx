@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { useMatch, useNavigate } from 'react-router';
+import { PageHeader } from '../../components/PageHeader';
 import { useQueueStatus } from '../queue/useQueue';
 import { ROUTES, dashboardOverlayPath } from '../../routes';
 import { BarangayMap } from './components/BarangayMap';
@@ -37,6 +38,10 @@ export function DashboardPage() {
 
   return (
     <>
+      <PageHeader
+        title="DASHBOARD"
+        subtitle="Weather, incidents, hotlines and evacuation at a glance for Barangay 1, Bacacay."
+      />
       <div className="isolate flex flex-col gap-section page-canvas">
         <DemographicCards base={base} />
         {banner === 'register' && <RegisterBanner />}
