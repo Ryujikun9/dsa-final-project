@@ -10,21 +10,21 @@ interface StepCardProps {
   footer: ReactNode;
 }
 
-/** The white form card: "STEP X OF 3", title, description, divider, fields and footer. */
+/** The form card (Figma 643:1527): "STEP X OF 3", title, description, divider, fields and footer. Grows with its content. */
 export function StepCard({ stage, title, description, children, footer }: StepCardProps) {
   return (
     <section
       aria-labelledby="report-step-title"
-      className="mx-28 mt-3.25 flex min-h-report-card-h flex-col rounded-sheet bg-card pt-9.75 pr-19.25 pl-11.75 shadow-raised"
+      className="flex flex-col rounded-sheet bg-card px-form-card-x py-form-card-y shadow-raised"
     >
-      <p className="text-xl leading-normal font-bold text-primary">STEP {stage} OF 3</p>
-      <h1 id="report-step-title" className="text-step-title font-bold text-navy">
+      <p className="type-eyebrow text-primary">STEP {stage} OF 3</p>
+      <h2 id="report-step-title" className="mt-1.5 type-card-title">
         {title}
-      </h1>
-      <p className="mt-2.5 text-xl leading-normal text-placeholder">{description}</p>
-      <hr className="mt-7.5 border-panel-grey" />
-      {children}
-      <div className="mt-auto pb-9.5">{footer}</div>
+      </h2>
+      <p className="mt-1 type-subtitle">{description}</p>
+      <hr className="form-divider" />
+      <div className="flex flex-col gap-form-row">{children}</div>
+      <div className="mt-auto">{footer}</div>
     </section>
   );
 }

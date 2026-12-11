@@ -7,9 +7,9 @@ const TONE = {
 
 const SIZE = {
   /** Live Activity grid on the Inventory overview. */
-  overview: { card: 'h-27.75 pl-7.25', meta: 'text-2xs', item: 'text-base', pill: 'top-5.5 h-7.75 text-base' },
+  overview: { card: 'h-27.75 pl-7.25', meta: 'text-caption', item: 'text-body', pill: 'top-5.5 h-7.75 text-body' },
   /** Inventory Logs tab. */
-  log: { card: 'h-29 pl-8.5', meta: 'text-caption', item: 'text-button', pill: 'top-6.25 h-7.25 text-sm' },
+  log: { card: 'h-29 pl-8.5', meta: 'text-caption', item: 'text-button', pill: 'top-6.25 h-7.25 text-subtitle' },
 } as const;
 
 interface ActivityCardProps {
@@ -32,7 +32,7 @@ export function ActivityCard({ activity, size = 'overview' }: ActivityCardProps)
         <p className={`${look.meta} leading-tight font-semibold text-legend-ink/56`}>{activity.detail}</p>
       </div>
       <span
-        className={`absolute right-3.5 flex items-center rounded-aid px-3 font-extrabold ${look.pill} ${tone.bg} ${tone.ink}`}
+        className={`absolute right-3.5 flex items-center rounded-aid px-3 font-bold ${look.pill} ${tone.bg} ${tone.ink}`}
       >
         {activity.change}
       </span>

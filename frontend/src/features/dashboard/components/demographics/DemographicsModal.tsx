@@ -48,7 +48,7 @@ export function DemographicsModal({ onExit, editable = false }: DemographicsModa
                 role="tab"
                 aria-selected={managing}
                 onClick={() => select(MANAGE_VIEW)}
-                className={`flex h-16.75 cursor-pointer items-center rounded-card border px-5 text-base font-bold shadow-card transition-colors ${
+                className={`flex h-16.75 cursor-pointer items-center rounded-card border px-5 text-body font-bold shadow-card transition-colors ${
                   managing ? 'border-navy bg-navy text-white' : 'border-navy/30 bg-white text-navy hover:bg-slate-50'
                 }`}
               >

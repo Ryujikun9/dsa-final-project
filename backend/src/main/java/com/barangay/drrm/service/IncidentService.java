@@ -204,6 +204,7 @@ public class IncidentService {
         OffsetDateTime now = OffsetDateTime.now();
         Incident incident = new Incident();
         incident.setCategory(category);
+        incident.setSubCategory(trimToNull(request.subCategory()));
         incident.setPriority(priority);
         incident.setSeverityScore(severityScore);
         incident.setSlaTarget(slaTarget);
@@ -285,7 +286,8 @@ public class IncidentService {
                 request != null && Boolean.TRUE.equals(request.authoritiesNotified()),
                 null,
                 true,
-                List.of()
+                List.of(),
+                null
         );
         return createIncident(createRequest, List.of());
     }
@@ -714,7 +716,8 @@ public class IncidentService {
                 incident.getUpdatedAt(),
                 evidence,
                 timeline,
-                guidance
+                guidance,
+                incident.getSubCategory()
         );
     }
 
@@ -899,7 +902,8 @@ public class IncidentService {
             Boolean authoritiesNotified,
             String authoritiesNotifiedDetail,
             Boolean isSos,
-            List<String> hazardTags
+            List<String> hazardTags,
+            String subCategory
     ) {}
 
     public record SosIncidentRequest(
@@ -992,7 +996,8 @@ public class IncidentService {
             OffsetDateTime updatedAt,
             List<EvidenceDto> evidenceFiles,
             List<TimelineDto> timeline,
-            EmergencyGuidanceDto emergencyGuidance
+            EmergencyGuidanceDto emergencyGuidance,
+            String subCategory
     ) {}
 
     public record IncidentSummaryResponse(

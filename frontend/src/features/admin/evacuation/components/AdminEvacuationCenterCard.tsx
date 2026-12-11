@@ -3,12 +3,12 @@ import {
   deleteEvacuationCenter,
   toggleEvacuationCenterFull,
   updateEvacuationCenter,
+  type ManagedCenter,
 } from '../../../../lib/evacuationCenters';
-import type { EvacuationCenter } from '../../../../types/dashboard';
 import { CapacityMeter, EvacuationStatusBadge } from '../../../evacuation/components/EvacuationStatusBadge';
 
 interface AdminEvacuationCenterCardProps {
-  center: EvacuationCenter;
+  center: ManagedCenter;
   selected: boolean;
   onSelect: () => void;
 }

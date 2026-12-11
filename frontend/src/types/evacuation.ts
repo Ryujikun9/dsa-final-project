@@ -14,3 +14,27 @@ export interface RoutedCenter extends EvacuationSite {
   /** Points to draw: the user, each road node on the shortest path, then the center. */
   path: LatLng[];
 }
+
+/** Which icon the center gets in the Evacuation Plans list. */
+export type CenterKind = 'court' | 'hall' | 'school';
+
+/** Capacity and planning details for one center (static, from the barangay's evacuation plan). */
+export interface CenterPlan {
+  kind: CenterKind;
+  evacuees: number;
+  capacity: number;
+  families: number;
+  coverage: string;
+  planningArea: string;
+  /** Set by an admin to mark the center Full whatever its head count. */
+  isFull?: boolean;
+}
+
+export type PlanningZoneId = 'coastal' | 'inland';
+
+/** A planning area outlined on the Evacuation Plans map. */
+export interface PlanningZone {
+  id: PlanningZoneId;
+  name: string;
+  polygon: LatLng[];
+}

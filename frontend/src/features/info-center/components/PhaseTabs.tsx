@@ -30,7 +30,7 @@ export function PhaseTabs({ active, onChange }: PhaseTabsProps) {
             aria-selected={isActive}
             aria-controls="guide-panel"
             onClick={() => onChange(phase.key)}
-            className={`h-8.25 cursor-pointer rounded-full font-extrabold transition-colors ${
+            className={`h-8.25 cursor-pointer rounded-full font-bold transition-colors ${
               isActive ? 'bg-primary text-white shadow-raised' : 'text-ink hover:bg-white/60'
             }`}
           >

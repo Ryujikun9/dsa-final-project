@@ -27,10 +27,10 @@ export function RequestSubmittedModal({ result, onDone }: RequestSubmittedModalP
     <Modal onClose={onDone} labelledBy="request-submitted-title">
       <div className="flex w-request-done flex-col items-center rounded-feature bg-white px-8 pt-9.75 pb-10.5 font-display shadow-modal backdrop-blur-2xl">
         <img src={checkIcon} alt="" className="size-28" />
-        <h2 id="request-submitted-title" className="mt-6 text-display leading-tight font-bold text-black">
+        <h2 id="request-submitted-title" className="mt-6 text-black font-heading text-display">
           Request Submitted!
         </h2>
-        <p className="mt-2.5 w-104 text-center text-xl leading-tight text-popup-muted">
+        <p className="mt-2.5 w-104 text-center text-body leading-tight text-popup-muted">
           Please save your queueing and reference numbers below.
         </p>
         <p
@@ -41,16 +41,16 @@ export function RequestSubmittedModal({ result, onDone }: RequestSubmittedModalP
         <div className="mt-8 grid w-full grid-cols-2 gap-x-6 gap-y-8.25">
           <ReferenceNumberBox size="lg" label="QUEUEING NUMBER" value={result.queueNumber == null ? '—' : String(result.queueNumber)} />
           <ReferenceNumberBox size="lg" label="REFERENCE NUMBER" value={result.referenceNumber} />
-          <p className="col-span-2 -mt-4 text-center text-base leading-snug text-popup-muted">
+          <p className="col-span-2 -mt-4 text-center text-body leading-snug text-popup-muted">
             Your queueing number is your current place in line. Higher-priority households are served first, so it
             may move back if one joins. Search your name on this page anytime to check it. Keep your reference
             number. The barangay staff use it to find your request.
           </p>
-          <Button variant="muted" size="bare" onClick={copy} className="h-17.25 gap-3 rounded-aid text-2xl font-bold">
+          <Button variant="muted" size="bare" onClick={copy} className="h-17.25 gap-3 rounded-aid type-button">
             <img src={copyIcon} alt="" className="size-7.5" />
             {copied ? 'Copied!' : 'Copy Reference'}
           </Button>
-          <Button variant="darken" size="bare" onClick={onDone} className="h-17.25 rounded-aid text-2xl font-bold">
+          <Button variant="darken" size="bare" onClick={onDone} className="h-17.25 rounded-aid type-button">
             Done
           </Button>
         </div>

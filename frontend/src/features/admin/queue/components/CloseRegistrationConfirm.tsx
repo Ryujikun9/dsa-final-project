@@ -12,7 +12,7 @@ interface CloseRegistrationConfirmProps {
  * browsers can silently block (then the switch could never be turned off).
  */
 export function CloseRegistrationConfirm({ batchLabel, onConfirm, onCancel, compact = false }: CloseRegistrationConfirmProps) {
-  const text = compact ? 'text-mobile-caption' : 'text-sm';
+  const text = compact ? 'text-mobile-caption' : 'text-subtitle';
   const button = compact ? 'h-6 px-2.5' : 'h-8 px-4';
   const width = compact ? 'w-60' : 'w-80';
   return (

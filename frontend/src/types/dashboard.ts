@@ -159,31 +159,35 @@ export interface EvacuationCenter {
   id: string;
   name: string;
   address: string;
-  coverageArea: string;
-  coveragePolygon: readonly LatLng[];
   distanceKm: number;
   position: LatLng;
-  capacity: number;
-  evacuees: number;
-  isFull: boolean;
   amenities: readonly Amenity[];
   isCustom?: boolean;
 }
 
 export type ImpactLevel = 'high' | 'moderate' | 'low';
+export type DisasterType =
+  | 'typhoon'
+  | 'volcanic-eruption'
+  | 'flood'
+  | 'earthquake'
+  | 'fire'
+  | 'landslide';
 
-/** One typhoon on the Historical Records screen. There is no detail screen (flow doc, screen 6). */
+/** One sourced disaster event shown on the Historical Records screen. */
 export interface TyphoonRecord {
   id: string;
   name: string;
+  disasterType: DisasterType;
   /** Date as Figma prints it, e.g. "Nov 9, 2025". */
   date: string;
   affectedAreas: string;
-  impact: ImpactLevel;
+  impact?: ImpactLevel;
   image: string;
-  /** Shown in the detail panel; Figma only provides these for Super Typhoon Uwan. */
   hazards?: string;
   description?: string;
+  sourceLabel: string;
+  sourceUrl: string;
 }
 
 export type TicketPriority = 'critical' | 'high' | 'medium' | 'low';
@@ -227,6 +231,8 @@ export interface IncidentTicket {
   dispatchUpdate: string;
   reportedAt: string;
   reportedBy: string;
+  /** Responder name and number under the unit, e.g. "Rico N. Mendoza • 0918-442-8810" (no backend field yet). */
+  responder?: string;
   queueingNumber?: string;
   slaTarget?: string;
   timeline?: TicketTimelineItem[];

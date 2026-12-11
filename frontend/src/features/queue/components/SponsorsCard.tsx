@@ -28,7 +28,7 @@ export function SponsorsCard({ onViewAll, onOpenSponsor, sponsors }: SponsorsCar
       aria-roledescription="carousel"
       className="relative flex h-sponsors-h w-full flex-col items-center rounded-queue bg-white pt-7 pb-6 shadow-queue"
     >
-      <h2 id="sponsors-title" className="text-headline font-bold text-black">
+      <h2 id="sponsors-title" className="text-black type-card-title">
         SPONSORS
       </h2>
       <button
@@ -43,11 +43,11 @@ export function SponsorsCard({ onViewAll, onOpenSponsor, sponsors }: SponsorsCar
       <button
         type="button"
         onClick={onViewAll}
-        className="absolute top-7.75 right-8 cursor-pointer font-sans text-xs font-bold text-sponsor-link hover:underline"
+        className="absolute top-7.75 right-8 cursor-pointer font-sans text-caption font-bold text-sponsor-link hover:underline"
       >
         View All Goods
       </button>
-      <p className="mt-auto text-xl text-black">Thank you for your service!</p>
+      <p className="mt-auto text-body text-black">Thank you for your service!</p>
       <button
         type="button"
         aria-label="Previous sponsor"

@@ -24,6 +24,8 @@ interface CreateIncidentPayload {
   authoritiesNotifiedDetail?: string;
   isSos?: boolean;
   hazardTags?: string[];
+  /** Specific incident under the category, e.g. "Trapped Individuals" or the reporter's custom issue. */
+  subCategory?: string;
 }
 
 interface SosIncidentPayload {

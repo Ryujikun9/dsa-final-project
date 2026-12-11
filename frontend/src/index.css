@@ -89,6 +89,20 @@
   --color-success-deep: #066752;
   /* Submitted popup */
   --color-check: #109a7c;
+  /* Desktop page header rule. (Title/subtitle colors are --color-heading / --color-subtitle-ink.) */
+  --color-page-rule: #e2e8f0;
+  /* Evacuation Plans capacity badges, bars and planning zones (Figma 139:3) */
+  --color-capacity-track: #e5e7eb;
+  --color-capacity-near: #ffd557;
+  --color-capacity-near-ink: #ad8200;
+  --color-capacity-full: #f63339;
+  --color-capacity-full-pill: #ff0004;
+  --color-capacity-full-ink: #ff0000;
+  --color-capacity-open: #1a8f00;
+  --color-capacity-open-pill: #79ff40;
+  --color-zone-coastal: #d97706;
+  --color-zone-inland: #0cb800;
+  --color-criteria: #c9c9c9;
   --color-popup-muted: #777777;
   --color-banner-critical: #ffcfcf;
   --color-banner-critical-line: #ff0000;
@@ -109,6 +123,26 @@
   --color-status-dispatched-ink: #0f579e;
   --color-status-resolved: #bcffba;
   --color-status-resolved-ink: #025302;
+  /* Track Status (Figma 653:2071): outlined priority badges, status pills, filter controls */
+  --color-ticket-badge: #fbf7f7;
+  --color-ticket-medium: #012db1;
+  --color-ticket-low: #004c0e;
+  --color-ticket-control: #f7f9fb;
+  --color-ticket-control-border: #878787;
+  --color-ticket-authorities: #005713;
+  --color-ticket-reporter: #0c0c0c;
+  --color-ticket-dispatched: #d6e7fa;
+  --color-ticket-dispatched-ink: #003d7a;
+  --color-ticket-resolved: #c7e3d1;
+  --color-ticket-resolved-ink: #1b8872;
+  --color-ticket-pending: #fff2c2;
+  --color-ticket-pending-ink: #8a6a00;
+  --color-ticket-ongoing: #ffe3c7;
+  --color-ticket-ongoing-ink: #b05c08;
+  --color-ticket-rejected: #ffd9d9;
+  --color-ticket-rejected-ink: #b3211c;
+  --color-ticket-hold: #e4e4e4;
+  --color-ticket-hold-ink: #1e2933;
   /* Information Center */
   --color-slide-ink: #d9dce5;
   --color-slide-from: #0c2034;
@@ -128,6 +162,7 @@
   --color-hint: #fbffca;
   /* Admin dashboard (Desktop - Admin) */
   --color-stock-food: #164a70;
+  --color-stock-medicine: #2ab42a;
   --color-stock-medical: #b4532a;
   --color-stock-rescue: #4e82a4;
   --color-stock-other: #8b83c9;
@@ -145,6 +180,13 @@
   --color-trend-up: #3a913d;
   --color-ready-ink: #8796a8;
   --color-attention-ink: #d99720;
+  /* Inventory Archive buttons and Item / Bundle Archive popups (Figma 2370:6011, 2370:6072). */
+  --color-archive-border: #ffc3c5;
+  --color-archive-ink: #cb101b;
+  --color-archive-muted: #415870;
+  --color-archive-row-border: #d4dee8;
+  --color-archive-button-border: #9eb2c7;
+  --color-archive-icon-bg: #e5f0fa;
   --color-deployed-ink: #93add2;
   /* Admin Inventory item status badges */
   --color-status-in: rgb(119 255 187 / 0.67);
@@ -222,6 +264,14 @@
   --color-aq-claimed-ink: #2f6518;
   --color-aq-view: #1d5ca8;
   --color-aq-calendar-link: #0095ff;
+
+  /* Sign In / Registration (Figma 259:2352, 259:2408) */
+  --color-auth-tabs: #f1f5f9;
+  --color-auth-line: #e2e8f0;
+  --color-auth-input: #cbd5e1;
+  --color-auth-placeholder: #94a3b8;
+  --color-auth-muted: #64748b;
+  --color-auth-fade: #08172b;
   --color-aq-calendar-muted: #737373;
   --color-aq-view-idle: #a6a6a6;
   --color-aq-menu-hover: #dbdbdb;
@@ -249,13 +299,135 @@
   --color-aq-claim: #00c407;
   --color-aq-claim-pressed: #007c04;
 
+
+  /* ------------------------------------------------------------------
+   * Standard spacing system (Standard.md). Desktop values; the desktop
+   * app is drawn on a fixed 1440px canvas, so these never step down there.
+   * The mobile app (< 768px) uses the *-mobile values.
+   * Usable as p-*, px-*, gap-*, h-*, max-w-* and so on.
+   * ------------------------------------------------------------------ */
+  /* App shell */
+  --spacing-page-x: 48px;
+  --spacing-page-x-tablet: 24px;
+  --spacing-page-x-mobile: 16px;
+  --spacing-page-header: 96px;
+  --spacing-page-header-y: 20px;
+  /* Dashboard / multi-widget canvas */
+  --spacing-canvas-top: 24px;
+  --spacing-canvas-bottom: 40px;
+  /* Centered form / wizard canvas */
+  --spacing-form-top: 28px;
+  --spacing-form-bottom: 48px;
+  --spacing-form-max: 1180px; /* widened from the spec's 840px on request */
+  /* Cards and panels */
+  --spacing-card: 20px;
+  --spacing-card-mobile: 16px;
+  --spacing-card-gap: 20px;
+  --spacing-card-gap-mobile: 16px;
+  --spacing-section: 24px;
+  /* Wizard: stepper card and form card */
+  --spacing-stepper-y: 18px;
+  --spacing-stepper-x: 32px;
+  --spacing-stepper-gap: 20px;
+  --spacing-form-card-y: 32px;
+  --spacing-form-card-x: 40px;
+  /* Auth panels */
+  --spacing-auth: 48px;
+  --spacing-auth-mobile: 24px;
+  --spacing-auth-login: 400px;
+  --spacing-auth-signup: 440px;
+  /* Form rhythm */
+  --spacing-field-label: 6px;
+  --spacing-form-row: 20px;
+  --spacing-form-col: 16px;
+  --spacing-divider: 20px;
+  /* Controls */
+  --spacing-control: 46px;
+  --spacing-control-x: 14px;
+  --spacing-control-y: 12px;
+  --spacing-control-icon: 40px;
+  --spacing-control-compact: 38px;
+  --spacing-compact-x: 12px;
+  --spacing-compact-y: 10px;
+  /* List rows and table cells */
+  --spacing-row-x: 16px;
+  --spacing-row-y: 12px;
+  --spacing-row-gap: 10px;
+  --spacing-cell-x: 16px;
+  --spacing-cell-y: 12px;
+
+  /* ------------------------------------------------------------------
+   * Standard typography scale (standardd.md): Inter for headings, display
+   * and KPI numbers; Roboto for everything else. Each text-* utility sets
+   * size, line height, weight and tracking; the type-* utilities below
+   * also set the font family (and color where the standard fixes one).
+   * ------------------------------------------------------------------ */
+  --text-display: 1.75rem;
+  --text-display--line-height: 2.25rem;
+  --text-display--font-weight: 700;
+  --text-display--letter-spacing: -0.02em;
+  --text-page-title: 1.5rem;
+  --text-page-title--line-height: 2rem;
+  --text-page-title--font-weight: 700;
+  --text-page-title--letter-spacing: -0.015em;
+  --text-card-title: 1.125rem;
+  --text-card-title--line-height: 1.5rem;
+  --text-card-title--font-weight: 700;
+  --text-card-title--letter-spacing: -0.01em;
+  --text-section-header: 0.8125rem;
+  --text-section-header--line-height: 1.125rem;
+  --text-section-header--font-weight: 700;
+  --text-section-header--letter-spacing: 0.05em;
+  --text-kpi-value: 2rem;
+  --text-kpi-value--line-height: 2.25rem;
+  --text-kpi-value--font-weight: 700;
+  --text-nav: 0.9375rem;
+  --text-nav--line-height: 1.25rem;
+  --text-nav--font-weight: 500;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-body--font-weight: 400;
+  --text-input: 0.9375rem;
+  --text-input--line-height: 1.375rem;
+  --text-input--font-weight: 400;
+  --text-subtitle: 0.875rem;
+  --text-subtitle--line-height: 1.25rem;
+  --text-subtitle--font-weight: 400;
+  --text-row-title: 0.875rem;
+  --text-row-title--line-height: 1.25rem;
+  --text-row-title--font-weight: 500;
+  --text-button: 0.875rem;
+  --text-button--line-height: 1.25rem;
+  --text-button--font-weight: 500;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+  --text-label--font-weight: 500;
+  --text-kpi-label: 0.8125rem;
+  --text-kpi-label--line-height: 1.125rem;
+  --text-kpi-label--font-weight: 500;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1rem;
+  --text-eyebrow--font-weight: 700;
+  --text-eyebrow--letter-spacing: 0.05em;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 400;
+  /* Standard text colors */
+  --color-heading: #0f172a;
+  --color-label-ink: #1e293b;
+  --color-subtitle-ink: #475569;
+  --color-input-placeholder: #94a3b8;
+
   /* Fonts */
   /* Standard: Inter for headings, Roboto for all other text. */
-  --font-sans: "Roboto", system-ui, sans-serif;
-  --font-display: "Roboto", system-ui, sans-serif;
+  --font-sans: "Roboto", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Roboto", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-brand: "Instrument Serif", serif;
-  --font-heading: "Inter", system-ui, sans-serif;
-  --font-tab: "Roboto", system-ui, sans-serif;
+  /* --font-heading: page titles, card/section headers, step titles, modal headers, KPI numbers.
+     --font-body: nav links, paragraphs, labels, inputs, buttons, tables, badges, captions. */
+  --font-heading: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Roboto", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-tab: "Roboto", -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Radii */
   --radius-card: 10px;
@@ -287,6 +459,7 @@
 
   /* Shadows */
   --shadow-card: 0 2px 4px 1px rgb(0 0 0 / 0.25);
+  --shadow-header: 0 2px 4px 0 rgb(0 0 0 / 0.25);
   --shadow-raised: 0 4px 4px 0 rgb(0 0 0 / 0.25);
   --shadow-inset-sm: inset 0 0.5px 2px 0 rgb(0 0 0 / 0.25);
   --shadow-inset: inset 0 1px 3px 0 rgb(0 0 0 / 0.25);
@@ -308,11 +481,15 @@
   /* Layout sizes (usable as w-*, h-*, size-*, p-*, etc.) */
   --spacing-sidebar: 111px;
   --spacing-sidebar-expanded: 300px;
+  /* Height of the global top navigation bar (Figma 2066:18635). */
+  --spacing-top-nav: 65px;
+  /* Desktop incident report (Figma: Incident Report - 01 to Track Status). */
+  --spacing-report-card: 1186px;
+  --spacing-report-step: 383px;
   --spacing-nav-item: 70px;
   --spacing-nav-gap: 42px;
   --spacing-logo: 87px;
   --spacing-frame: 1024px;
-  --spacing-page-x: 42px;
   --spacing-stat-card: 112px;
   --spacing-weather: 184px;
   --spacing-weather-banner: 216px;
@@ -358,18 +535,18 @@
   --spacing-donated-h: 813px;
   --spacing-ticket: 1129px;
   --spacing-ticket-h: 330px;
-  --spacing-info-tabs: 95px;
   --spacing-info-slide: 233px;
   --spacing-info-main: 690px;
   --spacing-info-side: 502px;
   --spacing-first-aid: 505px;
   --spacing-aid-button: 67px;
-  --spacing-hotline-pill: 37px;
-  --spacing-first-aid-modal: 1089px;
-  --spacing-first-aid-modal-h: 783px;
-  --spacing-care-steps: 284px;
-  --spacing-guide: 1124px;
-  --spacing-guide-h: 763px;
+  --spacing-hotline-pill: 50px;
+  --spacing-first-aid-modal: 1203px;
+  --spacing-first-aid-modal-h: 819px;
+  --spacing-guide-h: 800px;
+  --spacing-guide-side: 480px;
+  --spacing-aid-photo: 200px;
+  --spacing-fact-photo: 309px;
   --spacing-hazard-tag: 212px;
   --spacing-hazard-notes: 216px;
   --spacing-evidence-h: 190px;
@@ -389,9 +566,7 @@
   --spacing-sponsor-logo: 230px;
 
   /* Type sizes used by the sidebar brand and nav labels */
-  --text-nav: 20px;
   /* Admin Queue type sizes */
-  --text-aq-title: 40px;
   /* Mobile admin Inventory type scale */
   --text-inv-2xs: 11px;
   --text-inv-2xs--line-height: 14px;
@@ -409,66 +584,31 @@
   --text-inv-stat--line-height: 32px;
   --text-inv-title: 29px;
   --text-inv-title--line-height: 33px;
-  --text-aq-toggle: 22px;
-  --text-aq-heading: 22px;
   --text-aq-now: 32px;
-  --text-aq-cell: 19px;
-  --text-aq-range: 15px;
-  --text-aq-detail-title: 25px;
-  --text-aq-tiny: 11px;
   --text-brand: 64px;
-  --text-2xs: 10px;
-  --text-2xs--line-height: 15.4px;
-  --text-caption: 13px;
-  --text-layer: 11px;
-  --text-label: 15px;
-  --text-incident: 17px;
-  --text-headline: 28px;
   /* Scraped summaries run longer than the design's headlines, hence smaller than Figma's 45px. */
   --text-news: 32px;
   --text-news--line-height: 38px;
   --text-hero: 80px;
-  --text-search: 17px;
-  --text-hotline-number: 26px;
-  --text-record-title: 25px;
-  --text-record-title--line-height: 1;
-  --text-button: 19px;
-  --text-step-title: 30px;
-  --text-step-title--line-height: normal;
-  --text-reference: 22px;
-  --text-ticket-id: 40px;
-  --text-ticket-id--line-height: normal;
-  --text-log-title: 38px;
   --text-bundle-total: 68px;
-  --text-form-title: 32px;
-  --text-display: 40px;
-  --text-stat-label: 20px;
-  --text-page-title: 26px;
-  --text-stat-value: 46px;
   --text-register: 64px;
   --text-register--line-height: 55px;
   --text-mobile-register: 48px;
-  --text-slide-title: 32px;
+  --text-slide-title: 24px;
   --text-slide-title--line-height: 35px;
-  --text-slide-headline: 20px;
-  --text-slide-headline--line-height: 28px;
-  --text-fact: 15px;
-  --text-fact--line-height: 30px;
   --text-advice: 15px;
   --text-advice--line-height: 35px;
+  --text-fact-panel: 18px;
+  --text-fact-panel--line-height: 35px;
   --text-ticket: 53px;
   --text-now-serving: 55px;
-  --text-request: 27px;
-  --text-request-title: 44px;
-  --text-view-goods-title: 29px;
-  --text-map-title: 32px;
-  --text-map-title--line-height: 1;
-  --text-condition: 38px;
-  --text-condition--line-height: 44px;
-  --text-forecast-title: 40px;
-  --text-forecast-title--line-height: 44px;
   --text-temp: 150px;
   --text-temp--line-height: 140px;
+
+  /* Mobile app only (dashboard captions); the desktop app uses the standard scale. */
+  --text-2xs: 10px;
+  --text-2xs--line-height: 15.4px;
+  --text-layer: 11px;
 
   /* Mobile shell (Figma Mobile page: Nav Bar 1713:11127, Sidebar Navigation 1710:15312) */
   --color-nav-indicator: #2f9bff;
@@ -761,6 +901,153 @@
   }
 }
 
+
+/* ----------------------------------------------------------------------
+ * Semantic type roles (standardd.md). Prefer these over raw text-* sizes.
+ * ---------------------------------------------------------------------- */
+@utility type-display {
+  font-family: var(--font-heading);
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+@utility type-page-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-page-title);
+  line-height: var(--text-page-title--line-height);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--color-heading);
+}
+@utility type-card-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-card-title);
+  line-height: var(--text-card-title--line-height);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-heading);
+}
+@utility type-section-header {
+  font-family: var(--font-heading);
+  font-size: var(--text-section-header);
+  line-height: var(--text-section-header--line-height);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+@utility type-kpi-value {
+  font-family: var(--font-heading);
+  font-size: var(--text-kpi-value);
+  line-height: var(--text-kpi-value--line-height);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+@utility type-nav {
+  font-family: var(--font-body);
+  font-size: var(--text-nav);
+  line-height: var(--text-nav--line-height);
+  font-weight: 500;
+}
+@utility type-body {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 400;
+}
+@utility type-input {
+  font-family: var(--font-body);
+  font-size: var(--text-input);
+  line-height: var(--text-input--line-height);
+  font-weight: 400;
+  color: var(--color-heading);
+  &::placeholder {
+    color: var(--color-input-placeholder);
+  }
+}
+@utility type-subtitle {
+  font-family: var(--font-body);
+  font-size: var(--text-subtitle);
+  line-height: var(--text-subtitle--line-height);
+  font-weight: 400;
+  color: var(--color-subtitle-ink);
+}
+@utility type-row-title {
+  font-family: var(--font-body);
+  font-size: var(--text-row-title);
+  line-height: var(--text-row-title--line-height);
+  font-weight: 500;
+}
+@utility type-button {
+  font-family: var(--font-body);
+  font-size: var(--text-button);
+  line-height: var(--text-button--line-height);
+  font-weight: 500;
+  white-space: nowrap;
+}
+@utility type-label {
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: 500;
+  color: var(--color-label-ink);
+}
+@utility type-kpi-label {
+  font-family: var(--font-body);
+  font-size: var(--text-kpi-label);
+  line-height: var(--text-kpi-label--line-height);
+  font-weight: 500;
+}
+@utility type-eyebrow {
+  font-family: var(--font-heading);
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+@utility type-caption {
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: 400;
+}
+
+/* Phones (< 640px, only ever the mobile app): large headings step down, inputs stay at 15px+. */
+@media (max-width: 639px) {
+  :root {
+    --text-display: 1.5rem;
+    --text-display--line-height: 2rem;
+    --text-page-title: 1.25rem;
+    --text-page-title--line-height: 1.75rem;
+    --text-kpi-value: 1.625rem;
+    --text-kpi-value--line-height: 2rem;
+  }
+}
+
+/* ----------------------------------------------------------------------
+ * Layout helpers (Standard.md). One place for the shared outer edge, so the
+ * top nav, page header and content grid always line up at 48px.
+ * ---------------------------------------------------------------------- */
+@utility page-gutter {
+  padding-inline: var(--spacing-page-x);
+}
+@utility page-canvas {
+  padding: var(--spacing-canvas-top) var(--spacing-page-x) var(--spacing-canvas-bottom);
+}
+@utility form-canvas {
+  padding: var(--spacing-form-top) var(--spacing-page-x) var(--spacing-form-bottom);
+}
+@utility form-column {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--spacing-form-max);
+}
+@utility form-divider {
+  margin-block: var(--spacing-divider);
+  border-color: var(--color-page-rule);
+}
+
 body {
   margin: 0;
   background-color: var(--color-surface);
@@ -774,6 +1061,11 @@ body {
 /* Unlayered on purpose: beats per-component font-display classes so every heading is Inter. */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
+}
+
+/* Inputs inherit Roboto from body instead of the browser's UI font. */
+input, select, textarea, button {
+  font-family: inherit;
 }
 
 /* Leaflet needs an explicit size to render tiles. */
@@ -829,6 +1121,16 @@ h1, h2, h3, h4, h5, h6 {
   fill: var(--color-primary);
   fill-opacity: 0.22;
 }
+/* Evacuation Plans planning areas: coastal is a dashed orange outline, inland a solid green one. */
+.map-zone--coastal {
+  stroke: var(--color-zone-coastal);
+  stroke-dasharray: 4 4;
+  fill: var(--color-zone-coastal);
+}
+.map-zone--inland {
+  stroke: var(--color-zone-inland);
+  fill: var(--color-zone-inland);
+}
 
 /* Vertical label for the Exit tab on modal panels (writing-mode has no Tailwind utility). */
 .vertical-text {
@@ -842,7 +1144,7 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: none;
   padding: 0;
   color: var(--color-map-label);
-  font: 700 16px var(--font-sans);
+  font: 700 var(--text-row-title) / var(--text-row-title--line-height) var(--font-body);
   text-shadow: 0 0 3px white, 0 0 3px white;
 }
 .leaflet-tooltip.evac-label::before {
@@ -899,4 +1201,32 @@ h1, h2, h3, h4, h5, h6 {
 html {
   -webkit-text-size-adjust: none;
   text-size-adjust: none;
+}
+
+/*
+ * Information Center: every text is 4px smaller than the design.
+ * Added to the desktop and mobile Information Center layouts, so the rest of the system keeps
+ * its sizes. Text with no size class inherits 1em - 4px; each size class used inside the
+ * Information Center (including shared components such as Card, Button and Checkbox) gets its
+ * token lowered by 4px. Line heights are unchanged.
+ */
+@utility info-center-text {
+  font-size: calc(1em - 4px);
+  /* Tailwind defaults */
+  --text-xs: calc(0.75rem - 4px);
+  --text-sm: calc(0.875rem - 4px);
+  --text-base: calc(1rem - 4px);
+  --text-lg: calc(1.125rem - 4px);
+  --text-xl: calc(1.25rem - 4px);
+  --text-2xl: calc(1.5rem - 4px);
+  /* Project tokens from @theme above */
+  --text-nav: calc(20px - 4px);
+  --text-button: calc(19px - 4px);
+  --text-reference: calc(22px - 4px);
+  --text-advice: calc(15px - 4px);
+  --text-slide-title: calc(32px - 4px);
+  --text-slide-headline: calc(20px - 4px);
+  --text-mobile-info-tab: calc(11px - 4px);
+  --text-mobile-news-label: calc(20px - 4px);
+  --text-mobile-care-step: calc(14px - 4px);
 }

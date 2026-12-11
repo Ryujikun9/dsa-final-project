@@ -13,6 +13,9 @@ export const ROUTES = {
   hotlines: '/hotlines',
   infoCenter: '/information-center',
   queue: '/queue',
+  /** Log in from the top nav (Figma SINAG / Sign In). */
+  signIn: '/sign-in',
+  register: '/register',
 } as const;
 
 /**

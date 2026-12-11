@@ -36,7 +36,7 @@ export function ForecastPanel() {
 
       <header className="mt-4.5">
         <Eyebrow tone="dark">Weather forecast</Eyebrow>
-        <h3 id={headingId} className="mt-2 font-display text-forecast-title tracking-[-0.01em]">
+        <h3 id={headingId} className="mt-2 font-heading text-card-title">
           Watch today’s weather
         </h3>
         <p className="mt-2.5 text-caption leading-5.5 text-slate/87">
@@ -51,7 +51,7 @@ export function ForecastPanel() {
 
       {show.nextDays && (
         <div className="mt-4 border-t border-forecast-ink/14 pt-3">
-          <h4 className="font-display text-headline leading-8">The next 3 days</h4>
+          <h4 className="font-heading text-card-title">The next 3 days</h4>
           <p className="mt-1 text-caption text-slate/84">{nextDaysCaption} · local time</p>
           <div className="mt-3 flex">
             {nextDays.map((day, index) => (
@@ -64,7 +64,7 @@ export function ForecastPanel() {
       {show.allDays && (
         <div className="mt-4 border-t border-forecast-ink/14 pt-3">
           <div className="flex items-end justify-between">
-            <h4 className="font-display text-headline leading-8">5-Day Forecast</h4>
+            <h4 className="font-heading text-card-title">5-Day Forecast</h4>
             <Eyebrow tone="dark">High / Low</Eyebrow>
           </div>
           <ul className="mt-1.5">

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { PageHeader } from '../../../components/PageHeader';
 import { resetDefaultHazardZones, useHazardZones } from '../../../lib/hazardZones';
 import { useWithBase } from '../../../lib/routeBase';
 import { hotlinesPath } from '../../../routes';
@@ -42,7 +43,6 @@ export function AdminEvacuationPage() {
   const [draftPolygon, setDraftPolygon] = useState<LatLng[]>([]);
   const [hazardFilter, setHazardFilter] = useState<HazardFilter>('all');
   const [mapFocus, setMapFocus] = useState<LatLng | null>(null);
-
   const fullCount = centers.filter((c) => c.isFull).length;
   const availableCount = centers.length - fullCount;
   const activeHazardCount = hazardZones.filter((z) => z.active).length;
@@ -84,7 +84,11 @@ export function AdminEvacuationPage() {
 
   return (
     <>
-      <div className="flex gap-6 pt-16 pr-16 pb-16 pl-16.25">
+      <PageHeader
+        title="EVACUATION PLANS"
+        subtitle="Update evacuees, capacity and Full status. Residents see the changes right away."
+      />
+      <div className="flex gap-section page-gutter pt-canvas-top pb-canvas-bottom">
         <EvacuationMap
           centers={centers}
           selectedId={selectedId}
@@ -290,13 +294,12 @@ export function AdminEvacuationPage() {
 
           <Link
             to={withBase(hotlinesPath('police'))}
-            className="flex h-15 shrink-0 items-center justify-center rounded-xl bg-primary text-base font-bold text-card hover:brightness-110"
+            className="flex h-15 shrink-0 items-center justify-center rounded-xl bg-primary text-body font-bold text-card hover:brightness-110"
           >
             Emergency Hotlines
           </Link>
         </div>
       </div>
-
       {officialMapsOpen && <DefaultHazardMapsModal onExit={() => setOfficialMapsOpen(false)} />}
     </>
   );

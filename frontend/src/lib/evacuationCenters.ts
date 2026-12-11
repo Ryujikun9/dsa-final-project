@@ -128,8 +128,15 @@ function subscribe(onChange: () => void) {
   };
 }
 
+/** Whether a center counts as Full: marked by an admin, or at capacity. */
+export function isPlanFull(plan: CenterPlan): boolean {
+  return plan.isFull ?? plan.evacuees >= plan.capacity;
+}
+
 /** Toggle a center between Full and Available (admin-only action). */
 export function toggleEvacuationCenterFull(id: string) {
+  const plan = getPlans()[id];
+  if (!plan) return;
   const { map } = readOverrides();
   const current = getSnapshot().find((c) => c.id === id);
   if (!current) return;

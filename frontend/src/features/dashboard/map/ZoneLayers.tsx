@@ -32,25 +32,35 @@ export function ZoneLayers({ visible }: ZoneLayersProps) {
           </Polygon>
         ))}
       {visible.danger &&
-        hazardZones
-          .filter((zone) => zone.active)
-          .map((zone) => {
-            const typeMeta = HAZARD_TYPE_META[zone.hazardType];
-            const riskMeta = HAZARD_RISK_META[zone.riskLevel];
-            return (
-              <Polygon key={zone.id} positions={[...zone.polygon]} className={riskMeta.zoneClass}>
-                <Tooltip sticky>
-                  <div className="max-w-56 space-y-0.5">
-                    <span className="block text-[11px] font-extrabold uppercase">
-                      {typeMeta.label} · {riskMeta.label}
-                    </span>
-                    <span className="block font-semibold">{zone.name}</span>
-                    {zone.description && <span className="block text-xs">{zone.description}</span>}
-                  </div>
-                </Tooltip>
-              </Polygon>
-            );
-          })}
+        <>
+          {DANGER_ZONES.map((zone) => (
+            <Polygon key={zone.id} positions={[...zone.polygon]} className={DANGER_CLASS}>
+              <Tooltip>
+                <span className="font-semibold">{zone.name}</span>
+                {zone.description && <span className="block text-xs">{zone.description}</span>}
+              </Tooltip>
+            </Polygon>
+          ))}
+          {hazardZones
+            .filter((zone) => zone.active)
+            .map((zone) => {
+              const typeMeta = HAZARD_TYPE_META[zone.hazardType];
+              const riskMeta = HAZARD_RISK_META[zone.riskLevel];
+              return (
+                <Polygon key={zone.id} positions={[...zone.polygon]} className={riskMeta.zoneClass}>
+                  <Tooltip sticky>
+                    <div className="max-w-56 space-y-0.5">
+                      <span className="block text-[11px] font-extrabold uppercase">
+                        {typeMeta.label} · {riskMeta.label}
+                      </span>
+                      <span className="block font-semibold">{zone.name}</span>
+                      {zone.description && <span className="block text-xs">{zone.description}</span>}
+                    </div>
+                  </Tooltip>
+                </Polygon>
+              );
+            })}
+        </>
       {visible.evacuation &&
         evacuationCenters.map((center) => (
           <Marker key={center.id} position={center.position} icon={EVAC_ICON}>

@@ -20,8 +20,9 @@ interface FilterDropdownProps {
 
 const VARIANTS: Record<FilterDropdownVariant, string> = {
   outlined:
-    'h-13 w-records-filter rounded-pill border border-outline bg-card pr-2.75 pl-4.75 text-xl font-semibold text-filter-ink shadow-chip hover:bg-white',
-  raised: 'h-11.75 min-w-41 rounded-search bg-card pr-3 pl-3.75 text-search font-bold text-ink-soft shadow-raised hover:bg-white',
+    'h-control-compact w-records-filter rounded-pill border border-outline bg-card px-compact-x type-button text-filter-ink shadow-chip hover:bg-white',
+  raised:
+    'h-control-compact w-49.75 rounded-search border border-ticket-control-border bg-ticket-control px-compact-x type-button text-navy hover:bg-white',
 };
 
 /** Dropdown trigger with optional interactive listbox menu. */
@@ -66,7 +67,7 @@ export function FilterDropdown({
         className={`flex shrink-0 cursor-pointer items-center justify-between gap-2 ${VARIANTS[variant]}`}
       >
         <span className="truncate">{currentLabel}</span>
-        <img src={arrowDownIcon} alt="" className={variant === 'raised' ? 'size-6' : 'size-4.75'} />
+        <img src={arrowDownIcon} alt="" className="size-4.5" />
       </button>
       {open && options && options.length > 0 && (
         <ul
@@ -83,7 +84,7 @@ export function FilterDropdown({
                   onSelect?.(opt.value);
                   setOpen(false);
                 }}
-                className={`flex w-full cursor-pointer items-center px-4 py-2 text-left text-sm font-semibold hover:bg-surface ${
+                className={`flex w-full cursor-pointer items-center px-row-x py-2 text-left type-button hover:bg-surface ${
                   opt.value === value ? 'text-primary' : 'text-navy'
                 }`}
               >

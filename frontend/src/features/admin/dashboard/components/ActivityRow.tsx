@@ -18,12 +18,12 @@ export function ActivityRow({ activity }: ActivityRowProps) {
         <img src={activity.icon} alt="" className="h-8 w-8.75" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <p className="text-xl leading-tight font-semibold text-legend-ink/86">{activity.item}</p>
-        <p className="text-sm leading-4 font-semibold text-legend-ink/56">{activity.time}</p>
-        <p className="text-sm leading-4 font-semibold text-legend-ink/56">{activity.detail}</p>
+        <p className="text-card-title leading-tight font-semibold text-legend-ink/86">{activity.item}</p>
+        <p className="text-subtitle leading-4 font-semibold text-legend-ink/56">{activity.time}</p>
+        <p className="text-subtitle leading-4 font-semibold text-legend-ink/56">{activity.detail}</p>
       </div>
       <span
-        className={`flex h-10.25 w-30.25 shrink-0 items-center justify-center rounded-aid text-xl font-extrabold ${tone.bg} ${tone.ink}`}
+        className={`flex h-10.25 w-30.25 shrink-0 items-center justify-center rounded-aid text-card-title font-bold ${tone.bg} ${tone.ink}`}
       >
         {activity.change}
       </span>

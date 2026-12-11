@@ -10,20 +10,20 @@ interface FormFieldProps {
   control?: boolean;
 }
 
-const LABEL = 'text-base leading-tight font-bold text-legend-ink/80';
+const LABEL = 'type-label';
 
 /** Bold label above a popup input box. */
 export function FormField({ label, children, control = true }: FormFieldProps) {
   if (!control) {
     return (
-      <div role="group" aria-label={label} className="flex flex-col gap-2">
+      <div role="group" aria-label={label} className="flex flex-col gap-field-label">
         <span className={LABEL}>{label}</span>
         {children}
       </div>
     );
   }
   return (
-    <label className="flex flex-col gap-2">
+    <label className="flex flex-col gap-field-label">
       <span className={LABEL}>{label}</span>
       {children}
     </label>

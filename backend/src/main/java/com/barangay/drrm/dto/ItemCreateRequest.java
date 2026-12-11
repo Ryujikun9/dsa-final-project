@@ -13,6 +13,10 @@ public class ItemCreateRequest {
     private Integer lowStockThreshold;
     private LocalDate expirationDate;
     private String supplier;
+    private String displayCategory;
+    private String subcategory;
+    private String subtype;
+    private String brand;
 
     public ItemCreateRequest() {
     }
@@ -79,5 +83,37 @@ public class ItemCreateRequest {
 
     public void setSupplier(String supplier) {
         this.supplier = supplier;
+    }
+
+    public String getDisplayCategory() {
+        return displayCategory;
+    }
+
+    public void setDisplayCategory(String displayCategory) {
+        this.displayCategory = displayCategory;
+    }
+
+    public String getSubcategory() {
+        return subcategory;
+    }
+
+    public void setSubcategory(String subcategory) {
+        this.subcategory = subcategory;
+    }
+
+    public String getSubtype() {
+        return subtype;
+    }
+
+    public void setSubtype(String subtype) {
+        this.subtype = subtype;
+    }
+
+    public String getBrand() {
+        return brand;
+    }
+
+    public void setBrand(String brand) {
+        this.brand = brand;
     }
 }

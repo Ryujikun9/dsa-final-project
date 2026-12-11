@@ -66,10 +66,10 @@ export function BatchHistoryMenu({ batches, selected, onSelect }: BatchHistoryMe
           aria-label="Release history"
           className="absolute top-10.5 right-0 flex max-h-96 w-96 max-w-[calc(100vw-2rem)] flex-col overflow-y-auto rounded-md border border-black bg-white font-display text-black shadow-raised"
         >
-          <p className="border-b border-aq-unclaimed px-4 pt-3 pb-2 text-sm font-bold text-black/60">RELEASE HISTORY</p>
+          <p className="border-b border-aq-unclaimed px-4 pt-3 pb-2 text-subtitle font-bold text-black/60">RELEASE HISTORY</p>
           <button type="button" role="menuitemradio" aria-checked={selected == null} onClick={() => choose(null)} className={item(selected == null)}>
-            <span className="text-lg font-bold">Current queue</span>
-            <span className="text-sm text-black/60">Everyone still on the list, all batches</span>
+            <span className="text-card-title font-bold">Current queue</span>
+            <span className="text-subtitle text-black/60">Everyone still on the list, all batches</span>
           </button>
           {batches.map((batch) => {
             const released = releasedLabel(batch.openedAt);
@@ -83,17 +83,17 @@ export function BatchHistoryMenu({ batches, selected, onSelect }: BatchHistoryMe
                 onClick={() => choose(batch.batchNumber)}
                 className={item(selected === batch.batchNumber)}
               >
-                <span className="text-lg font-bold">
+                <span className="text-card-title font-bold">
                   {batchLabel(batch.batchNumber)}
                   {released ? ` — ${released}` : ''}
                 </span>
-                <span className="text-sm text-black/60">
+                <span className="text-subtitle text-black/60">
                   {state} · {batch.registered} {batch.registered === 1 ? 'household' : 'households'}
                 </span>
               </button>
             );
           })}
-          {batches.length === 0 && <p className="px-4 py-3 text-base text-black/60">No releases yet.</p>}
+          {batches.length === 0 && <p className="px-4 py-3 text-body text-black/60">No releases yet.</p>}
         </div>
       )}
     </div>

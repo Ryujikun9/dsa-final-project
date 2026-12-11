@@ -12,6 +12,7 @@ import type { RoutedCenter } from '../../../types/evacuation';
 import { FlyToCenter } from './FlyToCenter';
 import { MapZoomButtons } from './MapZoomButtons';
 import { PickLocationOnClick } from './PickLocationOnClick';
+import { PlanningZonesLegend } from './PlanningZonesLegend';
 
 const EVAC_ICON = L.icon({ iconUrl: evacMarkerIcon, iconSize: [36, 32], iconAnchor: [18, 28] });
 const USER_STYLE = { className: 'map-user' };
@@ -190,6 +191,7 @@ export function EvacuationMap({
         </div>
       )}
 
+      <PlanningZonesLegend />
       <MapZoomButtons map={map} />
     </section>
   );

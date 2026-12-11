@@ -49,7 +49,7 @@ function parseForm(values: FormValues): { input?: DemographicInput; error?: stri
 const format = (value: number) => value.toLocaleString('en-US');
 
 const inputClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none';
+  'w-full rounded-lg border border-slate-300 bg-white px-cell-x py-cell-y text-caption text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none';
 
 /**
  * "Edit records" tab of the Demographics panel: the per-purok records with an Edit button on each. Records can't be added or deleted here.
@@ -127,19 +127,19 @@ export function DemographicRecordsManager() {
     <div role="tabpanel" className="flex min-h-0 flex-1 flex-col gap-3 px-6 pt-2.5 pb-4 text-slate-800">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-bold">Purok population records</h3>
-          <p className="text-xs text-slate-500">The dashboard totals are the sum of these records.</p>
+          <h3 className="text-subtitle font-bold">Purok population records</h3>
+          <p className="text-caption text-slate-500">The dashboard totals are the sum of these records.</p>
         </div>
       </div>
 
-      {notice && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700">{notice}</p>}
-      {loadError && <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">{loadError}</p>}
+      {notice && <p className="rounded-lg bg-emerald-50 px-cell-x py-cell-y text-caption text-emerald-700">{notice}</p>}
+      {loadError && <p className="rounded-lg bg-rose-50 px-cell-x py-cell-y text-caption text-rose-700">{loadError}</p>}
 
       {editing !== null && form && (
         <form onSubmit={submit} className="rounded-xl border border-slate-200 bg-slate-50 p-4" noValidate>
-          <p className="mb-3 text-xs font-bold">Edit purok</p>
+          <p className="mb-3 text-caption font-bold">Edit purok</p>
           <div className="grid grid-cols-5 gap-3">
-            <label className="block text-xs font-medium text-slate-700">
+            <label className="block text-caption font-medium text-slate-700">
               Purok name
               <input
                 className={`${inputClass} mt-1`}
@@ -149,7 +149,7 @@ export function DemographicRecordsManager() {
               />
             </label>
             {COUNT_FIELDS.map(({ key, label }) => (
-              <label key={key} className="block text-xs font-medium text-slate-700">
+              <label key={key} className="block text-caption font-medium text-slate-700">
                 {label}
                 <input
                   className={`${inputClass} mt-1`}
@@ -163,19 +163,19 @@ export function DemographicRecordsManager() {
               </label>
             ))}
           </div>
-          {formError && <p className="mt-3 text-xs font-medium text-rose-600">{formError}</p>}
+          {formError && <p className="mt-3 text-caption font-medium text-rose-600">{formError}</p>}
           <div className="mt-3 flex justify-end gap-2">
             <button
               type="button"
               onClick={closeForm}
-              className="rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-medium hover:bg-slate-100"
+              className="rounded-lg border border-slate-300 px-3.5 py-2 text-caption font-medium hover:bg-slate-100"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-caption font-medium text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
             >
               {saving ? 'Saving…' : 'Save changes'}
             </button>
@@ -184,41 +184,41 @@ export function DemographicRecordsManager() {
       )}
 
       <div className="min-h-0 flex-1 overflow-auto rounded-xl border border-slate-200">
-        <table className="w-full text-left text-xs">
+        <table className="w-full text-left text-caption">
           <thead className="sticky top-0 bg-slate-100 text-slate-600">
             <tr>
-              <th className="px-3 py-2 font-semibold">Purok</th>
+              <th className="px-cell-x py-cell-y font-semibold">Purok</th>
               {COUNT_FIELDS.map(({ key, label }) => (
-                <th key={key} className="px-3 py-2 text-right font-semibold">
+                <th key={key} className="px-cell-x py-cell-y text-right font-semibold">
                   {label}
                 </th>
               ))}
-              <th className="px-3 py-2 text-right font-semibold">Actions</th>
+              <th className="px-cell-x py-cell-y text-right font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading && records.length === 0 ? (
               <tr>
-                <td colSpan={COUNT_FIELDS.length + 2} className="px-3 py-6 text-center text-slate-500">
+                <td colSpan={COUNT_FIELDS.length + 2} className="px-cell-x py-6 text-center text-slate-500">
                   Loading records…
                 </td>
               </tr>
             ) : records.length === 0 ? (
               <tr>
-                <td colSpan={COUNT_FIELDS.length + 2} className="px-3 py-6 text-center text-slate-500">
+                <td colSpan={COUNT_FIELDS.length + 2} className="px-cell-x py-6 text-center text-slate-500">
                   {loadError ? 'Records could not be loaded.' : 'There are no records to edit yet.'}
                 </td>
               </tr>
             ) : (
               records.map((record) => (
                 <tr key={record.id} className={`border-t border-slate-100 ${editing === record.id ? 'bg-blue-50' : ''}`}>
-                  <td className="px-3 py-2 font-medium">{record.purokName}</td>
+                  <td className="px-cell-x py-cell-y font-medium">{record.purokName}</td>
                   {COUNT_FIELDS.map(({ key }) => (
-                    <td key={key} className="px-3 py-2 text-right tabular-nums">
+                    <td key={key} className="px-cell-x py-cell-y text-right tabular-nums">
                       {format(record[key])}
                     </td>
                   ))}
-                  <td className="px-3 py-2 text-right">
+                  <td className="px-cell-x py-cell-y text-right">
                     <button type="button" onClick={() => openEdit(record)} className="font-semibold text-blue-600 hover:underline">
                       Edit
                     </button>
@@ -230,9 +230,9 @@ export function DemographicRecordsManager() {
           {records.length > 1 && (
             <tfoot className="sticky bottom-0 bg-slate-100 font-bold">
               <tr>
-                <td className="px-3 py-2">Barangay total</td>
+                <td className="px-cell-x py-cell-y">Barangay total</td>
                 {totals.map((total, index) => (
-                  <td key={COUNT_FIELDS[index].key} className="px-3 py-2 text-right tabular-nums">
+                  <td key={COUNT_FIELDS[index].key} className="px-cell-x py-cell-y text-right tabular-nums">
                     {format(total)}
                   </td>
                 ))}

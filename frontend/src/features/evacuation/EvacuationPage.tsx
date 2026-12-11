@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useHazardZones } from '../../lib/hazardZones';
+import { PageHeader } from '../../components/PageHeader';
 import { useWithBase } from '../../lib/routeBase';
 import { hotlinesPath } from '../../routes';
 import { DefaultHazardMapsModal } from './components/DefaultHazardMapsModal';
@@ -23,11 +24,15 @@ export function EvacuationPage() {
 
   return (
     <>
-      <div className="relative flex gap-6 pt-16 pr-16 pb-16 pl-16.25">
+      <PageHeader
+        title="EVACUATION PLANS"
+        subtitle="Evacuation centers, capacity, and planning zones for Barangay 1, Bacacay — find the nearest safe shelter."
+      />
+      <div className={`relative flex gap-section page-gutter pb-canvas-bottom ${returnTo ? 'pt-17' : 'pt-canvas-top'}`}>
         {returnTo && (
           <Link
             to={returnTo}
-            className="absolute top-3 left-16.25 flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-card shadow-raised hover:brightness-110"
+            className="absolute top-canvas-top left-page-x flex h-control-compact items-center gap-2 rounded-xl bg-primary px-compact-x type-button text-card shadow-raised hover:brightness-110"
           >
             <span aria-hidden="true">←</span> Back to Incident Report
           </Link>
@@ -49,7 +54,7 @@ export function EvacuationPage() {
           <EvacuationCenterList centers={centers} selectedId={selectedId} onSelect={select} />
           <Link
             to={withBase(hotlinesPath('police'))}
-            className="flex h-15 shrink-0 items-center justify-center rounded-xl bg-primary text-base font-bold text-card hover:brightness-110"
+            className="flex h-15 shrink-0 items-center justify-center rounded-xl bg-primary text-body font-bold text-card hover:brightness-110"
           >
             Emergency Hotlines
           </Link>

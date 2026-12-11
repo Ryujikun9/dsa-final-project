@@ -61,28 +61,28 @@ export function SubmittedReportModal({ priority, report, onClose, className = ''
         className={`flex min-h-popup-h w-popup flex-col items-center rounded-popup bg-white px-16 pt-7.5 pb-6 shadow-modal backdrop-blur-2xl ${className}`}
       >
         <img src={checkIcon} alt="" className="size-22.5" />
-        <h2 id="submitted-title" className="mt-2.5 font-display text-map-title font-bold text-black">
+        <h2 id="submitted-title" className="mt-2.5 type-display text-heading">
           Incident Report Submitted!
         </h2>
-        <p className="mt-1.5 w-105 text-center font-display text-lg leading-tight text-popup-muted">
+        <p className="mt-1.5 w-105 text-center type-body text-subtitle-ink">
           Please save your queueing and reference numbers below.
         </p>
         <div className="mt-2.5 w-full">
           <PriorityBanner priority={priority} />
         </div>
         {report?.emergencyGuidance?.requiresEmergencyRedirect && report.emergencyGuidance.advisoryMessage && (
-          <p className="mt-2 w-full text-center text-sm font-semibold text-exit">
+          <p className="mt-2 w-full text-center type-row-title text-exit">
             {report.emergencyGuidance.advisoryMessage}
           </p>
         )}
         <div className="mt-4 grid w-full grid-cols-2 gap-4.75">
           <ReferenceNumberBox label="QUEUEING NUMBER" value={queueingNumber} />
           <ReferenceNumberBox label="REFERENCE NUMBER" value={referenceNumber} />
-          <Button variant="muted" size="popup" onClick={() => void handleCopy()} className="font-display text-lg font-bold">
+          <Button variant="muted" size="popup" onClick={() => void handleCopy()} className="type-button">
             <img src={copyIcon} alt="" className="size-6" />
             {copied ? 'Copied!' : 'Copy Reference'}
           </Button>
-          <Button size="popup" onClick={handleTrackStatus} className="text-base font-extrabold">
+          <Button size="popup" onClick={handleTrackStatus} className="type-button">
             <img src={clockIcon} alt="" className="size-6" />
             Track Status
           </Button>
@@ -90,7 +90,7 @@ export function SubmittedReportModal({ priority, report, onClose, className = ''
         <button
           type="button"
           onClick={handleDone}
-          className="mt-5 cursor-pointer text-base font-extrabold text-black underline decoration-1 underline-offset-6 hover:text-primary"
+          className="mt-5 cursor-pointer type-button text-heading underline decoration-1 underline-offset-6 hover:text-primary"
         >
           DONE • Return to Form
         </button>
