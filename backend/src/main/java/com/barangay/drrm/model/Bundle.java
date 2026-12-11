@@ -31,6 +31,7 @@ public class Bundle {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
+    @org.hibernate.annotations.BatchSize(size = 200)
     @JsonManagedReference
     @OneToMany(mappedBy = "bundle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BundleItem> items = new ArrayList<>();

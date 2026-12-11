@@ -343,8 +343,10 @@ public class InventoryService {
                 nonBlank(request.getBrand(), item.getBrand()),
                 request.getPackageSize() != null ? request.getPackageSize() : item.getPackageSize(),
                 nonBlank(request.getPackageSizeUnit(), item.getPackageSizeUnit()),
-                nonBlank(request.getContainerType(), item.getContainerType()),
-                request.getUnitsPerContainer() != null ? request.getUnitsPerContainer() : item.getUnitsPerContainer(),
+                // "none" switches the supply to per piece: drop the container and its count.
+                perPiece(request.getContainerType()) ? null : nonBlank(request.getContainerType(), item.getContainerType()),
+                perPiece(request.getContainerType()) ? null
+                        : request.getUnitsPerContainer() != null ? request.getUnitsPerContainer() : item.getUnitsPerContainer(),
                 request.getPiecesPerUnit() != null ? request.getPiecesPerUnit() : item.getPiecesPerUnit(),
                 nonBlank(request.getSize(), item.getItemSize()),
                 request.getWidthMeters() != null ? request.getWidthMeters() : item.getWidthMeters(),
@@ -459,12 +461,13 @@ public class InventoryService {
                 item.getName(),
                 null,
                 null,
-                TransactionType.UPDATE_DETAILS,
+                // Logged as stock leaving active inventory; the row keeps its stock, and Recover brings it back.
+                TransactionType.REMOVE_STOCK,
+                -prevQty,
+                prevQty,
                 0,
-                prevQty,
-                prevQty,
-                "INVENTORY_ADMIN",
-                "Archived item from active inventory; stock and history retained"
+                "INVENTORY_ARCHIVE",
+                "Archived: " + prevQty + " " + item.getUnit() + " moved out of active inventory"
         );
         StockTransaction savedTx = transactionRepository.save(tx);
         recentTransactionsQueue.enqueue(savedTx);
@@ -676,6 +679,11 @@ public class InventoryService {
                 .ifPresent(record -> { record.markRestored(); archivedItemRecordRepository.save(record); });
         item.restore();
         InventoryItem saved = itemRepository.save(item);
+        int restoredQty = saved.getQuantity() == null ? 0 : saved.getQuantity();
+        StockTransaction tx = new StockTransaction(saved.getId(), saved.getSku(), saved.getName(), null, null,
+                TransactionType.ADD_STOCK, restoredQty, 0, restoredQty, "INVENTORY_ARCHIVE",
+                "Recovered from archive: " + restoredQty + " " + saved.getUnit() + " back in active inventory");
+        recentTransactionsQueue.enqueue(transactionRepository.save(tx));
         rememberOptions(saved);
         indexItem(saved);
         refreshProductStock(saved, null);
@@ -961,12 +969,17 @@ public class InventoryService {
         item.setBrand(nonBlank(brand, null));
         item.setPackageSize(packageSize);
         item.setPackageSizeUnit(nonBlank(packageSizeUnit, null));
-        item.setContainerType(nonBlank(containerType, null));
-        item.setUnitsPerContainer(unitsPerContainer);
+        item.setContainerType(perPiece(containerType) ? null : nonBlank(containerType, null));
+        item.setUnitsPerContainer(perPiece(containerType) ? null : unitsPerContainer);
         item.setPiecesPerUnit(piecesPerUnit);
         item.setItemSize(nonBlank(size, null));
         item.setWidthMeters(widthMeters);
         item.setLengthMeters(lengthMeters);
+    }
+
+    /** Container "none": the supply was given per piece, with no box or case. */
+    private static boolean perPiece(String containerType) {
+        return containerType != null && containerType.trim().equalsIgnoreCase("none");
     }
 
     /** Converts a quantity entered in containers (e.g. 50 boxes) to base units (e.g. 2,500 bottles). */

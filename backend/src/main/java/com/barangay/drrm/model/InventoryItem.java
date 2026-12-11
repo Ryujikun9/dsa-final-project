@@ -88,6 +88,8 @@ public class InventoryItem {
     @Column(name = "deleted_at")
     private OffsetDateTime deletedAt;
 
+    // Load the lots of many items in one query instead of one query per item (each round trip goes to the hosted DB).
+    @org.hibernate.annotations.BatchSize(size = 200)
     @JsonManagedReference("inventory-stock-lots")
     @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, orphanRemoval = true, fetch = jakarta.persistence.FetchType.EAGER)
     private List<StockLot> stockLots = new ArrayList<>();

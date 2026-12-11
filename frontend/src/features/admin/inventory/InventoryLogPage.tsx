@@ -3,6 +3,8 @@ import type { StockActivity } from '../../../data/admin/dashboard';
 import {
   fetchAllTransactions,
   fetchInventoryItems,
+  fetchRestockQueue,
+  restockAlertText,
   toStockActivity,
   unitsById,
 } from '../../../services/inventoryApi';
@@ -23,24 +25,16 @@ export function InventoryLogPage() {
     let active = true;
     async function load() {
       try {
-        const [transactions, items] = await Promise.all([
+        const [transactions, items, restockQueue] = await Promise.all([
           fetchAllTransactions(),
           fetchInventoryItems(),
+          fetchRestockQueue(),
         ]);
         if (!active) return;
 
         const units = unitsById(items);
         setLogs(transactions.map((tx) => toStockActivity(tx, units)));
-        const lowItems = items.filter(
-          (i) => i.status === 'LOW_STOCK' || i.status === 'RESTOCK_NEEDED' || i.status === 'OUT_OF_STOCK',
-        );
-        if (lowItems.length > 0) {
-          const names = lowItems.slice(0, 3).map((i) => i.name).join(', ');
-          setAlert({
-            title: `${lowItems.length} item${lowItems.length === 1 ? ' is' : 's are'} running low`,
-            detail: `${names}${lowItems.length > 3 ? ` and ${lowItems.length - 3} more` : ''} require immediate restocking.`,
-          });
-        }
+        setAlert(restockAlertText(restockQueue));
         setError(null);
       } catch (err) {
         if (!active) return;

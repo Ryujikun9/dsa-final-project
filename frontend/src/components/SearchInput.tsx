@@ -1,6 +1,6 @@
 import raisedSearchIcon from '../assets/hotlines/search.png';
 import insetSearchIcon from '../assets/records/search.svg';
-import pillSearchIcon from '../assets/admin/inventory/search.svg';
+import pillSearchIcon from '../assets/admin/inventory/catalog-search.svg';
 
 type SearchInputVariant = 'raised' | 'compact' | 'inset' | 'wide' | 'pill' | 'table';
 
@@ -12,7 +12,7 @@ interface SearchInputProps {
   onSearch?: (query: string) => void;
 /** Pass the current text to control the field (so the page can clear it). Leave out for an uncontrolled field. */
   value?: string;
-  /** raised: Hotlines search box. compact: Track Status search. inset: Historical Records search well. wide: Queue search (takes focus, no search yet). pill: admin Inventory navy search bar. table: admin Queue table search. */
+  /** raised: Hotlines search box. compact: Track Status search. inset: Historical Records search well. wide: Queue search (takes focus, no search yet). pill: admin Inventory search bar (white, navy outline). table: admin Queue table search. */
   variant?: SearchInputVariant;
 }
 
@@ -62,12 +62,12 @@ const VARIANTS: Record<
     input: 'text-input placeholder:text-input-placeholder',
   },
   pill: {
-    box: 'h-control-compact w-173.25 gap-4.5 rounded-full bg-navy px-compact-x',
+    box: 'h-control-compact w-173.25 gap-4.5 rounded-full border-2 border-navy bg-white px-compact-x',
     icon: 'size-5',
     iconSrc: pillSearchIcon,
-    input: 'text-input placeholder:text-white/40',
-    ink: 'text-white',
-    muted: 'text-white/40',
+    input: 'text-input placeholder:text-navy/40',
+    ink: 'text-navy',
+    muted: 'text-navy/40',
   },
 };
 

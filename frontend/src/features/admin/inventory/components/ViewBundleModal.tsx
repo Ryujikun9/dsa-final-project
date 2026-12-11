@@ -48,25 +48,30 @@ export function ViewBundleModal({ bundle, onClose, onEdit, onArchive, archiving 
           {bundle.recipeItems.length === 0 ? (
             <li className="text-subtitle text-hint-ink">No recipe items configured.</li>
           ) : (
-            bundle.recipeItems.map((ri) => (
-              <li
-                key={ri.id}
-                className="flex items-center justify-between min-h-17 rounded-field border border-catalog-border bg-field-fill px-5 py-3"
-              >
-                <div>
-                  <p className="text-subtitle font-bold text-navy">{ri.item?.name ?? 'Item'}</p>
-                  <p className="text-caption text-catalog-ink">{ri.item?.sku}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-subtitle font-bold text-navy">
-                    {ri.quantityRequired} {ri.item?.unit ?? 'pcs'} / bundle
-                  </p>
-                  <p className="text-caption text-catalog-ink">
-                    In stock: {ri.item?.quantity ?? 0} {ri.item?.unit ?? 'pcs'}
-                  </p>
-                </div>
-              </li>
-            ))
+            bundle.recipeItems.map((ri) => {
+              // The line as a product: its label and the unexpired stock of all its brands and supplies.
+              const pool = bundle.recipePools.find((p) => p.itemId === ri.item?.id);
+              const unit = ri.item?.unit ?? 'pcs';
+              return (
+                <li
+                  key={ri.id}
+                  className="flex items-center justify-between min-h-17 rounded-field border border-catalog-border bg-field-fill px-5 py-3"
+                >
+                  <div>
+                    <p className="text-subtitle font-bold text-navy">{pool?.label ?? ri.item?.name ?? 'Item'}</p>
+                    <p className="text-caption text-catalog-ink">All brands and supplies, closest to expiry first</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-subtitle font-bold text-navy">
+                      {ri.quantityRequired} {unit} / bundle
+                    </p>
+                    <p className="text-caption text-catalog-ink">
+                      In stock: {pool?.usableStock ?? ri.item?.quantity ?? 0} {unit}
+                    </p>
+                  </div>
+                </li>
+              );
+            })
           )}
         </ul>
 

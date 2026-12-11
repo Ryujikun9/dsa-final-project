@@ -45,13 +45,13 @@ export function ArchiveDialog<T>({ title, noun, entries, onRecover, onClose }: A
           <h2 id={TITLE_ID} className="font-heading text-display text-navy">
             {title}
           </h2>
-          <p className="text-body text-archive-muted">Recover a deleted {noun[0]} to return it to your inventory.</p>
+          <p className="text-body text-archive-muted">Recover an archived {noun[0]} to return it to your inventory.</p>
         </header>
 
         <section className="flex flex-col gap-2.5" aria-labelledby={`${TITLE_ID}-list`}>
           <div className="flex items-center justify-between">
             <h3 id={`${TITLE_ID}-list`} className="text-body font-semibold text-navy">
-              Deleted {noun[1]}
+              Archived {noun[1]}
             </h3>
             <p className="text-subtitle text-archive-muted">
               {entries.length} {entries.length === 1 ? noun[0] : noun[1]}
@@ -78,7 +78,7 @@ export function ArchiveDialog<T>({ title, noun, entries, onRecover, onClose }: A
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <p className="truncate text-body font-semibold text-navy">{entry.name}</p>
-                    <p className="text-subtitle text-archive-muted">Time deleted: {entry.deletedAt}</p>
+                    <p className="text-subtitle text-archive-muted">Time archived: {entry.deletedAt}</p>
                   </div>
                   <button
                     type="button"

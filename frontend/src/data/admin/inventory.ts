@@ -22,7 +22,7 @@ export const INVENTORY_TABS: readonly InventoryTab[] = [
 ];
 
 export interface OverviewStat {
-  key: 'total' | 'ready' | 'low-stock' | 'deployed';
+  key: 'total' | 'ready' | 'low-stock' | 'stock-units';
   label: string;
   value: number;
   note: string;
@@ -39,9 +39,11 @@ export interface StockShare extends StockCategory {
   percent: number;
 }
 
-/** A Stock Distribution segment on the desktop Inventory overview, where Medicine is split out of Medical. */
+/** A Stock Distribution segment on the desktop Inventory overview: the four main categories and Others. */
+export type DistributionKey = 'food' | 'beverages' | 'medicine' | 'equipment' | 'other';
+
 export interface DistributionShare extends Omit<StockShare, 'key'> {
-  key: StockCategoryKey | 'medicine';
+  key: DistributionKey;
 }
 
 /* ---------- Items tab (Figma 895:17836 All, 895:17983 Food & Water) ---------- */
@@ -64,153 +66,77 @@ export const ITEM_CATEGORY_CHIPS: readonly CategoryChip[] = [
 
 /* ---------- Item categories (Figma 2370:6267 Items, 2370:6011 Edit Item, 2370:5952 Add new item) ---------- */
 
-/** The Category picked in the item form, and the desktop Items tab chips. */
-export type ItemGroupKey = 'food' | 'beverages' | 'medical' | 'rescue' | 'medicine' | 'others';
-
+/**
+ * Backend item categories. The first seven are current; the rest are legacy values that older rows may
+ * still carry (the backend moves them to a current category on startup).
+ */
 export type BackendCategoryKey =
+  | 'FOOD'
+  | 'BEVERAGES'
+  | 'MEDICINE'
+  | 'EQUIPMENT'
+  | 'SHELTER_MATERIALS'
+  | 'CLOTHING'
+  | 'HYGIENE_SUPPLIES'
   | 'FOOD_AND_WATER'
   | 'MEDICAL'
+  | 'MEDICAL_EQUIPMENT'
   | 'RESCUE_GEAR'
-  | 'CLOTHING'
-  | 'SHELTER_MATERIALS'
-  | 'EQUIPMENT';
+  | 'TOOLS'
+  | 'EMERGENCY_EQUIPMENT'
+  | 'OTHERS';
+
+/** The Category picked in the item form, and the desktop Items tab chips: one per current backend category. */
+export type ItemGroupKey = 'food' | 'beverages' | 'medicine' | 'equipment' | 'shelter' | 'clothing' | 'hygiene';
 
 export interface ItemGroup {
   key: ItemGroupKey;
   label: string;
-  /** Stock group the backend files the item under. */
+  /** The backend category. */
   backend: BackendCategoryKey;
-  /** Subcategory suggestions; each maps to its subtype suggestions. */
-  subcategories: Readonly<Record<string, readonly string[]>>;
+  /** Listed under the Others ▾ chip (the backend's OTHERS chart group). */
+  others: boolean;
 }
 
 export const ITEM_GROUPS: readonly ItemGroup[] = [
-  {
-    key: 'food',
-    label: 'Food',
-    backend: 'FOOD_AND_WATER',
-    subcategories: {
-      'Canned Goods': ['Sardines', 'Corned Beef', 'Meat Loaf', 'Tuna'],
-      'Rice & Grains': ['Rice', 'Oats', 'Cereal'],
-      'Instant Food': ['Instant Noodles', 'Instant Soup', 'Ready-to-eat Meal'],
-      'Infant Food': ['Powdered Milk', 'Baby Formula', 'Baby Food'],
-      'Food Packs': ['Family Food Pack', 'Individual Food Pack'],
-    },
-  },
-  {
-    key: 'beverages',
-    label: 'Beverages',
-    backend: 'FOOD_AND_WATER',
-    subcategories: {
-      'Drinking Water': ['Bottled Water', 'Water Gallon', 'Water Sachet'],
-      'Hot Drinks': ['Coffee Pack', 'Tea', 'Chocolate Drink'],
-      'Juice & Electrolytes': ['Juice Drink', 'Oral Rehydration Salts', 'Electrolyte Drink'],
-    },
-  },
-  {
-    key: 'medical',
-    label: 'Medical',
-    backend: 'MEDICAL',
-    subcategories: {
-      'First Aid': ['Trauma Kit', 'First Aid Kit', 'Bandages', 'Gauze'],
-      'Protective Equipment': ['Face Masks', 'Gloves', 'Face Shields'],
-      'Medical Devices': ['Thermometer', 'Blood Pressure Monitor', 'Stretcher'],
-    },
-  },
-  {
-    key: 'rescue',
-    label: 'Rescue Gear',
-    backend: 'RESCUE_GEAR',
-    subcategories: {
-      'Water Rescue': ['Life Vest', 'Life Ring', 'Rescue Rope'],
-      'Lighting & Power': ['Flashlight', 'Headlamp', 'Batteries', 'Generator'],
-      'Tools': ['Shovel', 'Chainsaw', 'Bolt Cutter'],
-      'Communication': ['Two-way Radio', 'Megaphone', 'Whistle'],
-    },
-  },
-  {
-    key: 'medicine',
-    label: 'Medicine',
-    backend: 'MEDICAL',
-    subcategories: {
-      'Pain & Fever': ['Paracetamol', 'Ibuprofen', 'Mefenamic Acid'],
-      'Antibiotics': ['Amoxicillin', 'Doxycycline', 'Cotrimoxazole'],
-      'Vitamins': ['Multivitamins', 'Vitamin C', 'Pediatric Vitamins'],
-      'Maintenance': ['Antihypertensive', 'Antidiabetic', 'Antihistamine'],
-    },
-  },
-  {
-    key: 'others',
-    label: 'Others',
-    backend: 'EQUIPMENT',
-    subcategories: {
-      'Clothing': ['Shirts', 'Blankets', 'Slippers'],
-      'Shelter Materials': ['Tents', 'Tarpaulin', 'Sleeping Mats', 'Mosquito Nets'],
-      'Hygiene': ['Hygiene Kit', 'Soap', 'Sanitary Pads', 'Diapers'],
-      'Emergency Equipment': ['Water Container', 'Cooking Set', 'Fire Extinguisher'],
-    },
-  },
+  { key: 'food', label: 'Food', backend: 'FOOD', others: false },
+  { key: 'beverages', label: 'Beverages', backend: 'BEVERAGES', others: false },
+  { key: 'medicine', label: 'Medicine', backend: 'MEDICINE', others: false },
+  { key: 'equipment', label: 'Equipment', backend: 'EQUIPMENT', others: false },
+  { key: 'shelter', label: 'Shelter Materials', backend: 'SHELTER_MATERIALS', others: true },
+  { key: 'clothing', label: 'Clothing', backend: 'CLOTHING', others: true },
+  { key: 'hygiene', label: 'Hygiene Supplies', backend: 'HYGIENE_SUPPLIES', others: true },
 ];
 
-/** Items-tab filter: All, one category, or one of the backend groups under the Others menu. */
-export type ItemGroupFilter = 'all' | ItemGroupKey | 'clothing' | 'shelter' | 'equipment';
+/** Items-tab filter: All or one category. */
+export type ItemGroupFilter = 'all' | ItemGroupKey;
 
-/** Chips in design order (All, Food, Beverages, Medical, Rescue Gear, Medicine, Others ▾). */
+/** Chips in order (All, Food, Beverages, Medicine, Equipment, Others ▾). */
 export const ITEM_GROUP_CHIPS: readonly { key: ItemGroupFilter; label: string }[] = [
   { key: 'all', label: 'All' },
-  { key: 'food', label: 'Food' },
-  { key: 'beverages', label: 'Beverages' },
-  { key: 'medical', label: 'Medical' },
-  { key: 'rescue', label: 'Rescue Gear' },
-  { key: 'medicine', label: 'Medicine' },
+  ...ITEM_GROUPS.filter((group) => !group.others).map((group) => ({ key: group.key, label: group.label })),
 ];
 
-/** Entries of the Others ▾ chip menu: the backend groups that Others covers. */
-export const OTHERS_MENU: readonly { key: ItemGroupFilter; label: string; backend?: BackendCategoryKey }[] = [
-  { key: 'others', label: 'All others' },
-  { key: 'clothing', label: 'Clothing', backend: 'CLOTHING' },
-  { key: 'shelter', label: 'Shelter Materials', backend: 'SHELTER_MATERIALS' },
-  { key: 'equipment', label: 'Emergency Equipment', backend: 'EQUIPMENT' },
-];
-
-/** Brand suggestions in the item form (free text is allowed too). */
-export const BRAND_SUGGESTIONS: readonly string[] = [
-  'Government Issue',
-  'DSWD',
-  'Red Cross',
-  'Century',
-  'Ligo',
-  'Nissin',
-  'Lucky Me!',
-  'Nestlé',
-  'Wilkins',
-  'Unilab',
-  'Generic',
-];
-
-/** Units in the item form. */
-export const UNIT_OPTIONS: readonly string[] = [
-  'pcs', 'cans', 'bottles', 'boxes', 'box', 'packs', 'bags', 'kits', 'kg', 'liters', 'rolls', 'sets',
-];
+/** Entries of the Others ▾ chip menu: Shelter Materials, Clothing, Hygiene Supplies. */
+export const OTHERS_MENU: readonly { key: ItemGroupFilter; label: string }[] = ITEM_GROUPS.filter(
+  (group) => group.others,
+).map((group) => ({ key: group.key, label: group.label }));
 
 /** Supplier suggestions in the item form (free text is allowed too). */
 export const SUPPLIER_SUGGESTIONS: readonly string[] = ['Government', 'DSWD', 'DOH', 'Red Cross', 'Private donor', 'Procurement'];
 
-/** Where an item belongs: the saved form Category, or a best guess from the stock group for older items. */
-export function itemGroupOf(displayCategory: string | null | undefined, backend: BackendCategoryKey): ItemGroup {
-  const saved = ITEM_GROUPS.find((group) => group.label === displayCategory);
-  if (saved) return saved;
-  const key: ItemGroupKey =
-    backend === 'FOOD_AND_WATER' ? 'food' : backend === 'MEDICAL' ? 'medical' : backend === 'RESCUE_GEAR' ? 'rescue' : 'others';
+/** The current category of an item; legacy categories map to where the backend moves them. */
+export function itemGroupOf(category: string): ItemGroup {
+  const current = ITEM_GROUPS.find((group) => group.backend === category);
+  if (current) return current;
+  const key: ItemGroupKey = category === 'FOOD_AND_WATER' ? 'food' : 'equipment';
   return ITEM_GROUPS.find((group) => group.key === key)!;
 }
 
 /** Whether an item passes an Items-tab filter. */
-export function matchesItemGroup(filter: ItemGroupFilter, group: ItemGroupKey, backend: BackendCategoryKey): boolean {
+export function matchesItemGroup(filter: ItemGroupFilter, group: ItemGroup): boolean {
   if (filter === 'all') return true;
-  const other = OTHERS_MENU.find((entry) => entry.key === filter && entry.backend);
-  if (other) return group === 'others' && backend === other.backend;
-  return filter === group;
+  return filter === group.key;
 }
 
 /* ---------- Bundle templates (Figma 2370:7236 Add bundle, 2370:7352 Edit bundle) ---------- */

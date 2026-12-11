@@ -50,7 +50,7 @@ const MOBILE_NOTE: Record<OverviewStat['key'], string> = {
   ready: 'text-mobile-tab-text',
   total: 'text-inv-in-ink',
   'low-stock': 'text-inv-low-ink',
-  deployed: 'text-inv-link',
+  'stock-units': 'text-inv-link',
 };
 
 /** Inventory - Dashboard on mobile, wired to Spring Boot API. */
@@ -84,10 +84,10 @@ export function MobileInventoryDashboardPage() {
       illustrationClass: 'h-7.5 w-8.5',
     },
     {
-      key: 'deployed',
-      label: 'Deployed',
+      key: 'stock-units',
+      label: 'Total Stock Units',
       value: 0,
-      note: 'Active locations',
+      note: 'Units on hand',
       noteClass: 'text-inv-link',
       illustration: deployedIllustration,
       illustrationClass: 'h-7.5 w-8.5',

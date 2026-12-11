@@ -69,9 +69,9 @@ public final class ItemSpecValidator {
                 errors.add(item.getSubcategory().trim() + " must be counted per " + expected);
         }
 
-        if (rule.needs(PackagingField.CONTAINER)) {
-            if (isBlank(item.getContainerType())) errors.add("Container is required");
-            else if (!rule.containerTypes().contains(CategorySchema.normalizeUnit(item.getContainerType())))
+        // No container means the supply was given per piece (loose cans, bottles...): nothing more to check.
+        if (rule.needs(PackagingField.CONTAINER) && !isBlank(item.getContainerType())) {
+            if (!rule.containerTypes().contains(CategorySchema.normalizeUnit(item.getContainerType())))
                 errors.add("Container must be one of: " + String.join(", ", rule.containerTypes()));
             if (!isPositive(item.getUnitsPerContainer()))
                 errors.add("Number of " + rule.baseUnit() + "s per " + nonBlank(item.getContainerType(), "container")

@@ -1,19 +1,20 @@
 import {
   createBundle,
-  createInventoryItem,
   deleteBundle,
   deleteInventoryItem,
-  fetchInventoryItem,
+  fetchArchivedItems,
   formatRecordTime,
+  restoreInventoryItem,
   type BackendBundleItem,
+  type BackendInventoryItem,
   type BundleCreatePayload,
-  type ItemCreatePayload,
 } from './inventoryApi';
 
 /**
  * Item Archive and Bundle Archive (Figma 2370:6072, 2370:6099).
- * Archiving keeps a copy of the record in this browser, then deletes it on the server, so it no longer
- * counts toward stock. Recover creates it again from that copy.
+ * Items are archived on the server: the row keeps its stock and history, stops counting toward stock,
+ * and Recover restores it. Bundles have no server archive, so their recipe is kept in this browser and
+ * Recover creates the bundle again from it.
  */
 
 export interface ArchivedEntry<T> {
@@ -25,7 +26,6 @@ export interface ArchivedEntry<T> {
   record: T;
 }
 
-const ITEM_KEY = 'sinag.inventory.archive.items';
 const BUNDLE_KEY = 'sinag.inventory.archive.bundles';
 
 function read<T>(key: string): ArchivedEntry<T>[] {
@@ -58,34 +58,27 @@ function remove(key: string, id: string): void {
 
 /* ---------- Items ---------- */
 
-export function listArchivedItems(): ArchivedEntry<ItemCreatePayload>[] {
-  return read<ItemCreatePayload>(ITEM_KEY);
+/** Archived items from the server, most recently archived first. */
+export async function listArchivedItems(): Promise<ArchivedEntry<BackendInventoryItem>[]> {
+  const items = await fetchArchivedItems();
+  return items
+    .map((item) => ({
+      id: String(item.id),
+      name: item.displayName ?? item.name,
+      deletedAt: formatRecordTime(item.deletedAt),
+      record: item,
+    }))
+    .sort((a, b) => (b.record.deletedAt ?? '').localeCompare(a.record.deletedAt ?? ''));
 }
 
-/** Archives an item: saves its current record, then deletes it on the server. */
+/** Archives an item on the server; it keeps its stock and history. */
 export async function archiveItem(id: number): Promise<void> {
-  const item = await fetchInventoryItem(id);
   await deleteInventoryItem(id);
-  push<ItemCreatePayload>(ITEM_KEY, item.name, {
-    sku: item.sku,
-    name: item.name,
-    category: item.category,
-    quantity: item.quantity,
-    unit: item.unit,
-    lowStockThreshold: item.lowStockThreshold,
-    expirationDate: item.expirationDate,
-    supplier: item.supplier,
-    displayCategory: item.displayCategory ?? null,
-    subcategory: item.subcategory ?? null,
-    subtype: item.subtype ?? null,
-    brand: item.brand ?? null,
-  });
 }
 
-/** Recovers an archived item: creates it again with its saved record and stock. */
-export async function recoverItem(entry: ArchivedEntry<ItemCreatePayload>): Promise<void> {
-  await createInventoryItem(entry.record);
-  remove(ITEM_KEY, entry.id);
+/** Restores an archived item with its stock. */
+export async function recoverItem(entry: ArchivedEntry<BackendInventoryItem>): Promise<void> {
+  await restoreInventoryItem(entry.record.id);
 }
 
 /* ---------- Bundles ---------- */

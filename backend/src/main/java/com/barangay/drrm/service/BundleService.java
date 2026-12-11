@@ -58,10 +58,10 @@ public class BundleService {
         if (bundleRepository.existsByNameIgnoreCase(normalizedName)) {
             throw new IllegalArgumentException("Bundle name already exists");
         }
-        if (request.getBundleCode() == null || request.getBundleCode().isBlank()) {
-            throw new IllegalArgumentException("Bundle code cannot be empty");
-        }
-        if (bundleRepository.existsByBundleCode(request.getBundleCode().trim())) {
+        // No code given: generate the next free one (BND-0001, BND-0002, ...).
+        String bundleCode = request.getBundleCode() == null || request.getBundleCode().isBlank()
+                ? nextBundleCode() : request.getBundleCode().trim();
+        if (bundleRepository.existsByBundleCode(bundleCode)) {
             throw new IllegalArgumentException("ID already exists");
         }
         int quantity = request.getQuantity() == null ? 0 : request.getQuantity();
@@ -72,7 +72,7 @@ public class BundleService {
             throw new IllegalArgumentException("Add at least one item before assembling bundles");
         }
 
-        Bundle bundle = new Bundle(request.getBundleCode().trim(), normalizedName, request.getDescription());
+        Bundle bundle = new Bundle(bundleCode, normalizedName, request.getDescription());
         Bundle saved = bundleRepository.save(bundle);
 
         if (request.getItems() != null && !request.getItems().isEmpty()) {
@@ -151,6 +151,16 @@ public class BundleService {
         }
 
         return results;
+    }
+
+    /** The first free code of the form BND-0001, counting up from the number of bundles. */
+    private String nextBundleCode() {
+        long n = bundleRepository.count() + 1;
+        String code = String.format("BND-%04d", n);
+        while (bundleRepository.existsByBundleCode(code)) {
+            code = String.format("BND-%04d", ++n);
+        }
+        return code;
     }
 
     public Map<String, Object> assembleKits(Long bundleId, int kitsToAssemble) {

@@ -5,13 +5,14 @@ import { Modal } from '../../../../components/Modal';
 import {
   assembleBundle,
   createBundle,
-  fetchInventoryItems,
-  toUiInventoryItem,
+  fetchBundlePools,
+  toUiCategory,
   updateBundle,
+  type BundlePool,
   type toUiBundle,
 } from '../../../../services/inventoryApi';
 import searchIcon from '../../../../assets/admin/inventory/catalog-search.svg';
-import { BUNDLE_TEMPLATES } from '../../../../data/admin/inventory';
+import { BUNDLE_TEMPLATES, type InventoryItem } from '../../../../data/admin/inventory';
 import { archiveBundle } from '../../../../services/inventoryArchive';
 import { formatUniformName } from '../../../../utils/formatName';
 import { BundleContentRow } from './BundleContentRow';
@@ -20,8 +21,35 @@ import { FormField } from './FormField';
 import { ComboPicker } from './PickerField';
 import { QuantityStepper } from './QuantityStepper';
 
-type LoadedUiItem = ReturnType<typeof toUiInventoryItem>;
+/**
+ * One product of the Item catalog. backendId is the pool's representative item id, sent as the bundle line's
+ * itemId; quantity is the unexpired stock of every brand and supply of the product together.
+ */
+type LoadedUiItem = InventoryItem & { backendId: number; pool: BundlePool };
 type EditableBundle = ReturnType<typeof toUiBundle>;
+
+function toCatalogEntry(pool: BundlePool): LoadedUiItem {
+  const supplies = pool.brands.length;
+  return {
+    id: String(pool.itemId),
+    backendId: pool.itemId,
+    name: pool.label,
+    sku: supplies === 1 ? pool.brands[0].name : `${supplies} supplies`,
+    category: toUiCategory(pool.category),
+    quantity: pool.usableStock,
+    unit: pool.unit,
+    status: pool.usableStock > 0 ? 'in-stock' : 'no-stock',
+    expiration: '',
+    pool,
+  };
+}
+
+/** The catalog entry (pool) a saved recipe line belongs to: the line's item may be any brand of the pool. */
+function poolOfLine(catalog: readonly LoadedUiItem[], lineItemId: number): LoadedUiItem | undefined {
+  return catalog.find(
+    (entry) => entry.backendId === lineItemId || entry.pool.brands.some((brand) => brand.itemId === lineItemId),
+  );
+}
 
 interface AddBundleModalProps {
   bundle?: EditableBundle;
@@ -40,8 +68,6 @@ const INPUT_BOX =
 export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps) {
   const [catalog, setCatalog] = useState<LoadedUiItem[]>([]);
   const [selected, setSelected] = useState<Record<number, { checked: boolean; qty: number }>>({});
-  // Lazy, so the suggested code is picked once rather than on every render.
-  const [bundleCode, setBundleCode] = useState(bundle?.bundleCode ?? '');
   // A new bundle starts from the first template; pick another or type a custom one.
   const [name, setName] = useState(bundle?.name ?? BUNDLE_TEMPLATES[0].name);
   const [description, setDescription] = useState(bundle ? bundle.description : BUNDLE_TEMPLATES[0].description);
@@ -50,24 +76,35 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
   const [saving, setSaving] = useState<'save' | 'archive' | null>(null);
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
+  // Per-bundle quantity each product had before the edit (by catalog entry), for the stock it gives back.
+  const [originalQty, setOriginalQty] = useState<Record<number, number>>({});
 
   useEffect(() => {
     let active = true;
     async function loadCatalog() {
       try {
-        const items = await fetchInventoryItems();
+        const pools = await fetchBundlePools();
         if (!active) return;
-        const mapped = items.map(toUiInventoryItem);
+        const mapped = pools.map(toCatalogEntry);
         setCatalog(mapped);
 
         const initial: Record<number, { checked: boolean; qty: number }> = {};
-        for (const item of mapped) {
-          const existing = bundle?.recipeItems.find((ri) => ri.item?.id === item.backendId);
-          initial[item.backendId] = existing
-            ? { checked: true, qty: existing.quantityRequired }
-            : { checked: false, qty: 1 };
+        // 0 = not in the bundle yet.
+        for (const item of mapped) initial[item.backendId] = { checked: false, qty: 0 };
+        const before: Record<number, number> = {};
+        const lines = bundle
+          ? bundle.recipePools.length > 0
+            ? bundle.recipePools.map((line) => ({ itemId: line.itemId, qty: line.quantityRequired }))
+            : bundle.recipeItems.filter((ri) => ri.item).map((ri) => ({ itemId: ri.item.id, qty: ri.quantityRequired }))
+          : [];
+        for (const line of lines) {
+          const entry = poolOfLine(mapped, line.itemId);
+          if (!entry) continue;
+          initial[entry.backendId] = { checked: true, qty: line.qty };
+          before[entry.backendId] = line.qty;
         }
         setSelected(initial);
+        setOriginalQty(before);
       } catch (err) {
         if (!active) return;
         setError(err instanceof Error ? err.message : 'Unable to load inventory catalog');
@@ -83,8 +120,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
   const minQuantity = bundle ? 0 : 1;
   const assembledCount = bundle?.count ?? 0;
 
-  const getOriginalQty = (backendId: number) =>
-    bundle?.recipeItems.find((ri) => ri.item?.id === backendId)?.quantityRequired ?? 0;
+  const getOriginalQty = (backendId: number) => originalQty[backendId] ?? 0;
 
   const getMaxPerBundle = (item: LoadedUiItem) => {
     const oldQty = getOriginalQty(item.backendId);
@@ -116,7 +152,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
 
     if (!currentlyChecked && item) {
       if (item.status === 'no-stock' || item.status === 'expired' || item.quantity <= 0) {
-        setError(`Cannot add "${item.name}": item is ${item.status === 'expired' ? 'expired' : 'out of stock'}.`);
+        setError(`Cannot add "${item.name}": no unexpired stock in any brand or supply.`);
         return false;
       }
       const perBundle = Math.max(1, selected[backendId]?.qty ?? 1);
@@ -130,11 +166,12 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
       setError(null);
     }
 
+    // Quantity 0 means not in the bundle: adding starts at 1, removing goes back to 0.
     setSelected((prev) => ({
       ...prev,
       [backendId]: {
         checked: !currentlyChecked,
-        qty: prev[backendId]?.qty ?? 1,
+        qty: currentlyChecked ? 0 : Math.max(1, prev[backendId]?.qty ?? 0),
       },
     }));
     return true;
@@ -142,7 +179,12 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
 
   const updateItemQty = (backendId: number, qty: number) => {
     const item = catalog.find((c) => c.backendId === backendId);
-    // The first − / + on a card adds the item, with the same stock checks as a click.
+    // Down to 0 removes the item from the bundle.
+    if (qty <= 0) {
+      setSelected((prev) => ({ ...prev, [backendId]: { checked: false, qty: 0 } }));
+      return;
+    }
+    // The first + on a card adds the item, with the same stock checks as a click.
     if (!selected[backendId]?.checked && !toggleItem(backendId)) return;
     const maxAllowed = item ? Math.max(1, getMaxPerBundle(item)) : qty;
     const clampedQty = Math.max(1, Math.min(qty, maxAllowed));
@@ -162,10 +204,6 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
       return;
     }
     setName(formattedName);
-    if (!bundleCode.trim()) {
-      setError('Bundle code is required.');
-      return;
-    }
     if (contents.length === 0) {
       setError('Select at least one item from the catalog.');
       return;
@@ -183,7 +221,8 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
     setError(null);
     try {
       const payload = {
-        bundleCode: bundleCode.trim(),
+        // A new bundle sends no code; the backend generates the next one (BND-0001, ...).
+        bundleCode: bundle?.bundleCode ?? '',
         name: formattedName,
         description: description.trim(),
         items: contents.map((item) => ({
@@ -231,7 +270,12 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
 
   const query = search.trim().toLowerCase();
   const visibleCatalog = query
-    ? catalog.filter((item) => `${item.name} ${item.sku}`.toLowerCase().includes(query))
+    ? catalog.filter((item) =>
+        [item.name, ...item.pool.brands.flatMap((b) => [b.name, b.sku, b.brand ?? '', b.supplier ?? ''])]
+          .join(' ')
+          .toLowerCase()
+          .includes(query),
+      )
     : catalog;
 
   return (
@@ -264,19 +308,19 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
             <FormField label="Bundle code">
               <input
                 type="text"
-                value={bundleCode}
-                disabled={Boolean(bundle)}
-                onChange={(e) => setBundleCode(e.target.value)}
-                placeholder="Enter bundle code"
+                value={bundle?.bundleCode ?? ''}
+                disabled
+                placeholder="Generated when saved"
                 className={`${INPUT_BOX} disabled:opacity-60`}
               />
             </FormField>
             <FormField label="Description">
-              <ComboPicker
+              <input
+                type="text"
                 value={description}
-                onChange={setDescription}
-                options={BUNDLE_TEMPLATES.map((t) => t.description)}
-                placeholder="Select a description"
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Enter a description"
+                className={INPUT_BOX}
               />
             </FormField>
             <FormField label="Bundle quantity" control={false}>
@@ -341,7 +385,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
         <section className="flex w-107.5 flex-col">
           <p className="text-caption leading-tight font-bold text-catalog-ink">INVENTORY</p>
           <h2 className="mt-1.5 text-display leading-tight font-bold text-navy">Item catalog</h2>
-          <p className="mt-2 text-subtitle text-catalog-ink">Select multiple items. Set quantities per bundle.</p>
+          <p className="mt-2 text-subtitle text-catalog-ink">Each product counts all its brands and supplies; the closest to expiry is used first.</p>
           <label className="mt-4.5 flex h-11 items-center gap-2.5 rounded-card border border-catalog-border bg-field-fill px-3.5">
             <img src={searchIcon} alt="" className="h-4.5 w-4" />
             <span className="sr-only">Search items</span>
@@ -363,7 +407,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
                 <li key={item.id}>
                   <CatalogItemCard
                     item={item}
-                    perBundle={selected[item.backendId]?.qty ?? 1}
+                    perBundle={selected[item.backendId]?.qty ?? 0}
                     maxPerBundle={Math.max(1, getMaxPerBundle(item))}
                     checked={selected[item.backendId]?.checked ?? false}
                     onToggle={() => void toggleItem(item.backendId)}
