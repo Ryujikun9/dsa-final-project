@@ -182,11 +182,14 @@ public class IncidentService {
         }
         try (Connection conn = dataSource.getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute("ALTER TABLE incidents DROP CONSTRAINT IF EXISTS incidents_category_check");
-            stmt.execute(
-                    "ALTER TABLE incidents ADD CONSTRAINT incidents_category_check CHECK (category IN ('FIRE','CRIME','MEDICAL','RESCUE','UTILITY','OTHER','FLOODING','LANDSLIDE','ROAD_BLOCKAGE'))");
             stmt.execute("ALTER TABLE incidents DROP CONSTRAINT IF EXISTS incidents_status_check");
-            stmt.execute(
-                    "ALTER TABLE incidents ADD CONSTRAINT incidents_status_check CHECK (status IN ('PENDING','VERIFIED','DISPATCHED','IN_PROGRESS','RESOLVED','CLOSED','DUPLICATE','REJECTED'))");
+            // PostgreSQL only: H2 rejects every insert once the connection that added a CHECK is closed.
+            if ("PostgreSQL".equalsIgnoreCase(conn.getMetaData().getDatabaseProductName())) {
+                stmt.execute(
+                        "ALTER TABLE incidents ADD CONSTRAINT incidents_category_check CHECK (category IN ('FIRE','CRIME','MEDICAL','RESCUE','UTILITY','OTHER','FLOODING','LANDSLIDE','ROAD_BLOCKAGE'))");
+                stmt.execute(
+                        "ALTER TABLE incidents ADD CONSTRAINT incidents_status_check CHECK (status IN ('PENDING','VERIFIED','DISPATCHED','IN_PROGRESS','RESOLVED','CLOSED','DUPLICATE','REJECTED'))");
+            }
             for (String legacyCol : List.of("original_name", "size_bytes", "stored_name")) {
                 try {
                     stmt.execute("ALTER TABLE incident_evidence ALTER COLUMN " + legacyCol + " DROP NOT NULL");
