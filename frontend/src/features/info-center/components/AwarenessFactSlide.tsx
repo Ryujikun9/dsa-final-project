@@ -21,7 +21,7 @@ export function AwarenessFactSlide({ fact, onOpen }: AwarenessFactSlideProps) {
       type="button"
       {...clickHandlers}
       aria-haspopup="dialog"
-      aria-label={`${fact.title}. Open educational facts`}
+      aria-label={`${fact.title}. Open facts`}
       className="group relative flex size-full cursor-pointer items-center justify-center px-20"
     >
       <img src={fact.image} alt="" className="absolute inset-0 size-full object-cover" />

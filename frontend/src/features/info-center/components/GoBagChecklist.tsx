@@ -28,7 +28,7 @@ export function GoBagChecklist({ className = '' }: GoBagChecklistProps) {
       <div className="absolute inset-x-0 top-0 h-54.25 rounded-info bg-navy shadow-raised" />
       <header className="relative flex h-13 items-center gap-3.5 pl-3">
         <img src={schoolBagIcon} alt="" className="size-5.75" />
-        <h2 id="go-bag-title" className="leading-4.5 font-semibold text-white">
+        <h2 id="go-bag-title" className="font-display leading-4.5 font-extrabold text-white uppercase">
           Emergency Go-Bag Checklist
         </h2>
       </header>
