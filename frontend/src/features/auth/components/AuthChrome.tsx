@@ -36,7 +36,7 @@ export function AuthHero() {
 
       <div className="absolute right-auth bottom-auth left-auth flex flex-col items-start gap-5">
         <span className="rounded-full border border-white/35 bg-white/12 px-3.5 py-1.5 type-eyebrow text-white">
-          LGU • DRRMO OFFICIAL PORTAL
+          BARANGAY 1, BACACAY DRRMO OFFICIAL PORTAL
         </span>
         <p className="max-w-160 font-heading text-[52px] leading-[1.1] font-bold tracking-[-0.02em] text-white">
           Guiding Communities Through Every Disaster.
