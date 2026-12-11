@@ -11,6 +11,7 @@ export const CURRENT_CONDITIONS: CurrentConditions = {
   windKph: 45,
   humidityPct: 92,
   rainChancePct: 90,
+  rainfallMm: 12.5,
   uvIndex: 2.1,
   updatedAt: '10:00 AM',
 };

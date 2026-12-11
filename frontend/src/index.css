@@ -213,6 +213,26 @@
   --color-review-box: #e8fffc;
   --color-review-box-border: #e6e6e6;
   --color-review-caption: #828282;
+  /* Admin View Report refresh (Figma 2263:14422). */
+  --color-review-heading: #6a6a6a;
+  --color-review-text-box: #cdc9c9;
+  --color-notified: #d0ffc9;
+  --color-notified-line: #005f23;
+  --color-timeline-ring: #ced1ff;
+  --color-timeline-core: #0400ff;
+  /* Weather-linked dispatch safety assessment (Figma 2263:14423). */
+  --color-safety-green: #00840f;
+  --color-safety-green-bg: #a7ffa7;
+  --color-safety-green-ink: #024510;
+  --color-safety-green-tag: #11a500;
+  --color-safety-red: #ff0000;
+  --color-safety-red-bg: #fbf7f7;
+  --color-safety-red-ink: #9b0000;
+  --color-safety-red-tag: #d00000;
+  --color-safety-orange: #ff9028;
+  --color-safety-orange-bg: #ffecd7;
+  --color-safety-orange-ink: #985916;
+  --color-safety-orange-tag: #ff8400;
   --color-priority-critical: #ff0004;
   --color-notified-dot: #009000;
   --color-notified-ink: #096700;
@@ -552,10 +572,8 @@
   --spacing-hazard-notes: 216px;
   --spacing-evidence-h: 190px;
   /* Admin Incident Report: ticket card with View Report, and the View report panel */
-  --spacing-admin-ticket-h: 377px;
-  --spacing-review: 1190px;
+  --spacing-review: 1316px;
   --spacing-review-h: 944px;
-  --spacing-review-box: 510px;
   --spacing-evidence: 341px;
   --spacing-queue-header-h: 152px;
   --spacing-queue-search: 419px;

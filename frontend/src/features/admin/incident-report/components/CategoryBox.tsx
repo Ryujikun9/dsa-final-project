@@ -1,14 +1,15 @@
-import type { CategoryChoice } from '../../../../data/incidentReport';
+interface CategoryBoxProps {
+  label: string;
+  subCategory: string;
+}
 
-/** "Incident category" box: caption over the category icon and name (Figma 1516:11865). */
-export function CategoryBox({ category }: { category: CategoryChoice }) {
+/** "Incident category & sub-category" box in View Report section 2 (Figma 2263:14422). */
+export function CategoryBox({ label, subCategory }: CategoryBoxProps) {
   return (
-    <div className="flex h-33 w-review-box flex-col items-center rounded-search border border-review-box-border bg-review-box pt-4.5">
-      <span className="text-body leading-normal font-bold text-review-label">INCIDENT CATEGORY</span>
-      <span className="mt-4.5 flex items-center gap-5.5">
-        <img src={category.icon} alt="" className="size-10" />
-        <span className="text-display leading-normal font-bold text-ink-soft">{category.label}</span>
-      </span>
+    <div className="flex h-37 flex-col items-center justify-center gap-2 rounded-pill border border-ticket-control-border bg-ticket-badge px-4 text-center">
+      <span className="text-body font-bold text-ink-soft">INCIDENT CATEGORY &amp; SUB-CATEGORY</span>
+      <span className="font-heading text-display text-navy">{label}</span>
+      {subCategory && <span className="text-body font-bold text-ink-soft">{subCategory}</span>}
     </div>
   );
 }

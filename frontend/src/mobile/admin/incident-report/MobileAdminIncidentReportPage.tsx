@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import filterIcon from '../../../assets/admin/inventory/filter-navy.svg';
 import searchIcon from '../../../assets/records/search.svg';
 import {
+  formatResponderNote,
   mapIncidentDtoToDetail,
   mapIncidentDtoToTicket,
   matchesAdminReportFilters,
@@ -121,7 +122,7 @@ export function MobileAdminIncidentReportPage() {
         status: backendStatus,
         assignedResponseUnit: unit,
         dispatchUpdate: remarks,
-        adminNotes: remarks,
+        adminNotes: formatResponderNote(values.responderName, values.responderContact),
         note: noteParts.join(' — '),
         actor: 'Barangay Action Center',
       });

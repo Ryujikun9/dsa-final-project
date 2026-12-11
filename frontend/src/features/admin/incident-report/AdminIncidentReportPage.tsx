@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
+  formatResponderNote,
   mapIncidentDtoToDetail,
   mapIncidentDtoToTicket,
   matchesAdminReportFilters,
+  REVIEW_STATUS_LABELS,
   toBackendReviewStatus,
 } from '../../../data/admin/incidentReports';
+import { PageHeader } from '../../../components/PageHeader';
 import { REPORT_PARAM } from '../../../routes';
 import {
   buildApiAssetUrl,
@@ -24,7 +27,7 @@ import { ViewReportButton } from './components/ViewReportButton';
 const NO_FILTERS: ReportFilters = { search: '', status: 'all', priority: 'all', date: 'all' };
 
 /**
- * Admin Incident Report (Figma 1503:9189), live-connected to /api/incidents?view=admin:
+ * Admin Incident Report (Figma 2263:14302), live-connected to /api/incidents?view=admin:
  * filter bar over live ticket cards, with View Report opening ReportReviewModal to edit
  * decision/status, Assigned Response Unit, and Remarks and persist them on Finish.
  */
@@ -110,7 +113,9 @@ export function AdminIncidentReportPage() {
       const backendStatus = toBackendReviewStatus(values.decision);
       const unit = values.responseUnit.trim();
       const remarks = values.remarks.trim();
-      const noteParts = [`Status set to ${backendStatus}`];
+      const responder = formatResponderNote(values.responderName, values.responderContact);
+      // "On Hold" and "Escalated" both save as VERIFIED; the label in the note tells them apart.
+      const noteParts = [`Status set to ${REVIEW_STATUS_LABELS[values.decision]}`];
       if (unit) noteParts.push(`Assigned: ${unit}`);
       if (remarks) noteParts.push(remarks);
 
@@ -118,7 +123,7 @@ export function AdminIncidentReportPage() {
         status: backendStatus,
         assignedResponseUnit: unit,
         dispatchUpdate: remarks,
-        adminNotes: remarks,
+        adminNotes: responder,
         note: noteParts.join(' — '),
         actor: 'Barangay Action Center',
       });
@@ -138,13 +143,18 @@ export function AdminIncidentReportPage() {
   };
 
   return (
+    <>
+    <PageHeader
+      title="INCIDENT REPORT"
+      subtitle="Official community reporting portal for hazards, emergencies, and rapid barangay response — Barangay 1, Bacacay BDRRMC."
+    />
     <section aria-labelledby="admin-tickets-title" className="page-canvas">
       <header className="flex items-end justify-between">
-        <div className="flex flex-col gap-1.75">
-          <h1 id="admin-tickets-title" className="type-page-title">
+        <div className="flex flex-col gap-1">
+          <h2 id="admin-tickets-title" className="type-page-title">
             Active &amp; Recent Incident Tickets
-          </h1>
-          <p className="text-body leading-normal text-ticket-ink">Live dispatch updates from Barangay Action Center</p>
+          </h2>
+          <p className="text-body leading-normal text-ticket-ink">Live dispatch updates from Barangay 1 Action Center</p>
         </div>
         <p className="flex h-8.5 items-center rounded-pill bg-showing px-4.5 text-body font-medium text-ticket-ink tabular-nums">
           Showing {shown.length} of {reports.length} reports
@@ -191,5 +201,6 @@ export function AdminIncidentReportPage() {
         />
       )}
     </section>
+    </>
   );
 }

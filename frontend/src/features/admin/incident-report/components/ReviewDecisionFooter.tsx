@@ -1,29 +1,50 @@
 import { useState } from 'react';
-import type { ReviewStatus } from '../../../../data/admin/incidentReports';
-import { StatusSelect } from './StatusSelect';
+import {
+  DECISION_OPTIONS,
+  RESPONSE_UNITS,
+  REVIEW_STATUS_LABELS,
+  type ReviewStatus,
+} from '../../../../data/admin/incidentReports';
+import { FooterSelect } from './FooterSelect';
 
 export interface ReviewDecisionValues {
   decision: ReviewStatus;
   responseUnit: string;
+  responderName: string;
+  responderContact: string;
   remarks: string;
 }
 
-interface ReviewDecisionFooterProps {
-  decision: ReviewStatus;
-  responseUnit: string;
-  remarks: string;
+interface ReviewDecisionFooterProps extends ReviewDecisionValues {
   saving?: boolean;
   error?: string | null;
   onFinish: (values: ReviewDecisionValues) => Promise<void> | void;
   onClose: () => void;
 }
 
-const BOX = 'h-14 rounded-search border border-decision-border bg-decision';
+const DECISION_MENU = DECISION_OPTIONS.map((value) => ({ value, label: REVIEW_STATUS_LABELS[value] }));
 
-/** Admin decision, editable response unit, editable remarks and Cancel / Finish (bottom of Figma 1571:11723). */
+const INPUT =
+  'h-14.25 w-full rounded-request border border-field-border bg-white px-5 text-body text-ticket-reporter outline-none placeholder:text-input-placeholder focus:border-primary disabled:opacity-60';
+
+function FieldLabel({ htmlFor, children, optional = false }: { htmlFor: string; children: string; optional?: boolean }) {
+  return (
+    <label htmlFor={htmlFor} className="flex items-baseline gap-1 text-body font-bold text-finish">
+      {children}
+      {optional && <span className="text-subtitle font-medium text-placeholder">(Optional)</span>}
+    </label>
+  );
+}
+
+/**
+ * Admin decision, response unit, responder, remarks and Cancel / Finish at the bottom of
+ * View Report (Figma 2263:14422).
+ */
 export function ReviewDecisionFooter({
   decision,
   responseUnit,
+  responderName,
+  responderContact,
   remarks,
   saving = false,
   error = null,
@@ -31,63 +52,95 @@ export function ReviewDecisionFooter({
   onClose,
 }: ReviewDecisionFooterProps) {
   const [status, setStatus] = useState<ReviewStatus>(decision);
-  const [unitText, setUnitText] = useState(responseUnit);
+  const [unit, setUnit] = useState(responseUnit);
+  const [name, setName] = useState(responderName);
+  const [contact, setContact] = useState(responderContact);
   const [remarksText, setRemarksText] = useState(remarks);
+
+  // A unit saved before the list existed stays selectable.
+  const unitMenu = [...(unit && !RESPONSE_UNITS.includes(unit) ? [unit] : []), ...RESPONSE_UNITS].map((value) => ({
+    value,
+    label: value,
+  }));
 
   const handleFinish = () => {
     if (saving) return;
-    void onFinish({
-      decision: status,
-      responseUnit: unitText,
-      remarks: remarksText,
-    });
+    void onFinish({ decision: status, responseUnit: unit, responderName: name, responderContact: contact, remarks: remarksText });
   };
 
   return (
-    <div className="pt-2.25 pr-10.25 pb-8.25 pl-8.25">
-      <div className="flex gap-2.75 text-body leading-normal font-bold text-decision-label">
-        <p className="w-134.5">ADMIN DECISION / STATUS</p>
-        <label htmlFor="review-response-unit">ASSIGNED RESPONSE UNIT</label>
+    <div className="flex flex-col gap-5 border-t border-black/25 bg-white px-14.75 pt-7.75 pb-5">
+      <div className="grid grid-cols-[582fr_612fr] gap-3.5">
+        <FooterSelect
+          label="Admin Decision / Status"
+          options={DECISION_MENU}
+          value={status}
+          fallbackLabel={REVIEW_STATUS_LABELS[status]}
+          disabled={saving}
+          onChange={setStatus}
+        />
+        <FooterSelect
+          label="Assigned Response Unit"
+          options={unitMenu}
+          value={unit}
+          placeholder="Select a response unit"
+          disabled={saving}
+          onChange={setUnit}
+        />
       </div>
-      <div className="mt-4.5 flex gap-2.75">
-        <div className="w-134.5">
-          <StatusSelect value={status} onChange={setStatus} />
+      <div className="grid grid-cols-3 gap-7">
+        <div className="flex flex-col gap-1.5">
+          <FieldLabel htmlFor="review-responder" optional>
+            Dispatched Responder
+          </FieldLabel>
+          <input
+            id="review-responder"
+            type="text"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            disabled={saving}
+            placeholder="e.g. Rico N. Mendoza"
+            className={INPUT}
+          />
         </div>
-        <input
-          id="review-response-unit"
-          type="text"
-          value={unitText}
-          onChange={(event) => setUnitText(event.target.value)}
-          disabled={saving}
-          placeholder="Enter assigned response unit (e.g. BDRRMC Rescue Team Alpha)"
-          className={`flex-1 px-4.5 text-card-title font-semibold text-black outline-none placeholder:font-normal placeholder:text-input-placeholder focus:ring-2 focus:ring-primary/40 disabled:opacity-60 ${BOX}`}
-        />
-      </div>
-      <div className="mt-4.5 flex items-center">
-        <label htmlFor="review-admin-remarks" className="w-55 text-body font-bold text-review-caption">
-          Dispatch / Admin Remarks:
-        </label>
-        <input
-          id="review-admin-remarks"
-          type="text"
-          value={remarksText}
-          onChange={(event) => setRemarksText(event.target.value)}
-          disabled={saving}
-          placeholder="Enter dispatch update / remarks shown to reporter (e.g. 4 mins away)"
-          className="h-12 flex-1 rounded-search border border-remarks-border bg-white px-4.5 text-body font-semibold text-navy shadow-raised outline-none placeholder:font-normal placeholder:text-input-placeholder focus:border-primary disabled:opacity-60"
-        />
+        <div className="flex flex-col gap-1.5">
+          <FieldLabel htmlFor="review-responder-contact" optional>
+            Responder Contact Info
+          </FieldLabel>
+          <input
+            id="review-responder-contact"
+            type="tel"
+            value={contact}
+            onChange={(event) => setContact(event.target.value)}
+            disabled={saving}
+            placeholder="e.g. 0918-442-8810"
+            className={INPUT}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <FieldLabel htmlFor="review-admin-remarks">Dispatch / Admin Remarks</FieldLabel>
+          <input
+            id="review-admin-remarks"
+            type="text"
+            value={remarksText}
+            onChange={(event) => setRemarksText(event.target.value)}
+            disabled={saving}
+            placeholder="e.g. 4 mins away"
+            className={INPUT}
+          />
+        </div>
       </div>
       {error && (
-        <p role="alert" className="mt-3 text-subtitle font-semibold text-exit">
+        <p role="alert" className="text-subtitle font-semibold text-exit">
           {error}
         </p>
       )}
-      <div className="mt-9.25 flex gap-2.75">
+      <div className="mt-1.5 grid grid-cols-[590fr_612fr] gap-1.5">
         <button
           type="button"
           onClick={onClose}
           disabled={saving}
-          className="h-14 w-134.5 cursor-pointer rounded-search border border-cancel-border bg-white text-card-title font-bold text-review-caption hover:bg-notes disabled:opacity-60"
+          className="h-17 cursor-pointer rounded-search border border-cancel-border bg-white text-card-title font-bold text-finish hover:bg-notes disabled:opacity-60"
         >
           Cancel
         </button>
@@ -95,7 +148,7 @@ export function ReviewDecisionFooter({
           type="button"
           onClick={handleFinish}
           disabled={saving}
-          className="h-14 flex-1 cursor-pointer rounded-search bg-finish text-card-title font-bold text-white hover:brightness-125 disabled:opacity-60"
+          className="h-17 cursor-pointer rounded-search bg-finish text-card-title font-bold text-white hover:brightness-125 disabled:opacity-60"
         >
           {saving ? 'Saving...' : 'Finish'}
         </button>

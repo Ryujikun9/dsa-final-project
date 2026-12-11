@@ -1,13 +1,12 @@
-/** Green "YES — CDRRMO" pill; grey when authorities were not notified. */
+/** Green outlined "YES — CDRRMO" pill (Figma 2263:14422); grey when authorities were not notified. */
 export function AuthoritiesPill({ label }: { label: string | null }) {
   const notified = label !== null;
   return (
     <span
-      className={`flex h-9.25 w-fit min-w-50.25 items-center gap-3.75 rounded-pill px-5.25 text-body font-bold shadow-raised ${
-        notified ? 'bg-status-resolved text-notified-ink' : 'bg-review-meta text-review-pill-ink'
+      className={`flex h-9.25 w-fit items-center rounded-pill border px-6 text-subtitle font-bold ${
+        notified ? 'border-notified-line bg-notified text-ticket-authorities' : 'border-review-box-border bg-review-meta text-review-pill-ink'
       }`}
     >
-      <span className={`size-3.75 shrink-0 rounded-full ${notified ? 'bg-notified-dot' : 'bg-review-label'}`} />
       {label ?? 'NOT NOTIFIED'}
     </span>
   );

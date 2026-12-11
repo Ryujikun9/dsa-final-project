@@ -1,4 +1,4 @@
-import searchIcon from '../../../../assets/records/search.svg';
+import searchIcon from '../../../../assets/admin/incident-report/search.svg';
 import {
   DATE_FILTERS,
   PRIORITY_FILTERS,
@@ -21,19 +21,19 @@ interface ReportFilterBarProps {
   onChange: (filters: ReportFilters) => void;
 }
 
-/** Search box and Status / Priority / Date dropdowns above the admin ticket list (Figma 1503:9189). */
+/** Search box and Status / Priority / Date dropdowns above the admin ticket list (Figma 2263:14302). */
 export function ReportFilterBar({ filters, onChange }: ReportFilterBarProps) {
   const set = <K extends keyof ReportFilters>(key: K, value: ReportFilters[K]) => onChange({ ...filters, [key]: value });
 
   return (
     <div className="mt-3 flex h-26 items-center gap-2 rounded-search bg-card px-5.75 shadow-raised">
       <label className="flex h-14.75 min-w-97 flex-1 items-center gap-2 rounded-search border border-filter-border pl-3 focus-within:border-primary">
-        <img src={searchIcon} alt="" className="h-5 w-4.75 shrink-0 opacity-50" />
+        <img src={searchIcon} alt="" className="size-6 shrink-0" />
         <input
           type="search"
           value={filters.search}
           onChange={(event) => set('search', event.target.value)}
-          placeholder="Search Ticket ID (e.g. BRGY-2026-087) or Purok"
+          placeholder="Search Ticket ID or Purok"
           aria-label="Search Ticket ID or Purok"
           className="h-full min-w-0 flex-1 bg-transparent pr-2 text-subtitle text-ink-soft outline-none placeholder:text-input-placeholder"
         />

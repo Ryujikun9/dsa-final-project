@@ -75,6 +75,8 @@ export interface CurrentConditions {
   windKph: number;
   humidityPct: number;
   rainChancePct: number;
+  /** Rain over the last hour, in mm (OpenWeather rain.1h). */
+  rainfallMm: number;
   /** Daily max; null when the UV source had no value. */
   uvIndex: number | null;
   updatedAt: string;
