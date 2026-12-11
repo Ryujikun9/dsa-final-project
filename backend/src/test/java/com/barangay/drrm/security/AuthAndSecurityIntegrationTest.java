@@ -316,6 +316,30 @@ class AuthAndSecurityIntegrationTest {
         mockMvc.perform(get("/api/shared/anything-else")).andExpect(status().isNotFound());
     }
 
+    @Test
+    void openingABatchListsHouseholdsUnderTheirAccountNumberByVulnerability() throws Exception {
+        var admin = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                .user("staff").roles("ADMIN");
+        String id = UUID.randomUUID().toString().substring(0, 8);
+        String body = mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"v-" + id + "@barangay.ph\",\"password\":\"Password123!\","
+                                + "\"firstName\":\"Vina\",\"lastName\":\"Relief\",\"age\":65,"
+                                + "\"contactNumber\":\"09181234567\",\"address\":\"" + id + " Luna St, Purok 1\","
+                                + "\"primaryCategory\":\"PWD\",\"categories\":[\"PWD\",\"SENIOR\"]}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String urn = com.jayway.jsonpath.JsonPath.read(body, "$.user.urn");
+
+        mockMvc.perform(post("/api/admin/relief-queue/batch/activate").with(admin)).andExpect(status().isOk());
+        mockMvc.perform(post("/api/admin/relief-queue/batch/activate").with(admin)).andExpect(status().isOk());
+
+        String queue = mockMvc.perform(get("/api/relief-requests/public-queue"))
+                .andReturn().getResponse().getContentAsString();
+        java.util.List<String> mine = com.jayway.jsonpath.JsonPath.read(queue,
+                "$[?(@.referenceNumber == '" + urn + "')].priorityLevel");
+        org.assertj.core.api.Assertions.assertThat(mine).containsExactly("HIGH");
+        mockMvc.perform(post("/api/admin/relief-queue/batch/deactivate").with(admin)).andExpect(status().isOk());
+    }
+
     private String register() throws Exception {
         String body = mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"r-" + UUID.randomUUID() + "@barangay.ph\",\"password\":\"Password123!\","

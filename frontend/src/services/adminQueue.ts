@@ -90,6 +90,9 @@ interface AdminRequestDto {
   householdSize: number | null;
   vulnerabilities: string[];
   documents: AdminDocumentDto[];
+  address?: string | null;
+  packageName?: string | null;
+  packageContents?: string | null;
 }
 
 export const fetchAdminOverview = (signal?: AbortSignal) =>
@@ -204,7 +207,7 @@ function sizeLabel(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-const VULNERABILITIES: readonly Vulnerability[] = ['pwd', 'senior', 'single-parent', 'pregnant'];
+const VULNERABILITIES: readonly Vulnerability[] = ['pwd', 'senior', 'single-parent', 'pregnant', 'children'];
 
 function toDocument(dto: AdminDocumentDto): UploadedDocument {
   return {
@@ -236,8 +239,9 @@ export function toHouseholdRequest(dto: AdminRequestDto): HouseholdRequest {
     distributionSlot: dto.scheduleDate ? timeLabel(dto.scheduleTime) : '',
     status,
     contact: contactLabel(dto.contactNumber),
-    // The request form does not ask for an address yet.
-    address: 'Not provided',
+    address: dto.address || 'Not provided',
+    packageName: dto.packageName,
+    packageContents: dto.packageContents,
     vulnerabilities: VULNERABILITIES.filter((v) => dto.vulnerabilities?.includes(v)),
     documents: (dto.documents ?? []).map(toDocument),
   };

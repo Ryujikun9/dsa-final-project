@@ -1,5 +1,6 @@
 package com.barangay.drrm.service;
 
+import com.barangay.drrm.catalog.ProductPool;
 import com.barangay.drrm.model.Bundle;
 import com.barangay.drrm.model.ReliefBatch;
 import com.barangay.drrm.model.ReliefRequest;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Connects the relief queue to Inventory > Bundles.
@@ -62,6 +64,19 @@ public class ReliefBundleService {
         return id == null ? null : bundleRepository.findById(id).filter(b -> !b.isArchived()).orElse(null);
     }
 
+    /** What a batch's bundle holds, archived ones included so past batches still read correctly. */
+    public record PackageView(String name, String contents) {
+    }
+
+    @Transactional(readOnly = true)
+    public PackageView describe(Long bundleId) {
+        return bundleId == null ? null : bundleRepository.findById(bundleId)
+                .map(b -> new PackageView(b.getName(), b.getItems().stream()
+                        .map(line -> line.getQuantityRequired() + " × " + ProductPool.labelOf(line.getItem()))
+                        .collect(Collectors.joining(", "))))
+                .orElse(null);
+    }
+
     /**
      * Takes one ready bundle for a household that just claimed. Must run inside the claim's transaction,
      * so if anything fails the bundle is not taken and the request stays unclaimed.
@@ -105,7 +120,7 @@ public class ReliefBundleService {
                 now + 1,
                 now,
                 "RELIEF_QUEUE",
-                "Claimed by " + nameOf(request) + " (" + request.getReferenceNumber() + "), " + batchLabel
+                "Claimed by " + nameOf(request) + " (" + request.getDisplayReference() + "), " + batchLabel
         );
         inventoryService.enqueueTransaction(transactionRepository.save(tx));
     }

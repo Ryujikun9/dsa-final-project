@@ -152,6 +152,23 @@ public class ReliefRequest {
         return id;
     }
 
+    /** The resident's account reference number. Null on rows from the old request form. */
+    @Column(name = "account_reference", length = 16)
+    private String accountReference;
+
+    public String getAccountReference() {
+        return accountReference;
+    }
+
+    public void setAccountReference(String accountReference) {
+        this.accountReference = accountReference;
+    }
+
+    /** The number residents and staff see and search by. */
+    public String getDisplayReference() {
+        return accountReference != null ? accountReference : referenceNumber;
+    }
+
     public String getReferenceNumber() {
         return referenceNumber;
     }
