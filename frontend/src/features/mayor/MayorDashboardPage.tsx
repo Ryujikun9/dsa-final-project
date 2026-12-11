@@ -6,10 +6,8 @@ import kpiTotal from '../../assets/mayor/kpi-total.svg';
 import { PageHeader } from '../../components/PageHeader';
 import { EVACUATION_CENTERS, type EvacuationCenterRelief } from '../../data/mayor/dashboard';
 import { EvacuationCenterModal } from './components/MayorPopups';
-import { ReadyBundlesCard } from './components/ReadyBundlesCard';
 import { ReliefReceivedCard } from './components/ReliefReceivedCard';
 import { ShortfallsCard } from './components/ShortfallsCard';
-import { StockActivityCard } from './components/StockActivityCard';
 import { formatNumber } from './format';
 import { useMayorDashboard } from './useMayorDashboard';
 
@@ -40,9 +38,9 @@ function KpiCard({ label, value, note, noteClass, illustration, trendUp }: KpiPr
 }
 
 /**
- * Mayor's Command Center (Figma 282:2832): what's lacking in the inventory, relief received,
- * stock distribution, live activity and ready bundles. A read-only view: the Dispatch, Request restock
- * and Dispatch & Tracking parts of the design were taken out (Kath, 11 Dec).
+ * Mayor's Command Center (Figma 282:2832): what's lacking in the inventory and relief received.
+ * A read-only view: the Dispatch, Request restock, Dispatch & Tracking, Stock distribution and
+ * Ready bundles parts of the design were taken out (Kath, 11 Dec).
  */
 export function MayorDashboardPage() {
   const data = useMayorDashboard();
@@ -53,25 +51,6 @@ export function MayorDashboardPage() {
   const activeDispatches = data.dispatches.filter((d) => d.stage !== 'delivered');
   const servedTotal = centers.reduce((sum, c) => sum + c.served, 0);
   const evacuees = centers.reduce((sum, c) => sum + c.registered, 0);
-
-  const outOfStock = lacking.filter((row) => row.level === 'no-stock');
-  const lowest = lacking.find((row) => row.level === 'low-stock');
-  const alert =
-    lacking.length === 0
-      ? null
-      : {
-          title: `${lacking.length} item${lacking.length === 1 ? ' is' : 's are'} running low`,
-          detail: [
-            outOfStock.length > 0 &&
-              `${outOfStock
-                .slice(0, 2)
-                .map((row) => row.name)
-                .join(' and ')}${outOfStock.length > 2 ? ` and ${outOfStock.length - 2} more` : ''} ${outOfStock.length === 1 ? 'is' : 'are'} out of stock.`,
-            lowest && `${lowest.name} ${lowest.onHand > 0 && lowest.coverage < 1 ? 'covers less than 1%' : `covers ${lowest.coverage}%`} of need.`,
-          ]
-            .filter(Boolean)
-            .join(' '),
-        };
 
   const enRoute = new Set(activeDispatches.map((d) => d.centerId)).size;
 
@@ -124,11 +103,6 @@ export function MayorDashboardPage() {
         <ShortfallsCard rows={data.shortfalls} totalEvacuees={evacuees} />
 
         <ReliefReceivedCard centers={centers} onOpenCenter={setOpenCenter} />
-
-        <div className="grid grid-cols-[846fr_470fr] items-start gap-section">
-          <StockActivityCard shares={data.shares} alert={alert} activity={data.activity} />
-          <ReadyBundlesCard total={data.readyBundles} bundles={data.bundles} />
-        </div>
       </div>
 
       {openCenter && (
