@@ -6,6 +6,7 @@ import com.barangay.drrm.model.Sponsor;
 import com.barangay.drrm.model.SponsorLogo;
 import com.barangay.drrm.repository.SponsorLogoRepository;
 import com.barangay.drrm.repository.SponsorRepository;
+import com.barangay.drrm.service.SponsorCategories;
 import com.barangay.drrm.service.SponsorInventorySync;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,7 +33,7 @@ import java.util.Set;
  * POST   /api/admin/sponsors              create  { name, description }
  * PUT    /api/admin/sponsors/{id}         rename  { name, description }
  * DELETE /api/admin/sponsors/{id}         remove the sponsor, its items and its logo (its quantities leave Inventory)
- * PUT    /api/admin/sponsors/{id}/items   replace the item list [ { name, category, quantity, unit } ]
+ * PUT    /api/admin/sponsors/{id}/items   replace the item list [ { name, quantity } ] (category and unit come from Inventory)
  *                                         every item must exist in Inventory > Items; Inventory changes by the difference
  * GET    /api/admin/sponsors/inventory-items   Inventory items the editor can choose from
  * POST   /api/admin/sponsors/{id}/logo    upload a logo (multipart "file": PNG, JPG or WebP, up to 1 MB)
@@ -47,7 +48,6 @@ public class AdminSponsorController {
 
     private static final Logger log = LoggerFactory.getLogger(AdminSponsorController.class);
 
-    public static final Set<String> CATEGORIES = Set.of("FOOD", "WATER", "MEDICAL", "SHELTER", "HYGIENE");
     private static final long MAX_LOGO_BYTES = 1024 * 1024;
     private static final int MAX_ITEMS = 30;
 
@@ -65,7 +65,7 @@ public class AdminSponsorController {
     public record SponsorInput(String name, String description) {
     }
 
-    /** unit is ignored: the Inventory item's unit is used. */
+    /** category and unit are ignored: they come from the linked Inventory item. */
     public record ItemInput(String name, String category, Integer quantity, String unit) {
     }
 
@@ -155,8 +155,6 @@ public class AdminSponsorController {
             String name = clean(item.name());
             if (name.isEmpty()) errors.put("items." + i + ".name", "Item name is required.");
             else if (name.length() > 80) errors.put("items." + i + ".name", "Item name must be 80 characters or fewer.");
-            String category = item.category() == null ? "" : item.category().trim().toUpperCase(Locale.ROOT);
-            if (!CATEGORIES.contains(category)) errors.put("items." + i + ".category", "Choose a category.");
             if (item.quantity() == null) errors.put("items." + i + ".quantity", "Quantity is required.");
             else if (item.quantity() < 0 || item.quantity() > 1_000_000) errors.put("items." + i + ".quantity", "Quantity must be 0 to 1,000,000.");
         }
@@ -261,7 +259,7 @@ public class AdminSponsorController {
             row.setName(stock[i].getName());          // Inventory's spelling
             row.setUnit(stock[i].getUnit());          // Inventory's unit, so both sides count the same thing
             row.setInventoryItemId(stock[i].getId());
-            row.setCategory(input.category().trim().toUpperCase(Locale.ROOT));
+            row.setCategory(SponsorCategories.fromInventory(stock[i])); // follows the Inventory item
             row.setQuantity(input.quantity());
         }
 

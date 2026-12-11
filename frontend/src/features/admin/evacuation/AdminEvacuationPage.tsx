@@ -291,7 +291,6 @@ export function AdminEvacuationPage() {
               </>
             )}
           </section>
-
           <Link
             to={withBase(hotlinesPath('police'))}
             className="flex h-15 shrink-0 items-center justify-center rounded-xl bg-primary text-body font-bold text-card hover:brightness-110"

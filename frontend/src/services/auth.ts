@@ -86,6 +86,7 @@ export interface HouseholdSummaryDto {
 
 export interface UserProfileDto {
   id: string;
+  urn?: string | null;
   email: string;
   username: string | null;
   fullName: string;
@@ -96,6 +97,7 @@ export interface UserProfileDto {
   birthday: string | null;
   age: number | null;
   address: string;
+  purok?: string;
   contactNumber: string;
   primaryCategory: VulnerabilityCategory;
   role: UserRole;
@@ -120,6 +122,7 @@ export interface RegisterPayload {
   lastName: string;
   birthday?: string | null;
   address: string;
+  purok?: string;
   contactNumber: string;
   primaryCategory: VulnerabilityCategory;
   familyMembers?: FamilyMemberInput[];
@@ -137,6 +140,7 @@ export interface ProfileUpdatePayload {
   lastName: string;
   birthday?: string | null;
   address: string;
+  purok?: string;
   contactNumber: string;
   primaryCategory: VulnerabilityCategory;
 }

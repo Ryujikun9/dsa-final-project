@@ -27,8 +27,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.Year;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -46,6 +48,7 @@ public class UserProfileService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final JdbcTemplate jdbcTemplate;
+    private final SecureRandom secureRandom = new SecureRandom();
 
     @Value("${app.security.admin-bootstrap-email:}")
     private String adminBootstrapEmail;
@@ -96,8 +99,27 @@ public class UserProfileService {
         admin.setContactNumber("09175160037");
         admin.setPrimaryCategory(VulnerabilityCategory.REGULAR);
         admin.setRole(UserRole.ADMIN);
+        admin.setUrn(generateUniqueUrn("01"));
         userProfileRepository.save(admin);
         log.info("Bootstrapped initial ADMIN user profile for {}", normalizedEmail);
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    @Transactional
+    public void backfillMissingUrns() {
+        List<UserProfile> missing = userProfileRepository.findByUrnIsNullOrUrn("");
+        if (missing.isEmpty()) {
+            return;
+        }
+        int updated = 0;
+        for (UserProfile user : missing) {
+            int year = user.getCreatedAt() != null ? user.getCreatedAt().getYear() : Year.now().getValue();
+            String purokCode = resolvePurokCode(null, user.getAddress());
+            user.setUrn(generateUniqueUrn(year, purokCode));
+            userProfileRepository.saveAndFlush(user);
+            updated++;
+        }
+        log.info("Backfilled URNs for {} existing user account(s).", updated);
     }
 
     private void syncRoleConstraintOnPostgres() {
@@ -165,6 +187,7 @@ public class UserProfileService {
         user.setPrimaryCategory(request.primaryCategory() != null ? request.primaryCategory() : VulnerabilityCategory.REGULAR);
         // Public registration always creates a CITIZEN account; never trust client-supplied role.
         user.setRole(UserRole.CITIZEN);
+        user.setUrn(generateUniqueUrn(resolvePurokCode(request.purok(), address)));
 
         if (request.familyMembers() != null) {
             for (FamilyMemberRequest memberReq : request.familyMembers()) {
@@ -311,6 +334,38 @@ public class UserProfileService {
             return "0" + compact.substring(3);
         }
         return compact;
+    }
+
+    private String generateUniqueUrn(String purokCode) {
+        return generateUniqueUrn(Year.now().getValue(), purokCode);
+    }
+
+    private String generateUniqueUrn(int year, String purokCode) {
+        for (int attempt = 0; attempt < 100; attempt++) {
+            String fiveDigits = String.format(Locale.ROOT, "%05d", secureRandom.nextInt(100_000));
+            if (!userProfileRepository.existsByUrnEndingWith("-" + fiveDigits)) {
+                return String.format(Locale.ROOT, "%04d-%s-%s", year, purokCode, fiveDigits);
+            }
+        }
+        throw new IllegalStateException("Could not allocate a unique reference number.");
+    }
+
+    private static String resolvePurokCode(String purok, String address) {
+        String source = trimToNull(purok);
+        if (source != null) {
+            String lower = source.toLowerCase(Locale.ROOT);
+            if (lower.equals("01") || lower.equals("1") || lower.contains("purok 1")) return "01";
+            if (lower.equals("02") || lower.equals("2") || lower.contains("purok 2")) return "02";
+            if (lower.equals("03") || lower.equals("3") || lower.contains("purok 3")) return "03";
+        }
+        String addr = trimToNull(address);
+        if (addr != null) {
+            String lower = addr.toLowerCase(Locale.ROOT);
+            if (lower.contains("purok 2")) return "02";
+            if (lower.contains("purok 3")) return "03";
+            if (lower.contains("purok 1")) return "01";
+        }
+        return "01";
     }
 
     private static void validatePassword(String password) {

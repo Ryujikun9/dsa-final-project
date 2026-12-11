@@ -1,6 +1,7 @@
 package com.barangay.drrm.dto;
 
 import com.barangay.drrm.model.TransactionType;
+import java.time.LocalDate;
 
 public class StockAdjustmentRequest {
 
@@ -8,6 +9,8 @@ public class StockAdjustmentRequest {
     private TransactionType transactionType;
     private String remarks;
     private String sourceSubsystem;
+    /** Ignored: added stock keeps the row's expiry (change it through Edit). Kept so existing clients do not fail. */
+    private LocalDate expirationDate;
 
     public StockAdjustmentRequest() {
     }
@@ -43,4 +46,12 @@ public class StockAdjustmentRequest {
     public void setSourceSubsystem(String sourceSubsystem) {
         this.sourceSubsystem = sourceSubsystem;
     }
+    public LocalDate getExpirationDate() { return expirationDate; }
+    public void setExpirationDate(LocalDate expirationDate) { this.expirationDate = expirationDate; }
+
+    /** Unit of the quantity in this request: BASE_UNIT (default) or CONTAINER (multiplied by unitsPerContainer). */
+    private QuantityUnit quantityUnit;
+
+    public QuantityUnit getQuantityUnit() { return quantityUnit; }
+    public void setQuantityUnit(QuantityUnit quantityUnit) { this.quantityUnit = quantityUnit; }
 }

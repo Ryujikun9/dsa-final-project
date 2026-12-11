@@ -5,7 +5,7 @@ import com.barangay.drrm.model.Bundle;
 import com.barangay.drrm.model.ReliefRequest;
 import com.barangay.drrm.model.StockTransaction;
 import com.barangay.drrm.model.TransactionType;
-import com.barangay.drrm.repository.BundleItemRepository;
+import com.barangay.drrm.repository.BundleConsumptionRepository;
 import com.barangay.drrm.repository.BundleRepository;
 import com.barangay.drrm.repository.InventoryItemRepository;
 import com.barangay.drrm.repository.ReliefRequestRepository;
@@ -34,10 +34,10 @@ class ReliefGrantInventoryTest {
         InventoryService inventoryService = mock(InventoryService.class);
         BundleService bundleService = new BundleService(
                 bundleRepository,
-                mock(BundleItemRepository.class),
                 mock(InventoryItemRepository.class),
-                txRepository,
-                inventoryService
+                inventoryService,
+                mock(BundleConsumptionRepository.class),
+                txRepository
         );
 
         Bundle bundle = new Bundle("BND-001", "Family Food Pack", "Standard relief kit");
@@ -81,10 +81,10 @@ class ReliefGrantInventoryTest {
         StockTransactionRepository txRepository = mock(StockTransactionRepository.class);
         BundleService bundleService = new BundleService(
                 bundleRepository,
-                mock(BundleItemRepository.class),
                 mock(InventoryItemRepository.class),
-                txRepository,
-                mock(InventoryService.class)
+                mock(InventoryService.class),
+                mock(BundleConsumptionRepository.class),
+                txRepository
         );
 
         Bundle emptyBundle = new Bundle("BND-001", "Family Food Pack", "Standard relief kit");

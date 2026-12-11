@@ -1,4 +1,4 @@
-import { countFor, shareOfResidents } from '../../../../data/demographics';
+import { countFor, formatShare } from '../../../../data/demographics';
 import type { DemographicView } from '../../../../types/dashboard';
 import { DEMOGRAPHIC_APPEARANCE } from '../../demographicAppearance';
 import { useDemographics } from '../../demographicsStore';
@@ -33,7 +33,7 @@ export function DemographicsPanel({ view }: DemographicsPanelProps) {
           <StatTile
             bg={bg}
             title={overview ? 'Priority sectors' : 'Share of population'}
-            value={`${shareOfResidents(data, count)}%`}
+            value={formatShare(data, count)}
             caption={overview ? `${format(count)} residents` : 'of all residents'}
           />
           <StatTile

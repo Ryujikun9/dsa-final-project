@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { PageHeader } from '../../../components/PageHeader';
 import { useMatch, useNavigate } from 'react-router';
 import { DemographicCards } from '../../dashboard/components/DemographicCards';
 import { QueueBanner } from '../../dashboard/components/QueueBanner';
@@ -37,6 +38,10 @@ export function AdminDashboardPage() {
 
   return (
     <>
+      <PageHeader
+        title="ADMIN DASHBOARD"
+        subtitle="Barangay 1, Bacacay BDRRMC · Demographics, inventory, incidents and stock distribution."
+      />
       <div className="isolate flex flex-col gap-section page-canvas">
         <DemographicCards base={base} />
         {banner === 'register' && <RegisterBanner queueTo={ADMIN_ROUTES.queue} />}

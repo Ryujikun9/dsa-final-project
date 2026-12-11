@@ -13,14 +13,15 @@ function hrefFor(key: ItemGroupFilter): string {
 }
 
 /**
- * Category filter chips (Figma 2370:6363): All, Food, Beverages, Medical, Rescue Gear, Medicine and Others ▾.
+ * Category filter chips (Figma 2370:6363) for the backend categories: All, Food, Beverages, Medicine, Equipment and
+ * Others ▾ (Shelter Materials, Clothing, Hygiene Supplies).
  * Each chip links to ?category=…; Others opens a menu of the groups it covers.
  */
 export function CategoryChips({ active }: CategoryChipsProps) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const othersActive = OTHERS_MENU.some((entry) => entry.key === active);
-  const othersLabel = OTHERS_MENU.find((entry) => entry.key === active && entry.key !== 'others')?.label ?? 'Others';
+  const othersLabel = OTHERS_MENU.find((entry) => entry.key === active)?.label ?? 'Others';
 
   useEffect(() => {
     if (!open) return;

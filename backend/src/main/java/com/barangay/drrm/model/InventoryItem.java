@@ -3,12 +3,19 @@ package com.barangay.drrm.model;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.CascadeType;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import java.util.ArrayList;
+import java.util.List;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
@@ -26,7 +33,69 @@ public class InventoryItem {
     @Column(name = "name", nullable = false, length = 255)
     private String name;
 
-    @Convert(converter = ItemCategory.JpaConverter.class)
+    @Column(name = "product_type", length = 255)
+    private String productType;
+
+    @Column(name = "subcategory", length = 255)
+    private String subcategory;
+
+    @Column(name = "product_variant", length = 255)
+    private String productVariant;
+
+    @Column(name = "brand", length = 255)
+    private String brand;
+
+    @Column(name = "package_size", precision = 14, scale = 3)
+    private java.math.BigDecimal packageSize;
+
+    @Column(name = "package_size_unit", length = 32)
+    private String packageSizeUnit;
+
+    @Column(name = "maximum_stock")
+    private Integer maximumStock;
+
+    /*
+     * Packaging (see catalog.CategorySchema). Stock (quantity) is always counted in the base unit
+     * held in `unit`; packageSize/packageSizeUnit hold the content per base unit (e.g. 150 g, 500 ml,
+     * 500 mg, 50 m). Which of these are required depends on the category and base unit.
+     */
+
+    /** Outer container of the base units, e.g. "box" or "case". */
+    @Column(name = "container_type", length = 32)
+    private String containerType;
+
+    /** Base units per container, e.g. 50 bottles per case. */
+    @Column(name = "units_per_container")
+    private Integer unitsPerContainer;
+
+    /** Pieces inside one base unit, e.g. 8 pads per pack, 12 pieces per set. */
+    @Column(name = "pieces_per_unit")
+    private Integer piecesPerUnit;
+
+    /** Clothing size, e.g. "M". */
+    @Column(name = "item_size", length = 32)
+    private String itemSize;
+
+    /** Shelter material dimensions in meters, e.g. a 4 x 6 m tarpaulin. */
+    @Column(name = "width_meters", precision = 10, scale = 2)
+    private java.math.BigDecimal widthMeters;
+
+    @Column(name = "length_meters", precision = 10, scale = 2)
+    private java.math.BigDecimal lengthMeters;
+
+    @Column(name = "is_deleted", nullable = false, columnDefinition = "boolean default false")
+    private boolean deleted;
+
+    @Column(name = "deleted_at")
+    private OffsetDateTime deletedAt;
+
+    // Load the lots of many items in one query instead of one query per item (each round trip goes to the hosted DB).
+    @org.hibernate.annotations.BatchSize(size = 200)
+    @JsonManagedReference("inventory-stock-lots")
+    @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, orphanRemoval = true, fetch = jakarta.persistence.FetchType.EAGER)
+    private List<StockLot> stockLots = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false, length = 64)
     private ItemCategory category;
 
@@ -42,21 +111,18 @@ public class InventoryItem {
     @Column(name = "expiration_date")
     private LocalDate expirationDate;
 
+    /** Who supplied or donated this row's stock, e.g. "DSWD". Each supply is its own row. */
     @Column(name = "supplier", length = 255)
     private String supplier;
 
-    /** Category as picked in the admin form (Food, Beverages, Medicine, ...); {@link #category} keeps the stock group. */
-    @Column(name = "display_category", length = 64)
-    private String displayCategory;
-
-    @Column(name = "subcategory", length = 128)
-    private String subcategory;
-
-    @Column(name = "subtype", length = 128)
-    private String subtype;
-
-    @Column(name = "brand", length = 128)
-    private String brand;
+    /**
+     * Unexpired stock of the whole product: this row plus every other active row of the same
+     * product (same name, classification, brand and packaging; any supplier or expiry). Status
+     * thresholds compare this total, so a small supply is not flagged low while the product has
+     * plenty. Maintained by InventoryService#refreshProductStock; null = use this row alone.
+     */
+    @Column(name = "product_usable_stock")
+    private Integer productUsableStock;
 
     @Convert(converter = ItemStatusConverter.class)
     @Column(name = "status", nullable = false, length = 32)
@@ -98,21 +164,29 @@ public class InventoryItem {
     }
 
     public void recalculateStatus() {
+        this.status = statusWith(productUsableStock, lowStockThreshold);
+    }
+
+    /**
+     * The status this row would have with the given product total and threshold, without changing
+     * the row. Out of Stock and Expired are about this row; Low Stock / Restock Needed compare the
+     * product's unexpired total (null = this row alone).
+     */
+    public ItemStatus statusWith(Integer productTotal, Integer threshold) {
+        if (deleted) return ItemStatus.ARCHIVED;
         LocalDate today = LocalDate.now();
-        if (this.status == ItemStatus.DEPLOYED) {
-            return;
-        }
-        if (expirationDate != null && (expirationDate.isBefore(today) || expirationDate.isEqual(today))) {
-            this.status = ItemStatus.EXPIRED;
-        } else if (quantity == null || quantity <= 0) {
-            this.status = ItemStatus.OUT_OF_STOCK;
-        } else if (lowStockThreshold != null && lowStockThreshold > 0 && quantity <= Math.max(1, lowStockThreshold / 2)) {
-            this.status = ItemStatus.RESTOCK_NEEDED;
-        } else if (lowStockThreshold != null && lowStockThreshold > 0 && quantity <= lowStockThreshold) {
-            this.status = ItemStatus.LOW_STOCK;
-        } else {
-            this.status = ItemStatus.AVAILABLE;
-        }
+        int usable = productTotal != null ? productTotal : usableQuantity();
+        if (expirationDate != null && !expirationDate.isAfter(today)) return ItemStatus.EXPIRED;
+        if (usableQuantity() <= 0) return ItemStatus.OUT_OF_STOCK;
+        return productStatus(usable, threshold);
+    }
+
+    /** Status of a whole product from its unexpired total: Out of Stock, Restock Needed, Low Stock or Available. */
+    public static ItemStatus productStatus(int usableTotal, Integer threshold) {
+        if (usableTotal <= 0) return ItemStatus.OUT_OF_STOCK;
+        if (threshold != null && threshold > 0 && usableTotal <= Math.max(1, threshold / 2)) return ItemStatus.RESTOCK_NEEDED;
+        if (threshold != null && threshold > 0 && usableTotal <= threshold) return ItemStatus.LOW_STOCK;
+        return ItemStatus.AVAILABLE;
     }
 
     // Getters and Setters
@@ -135,6 +209,91 @@ public class InventoryItem {
     public String getName() {
         return name;
     }
+
+    public String getProductType() { return productType; }
+    public void setProductType(String productType) { this.productType = productType; }
+    public String getSubcategory() { return subcategory; }
+    public void setSubcategory(String subcategory) { this.subcategory = subcategory; }
+    public String getProductVariant() { return productVariant; }
+    public void setProductVariant(String productVariant) { this.productVariant = productVariant; }
+    public String getBrand() { return brand; }
+    public void setBrand(String brand) { this.brand = brand; }
+    public java.math.BigDecimal getPackageSize() { return packageSize; }
+    public void setPackageSize(java.math.BigDecimal packageSize) { this.packageSize = packageSize; }
+    public String getPackageSizeUnit() { return packageSizeUnit; }
+    public void setPackageSizeUnit(String packageSizeUnit) { this.packageSizeUnit = packageSizeUnit; }
+    public Integer getMaximumStock() { return maximumStock; }
+    public void setMaximumStock(Integer maximumStock) { this.maximumStock = maximumStock; }
+    public String getContainerType() { return containerType; }
+    public void setContainerType(String containerType) { this.containerType = containerType; }
+    public Integer getUnitsPerContainer() { return unitsPerContainer; }
+    public void setUnitsPerContainer(Integer unitsPerContainer) { this.unitsPerContainer = unitsPerContainer; }
+    public Integer getPiecesPerUnit() { return piecesPerUnit; }
+    public void setPiecesPerUnit(Integer piecesPerUnit) { this.piecesPerUnit = piecesPerUnit; }
+    public String getItemSize() { return itemSize; }
+    public void setItemSize(String itemSize) { this.itemSize = itemSize; }
+    public java.math.BigDecimal getWidthMeters() { return widthMeters; }
+    public void setWidthMeters(java.math.BigDecimal widthMeters) { this.widthMeters = widthMeters; }
+    public java.math.BigDecimal getLengthMeters() { return lengthMeters; }
+    public void setLengthMeters(java.math.BigDecimal lengthMeters) { this.lengthMeters = lengthMeters; }
+
+    /**
+     * Stock in whole containers, for display such as "2,500 bottles (50 boxes)".
+     * Null when the item has no container level. Serialized to JSON as fullContainers.
+     */
+    public Integer getFullContainers() {
+        if (unitsPerContainer == null || unitsPerContainer <= 0 || quantity == null) return null;
+        return quantity / unitsPerContainer;
+    }
+
+    /**
+     * Stock that can still be used: the unexpired batches. Items without batches (legacy rows) use
+     * quantity. Serialized to JSON as usableQuantity.
+     */
+    public int getUsableQuantity() { return usableQuantity(); }
+
+    /**
+     * Name shown in lists: the brand in front and the supplier beside it, so supplies of one product
+     * are told apart, e.g. "Argentina Corned Beef (DSWD)". The brand is not repeated when the name
+     * already contains it. Serialized to JSON as displayName. The stored name stays the plain
+     * product name (used for matching, search and the product total).
+     */
+    public String getDisplayName() {
+        String shown = name;
+        if (name != null && brand != null && !brand.isBlank()
+                && !name.toLowerCase().contains(brand.trim().toLowerCase())) {
+            shown = brand.trim() + " " + name;
+        }
+        if (supplier == null || supplier.isBlank()) return shown;
+        return shown + " (" + supplier.trim() + ")";
+    }
+
+    public Integer getProductUsableStock() { return productUsableStock; }
+    public void setProductUsableStock(Integer productUsableStock) { this.productUsableStock = productUsableStock; }
+
+    private int usableQuantity() {
+        if (stockLots == null || stockLots.isEmpty()) return quantity == null ? 0 : Math.max(0, quantity);
+        LocalDate today = LocalDate.now();
+        int usable = 0;
+        for (StockLot lot : stockLots) {
+            if (lot.getQuantity() == null || lot.getQuantity() <= 0) continue;
+            if (lot.getExpirationDate() != null && !lot.getExpirationDate().isAfter(today)) continue;
+            usable += lot.getQuantity();
+        }
+        return usable;
+    }
+
+    /** Base units left over after the full containers, e.g. 2,510 bottles = 50 boxes + 10 bottles. */
+    public Integer getUnitsOutsideContainers() {
+        if (unitsPerContainer == null || unitsPerContainer <= 0 || quantity == null) return null;
+        return quantity % unitsPerContainer;
+    }
+    public boolean isDeleted() { return deleted; }
+    public OffsetDateTime getDeletedAt() { return deletedAt; }
+    public void archive() { this.deleted = true; this.deletedAt = OffsetDateTime.now(); recalculateStatus(); }
+    public void restore() { this.deleted = false; this.deletedAt = null; recalculateStatus(); }
+    public List<StockLot> getStockLots() { return stockLots; }
+    public void addStockLot(StockLot lot) { stockLots.add(lot); lot.setItem(this); }
 
     public void setName(String name) {
         this.name = name;
@@ -205,37 +364,5 @@ public class InventoryItem {
 
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
-    }
-
-    public String getDisplayCategory() {
-        return displayCategory;
-    }
-
-    public void setDisplayCategory(String displayCategory) {
-        this.displayCategory = displayCategory;
-    }
-
-    public String getSubcategory() {
-        return subcategory;
-    }
-
-    public void setSubcategory(String subcategory) {
-        this.subcategory = subcategory;
-    }
-
-    public String getSubtype() {
-        return subtype;
-    }
-
-    public void setSubtype(String subtype) {
-        this.subtype = subtype;
-    }
-
-    public String getBrand() {
-        return brand;
-    }
-
-    public void setBrand(String brand) {
-        this.brand = brand;
     }
 }

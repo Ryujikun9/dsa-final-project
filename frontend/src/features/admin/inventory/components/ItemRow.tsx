@@ -4,7 +4,7 @@ import { StockStatusBadge } from './StockStatusBadge';
 import { ITEMS_GRID } from './itemsGrid';
 
 interface ItemRowProps {
-  item: InventoryItem & { groupLabel: string; addedAt: string };
+  item: InventoryItem & { groupLabel: string; addedAt: string; containers?: string };
   /** Opens the Edit Item popup for this row. */
   onEdit: () => void;
 }
@@ -24,10 +24,13 @@ export function ItemRow({ item, onEdit }: ItemRowProps) {
       <div className="flex">
         <CategoryPill label={item.groupLabel} />
       </div>
-      <p className="flex items-baseline gap-1">
-        <span className="font-heading text-card-title text-black/78 tabular-nums">{item.quantity}</span>
-        <span className="type-caption text-black/67">{item.unit}</span>
-      </p>
+      <div className="flex flex-col">
+        <p className="flex items-baseline gap-1">
+          <span className="font-heading text-card-title text-black/78 tabular-nums">{item.quantity}</span>
+          <span className="type-caption text-black/67">{item.unit}</span>
+        </p>
+        {item.containers && <span className="type-caption text-black/67 tabular-nums">= {item.containers}</span>}
+      </div>
       <div>
         <StockStatusBadge status={item.status} />
       </div>

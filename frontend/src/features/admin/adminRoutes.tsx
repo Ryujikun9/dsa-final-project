@@ -1,5 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router';
-import { AdminLayout } from '../../layouts/AdminLayout';
+import { AdminLayout } from './AdminLayout';
 import { ADMIN_ROUTES, hotlinesPath } from '../../routes';
 import { HotlinesPage } from '../hotlines/HotlinesPage';
 import { FirstAidRoute } from '../info-center/FirstAidRoute';
@@ -30,10 +30,10 @@ export const adminRoutes: RouteObject = {
     { index: true, element: <Navigate to={ADMIN_ROUTES.dashboard} replace /> },
     // One route for every admin dashboard view so the page stays mounted under its overlays.
     { path: `${ADMIN_ROUTES.dashboard}/*`, element: <AdminDashboardPage /> },
-    // Same content as the public screens (Kath, Phase 5): the public pages, shown in the admin layout.
-    // AdminLayout's route base keeps their links under /admin.
-    // Admin Evacuation Plans: same map with admin-only Full toggle and evacuee/capacity controls.
+    // Admin top bar pages live in this folder: Home (dashboard), Evacuation Plans, Incident Report, Inventory.
     { path: ADMIN_ROUTES.evacuation, element: <AdminEvacuationPage /> },
+    // Not in the admin top bar: shared public pages, shown in the admin layout.
+    // AdminLayout's route base keeps their links under /admin.
     { path: ADMIN_ROUTES.records, element: <RecordsPage /> },
     // Admin Queue: Relief Goods Distribution (Figma 895:5101), replaces the public Queue page here.
     { path: ADMIN_ROUTES.queue, element: <AdminQueuePage /> },

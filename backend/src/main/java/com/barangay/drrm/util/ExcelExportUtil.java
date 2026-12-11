@@ -15,11 +15,6 @@ import java.util.zip.ZipOutputStream;
  */
 public final class ExcelExportUtil {
 
-    private static final String[] HEADERS = {
-            "ID", "SKU", "Name", "Category", "Quantity",
-            "Unit", "Status", "Threshold", "ExpirationDate", "Supplier"
-    };
-
     private ExcelExportUtil() {
     }
 
@@ -121,38 +116,37 @@ public final class ExcelExportUtil {
         StringBuilder sb = new StringBuilder();
         sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>");
         sb.append("<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">");
+        List<InventoryExportColumns.Column> columns = InventoryExportColumns.ALL;
         sb.append("<cols>");
-        sb.append("<col min=\"1\" max=\"1\" width=\"8\" customWidth=\"1\"/>");
-        sb.append("<col min=\"2\" max=\"2\" width=\"18\" customWidth=\"1\"/>");
-        sb.append("<col min=\"3\" max=\"3\" width=\"28\" customWidth=\"1\"/>");
-        sb.append("<col min=\"4\" max=\"4\" width=\"20\" customWidth=\"1\"/>");
-        sb.append("<col min=\"5\" max=\"6\" width=\"12\" customWidth=\"1\"/>");
-        sb.append("<col min=\"7\" max=\"7\" width=\"16\" customWidth=\"1\"/>");
-        sb.append("<col min=\"8\" max=\"9\" width=\"16\" customWidth=\"1\"/>");
-        sb.append("<col min=\"10\" max=\"10\" width=\"24\" customWidth=\"1\"/>");
+        for (int c = 0; c < columns.size(); c++) {
+            int width = Math.max(10, Math.min(30, columns.get(c).header().length() + 4));
+            sb.append("<col min=\"").append(c + 1).append("\" max=\"").append(c + 1)
+                    .append("\" width=\"").append(width).append("\" customWidth=\"1\"/>");
+        }
         sb.append("</cols>");
         sb.append("<sheetData>");
 
         // Header row (row 1, bold style s="1")
         sb.append("<row r=\"1\">");
-        for (int c = 0; c < HEADERS.length; c++) {
-            sb.append(stringCell(colRef(c) + "1", HEADERS[c], true));
+        for (int c = 0; c < columns.size(); c++) {
+            sb.append(stringCell(colRef(c) + "1", columns.get(c).header(), true));
         }
         sb.append("</row>");
 
         int rowNum = 2;
         for (InventoryItem item : items) {
             sb.append("<row r=\"").append(rowNum).append("\">");
-            sb.append(numberCell("A" + rowNum, item.getId()));
-            sb.append(stringCell("B" + rowNum, item.getSku(), false));
-            sb.append(stringCell("C" + rowNum, item.getName(), false));
-            sb.append(stringCell("D" + rowNum, item.getCategory() != null ? item.getCategory().name() : "", false));
-            sb.append(numberCell("E" + rowNum, item.getQuantity()));
-            sb.append(stringCell("F" + rowNum, item.getUnit(), false));
-            sb.append(stringCell("G" + rowNum, item.getStatus() != null ? item.getStatus().name() : "", false));
-            sb.append(numberCell("H" + rowNum, item.getLowStockThreshold()));
-            sb.append(stringCell("I" + rowNum, item.getExpirationDate() != null ? item.getExpirationDate().toString() : "", false));
-            sb.append(stringCell("J" + rowNum, item.getSupplier(), false));
+            for (int c = 0; c < columns.size(); c++) {
+                InventoryExportColumns.Column column = columns.get(c);
+                Object value = column.value().apply(item);
+                String ref = colRef(c) + rowNum;
+                if (column.numeric() && value instanceof Number number) {
+                    sb.append(numberCell(ref, number instanceof java.math.BigDecimal decimal
+                            ? decimal.stripTrailingZeros() : number));
+                } else {
+                    sb.append(stringCell(ref, value == null ? "" : value.toString(), false));
+                }
+            }
             sb.append("</row>");
             rowNum++;
         }
@@ -161,8 +155,13 @@ public final class ExcelExportUtil {
         return sb.toString();
     }
 
+    /** Spreadsheet column letters: 0 = A, 25 = Z, 26 = AA. */
     private static String colRef(int index) {
-        return String.valueOf((char) ('A' + index));
+        StringBuilder ref = new StringBuilder();
+        for (int n = index + 1; n > 0; n = (n - 1) / 26) {
+            ref.insert(0, (char) ('A' + (n - 1) % 26));
+        }
+        return ref.toString();
     }
 
     private static String numberCell(String ref, Number value) {

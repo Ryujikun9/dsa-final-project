@@ -52,7 +52,8 @@ public class SponsorInventorySync {
     }
 
     /** An Inventory item shown in the sponsor editor's suggestions. */
-    public record InventoryOption(Long id, String name, String unit, int quantity) {
+    /** category: the sponsor category a donation of this item gets (FOOD, BEVERAGES, ...). */
+    public record InventoryOption(Long id, String name, String unit, int quantity, String category) {
     }
 
     /**
@@ -83,7 +84,8 @@ public class SponsorInventorySync {
     public List<InventoryOption> options() {
         return inventoryRepository.findAll().stream()
                 .sorted(Comparator.comparing(InventoryItem::getName, String.CASE_INSENSITIVE_ORDER))
-                .map(i -> new InventoryOption(i.getId(), i.getName(), i.getUnit(), i.getQuantity() == null ? 0 : i.getQuantity()))
+                .map(i -> new InventoryOption(i.getId(), i.getName(), i.getUnit(),
+                        i.getQuantity() == null ? 0 : i.getQuantity(), SponsorCategories.fromInventory(i)))
                 .toList();
     }
 
