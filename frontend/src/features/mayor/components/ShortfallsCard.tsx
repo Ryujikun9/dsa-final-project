@@ -4,15 +4,19 @@ import type { Shortfall } from '../../../data/mayor/dashboard';
 import { CategoryTag, ProgressBar, SectionCard, SectionHeader, StatusPill } from './ui';
 import { formatNumber } from '../format';
 
-type ChipKey = 'all' | ItemGroupKey;
+/** Medical and Rescue Gear are shown together as Equipment on this dashboard (Kath, 11 Dec). */
+type ChipKey = 'all' | 'equipment' | Exclude<ItemGroupKey, 'medical' | 'rescue'>;
+
+const EQUIPMENT: readonly ItemGroupKey[] = ['medical', 'rescue'];
+
+const chipOf = (group: ItemGroupKey): ChipKey => (EQUIPMENT.includes(group) ? 'equipment' : (group as ChipKey));
 
 /** Filter chips in design order (Figma 284:2849). */
 const CHIPS: readonly { key: ChipKey; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'food', label: 'Food' },
   { key: 'beverages', label: 'Beverages' },
-  { key: 'medical', label: 'Medical' },
-  { key: 'rescue', label: 'Rescue Gear' },
+  { key: 'equipment', label: 'Equipment' },
   { key: 'medicine', label: 'Medicine' },
   { key: 'others', label: 'Others' },
 ];
@@ -44,7 +48,7 @@ export function ShortfallsCard({ rows, totalEvacuees }: ShortfallsCardProps) {
   const [chip, setChip] = useState<ChipKey>('all');
   const [showAll, setShowAll] = useState(false);
   const lacking = rows.filter((row) => row.level !== 'in-stock');
-  const filtered = chip === 'all' ? lacking : lacking.filter((row) => row.group === chip);
+  const filtered = chip === 'all' ? lacking : lacking.filter((row) => chipOf(row.group) === chip);
   const visible = showAll ? filtered : filtered.slice(0, PREVIEW_ROWS);
 
   return (
@@ -94,7 +98,7 @@ export function ShortfallsCard({ rows, totalEvacuees }: ShortfallsCardProps) {
                   <p className="truncate font-heading text-label font-normal text-mayor-meta">{row.sku}</p>
                 </div>
                 <div className="flex justify-center">
-                  <CategoryTag>{row.groupLabel}</CategoryTag>
+                  <CategoryTag>{chipOf(row.group) === 'equipment' ? 'Equipment' : row.groupLabel}</CategoryTag>
                 </div>
                 <p className="flex items-baseline justify-center gap-1 whitespace-nowrap">
                   <span className="font-heading text-card-title font-bold text-ink tabular-nums">{formatNumber(row.onHand)}</span>
