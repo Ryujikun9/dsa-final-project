@@ -69,11 +69,11 @@ export const INVENTORY_MENU: readonly TopNavLink[] = [
 ];
 
 /**
- * Mayor top bar links, Kath's list of 11 Dec: Mayor Dashboard (the Mayor's own page under /mayor) replaces Home;
+ * Mayor top bar links, Kath's list of 11 Dec: Home is the Mayor's own dashboard under /mayor;
  * Incident Report and Inventory open the staff (admin) versions of those pages.
  */
 export const MAYOR_TOP_NAV_LINKS: readonly TopNavLink[] = [
-  { label: 'Mayor Dashboard', to: MAYOR_ROUTES.dashboard },
+  { label: 'Home', to: MAYOR_ROUTES.dashboard },
   { label: 'Incident Report', to: ADMIN_ROUTES.incidentReport },
   { label: 'Inventory', to: ADMIN_ROUTES.inventoryDashboard },
 ];
