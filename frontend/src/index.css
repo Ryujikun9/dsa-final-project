@@ -89,6 +89,11 @@
   --color-success-deep: #066752;
   /* Submitted popup */
   --color-check: #109a7c;
+  /* Desktop incident report page header and form controls. */
+  --color-page-title: #0f172a;
+  --color-page-subtitle: #475569;
+  --color-page-rule: #e2e8f0;
+  --color-criteria: #c9c9c9;
   --color-popup-muted: #777777;
   --color-banner-critical: #ffcfcf;
   --color-banner-critical-line: #ff0000;
@@ -109,6 +114,26 @@
   --color-status-dispatched-ink: #0f579e;
   --color-status-resolved: #bcffba;
   --color-status-resolved-ink: #025302;
+  /* Track Status (Figma 653:2071): outlined priority badges, status pills, filter controls */
+  --color-ticket-badge: #fbf7f7;
+  --color-ticket-medium: #012db1;
+  --color-ticket-low: #004c0e;
+  --color-ticket-control: #f7f9fb;
+  --color-ticket-control-border: #878787;
+  --color-ticket-authorities: #005713;
+  --color-ticket-reporter: #0c0c0c;
+  --color-ticket-dispatched: #d6e7fa;
+  --color-ticket-dispatched-ink: #003d7a;
+  --color-ticket-resolved: #c7e3d1;
+  --color-ticket-resolved-ink: #1b8872;
+  --color-ticket-pending: #fff2c2;
+  --color-ticket-pending-ink: #8a6a00;
+  --color-ticket-ongoing: #ffe3c7;
+  --color-ticket-ongoing-ink: #b05c08;
+  --color-ticket-rejected: #ffd9d9;
+  --color-ticket-rejected-ink: #b3211c;
+  --color-ticket-hold: #e4e4e4;
+  --color-ticket-hold-ink: #1e2933;
   /* Information Center */
   --color-slide-ink: #d9dce5;
   --color-slide-from: #0c2034;
@@ -308,6 +333,11 @@
   /* Layout sizes (usable as w-*, h-*, size-*, p-*, etc.) */
   --spacing-sidebar: 111px;
   --spacing-sidebar-expanded: 300px;
+  /* Height of the global top navigation bar (Figma 2066:18635). */
+  --spacing-top-nav: 64px;
+  /* Desktop incident report (Figma: Incident Report - 01 to Track Status). */
+  --spacing-report-card: 1186px;
+  --spacing-report-step: 383px;
   --spacing-nav-item: 70px;
   --spacing-nav-gap: 42px;
   --spacing-logo: 87px;

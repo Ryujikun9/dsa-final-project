@@ -57,13 +57,21 @@ export function clearIncidentDraft(): void {
 
 function createInitialFormState(): IncidentFormState {
   return {
+    firstName: '',
+    middleName: '',
+    lastName: '',
+    suffix: 'None',
     reporterName: '',
     reporterAffiliation: '',
     reporterContact: '',
     keepConfidential: false,
     category: null,
+    subCategory: null,
+    customIssue: '',
     priority: null,
     authoritiesNotified: false,
+    purok: '',
+    street: '',
     locationText: '',
     dateObserved: currentDateString(),
     timeObserved: currentTimeString(),
@@ -220,13 +228,27 @@ export function IncidentReportProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Shared frame for the report form and Track Status: header tabs + shared form state. */
+/** Page header band under the top nav (Figma 2066:18632). */
+function ReportPageHeader() {
+  return (
+    <header className="border border-page-rule bg-white py-5 pl-17.75">
+      <h1 className="font-heading text-2xl leading-8 font-semibold text-page-title">INCIDENT REPORT</h1>
+      <p className="text-label leading-5 text-page-subtitle">
+        Official community reporting portal for hazards, emergencies, and rapid barangay response — Barangay 1, Bacacay
+        BDRRMC.
+      </p>
+    </header>
+  );
+}
+
+/** Shared frame for the report form and Track Status: page header, tabs and shared form state. */
 export function IncidentReportLayout() {
   return (
     <IncidentReportProvider>
-      <div className="pt-19.5 pb-13.25">
+      <div className="pb-8.25">
+        <ReportPageHeader />
         <ReportTabs />
-        <div className="mt-10.75">
+        <div className="mt-4">
           <Outlet />
         </div>
       </div>

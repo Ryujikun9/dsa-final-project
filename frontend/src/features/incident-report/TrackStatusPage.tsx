@@ -15,15 +15,15 @@ interface TrackStatusPageProps {
   tickets?: readonly IncidentTicket[];
 }
 
+/** Status dropdown (Figma 653:2071). "Hold / Escalated" lists VERIFIED tickets, which the pill also labels that way. */
 const STATUS_FILTER_OPTIONS: readonly FilterOption[] = [
   { value: 'ALL', label: 'All Statuses' },
-  { value: 'ACTIVE', label: 'Active Reports' },
-  { value: 'PENDING', label: 'Pending' },
-  { value: 'VERIFIED', label: 'Verified' },
+  { value: 'PENDING', label: 'Pending Review' },
   { value: 'DISPATCHED', label: 'Dispatched' },
-  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'IN_PROGRESS', label: 'On-Going' },
   { value: 'RESOLVED', label: 'Resolved' },
-  { value: 'REJECTED', label: 'Rejected' },
+  { value: 'REJECTED', label: 'Rejected / Invalid' },
+  { value: 'VERIFIED', label: 'Hold / Escalated' },
 ];
 
 function formatCategoryLabel(category: string): string {
@@ -46,7 +46,9 @@ function mapDtoToTicket(dto: IncidentResponseDto): IncidentTicket {
   return {
     id: dto.referenceNumber,
     priority: (dto.priority?.toLowerCase() || 'medium') as TicketPriority,
-    category: formatCategoryLabel(dto.category || 'OTHER'),
+    category: dto.subCategory
+      ? `${formatCategoryLabel(dto.category || 'OTHER')} • ${dto.subCategory}`
+      : formatCategoryLabel(dto.category || 'OTHER'),
     location: dto.locationText || `GPS (${dto.latitude.toFixed(4)}, ${dto.longitude.toFixed(4)})`,
     status: (dto.status?.toLowerCase() || 'pending') as TicketStatus,
     summary: dto.description,
@@ -68,7 +70,6 @@ export function TrackStatusPage({ renderAction, tickets: providedTickets }: Trac
   const [searchParams, setSearchParams] = useSearchParams();
   const isAdmin = location.pathname.startsWith('/admin');
   const formCtx = useOptionalIncidentReportForm();
-  const activeCount = formCtx?.activeCount ?? null;
   const categoryFilter = searchParams.get('category')?.toUpperCase() || undefined;
 
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
@@ -136,18 +137,13 @@ export function TrackStatusPage({ renderAction, tickets: providedTickets }: Trac
     : fetchedTickets;
 
   return (
-    <section aria-labelledby="track-status-title" className="pr-24.5 pl-25.5">
-      <header className="flex items-start">
-        <div className="flex flex-col gap-1.75">
+    <section aria-labelledby="track-status-title" className="pr-13.75 pl-16.75">
+      <header className="flex items-center">
+        <div className="flex flex-col gap-1">
           <div className="flex items-center gap-3">
-            <h1 id="track-status-title" className="text-step-title font-bold text-navy">
+            <h1 id="track-status-title" className="font-heading text-[26px] leading-normal font-black tracking-[0.02em] text-navy">
               Active &amp; Recent Incident Tickets
             </h1>
-            {activeCount !== null && (
-              <span className="rounded-pill bg-primary/15 px-3 py-0.5 text-sm font-extrabold text-primary tabular-nums">
-                {activeCount} Active
-              </span>
-            )}
             {categoryFilter && (
               <button
                 type="button"
@@ -162,9 +158,9 @@ export function TrackStatusPage({ renderAction, tickets: providedTickets }: Trac
               </button>
             )}
           </div>
-          <p className="text-xl leading-normal text-ticket-ink">Live dispatch updates from Barangay Action Center</p>
+          <p className="text-base leading-normal font-light text-ticket-ink">Live dispatch updates from Barangay 1 Action Center</p>
         </div>
-        <div className="mt-2.5 mr-8.75 ml-auto flex gap-5.25">
+        <div className="ml-auto flex gap-4">
           <FilterDropdown
             variant="raised"
             label="All Statuses"
@@ -180,7 +176,7 @@ export function TrackStatusPage({ renderAction, tickets: providedTickets }: Trac
           />
         </div>
       </header>
-      <div className={`mt-7.25 flex flex-col ${renderAction ? 'gap-7.25' : 'gap-6.5'}`}>
+      <div className={`mt-6 flex flex-col ${renderAction ? 'gap-7.25' : 'gap-5.75'}`}>
         {loading && visibleTickets.length === 0 ? (
           <p className="rounded-sheet bg-card px-8 py-6 text-lg font-semibold text-placeholder shadow-raised">
             Loading incident tickets...

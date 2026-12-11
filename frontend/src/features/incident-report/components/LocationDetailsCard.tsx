@@ -7,17 +7,27 @@ interface LocationDetailsCardProps {
   onContinue: () => void;
   continueLabel?: string;
   continueDisabled?: boolean;
+  /** Rule above the buttons (the evidence screen has one). */
+  divider?: boolean;
   children: ReactNode;
 }
 
-/** The step card shared by 03.1 to 03.4 ("Location, Details, & Evidence"). */
-export function LocationDetailsCard({ onBack, onContinue, continueLabel, continueDisabled, children }: LocationDetailsCardProps) {
+/** The step card shared by 03.1 to 03.4 ("Location, Details & Evidence"). */
+export function LocationDetailsCard({ onBack, onContinue, continueLabel, continueDisabled, divider, children }: LocationDetailsCardProps) {
   return (
     <StepCard
       stage={3}
-      title="Location, Details, & Evidence"
-      description="Confirm the incident pinpoint, describe hazards, and attach optional photos or video."
-      footer={<StepFooter onBack={onBack} onContinue={onContinue} continueLabel={continueLabel} continueDisabled={continueDisabled} />}
+      title="Location, Details & Evidence"
+      description="Specify the Purok, nearest landmark, category-matched hazard tags, and optional photo or video evidence."
+      footer={
+        <StepFooter
+          onBack={onBack}
+          onContinue={onContinue}
+          continueLabel={continueLabel}
+          continueDisabled={continueDisabled}
+          divider={divider}
+        />
+      }
     >
       {children}
     </StepCard>

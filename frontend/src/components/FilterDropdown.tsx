@@ -21,7 +21,8 @@ interface FilterDropdownProps {
 const VARIANTS: Record<FilterDropdownVariant, string> = {
   outlined:
     'h-13 w-records-filter rounded-pill border border-outline bg-card pr-2.75 pl-4.75 text-xl font-semibold text-filter-ink shadow-chip hover:bg-white',
-  raised: 'h-11.75 min-w-41 rounded-search bg-card pr-3 pl-3.75 text-search font-bold text-ink-soft shadow-raised hover:bg-white',
+  raised:
+    'h-13.5 w-49.75 rounded-search border border-ticket-control-border bg-ticket-control pr-3.5 pl-4.5 text-lg text-navy hover:bg-white',
 };
 
 /** Dropdown trigger with optional interactive listbox menu. */

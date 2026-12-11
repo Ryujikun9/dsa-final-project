@@ -36,10 +36,10 @@ const VARIANTS: Record<
     input: 'text-search placeholder:text-placeholder',
   },
   compact: {
-    box: 'h-11.75 w-72 gap-3 rounded-search bg-card px-4.25 shadow-raised',
-    icon: 'size-5.25',
+    box: 'h-13.5 w-92.25 gap-3 rounded-search border border-ticket-control-border bg-ticket-control px-4.5',
+    icon: 'size-6',
     iconSrc: raisedSearchIcon,
-    input: 'text-search placeholder:text-placeholder',
+    input: 'text-[17px] placeholder:text-placeholder',
   },
   wide: {
     box: 'h-12.5 w-queue-search gap-2.5 rounded-search bg-card px-6.25 shadow-raised',

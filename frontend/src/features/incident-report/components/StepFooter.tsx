@@ -6,20 +6,31 @@ interface StepFooterProps {
   onContinue: () => void;
   continueLabel?: string;
   continueDisabled?: boolean;
+  /** Rule above the buttons (steps 01, 02 and the evidence screen). */
+  divider?: boolean;
 }
 
 /** Back + Continue row shared by every form step. */
-export function StepFooter({ onBack, onContinue, continueLabel = 'Continue', continueDisabled = false }: StepFooterProps) {
+export function StepFooter({
+  onBack,
+  onContinue,
+  continueLabel = 'Continue',
+  continueDisabled = false,
+  divider = false,
+}: StepFooterProps) {
   return (
-    <div className="-mr-4.75 ml-5.5 flex items-center">
-      {onBack && (
-        <Button variant="outline" onClick={onBack}>
-          Back
+    <div className={divider ? 'pt-6' : 'pt-4'}>
+      {divider && <hr className="mb-11 border-panel-grey" />}
+      <div className="flex items-center">
+        {onBack && (
+          <Button variant="outline" className="font-heading" onClick={onBack}>
+            Back
+          </Button>
+        )}
+        <Button className="ml-auto font-heading" onClick={onContinue} disabled={continueDisabled}>
+          {continueLabel}
         </Button>
-      )}
-      <Button className="ml-auto" onClick={onContinue} disabled={continueDisabled}>
-        {continueLabel}
-      </Button>
+      </div>
     </div>
   );
 }
