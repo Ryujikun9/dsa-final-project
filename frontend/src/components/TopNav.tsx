@@ -3,7 +3,7 @@ import { Link, NavLink, matchPath, useLocation } from 'react-router';
 import logo from '../assets/sidebar/logo.png';
 import chevronDown from '../mobile/assets/chevron-down.svg';
 import { INCIDENT_REPORT_MENU, INFO_CENTER_MENU, TOP_NAV_LINKS, type TopNavLink } from '../data/navigation';
-import { ADMIN_ROUTES, ROUTES } from '../routes';
+import { ADMIN_ROUTES, MAYOR_ROUTES, ROUTES } from '../routes';
 import { useSession } from '../features/auth/session';
 import { ProfileMenu } from './ProfileMenu';
 
@@ -160,7 +160,15 @@ export function TopNav() {
         </ul>
       </nav>
       {session ? (
-        <ProfileMenu routes={ADMIN_ROUTES} />
+        <ProfileMenu
+          routes={
+            session.role === 'ADMIN'
+              ? ADMIN_ROUTES
+              : session.role === 'MAYOR'
+                ? MAYOR_ROUTES
+                : ROUTES
+          }
+        />
       ) : (
         <Link
           to={ROUTES.signIn}

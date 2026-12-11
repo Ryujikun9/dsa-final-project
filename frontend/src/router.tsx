@@ -15,6 +15,9 @@ import { QueuePage } from './features/queue/QueuePage';
 import { adminRoutes } from './features/admin/adminRoutes';
 import { mayorRoutes } from './features/mayor/mayorRoutes';
 import { AuthPage } from './features/auth/AuthPage';
+import { RequireSession } from './features/auth/RequireSession';
+import { AccountSettingsPage } from './features/account/AccountSettingsPage';
+import { EditProfilePage } from './features/account/EditProfilePage';
 import { ROUTES, hotlinesPath } from './routes';
 
 /** The Information Center's index route draws no panel over the dashboard (an element keeps React Router from warning). */
@@ -53,6 +56,22 @@ export const router = createBrowserRouter([
         ],
       },
       { path: ROUTES.queue, element: <QueuePage /> },
+      {
+        path: ROUTES.editProfile,
+        element: (
+          <RequireSession>
+            <EditProfilePage />
+          </RequireSession>
+        ),
+      },
+      {
+        path: ROUTES.accountSettings,
+        element: (
+          <RequireSession>
+            <AccountSettingsPage />
+          </RequireSession>
+        ),
+      },
       { path: '*', element: <Navigate to={ROUTES.dashboard} replace /> },
     ],
   },

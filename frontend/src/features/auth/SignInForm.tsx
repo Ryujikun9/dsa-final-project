@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { ADMIN_ROUTES } from '../../routes';
+import { ADMIN_ROUTES, MAYOR_ROUTES, ROUTES } from '../../routes';
+import { describeApiError } from '../../services/api';
 import { AuthCheckbox, PasswordInput, PrimaryButton, TextInput } from './components/AuthFields';
 import { AuthHeading } from './components/AuthChrome';
 import { signIn } from './session';
@@ -12,9 +13,7 @@ interface SignInErrors {
 }
 
 /**
- * SINAG / Sign In form (Figma 259:2352).
- * The backend has no accounts yet, so a filled-in form starts a session (see session.ts) and
- * opens the logged-in view, or the logged-in page that sent the visitor here.
+ * SINAG / Sign In form (Figma 259:2352), wired to POST /api/auth/login.
  */
 export function SignInForm({ notice }: { notice?: string }) {
   const navigate = useNavigate();
@@ -24,25 +23,46 @@ export function SignInForm({ notice }: { notice?: string }) {
   const [remember, setRemember] = useState(false);
   const [showReset, setShowReset] = useState(false);
   const [errors, setErrors] = useState<SignInErrors>({});
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const next: SignInErrors = {};
     if (!email.trim()) next.email = 'Enter your email.';
     else if (!isEmail(email)) next.email = 'Enter a valid email address.';
     if (!password) next.password = 'Enter your password.';
     setErrors(next);
-    if (Object.keys(next).length > 0) return;
-    signIn(email);
-    void navigate(from ?? ADMIN_ROUTES.dashboard, { replace: true });
+    setAuthError(null);
+    if (Object.keys(next).length > 0 || submitting) return;
+    setSubmitting(true);
+    try {
+      const signed = await signIn(email, password, remember);
+      const fallback =
+        signed.role === 'ADMIN'
+          ? ADMIN_ROUTES.dashboard
+          : signed.role === 'MAYOR'
+            ? MAYOR_ROUTES.dashboard
+            : ROUTES.dashboard;
+      void navigate(from ?? fallback, { replace: true });
+    } catch (error) {
+      setAuthError(describeApiError(error));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <form noValidate onSubmit={submit} className="flex w-full flex-col gap-form-row">
+    <form noValidate onSubmit={(event) => void submit(event)} className="flex w-full flex-col gap-form-row">
       <AuthHeading title="Sign in to SINAG" subtitle="Enter your official DRRMO credentials to continue" />
       {notice && (
         <p role="status" className="rounded-lg border border-success/30 bg-success/10 px-row-x py-row-y type-subtitle text-success-deep">
           {notice}
+        </p>
+      )}
+      {authError && (
+        <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 px-row-x py-row-y type-subtitle text-danger">
+          {authError}
         </p>
       )}
       <TextInput
@@ -81,7 +101,7 @@ export function SignInForm({ notice }: { notice?: string }) {
           Contact your barangay DRRM office to reset your password.
         </p>
       )}
-      <PrimaryButton>Sign In</PrimaryButton>
+      <PrimaryButton>{submitting ? 'Signing in…' : 'Sign In'}</PrimaryButton>
     </form>
   );
 }

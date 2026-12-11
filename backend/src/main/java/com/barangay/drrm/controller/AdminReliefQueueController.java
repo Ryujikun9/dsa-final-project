@@ -3,14 +3,22 @@ package com.barangay.drrm.controller;
 import com.barangay.drrm.model.ReliefBatch;
 import com.barangay.drrm.model.ReliefRequest;
 import com.barangay.drrm.repository.ReliefRequestRepository;
+import com.barangay.drrm.service.ReliefBundleService;
 import com.barangay.drrm.service.IdUploadStorage;
+import com.barangay.drrm.service.ReliefEnrolmentService;
 import com.barangay.drrm.service.QueueOrderService;
 import com.barangay.drrm.service.ReliefBatchService;
+import com.barangay.drrm.service.ReliefBundleService;
+import com.barangay.drrm.model.Bundle;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,7 +53,8 @@ import java.util.Map;
  * GET  /api/admin/relief-queue/requests                         every request still on the list, with household details
  * GET  /api/admin/relief-queue/requests?batch=2                 history: every request of batch 2, claimed ones included
  * GET  /api/admin/relief-queue/batches                          past and current batches (newest first) for the history menu
- * POST /api/admin/relief-queue/requests/{id}/claim              mark a request as CLAIMED
+ * POST /api/admin/relief-queue/requests/{id}/claim              mark a request as CLAIMED (takes one ready bundle)
+ * GET  /api/admin/relief-queue/bundles                         inventory bundles to choose for a batch
  * GET  /api/admin/relief-queue/requests/{id}/documents/{kind}   one uploaded ID (image or PDF)
  *
  * WARNING: these return names, contact numbers and ID images. The project has no login yet,
@@ -59,15 +68,21 @@ public class AdminReliefQueueController {
     private final QueueOrderService queueOrder;
     private final ReliefBatchService batches;
     private final IdUploadStorage storage;
+    private final ReliefBundleService bundles;
+    private final ReliefEnrolmentService enrolment;
 
     public AdminReliefQueueController(ReliefRequestRepository reliefRequestRepository,
                                       QueueOrderService queueOrder,
                                       ReliefBatchService batches,
-                                      IdUploadStorage storage) {
+                                      IdUploadStorage storage,
+                                      ReliefBundleService bundles,
+                                      ReliefEnrolmentService enrolment) {
         this.reliefRequestRepository = reliefRequestRepository;
         this.queueOrder = queueOrder;
         this.batches = batches;
         this.storage = storage;
+        this.bundles = bundles;
+        this.enrolment = enrolment;
     }
 
     // ---------------------------------------------------------------- response shapes
@@ -75,11 +90,12 @@ public class AdminReliefQueueController {
 
     /** Current batch for the Distribution Configuration card. */
     public record DistributionView(int batchNumber, LocalDate date, LocalTime time, String location,
-                                   Integer capacity, long registered, boolean active, boolean full) {
+                                   Integer capacity, long registered, boolean active, boolean full,
+                                   Long bundleId, String bundleName, Integer bundleReady) {
     }
 
     /** Body of PUT /batch. Dates as "2026-12-15", times as "09:30". */
-    public record BatchConfigRequest(String date, String time, String location, Integer capacity) {
+    public record BatchConfigRequest(String date, String time, String location, Integer capacity, Long bundleId) {
     }
 
     public record ServingSlot(Integer queueNumber, String referenceNumber, String priorityLevel) {
@@ -121,15 +137,19 @@ public class AdminReliefQueueController {
             String site,
             String claimStatus,
             String contactNumber,
+            String address,
             Integer age,
             Integer householdSize,
-            List<String> vulnerabilities, // pwd, senior, single-parent, pregnant
-            List<DocumentView> documents) {
+            List<String> vulnerabilities, // pwd, senior, single-parent, pregnant, children
+            List<DocumentView> documents,
+            String packageName,          // the inventory bundle of the household's batch
+            String packageContents) {
     }
 
     // ---------------------------------------------------------------- endpoints
 
     @GetMapping("/overview")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public Overview overview() {
         List<ReliefRequest> all = reliefRequestRepository.findAll().stream().filter(r -> !r.isArchived()).toList();
         List<ReliefRequest> line = queueOrder.servingOrder();
@@ -150,6 +170,7 @@ public class AdminReliefQueueController {
 
     /** Past and current batches, newest first. */
     @GetMapping("/batches")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public List<BatchSummary> batchHistory() {
         batches.current(); // makes sure batch 1 exists
         Map<Integer, Long> registered = new HashMap<>();
@@ -169,27 +190,30 @@ public class AdminReliefQueueController {
      * With ?batch=N: the history of batch N, every request in it including cleared claimed records.
      */
     @GetMapping("/requests")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public List<RequestRow> requests(@RequestParam(required = false) Integer batch) {
         if (batch != null) {
             return batchRequests(batch);
         }
         List<ReliefRequest> line = queueOrder.servingOrder();
         Map<Integer, ReliefBatch> batchMap = batches.batchesByNumber();
+        Map<Long, ReliefBundleService.PackageView> packs = new HashMap<>();
         List<RequestRow> rows = new ArrayList<>();
         for (int i = 0; i < line.size(); i++) {
-            rows.add(toRow(line.get(i), i + 1, batchMap));
+            rows.add(toRow(line.get(i), i + 1, batchMap, packs));
         }
         reliefRequestRepository.findAll().stream()
                 .filter(r -> !r.isArchived() && !QueueOrderService.isWaiting(r))
                 .sorted(Comparator.comparing(ReliefRequest::getSubmittedAt,
                         Comparator.nullsLast(Comparator.<OffsetDateTime>naturalOrder())).reversed())
-                .forEach(r -> rows.add(toRow(r, null, batchMap)));
+                .forEach(r -> rows.add(toRow(r, null, batchMap, packs)));
         return rows;
     }
 
     /* ---------------------------------------------------------------- batch: configuration and banner switch */
 
     @PutMapping("/batch")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> saveBatchConfig(@RequestBody BatchConfigRequest body) {
         Map<String, String> errors = new LinkedHashMap<>();
 
@@ -231,20 +255,48 @@ public class AdminReliefQueueController {
             errors.put("capacity", registered + " households are already registered in this batch, so capacity can't be lower.");
         }
 
+        // Capacity can't be more than the ready bundles, plus the ones this batch already gave out.
+        Bundle bundle = bundles.find(body.bundleId());
+        if (body.bundleId() == null) {
+            errors.put("bundleId", "Choose which relief bundle this batch gives out.");
+        } else if (bundle == null) {
+            errors.put("bundleId", "That bundle no longer exists. Choose another one.");
+        } else if (capacity != null && !errors.containsKey("capacity")) {
+            long claimedInBatch = reliefRequestRepository.findAll().stream()
+                    .filter(r -> r.batchOrFirst() == batchNumber && "CLAIMED".equalsIgnoreCase(r.getClaimStatus()))
+                    .count();
+            long canGive = bundle.getAssembledCount() + claimedInBatch;
+            if (capacity > canGive) {
+                errors.put("capacity", "Only " + bundle.getAssembledCount() + " ready \"" + bundle.getName()
+                        + "\" bundles are left" + (claimedInBatch > 0 ? " (" + claimedInBatch + " already given out)" : "")
+                        + ", so capacity can be at most " + canGive + ". Assemble more in Inventory > Bundles.");
+            }
+        }
+
         if (!errors.isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("message", "Please fix the highlighted fields.", "errors", errors));
         }
-        batches.updateConfig(date, time, location, capacity);
+        batches.updateConfig(date, time, location, capacity, body.bundleId());
+        enrolment.sync(); // a larger capacity lists more households
         return ResponseEntity.ok(batchView());
     }
 
+    /** Inventory bundles the admin can choose for a batch, with how many are ready. */
+    @GetMapping("/bundles")
+    public List<ReliefBundleService.BundleOption> bundleOptions() {
+        return bundles.options();
+    }
+
     @PostMapping("/batch/activate")
+    @PreAuthorize("hasRole('ADMIN')")
     public DistributionView activate() {
         batches.activate();
+        enrolment.sync();
         return batchView();
     }
 
     @PostMapping("/batch/deactivate")
+    @PreAuthorize("hasRole('ADMIN')")
     public DistributionView deactivate() {
         batches.deactivate();
         return batchView();
@@ -258,6 +310,7 @@ public class AdminReliefQueueController {
         for (int i = 0; i < line.size(); i++) {
             placeInLine.put(line.get(i).getId(), i + 1);
         }
+        Map<Long, ReliefBundleService.PackageView> packs = new HashMap<>();
         List<RequestRow> rows = new ArrayList<>();
         reliefRequestRepository.findAll().stream()
                 .filter(r -> r.batchOrFirst() == batchNumber)
@@ -265,22 +318,36 @@ public class AdminReliefQueueController {
                         .comparing((ReliefRequest r) -> placeInLine.getOrDefault(r.getId(), Integer.MAX_VALUE))
                         .thenComparing(ReliefRequest::getSubmittedAt,
                                 Comparator.nullsLast(Comparator.<OffsetDateTime>naturalOrder())))
-                .forEach(r -> rows.add(toRow(r, placeInLine.get(r.getId()), batchMap)));
+                .forEach(r -> rows.add(toRow(r, placeInLine.get(r.getId()), batchMap, packs)));
         return rows;
     }
 
+    /**
+     * Marks a request as CLAIMED and takes one ready bundle from Inventory > Bundles (logged in Inventory > Log).
+     * Both happen in one transaction: if no bundle is left, nothing changes and the admin gets a 409 message.
+     * Clicking Claim twice takes only one bundle.
+     */
     @PostMapping("/requests/{id}/claim")
-    public ResponseEntity<Void> markClaimed(@PathVariable Long id) {
-        return reliefRequestRepository.findById(id)
-                .map(request -> {
-                    request.setClaimStatus("CLAIMED");
-                    reliefRequestRepository.save(request);
-                    return ResponseEntity.noContent().<Void>build();
-                })
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public ResponseEntity<?> markClaimed(@PathVariable Long id) {
+        ReliefRequest request = reliefRequestRepository.findById(id).orElse(null);
+        if (request == null) return ResponseEntity.notFound().build();
+        if ("CLAIMED".equalsIgnoreCase(request.getClaimStatus())) return ResponseEntity.noContent().build();
+
+        ReliefBatch requestBatch = batches.batchesByNumber().get(request.batchOrFirst());
+        try {
+            bundles.releaseOne(request, requestBatch, batches.current());
+        } catch (ReliefBundleService.ClaimBlockedException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", e.getMessage()));
+        }
+        request.setClaimStatus("CLAIMED");
+        reliefRequestRepository.save(request);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/requests/{id}/documents/{kind}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public ResponseEntity<Resource> document(@PathVariable Long id, @PathVariable String kind) throws IOException {
         ReliefRequest request = reliefRequestRepository.findById(id).orElse(null);
         if (request == null) return ResponseEntity.notFound().build();
@@ -304,12 +371,16 @@ public class AdminReliefQueueController {
 
     private DistributionView batchView() {
         ReliefBatchService.RegistrationStatus status = batches.status();
+        Bundle bundle = bundles.find(batches.current().getBundleId());
         return new DistributionView(status.batchNumber(), status.distributionDate(), status.scheduleTime(),
-                status.location(), status.capacity(), status.registered(), status.open(), status.full());
+                status.location(), status.capacity(), status.registered(), status.open(), status.full(),
+                bundle == null ? null : bundle.getId(),
+                bundle == null ? null : bundle.getName(),
+                bundle == null ? null : bundle.getAssembledCount());
     }
 
     private static ServingSlot slot(ReliefRequest r, int queueNumber) {
-        return new ServingSlot(queueNumber, r.getReferenceNumber(), r.getPriorityLevel());
+        return new ServingSlot(queueNumber, r.getDisplayReference(), r.getPriorityLevel());
     }
 
     private static String storedNameFor(ReliefRequest r, String kind) {
@@ -323,13 +394,15 @@ public class AdminReliefQueueController {
         };
     }
 
-    private RequestRow toRow(ReliefRequest r, Integer queueNumber, Map<Integer, ReliefBatch> batchMap) {
+    private RequestRow toRow(ReliefRequest r, Integer queueNumber, Map<Integer, ReliefBatch> batchMap,
+                             Map<Long, ReliefBundleService.PackageView> packs) {
         ReliefBatchService.Schedule schedule = ReliefBatchService.scheduleFor(r, batchMap);
         List<String> vulnerabilities = new ArrayList<>();
         if (r.isPwd()) vulnerabilities.add("pwd");
         if (r.isSeniorCitizen()) vulnerabilities.add("senior");
         if (r.isSingleParent()) vulnerabilities.add("single-parent");
         if (r.isPregnantOrLactating()) vulnerabilities.add("pregnant");
+        if (r.isChildren()) vulnerabilities.add("children");
 
         List<DocumentView> documents = new ArrayList<>();
         addDocument(documents, r, "pwdId", "PWD ID", r.getPwdIdFile());
@@ -338,13 +411,19 @@ public class AdminReliefQueueController {
         addDocument(documents, r, "pregnancyRecord", "Medical Record", r.getPregnancyRecordFile());
         addDocument(documents, r, "validId", "Valid ID", r.getValidIdFile());
 
+        ReliefBatch batch = batchMap.get(r.batchOrFirst());
+        // Looked up once per bundle, not once per household.
+        ReliefBundleService.PackageView pack = batch == null || batch.getBundleId() == null
+                ? null : packs.computeIfAbsent(batch.getBundleId(), bundles::describe);
+
         return new RequestRow(
-                r.getId(), r.getReferenceNumber(), ReliefBatchService.toNameCase(r.getRepresentativeName()),
+                r.getId(), r.getDisplayReference(), ReliefBatchService.toNameCase(r.getRepresentativeName()),
                 ReliefBatchService.toNameCase(r.getFirstName()), r.getMiddleInitial(),
                 ReliefBatchService.toNameCase(r.getLastName()), r.batchOrFirst(),
                 r.getPriorityLevel(), queueNumber,
                 r.getSubmittedAt(), schedule.date(), schedule.time(), schedule.site(), r.getClaimStatus(),
-                r.getContactNumber(), r.getAge(), r.getHouseholdSize(), vulnerabilities, documents);
+                r.getContactNumber(), r.getAddress(), r.getAge(), r.getHouseholdSize(), vulnerabilities, documents,
+                pack == null ? null : pack.name(), pack == null ? null : pack.contents());
     }
 
     private void addDocument(List<DocumentView> out, ReliefRequest r, String kind, String label, String storedName) {

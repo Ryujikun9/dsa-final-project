@@ -18,15 +18,31 @@ export interface DistributionDto {
   /** Registration open (banner on). */
   active: boolean;
   full: boolean;
+  /** Inventory bundle this batch gives out (each claim takes one). Missing on older backends. */
+  bundleId?: number | null;
+  bundleName?: string | null;
+  /** Ready bundles left in Inventory > Bundles. */
+  bundleReady?: number | null;
 }
 
-interface BatchConfigInput {
+/** An inventory bundle the admin can choose for a batch. */
+export interface ReliefBundleOptionDto {
+  id: number;
+  name: string;
+  ready: number;
+}
+
+export const fetchReliefBundleOptions = (signal?: AbortSignal) =>
+  apiFetch<ReliefBundleOptionDto[]>('/admin/relief-queue/bundles', { method: 'GET', signal });
+
+export interface BatchConfigInput {
   /** "2026-12-15" */
   date: string;
   /** "09:30", or "" for not set */
   time: string;
   location: string;
   capacity: number | null;
+  bundleId: number | null;
 }
 
 export interface ServingSlotDto {
@@ -74,6 +90,9 @@ interface AdminRequestDto {
   householdSize: number | null;
   vulnerabilities: string[];
   documents: AdminDocumentDto[];
+  address?: string | null;
+  packageName?: string | null;
+  packageContents?: string | null;
 }
 
 export const fetchAdminOverview = (signal?: AbortSignal) =>
@@ -188,7 +207,7 @@ function sizeLabel(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-const VULNERABILITIES: readonly Vulnerability[] = ['pwd', 'senior', 'single-parent', 'pregnant'];
+const VULNERABILITIES: readonly Vulnerability[] = ['pwd', 'senior', 'single-parent', 'pregnant', 'children'];
 
 function toDocument(dto: AdminDocumentDto): UploadedDocument {
   return {
@@ -220,8 +239,9 @@ export function toHouseholdRequest(dto: AdminRequestDto): HouseholdRequest {
     distributionSlot: dto.scheduleDate ? timeLabel(dto.scheduleTime) : '',
     status,
     contact: contactLabel(dto.contactNumber),
-    // The request form does not ask for an address yet.
-    address: 'Not provided',
+    address: dto.address || 'Not provided',
+    packageName: dto.packageName,
+    packageContents: dto.packageContents,
     vulnerabilities: VULNERABILITIES.filter((v) => dto.vulnerabilities?.includes(v)),
     documents: (dto.documents ?? []).map(toDocument),
   };

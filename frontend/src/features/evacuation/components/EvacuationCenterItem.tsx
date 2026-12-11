@@ -1,7 +1,7 @@
 import courtIcon from '../../../assets/evacuation/court.svg';
 import homeIcon from '../../../assets/evacuation/home.svg';
 import schoolIcon from '../../../assets/evacuation/school.svg';
-import { CENTER_PLANS } from '../../../data/evacuation';
+import { useCenterPlans } from '../../../lib/evacuationCenters';
 import type { EvacuationCenter } from '../../../types/dashboard';
 import type { CenterKind } from '../../../types/evacuation';
 import { CAPACITY_STYLES, capacityStatus } from '../capacityStatus';
@@ -18,7 +18,7 @@ interface EvacuationCenterItemProps {
 
 /** Selectable evacuation center row with capacity and planning details (Figma 2245:10400). */
 export function EvacuationCenterItem({ center, selected, onSelect }: EvacuationCenterItemProps) {
-  const plan = CENTER_PLANS[center.id];
+  const plan = useCenterPlans()[center.id];
   const status = plan ? capacityStatus(plan) : null;
   return (
     <button

@@ -1,57 +1,79 @@
-import type { IncidentResponseDto, IncidentSummaryDto } from '../features/incident-report/types';
+import type {
+  IncidentMetadataDto,
+  IncidentResponseDto,
+  IncidentSummaryDto,
+} from '../features/incident-report/types';
 
 // Relative by default: the Vite dev server proxies /api to the backend (so phones on the same Wi-Fi
 // work too), and the Docker image serves the frontend from the backend itself. Set VITE_API_BASE_URL
 // to call a backend elsewhere, e.g. http://localhost:8080/api.
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+const AUTH_TOKEN_KEY = 'drrm:auth-token';
 
-interface CreateIncidentPayload {
+export function getAuthToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_KEY) ?? window.sessionStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthToken(token: string | null, persist = true): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(AUTH_TOKEN_KEY);
+    window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+    if (token) {
+      (persist ? window.localStorage : window.sessionStorage).setItem(AUTH_TOKEN_KEY, token);
+    }
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+}
+
+export interface CreateIncidentPayload {
   category: string;
   priority: string;
   description: string;
   visibleHazards?: string;
   estimatedAffectedPeople?: number;
   reporterName: string;
+  reporterFirstName?: string;
+  reporterMiddleName?: string;
+  reporterLastName?: string;
+  reporterSuffix?: string;
   reporterAffiliation?: string;
   reporterContact: string;
   keepConfidential: boolean;
   latitude?: number;
   longitude?: number;
   gpsAccuracyMeters?: number;
+  purok?: string;
+  streetLandmark?: string;
   locationText: string;
   observedAt?: string;
   authoritiesNotified: boolean;
   authoritiesNotifiedDetail?: string;
-  isSos?: boolean;
   hazardTags?: string[];
   /** Specific incident under the category, e.g. "Trapped Individuals" or the reporter's custom issue. */
   subCategory?: string;
+  customIssue?: string;
+  linkWeather?: boolean;
 }
 
-interface SosIncidentPayload {
-  category?: string;
-  description?: string;
-  reporterName?: string;
-  reporterAffiliation?: string;
-  reporterContact?: string;
-  keepConfidential?: boolean;
-  latitude?: number;
-  longitude?: number;
-  gpsAccuracyMeters?: number;
-  locationText?: string;
-  authoritiesNotified?: boolean;
-}
-
-interface UpdateIncidentStatusPayload {
+export interface UpdateIncidentStatusPayload {
   status?: string;
   assignedResponseUnit?: string;
+  assignedOfficerName?: string;
   dispatchUpdate?: string;
   adminNotes?: string;
   note?: string;
   actor?: string;
+  linkWeather?: boolean;
 }
 
-interface FollowUpPayload {
+export interface FollowUpPayload {
   message: string;
   reporterName?: string;
   visibleHazards?: string;
@@ -86,6 +108,10 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
   const url = `${normalizedBase}/${normalizedEndpoint}`;
 
   const headers = new Headers(options.headers);
+  const token = getAuthToken();
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
   if (!headers.has('Content-Type') && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
@@ -146,11 +172,26 @@ export function buildApiAssetUrl(path: string): string {
   return path.startsWith('http') ? path : `${root}${path.startsWith('/') ? '' : '/'}${path}`;
 }
 
+/** Fetches a Bearer-protected asset (such as an admin ID photo/PDF) and returns a revocable object URL. */
+export async function fetchProtectedAssetBlobUrl(url: string, signal?: AbortSignal): Promise<string> {
+  const headers = new Headers();
+  const token = getAuthToken();
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  const response = await fetch(url, { headers, signal });
+  if (!response.ok) {
+    throw new ApiError(response.status, `Failed to load asset (${response.status})`);
+  }
+  const blob = await response.blob();
+  return URL.createObjectURL(blob);
+}
+
 const INCIDENTS_CHANGED_EVENT = 'drrm:incidents-changed';
 const INCIDENTS_CHANNEL_NAME = 'drrm-incidents-sync';
 
 /** Notify listeners in the current tab and other open browser tabs that incident data changed. */
-function notifyIncidentsChanged(): void {
+export function notifyIncidentsChanged(): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new Event(INCIDENTS_CHANGED_EVENT));
   if (typeof BroadcastChannel !== 'undefined') {
@@ -197,15 +238,6 @@ export async function createIncident(payload: CreateIncidentPayload, files: File
   return created;
 }
 
-export async function triggerSosIncident(payload: SosIncidentPayload = {}): Promise<IncidentResponseDto> {
-  const created = await apiFetch<IncidentResponseDto>('/incidents/sos', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
-  notifyIncidentsChanged();
-  return created;
-}
-
 export async function listIncidents(params: {
   scope?: 'ACTIVE' | 'RESOLVED' | 'ALL';
   status?: string;
@@ -233,6 +265,10 @@ export async function getIncidentSummary(): Promise<IncidentSummaryDto> {
   return apiFetch<IncidentSummaryDto>('/incidents/summary');
 }
 
+export async function getIncidentMetadata(): Promise<IncidentMetadataDto> {
+  return apiFetch<IncidentMetadataDto>('/incidents/metadata');
+}
+
 export async function getIncidentByIdentifier(
   identifier: string,
   view: 'public' | 'admin' = 'public',
@@ -244,6 +280,19 @@ export async function addIncidentFollowUp(identifier: string, payload: FollowUpP
   const updated = await apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(identifier)}/follow-up`, {
     method: 'POST',
     body: JSON.stringify(payload),
+  });
+  notifyIncidentsChanged();
+  return updated;
+}
+
+export async function uploadIncidentEvidence(identifier: string, files: File[]): Promise<IncidentResponseDto> {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append('files', file);
+  }
+  const updated = await apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(identifier)}/evidence`, {
+    method: 'POST',
+    body: formData,
   });
   notifyIncidentsChanged();
   return updated;

@@ -4,7 +4,7 @@ import { PageHeader } from '../../components/PageHeader';
 import heroPhoto from '../../assets/auth/hero.png';
 import { displayName, initials, type Profile } from '../auth/session';
 import { RouteBaseContext } from '../../lib/routeBase';
-import { ADMIN_ROUTES, MAYOR_ROUTES } from '../../routes';
+import { ADMIN_ROUTES, MAYOR_ROUTES, ROUTES } from '../../routes';
 
 const TAB = 'flex h-control-compact flex-1 items-center justify-center rounded-full type-button transition-colors';
 
@@ -26,8 +26,8 @@ export function AccountShell({
   children: ReactNode;
 }) {
   const name = displayName(user);
-  // Tabs stay in the view the account pages were opened from (/admin or /mayor).
-  const routes = useContext(RouteBaseContext) === MAYOR_ROUTES.root ? MAYOR_ROUTES : ADMIN_ROUTES;
+  const base = useContext(RouteBaseContext);
+  const routes = base === MAYOR_ROUTES.root ? MAYOR_ROUTES : base === ADMIN_ROUTES.root ? ADMIN_ROUTES : ROUTES;
   return (
     <>
       <PageHeader title={title} subtitle={subtitle} />

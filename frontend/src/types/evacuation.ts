@@ -26,6 +26,8 @@ export interface CenterPlan {
   families: number;
   coverage: string;
   planningArea: string;
+  /** Set by an admin to mark the center Full whatever its head count. */
+  isFull?: boolean;
 }
 
 export type PlanningZoneId = 'coastal' | 'inland';

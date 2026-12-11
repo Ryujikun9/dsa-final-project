@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { AuthHeading } from '../auth/components/AuthChrome';
-import { DateInput, FormSection, NumberInput, PhoneInput, PrimaryButton, SelectInput, TextInput, VulnerableSectors } from '../auth/components/AuthFields';
+import { DateInput, Field, FormSection, NumberInput, PhoneInput, PrimaryButton, SelectInput, TextInput, VulnerableSectors } from '../auth/components/AuthFields';
+import { composeAddress, PUROK_OPTIONS, splitAddress } from '../../services/auth';
 import { HouseholdMemberCard } from '../auth/components/HouseholdMemberCard';
 import { AGE_NOTE, AGE_SECTORS, SEXES, emptyMember, memberErrors, withAgeSectors, type HouseholdMember, type MemberErrors } from '../auth/household';
 import { saveProfile, toSavedMember, useSession, type Profile, type SavedMember } from '../auth/session';
 import { formatPhMobile, isEmail, isPhMobile } from '../auth/validation';
 import { AccountShell, Notice, SecondaryButton } from './AccountShell';
 
-type ProfileErrors = Partial<Record<keyof Profile, string>>;
+type ProfileErrors = Partial<Record<keyof Profile | 'streetAddress' | 'purok', string>>;
 
 /** Members besides the account holder, the same limit as the Registration form. */
 const MAX_MEMBERS = 20;
@@ -17,7 +18,7 @@ const toFormMembers = (saved: readonly SavedMember[]): HouseholdMember[] =>
   saved.map((member) => ({ ...emptyMember(), ...member, contact: formatPhMobile(member.contact ?? ''), idFile: null }));
 
 /** Same rules as the Registration form's personal information. */
-function profileErrors(profile: Profile): ProfileErrors {
+function profileErrors(profile: Profile, streetAddress: string, purok: string): ProfileErrors {
   const errors: ProfileErrors = {};
   if (!profile.firstName.trim()) errors.firstName = 'Required.';
   if (!profile.lastName.trim()) errors.lastName = 'Required.';
@@ -27,7 +28,8 @@ function profileErrors(profile: Profile): ProfileErrors {
   if (!profile.sex) errors.sex = 'Choose your sex.';
   if (!profile.contact.trim()) errors.contact = 'Enter your contact number.';
   else if (!isPhMobile(profile.contact)) errors.contact = 'Use a PH mobile number, e.g. 912-345-6789.';
-  if (!profile.address.trim()) errors.address = 'Enter your address.';
+  if (!streetAddress.trim()) errors.streetAddress = 'Enter your street address.';
+  if (!purok) errors.purok = 'Select your purok.';
   return errors;
 }
 
@@ -72,15 +74,21 @@ export function EditProfilePage() {
 }
 
 function EditProfileForm({ saved }: { saved: Profile }) {
+  const initialAddr = splitAddress(saved.address);
   const [profile, setProfile] = useState<Profile>(() => toFormProfile(saved));
+  const [streetAddress, setStreetAddress] = useState(initialAddr.streetAddress);
+  const [purok, setPurok] = useState(initialAddr.purok);
   const [members, setMembers] = useState<HouseholdMember[]>(() => toFormMembers(saved.household));
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [membersErrors, setMembersErrors] = useState<MemberErrors[]>([]);
   const [status, setStatus] = useState<Status>(null);
   const [saving, setSaving] = useState(false);
 
-  const next = toSaved(profile, members, saved.household);
-  const baseline = toSaved(toFormProfile(saved), toFormMembers(saved.household), saved.household);
+  const next: Profile = { ...toSaved(profile, members, saved.household), address: composeAddress(streetAddress, purok) };
+  const baseline: Profile = {
+    ...toSaved(toFormProfile(saved), toFormMembers(saved.household), saved.household),
+    address: composeAddress(initialAddr.streetAddress, initialAddr.purok),
+  };
   const dirty = JSON.stringify(next) !== JSON.stringify(baseline);
 
   const resize = (count: number) => {
@@ -104,7 +112,7 @@ function EditProfileForm({ saved }: { saved: Profile }) {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
-    const nextErrors = profileErrors(profile);
+    const nextErrors = profileErrors(profile, streetAddress, purok);
     const nextMemberErrors = members.map(memberErrors);
     setErrors(nextErrors);
     setMembersErrors(nextMemberErrors);
@@ -135,7 +143,10 @@ function EditProfileForm({ saved }: { saved: Profile }) {
   };
 
   const discard = () => {
+    const resetAddr = splitAddress(saved.address);
     setProfile(toFormProfile(saved));
+    setStreetAddress(resetAddr.streetAddress);
+    setPurok(resetAddr.purok);
     setMembers(toFormMembers(saved.household));
     setErrors({});
     setMembersErrors([]);
@@ -149,6 +160,23 @@ function EditProfileForm({ saved }: { saved: Profile }) {
         {status && <Notice tone={status.tone}>{status.text}</Notice>}
 
         <h2 className="type-card-title">Personal information</h2>
+        <div className="flex flex-col gap-1">
+          <Field label="Unique Reference Number (URN)">
+            {(id) => (
+              <div className="flex h-control w-full items-center rounded-lg border border-auth-line bg-auth-tabs px-control-x">
+                <input
+                  id={id}
+                  type="text"
+                  readOnly
+                  aria-readonly="true"
+                  value={saved.urn || 'Not assigned'}
+                  className="min-w-0 flex-1 bg-transparent font-mono type-input text-ink outline-none select-all"
+                />
+              </div>
+            )}
+          </Field>
+          <p className="type-caption text-auth-muted">Permanently bound to your account upon creation.</p>
+        </div>
         <div className="flex gap-form-col">
           <TextInput label="First name" placeholder="Juan" autoComplete="given-name" value={profile.firstName} onChange={set('firstName')} error={errors.firstName} className="flex-1" />
           <TextInput label="Middle name" placeholder="Santos" autoComplete="additional-name" value={profile.middleName} onChange={set('middleName')} className="flex-1" />
@@ -163,7 +191,32 @@ function EditProfileForm({ saved }: { saved: Profile }) {
           <SelectInput label="Sex" placeholder="Select" options={SEXES} value={profile.sex} onChange={set('sex')} error={errors.sex} className="flex-1" />
         </div>
         <PhoneInput label="Contact number" value={profile.contact} onChange={set('contact')} error={errors.contact} />
-        <TextInput label="Address" autoComplete="street-address" placeholder="House no., street, barangay, city, province" value={profile.address} onChange={set('address')} error={errors.address} />
+        <div className="flex gap-form-col">
+          <TextInput
+            label="Street address"
+            autoComplete="street-address"
+            placeholder="House no., street / sitio"
+            value={streetAddress}
+            onChange={(value) => {
+              setStreetAddress(value);
+              setStatus(null);
+            }}
+            error={errors.streetAddress}
+            className="flex-2"
+          />
+          <SelectInput
+            label="Purok"
+            placeholder="Select purok"
+            options={PUROK_OPTIONS.map((p) => ({ value: p, label: p }))}
+            value={purok}
+            onChange={(value) => {
+              setPurok(value);
+              setStatus(null);
+            }}
+            error={errors.purok}
+            className="flex-1"
+          />
+        </div>
         <VulnerableSectors value={profile.sectors} onChange={set('sectors')} exclude={AGE_SECTORS} note={AGE_NOTE} />
 
         <FormSection title="Household" note="Tell us who lives with you so responders can plan for everyone during an evacuation." />

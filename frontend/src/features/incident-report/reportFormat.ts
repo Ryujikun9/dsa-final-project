@@ -27,9 +27,13 @@ export function buildLocationText(purok: string, street: string): string {
   return [purok, street.trim()].filter(Boolean).join(', ');
 }
 
-/** Formats typed digits as 099X-XXX-XXXX (11-digit PH mobile number). */
+/** Formats typed digits (including +63 / 63 prefixes) as 099X-XXX-XXXX (11-digit PH mobile number). */
 export function formatMobileNumber(input: string): string {
-  const digits = input.replace(/\D/g, '').slice(0, 11);
+  let digits = input.replace(/\D/g, '');
+  if (digits.startsWith('63') && digits.length >= 12) {
+    digits = `0${digits.slice(2)}`;
+  }
+  digits = digits.slice(0, 11);
   return [digits.slice(0, 4), digits.slice(4, 7), digits.slice(7)].filter(Boolean).join('-');
 }
 

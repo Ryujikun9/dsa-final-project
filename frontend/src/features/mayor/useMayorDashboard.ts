@@ -44,7 +44,7 @@ export function activityTime(value: string | Date | undefined): string {
  * (lowStockThreshold, set per item in Inventory) stands in for it.
  */
 function toShortfall(item: BackendInventoryItem): Shortfall {
-  const group = itemGroupOf(item.displayCategory, item.category);
+  const group = itemGroupOf(item.category);
   const needed = Math.max(1, item.lowStockThreshold);
   const onHand = Math.max(0, item.quantity);
   const coverage = Math.round((onHand / needed) * 100);
@@ -103,23 +103,21 @@ function toBundle(bundle: BackendBundleWithCalc): BundleSummary {
 
 type ShareKey = DistributionShare['key'];
 const SEGMENTS: readonly { key: ShareKey; label: string }[] = [
-  { key: 'food', label: 'Food & Water' },
-  { key: 'medicine', label: 'Medicines' },
-  { key: 'medical', label: 'Medical' },
-  { key: 'rescue', label: 'Rescue Gear' },
+  { key: 'food', label: 'Food' },
+  { key: 'beverages', label: 'Beverages' },
+  { key: 'medicine', label: 'Medicine' },
+  { key: 'equipment', label: 'Equipment' },
   { key: 'other', label: 'Others' },
 ];
 
 /** Units on hand per Stock Distribution segment (same grouping as the admin Inventory overview). */
 function stockShares(rows: readonly Shortfall[]): DistributionShare[] {
-  const counts: Record<ShareKey, number> = { food: 0, medicine: 0, medical: 0, rescue: 0, other: 0 };
+  const counts: Record<ShareKey, number> = { food: 0, beverages: 0, medicine: 0, equipment: 0, other: 0 };
   for (const row of rows) {
     const key: ShareKey =
-      row.group === 'food' || row.group === 'beverages'
-        ? 'food'
-        : row.group === 'medicine' || row.group === 'medical' || row.group === 'rescue'
-          ? row.group
-          : 'other';
+      row.group === 'food' || row.group === 'beverages' || row.group === 'medicine' || row.group === 'equipment'
+        ? row.group
+        : 'other';
     counts[key] += row.onHand;
   }
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
@@ -133,10 +131,10 @@ function stockShares(rows: readonly Shortfall[]): DistributionShare[] {
 
 /** Design shares (Figma 285:3158), used while the backend is offline. */
 const SAMPLE_SHARES: DistributionShare[] = [
-  { key: 'food', label: 'Food & Water', share: 40, percent: 40 },
-  { key: 'medicine', label: 'Medicines', share: 12, percent: 12 },
-  { key: 'medical', label: 'Medical', share: 13, percent: 13 },
-  { key: 'rescue', label: 'Rescue Gear', share: 30, percent: 30 },
+  { key: 'food', label: 'Food', share: 30, percent: 30 },
+  { key: 'beverages', label: 'Beverages', share: 15, percent: 15 },
+  { key: 'medicine', label: 'Medicine', share: 15, percent: 15 },
+  { key: 'equipment', label: 'Equipment', share: 25, percent: 25 },
   { key: 'other', label: 'Others', share: 15, percent: 15 },
 ];
 
@@ -164,7 +162,7 @@ export interface MayorDashboardData {
   live: boolean;
   error: string | null;
   /** The four Inventory overview figures (GET dashboard/summary), sample figures while offline. */
-  overview: { total: number; ready: number; lowStock: number; deployed: number };
+  overview: { total: number; ready: number; lowStock: number; stockUnits: number };
   shortfalls: Shortfall[];
   shares: DistributionShare[];
   activity: ActivityEntry[];
@@ -233,7 +231,7 @@ export function useMayorDashboard(): MayorDashboardData {
         total: stats?.total ?? (live ? items.length : 2742),
         ready: stats?.ready ?? (bundles ? bundles.reduce((sum, b) => sum + (b.assembledCount ?? 0), 0) : 380),
         lowStock: stats?.['low-stock'] ?? shortfalls.filter((row) => row.level !== 'in-stock').length,
-        deployed: stats?.deployed ?? new Set(dispatches.filter((d) => d.stage !== 'delivered').map((d) => d.centerId)).size,
+        stockUnits: stats?.['stock-units'] ?? shortfalls.reduce((sum, row) => sum + row.onHand, 0),
       },
       shortfalls,
       shares: live ? stockShares(shortfalls) : SAMPLE_SHARES,

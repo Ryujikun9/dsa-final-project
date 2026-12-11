@@ -1,3 +1,4 @@
+import bundleIcon from '../../../../assets/admin/inventory/tab-bundles.svg';
 import calendarIcon from '../../../../assets/admin/queue/calendar-config.svg';
 import dateIcon from '../../../../assets/admin/queue/calendar-filled.svg';
 import locationIcon from '../../../../assets/admin/queue/location.svg';
@@ -24,9 +25,9 @@ import {
 } from '../../../../services/adminQueue';
 import { PRIORITY_TAG } from './priorityTag';
 
-function ConfigRow({ icon, iconClass, label, value }: { icon: string; iconClass: string; label: string; value: string }) {
+function ConfigRow({ icon, iconClass, label, value, warn = false }: { icon: string; iconClass: string; label: string; value: string; warn?: boolean }) {
   return (
-    <p className="flex items-center gap-1.5 text-inv-sm text-black">
+    <p className={`flex items-center gap-1.5 text-inv-sm ${warn ? 'text-aq-high-title' : 'text-black'}`}>
       <span className="flex w-5 shrink-0 justify-center">
         <img src={icon} alt="" className={iconClass} />
       </span>
@@ -49,6 +50,12 @@ export function MobileDistributionConfigCard({ distribution, onSaved }: { distri
     distribution?.capacity != null
       ? `${registered.toLocaleString('en-US')} / ${distribution.capacity.toLocaleString('en-US')} Families`
       : NOT_SET;
+  const bundle = !distribution
+    ? 'Loading…'
+    : distribution.bundleName
+      ? `${distribution.bundleName} · ${(distribution.bundleReady ?? 0).toLocaleString('en-US')} ready`
+      : 'Not chosen. Tap the pencil.';
+  const bundleWarn = !!distribution && (!distribution.bundleName || (distribution.bundleReady ?? 0) === 0);
   const handleEdit = () => {
     if (distribution) setEditing(true);
   };
@@ -75,6 +82,7 @@ export function MobileDistributionConfigCard({ distribution, onSaved }: { distri
         <ConfigRow icon={dateIcon} iconClass="size-4" label="Distribution Date" value={time ? `${date} · ${time}` : date} />
         <ConfigRow icon={locationIcon} iconClass="size-4.75" label="Location" value={location} />
         <ConfigRow icon={peopleIcon} iconClass="size-5" label="Capacity" value={capacity} />
+        <ConfigRow icon={bundleIcon} iconClass="size-4" label="Bundle" value={bundle} warn={bundleWarn} />
       </div>
       {editing && distribution && (
         <DistributionConfigModal mobile distribution={distribution} onSaved={onSaved} onClose={() => setEditing(false)} />

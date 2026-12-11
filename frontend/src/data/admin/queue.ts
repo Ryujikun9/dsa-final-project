@@ -33,11 +33,14 @@ export interface HouseholdRequest {
   contact: string;
   address: string;
   vulnerabilities: readonly Vulnerability[];
+  /** The inventory bundle of the household's batch, and what is in it. */
+  packageName?: string | null;
+  packageContents?: string | null;
   /** Uploaded IDs from the backend. Sample rows leave this out and use VULNERABILITY_DOCUMENTS. */
   documents?: readonly UploadedDocument[];
 }
 
-export type Vulnerability = 'senior' | 'pwd' | 'single-parent' | 'pregnant';
+export type Vulnerability = 'senior' | 'pwd' | 'single-parent' | 'pregnant' | 'children';
 
 export interface UploadedDocument {
   name: string;
@@ -55,13 +58,3 @@ export const VULNERABILITY_DOCUMENTS: Partial<Record<Vulnerability, UploadedDocu
   senior: { name: 'Senior Citizen ID', image: seniorIdImage, size: '420 KB' },
   pwd: { name: 'PWD ID', image: pwdIdImage, size: '490 KB' },
 };
-
-
-/**
- * Relief pack every household receives (Figma 2221:16988 "Relief Goods Received" and the
- * Household Distribution Details package box). The backend does not assign packages per household yet.
- */
-export const STANDARD_RELIEF_PACKAGE = {
-  name: 'DSWD Food Pack + Hygiene Kit',
-  contents: '6kg Rice, 6 Canned Goods, Coffee/Cereal & Hygiene Kit',
-} as const;

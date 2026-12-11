@@ -73,7 +73,7 @@ public class DemographicService {
         entity.setTotalPopulation(request.totalPopulation());
         entity.setSeniorCitizens(request.seniorCitizens());
         entity.setPwdCount(request.pwdCount());
-        // Optional: the app no longer edits it, so a missing value keeps what is stored,
+        // Infants and minors (stored as infantsToddlers). Optional: a missing value keeps what is stored,
         // lowered to the new total if needed so it can't be more than the whole population.
         if (request.infantsToddlers() != null) {
             entity.setInfantsToddlers(request.infantsToddlers());
@@ -104,7 +104,7 @@ public class DemographicService {
                 new Group("Persons with disability", pwd),
                 new Group("Pregnant women", pregnant)));
         if (request.infantsToddlers() != null) {
-            groups.add(new Group("Infants and toddlers", requireCount("Infants and toddlers", request.infantsToddlers())));
+            groups.add(new Group("Infants and minors", requireCount("Infants and minors", request.infantsToddlers())));
         }
         for (var group : groups) {
             if (group.count() > total) {

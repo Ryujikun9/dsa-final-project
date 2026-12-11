@@ -17,28 +17,33 @@ export function toHotlineEntry(dto: HotlineDto): HotlineEntry {
   return { id: dto.id, name: dto.name, number: dto.number, logo: LOGO_BY_ID.get(dto.id) };
 }
 
-/** The hotlines of one tab, loaded from the Java backend. */
+/** The hotlines of one tab, loaded from the Java backend with static HOTLINES fallback. */
 export function useHotlines(agency: string | undefined): HotlineEntry[] {
-  const [hotlines, setHotlines] = useState<HotlineEntry[]>([]);
+  const [loaded, setLoaded] = useState<{ agency: HotlineAgency; entries: HotlineEntry[] } | null>(null);
 
   useEffect(() => {
     if (!isHotlineAgency(agency)) return;
     let cancelled = false;
     fetchHotlines(agency)
       .then((rows) => {
-        if (!cancelled) setHotlines(rows.map(toHotlineEntry));
+        if (!cancelled && rows.length > 0) {
+          setLoaded({ agency, entries: rows.map(toHotlineEntry) });
+        }
       })
       .catch(() => {
-        if (!cancelled) setHotlines([]);
+        // Keep the static HOTLINES fallback when the backend is unavailable.
       });
     return () => {
       cancelled = true;
     };
   }, [agency]);
 
-  return hotlines;
+  if (!isHotlineAgency(agency)) return [];
+  if (loaded?.agency === agency) return loaded.entries;
+  return [...HOTLINES[agency]];
 }
-/** One Emergency Hotlines tab as dashboard rows ({ name, phone }), from the same API as the Hotlines page. */
+
+/** One Emergency Hotlines tab as dashboard rows ({ name, phone }), from the same API/fallback as the Hotlines page. */
 export function useHotlineRows(agency: HotlineAgency): Hotline[] {
   return useHotlines(agency).map(({ id, name, number }) => ({ id, name, phone: number }));
 }

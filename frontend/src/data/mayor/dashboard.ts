@@ -248,10 +248,10 @@ export const SAMPLE_SHORTFALLS: readonly Shortfall[] = [
   ['Powdered Milk', 'FWI - 2026 - 005', 'food', 'Food', 0, 'pcs', 320],
   ['Family Food Pack', 'FFP - 0971', 'food', 'Food', 1, 'box', 740],
   ['Canned Goods', 'CDG - 2026 - 0918', 'food', 'Food', 35, 'cans', 1184],
-  ['Trauma First Aid Kit', 'MED - 2026 - 8123', 'medical', 'Medical', 10, 'box', 60],
+  ['Trauma First Aid Kit', 'MED - 2026 - 8123', 'equipment', 'Equipment', 10, 'box', 60],
   ['Instant Noodles', 'FWI - 2026 - 003', 'food', 'Food', 220, 'pcs', 592],
   ['Coffee Pack', 'FWI - 2026 - 004', 'beverages', 'Beverages', 410, 'pcs', 296],
-  ['Rescue Rope, 30m', 'RSG - 2026 - 030', 'rescue', 'Rescue Gear', 20, 'pcs', 12],
+  ['Rescue Rope, 30m', 'RSG - 2026 - 030', 'equipment', 'Equipment', 20, 'pcs', 12],
 ].map(([name, sku, group, groupLabel, onHand, unit, needed]) => {
   const coverage = Math.round(((onHand as number) / (needed as number)) * 100);
   return {

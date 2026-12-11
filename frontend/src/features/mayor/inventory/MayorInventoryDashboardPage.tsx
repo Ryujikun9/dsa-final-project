@@ -4,14 +4,14 @@ import lowStockIllustration from '../../../assets/admin/dashboard/low-stock.svg'
 import readyBundlesIllustration from '../../../assets/admin/dashboard/ready-bundles.svg';
 import totalItemsIllustration from '../../../assets/admin/dashboard/total-items.svg';
 import type { StockActivity } from '../../../data/admin/dashboard';
-import { itemGroupOf, type DistributionShare, type OverviewStat } from '../../../data/admin/inventory';
+import { type DistributionShare, type OverviewStat } from '../../../data/admin/inventory';
 import {
+  computeStockDistribution,
   fetchInventoryItems,
   fetchInventoryStatValues,
   fetchRecentTransactions,
   toStockActivity,
   unitsById,
-  type BackendInventoryItem,
 } from '../../../services/inventoryApi';
 import { MAYOR_ROUTES } from '../../../routes';
 import { LowStockAlert } from '../../admin/dashboard/components/LowStockAlert';
@@ -19,39 +19,6 @@ import { ActivityCard } from '../../admin/inventory/components/ActivityCard';
 import { OverviewHeader } from '../../admin/inventory/components/OverviewHeader';
 import { OverviewStatCard } from '../../admin/inventory/components/OverviewStatCard';
 import { StockDistributionCard } from '../../admin/inventory/components/StockDistributionCard';
-
-type ShareKey = DistributionShare['key'];
-
-/** Stock Distribution segments in design order (Figma 2370:6126). */
-const SEGMENTS: readonly { key: ShareKey; label: string }[] = [
-  { key: 'food', label: 'Food & Water' },
-  { key: 'medicine', label: 'Medicines' },
-  { key: 'medical', label: 'Medical' },
-  { key: 'rescue', label: 'Rescue Gear' },
-  { key: 'other', label: 'Others' },
-];
-
-/** Units on hand per segment: Food and Beverages are Food & Water; Medicine is split out of Medical. */
-function computeStockDistribution(items: BackendInventoryItem[]): DistributionShare[] {
-  const counts: Record<ShareKey, number> = { food: 0, medicine: 0, medical: 0, rescue: 0, other: 0 };
-  for (const item of items) {
-    const group = itemGroupOf(item.displayCategory, item.category).key;
-    const key: ShareKey =
-      group === 'food' || group === 'beverages'
-        ? 'food'
-        : group === 'medicine' || group === 'medical' || group === 'rescue'
-          ? group
-          : 'other';
-    counts[key] += Math.max(0, item.quantity);
-  }
-  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
-  return SEGMENTS.map(({ key, label }) => ({
-    key,
-    label,
-    share: counts[key],
-    percent: total > 0 ? Math.round((counts[key] / total) * 100) : 0,
-  }));
-}
 
 /** Inventory - Dashboard tab, OVERVIEW (Figma 2370:6126): live summary of relief supplies from the Spring Boot API. */
 export function MayorInventoryDashboardPage() {
@@ -85,10 +52,10 @@ export function MayorInventoryDashboardPage() {
       illustrationClass: 'h-15.5 w-20',
     },
     {
-      key: 'deployed',
-      label: 'Deployed',
+      key: 'stock-units',
+      label: 'Stock Units',
       value: 0,
-      note: 'Active locations',
+      note: 'Total on hand',
       noteClass: 'text-deployed-ink',
       illustration: deployedIllustration,
       illustrationClass: 'h-20.5 w-24.25',

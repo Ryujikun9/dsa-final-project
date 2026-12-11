@@ -2,17 +2,15 @@ package com.barangay.drrm.controller;
 
 import com.barangay.drrm.dsa.RestockUrgencyHeap;
 import com.barangay.drrm.dto.DashboardSummaryResponse;
-import com.barangay.drrm.dto.DispatchOrderRequest;
 import com.barangay.drrm.model.InventoryItem;
 import com.barangay.drrm.model.StockTransaction;
 import com.barangay.drrm.service.InventoryService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,11 +40,13 @@ public class InventoryDashboardController {
     }
 
     @GetMapping("/transactions/recent")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public ResponseEntity<List<StockTransaction>> getRecentTransactions() {
         return ResponseEntity.ok(inventoryService.getRecentTransactions());
     }
 
     @GetMapping("/transactions")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public ResponseEntity<List<StockTransaction>> getAllTransactions() {
         return ResponseEntity.ok(inventoryService.getAllTransactions());
     }
@@ -56,12 +56,8 @@ public class InventoryDashboardController {
         return ResponseEntity.ok(inventoryService.searchWithTrie(q));
     }
 
-    @PostMapping("/dispatch")
-    public ResponseEntity<InventoryItem> dispatchReliefGoods(@RequestBody DispatchOrderRequest request) {
-        return ResponseEntity.ok(inventoryService.dispatchReliefGoods(request));
-    }
-
     @GetMapping("/export/excel")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public ResponseEntity<byte[]> exportExcel() {
         byte[] xlsxBytes = inventoryService.exportToExcel();
 
@@ -72,6 +68,7 @@ public class InventoryDashboardController {
     }
 
     @GetMapping("/export/csv")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public ResponseEntity<byte[]> exportCsv() {
         String csvContent = inventoryService.exportToCsv();
         byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);

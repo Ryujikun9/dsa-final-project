@@ -56,6 +56,8 @@ export const RESPONSE_UNITS: readonly string[] = [
   'ALECO Bacacay Sub-Office / Utility Liaison',
 ];
 
+export const RESPONSE_UNIT_OPTIONS: readonly string[] = RESPONSE_UNITS;
+
 /**
  * The dispatched responder's name and number have no backend field, so they ride in the
  * admin-only notes as "Responder: Rico N. Mendoza • 0918-442-8810".
@@ -78,7 +80,6 @@ function responderLine(notes: string | null): string | undefined {
   const { name, contact } = parseResponderNote(notes);
   return [name, contact].filter(Boolean).join(' • ') || undefined;
 }
-
 export interface ReportEvidence {
   fileName: string;
   /** "2.4 MB • Photo • 08:52 PM" */
@@ -110,6 +111,7 @@ export interface IncidentReportDetail {
   observedAt: string;
   /** null: authorities were not notified. */
   authorities: string | null;
+  weatherSummary?: string | null;
   hazards: readonly string[];
   description: string;
   evidence: ReportEvidence | null;
@@ -118,6 +120,7 @@ export interface IncidentReportDetail {
   responseUnit: string;
   responderName: string;
   responderContact: string;
+  officerInCharge: string;
   remarks: string;
 }
 
@@ -274,16 +277,20 @@ export function mapIncidentDtoToTicket(dto: IncidentResponseDto): IncidentTicket
     id: dto.referenceNumber,
     priority: (dto.priority?.toLowerCase() || 'medium') as TicketPriority,
     category: dto.subCategory ? `${category} • ${dto.subCategory}` : category,
-    location: dto.locationText || `GPS (${dto.latitude.toFixed(4)}, ${dto.longitude.toFixed(4)})`,
+    location:
+      [dto.purok, dto.streetLandmark].filter(Boolean).join(', ') ||
+      dto.locationText ||
+      `GPS (${dto.latitude.toFixed(4)}, ${dto.longitude.toFixed(4)})`,
     status: (dto.status?.toLowerCase() || 'pending') as TicketStatus,
     summary: dto.description,
     responseUnit: dto.assignedResponseUnit || 'Pending Assignment',
-    responder: responderLine(dto.adminNotes),
+    responder: dto.assignedOfficerName || responderLine(dto.adminNotes),
     authoritiesNotified:
       dto.authoritiesNotifiedDetail || (dto.authoritiesNotified ? 'Yes (Police / 911 / BFP)' : 'No (Handled by Barangay Desk)'),
     dispatchUpdate: dto.dispatchUpdate || dto.slaTarget || 'Awaiting dispatch',
     reportedAt: formatDateTime(dto.reportedAt),
     reportedBy: dto.reporterName || (dto.keepConfidential ? 'Confidential Reporter' : 'Unknown Reporter'),
+    weatherSummary: dto.weatherSummary || undefined,
     queueingNumber: dto.queueingNumber,
     slaTarget: dto.slaTarget,
     timeline: dto.timeline,
@@ -326,10 +333,14 @@ export function mapIncidentDtoToDetail(
     subCategory,
     sla: dto.slaTarget ? `SLA: ${dto.slaTarget}` : priorityMeta.sla,
     priorityBasis: triage?.basis ?? criteria?.body ?? '',
-    location,
-    ...splitLocation(location),
+    location:
+      [dto.purok, dto.streetLandmark].filter(Boolean).join(', ') ||
+      location,
+    purok: dto.purok || splitLocation(location).purok,
+    landmark: dto.streetLandmark || splitLocation(location).landmark,
     observedAt: formatDateTime(dto.observedAt ?? dto.reportedAt),
     authorities: dto.authoritiesNotified ? dto.authoritiesNotifiedDetail || 'YES — Authorities Notified' : null,
+    weatherSummary: dto.weatherSummary ?? null,
     hazards: dto.hazardTags ?? [],
     description: fullDescription,
     evidence: primaryEvidence
@@ -351,6 +362,7 @@ export function mapIncidentDtoToDetail(
     responseUnit: dto.assignedResponseUnit ?? '',
     responderName: responder.name,
     responderContact: responder.contact,
+    officerInCharge: dto.assignedOfficerName ?? responder.name ?? '',
     remarks: dto.dispatchUpdate ?? '',
   };
 }
@@ -383,6 +395,9 @@ export function matchesAdminReportFilters(
       dto.referenceNumber.toLowerCase().includes(query) ||
       dto.queueingNumber.toLowerCase().includes(query) ||
       (dto.locationText ?? '').toLowerCase().includes(query) ||
+      (dto.purok ?? '').toLowerCase().includes(query) ||
+      (dto.streetLandmark ?? '').toLowerCase().includes(query) ||
+      (dto.subCategory ?? '').toLowerCase().includes(query) ||
       (dto.reporterName ?? '').toLowerCase().includes(query) ||
       dto.description.toLowerCase().includes(query))
   );

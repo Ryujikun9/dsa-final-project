@@ -1,12 +1,6 @@
-import uwanImage from '../assets/records/uwan.jpg';
-import pepitoImage from '../assets/records/pepito.jpg';
-import kristineImage from '../assets/records/kristine.jpg';
-import carinaImage from '../assets/records/carina.jpg';
 import cycloneImage from '../assets/dashboard/news-cyclone.jpg';
 import mayonImage from '../assets/weather/mayon-photo.jpg';
-import floodImage from '../assets/info-center/fact-flood.jpg';
-import volcanicImage from '../assets/dashboard/news-volcanic.jpg';
-import type { ImpactLevel, TyphoonRecord } from '../types/dashboard';
+import type { DisasterType, ImpactLevel, TyphoonRecord } from '../types/dashboard';
 
 export const IMPACT_LABELS: Record<ImpactLevel, string> = {
   high: 'High Impact',
@@ -14,116 +8,216 @@ export const IMPACT_LABELS: Record<ImpactLevel, string> = {
   low: 'Low Impact',
 };
 
-/** Typhoon entries, copied from the Figma Historical Records frame. */
-export const TYPHOON_RECORDS: readonly TyphoonRecord[] = [
+export const DISASTER_TYPE_LABELS: Record<DisasterType, string> = {
+  typhoon: 'Typhoon',
+  'volcanic-eruption': 'Volcanic eruption',
+  flood: 'Flood / heavy rain',
+  earthquake: 'Earthquake',
+  fire: 'Fire',
+  landslide: 'Landslide',
+};
+
+/** Continuous filter range; years without sourced events remain available and show an empty state. */
+export const HISTORICAL_RECORD_YEARS: readonly number[] =
+  Array.from({ length: 21 }, (_, index) => 2026 - index);
+
+const NORTHERN_ALBAY_SOURCE = 'https://press-files.anu.edu.au/downloads/press/n10884/html/06_lagman.xhtml';
+const NORTHERN_ALBAY_SOURCE_LABEL = 'ANU peer-reviewed Northern Albay study';
+const NORTHERN_ALBAY_SCOPE =
+  'Northern Albay (the study includes Bacacay; this source does not establish Bacacay-specific impact for this event)';
+
+/** Sourced events only. Impact ratings are omitted when the cited source does not quantify severity. */
+export const TYPHOON_RECORDS: readonly TyphoonRecord[] = ([
   {
-    id: 'uwan',
-    name: 'Super Typhoon Uwan',
-    date: 'Nov 9, 2025',
-    affectedAreas: 'Albay, Camarines Sur',
-    impact: 'high',
-    image: uwanImage,
-    hazards: 'Flooding, Landslide',
-    description:
-      'Super Typhoon Uwan (Fung-wong) was a massive November 2025 cyclone that battered the Bicol Region with catastrophic winds and torrential rain, triggering Mount Mayon lahar flows, severe flooding, and mass evacuations in Albay while bringing extreme Signal No. 5 winds, widespread inundation, and blocked roads to Camarines Sur.',
-  },
-  {
-    id: 'pepito',
-    name: 'Typhoon Pepito',
-    date: 'Nov 16, 2024',
-    affectedAreas: 'Albay, Camarines Sur',
-    impact: 'moderate',
-    image: pepitoImage,
-    hazards: 'Strong winds, Heavy rain',
-    description:
-      'Typhoon Pepito crossed the Bicol Region in November 2024, bringing strong winds and heavy rain that prompted evacuations and disrupted communities in Albay and Camarines Sur.',
-  },
-  {
-    id: 'kristine',
-    name: 'Severe Tropical Storm Kristine',
-    date: 'Oct 22, 2024',
-    affectedAreas: 'Albay, Camarines Sur',
-    impact: 'high',
-    image: kristineImage,
-    hazards: 'Flooding, Landslide',
-    description:
-      'Severe Tropical Storm Kristine brought prolonged heavy rain to the Bicol Region in October 2024. Flooding and landslides affected communities, displaced residents, and disrupted roads and essential services.',
-  },
-  {
-    id: 'carina',
-    name: 'Typhoon Carina',
-    date: 'July 21, 2024',
-    affectedAreas: 'Albay, Camarines Sur',
-    impact: 'low',
-    image: carinaImage,
-    hazards: 'Heavy rain, Flooding',
-    description:
-      'Typhoon Carina strengthened the southwest monsoon in July 2024, bringing periods of heavy rain and localized flooding to parts of Albay and Camarines Sur.',
-  },
-  {
-    id: 'mayon-2023',
-    name: 'Mayon Volcano Eruption',
-    date: 'June 8, 2023',
-    affectedAreas: 'Daraga, Camalig, Guinobatan',
-    impact: 'high',
-    image: mayonImage,
-    hazards: 'Volcanic ash, Lahar',
-    description:
-      'The June 2023 unrest of Mount Mayon raised alert levels and displaced thousands of residents from communities inside the permanent danger zone as lava flows and pyroclastic activity threatened Albay.',
-  },
-  {
-    id: 'ulysses',
-    name: 'Typhoon Ulysses',
-    date: 'Nov 12, 2020',
-    affectedAreas: 'Albay, Camarines Sur',
-    impact: 'high',
-    image: floodImage,
-    hazards: 'Flooding, Landslide',
-    description:
-      'Typhoon Ulysses brought heavy rain and widespread flooding to Luzon and the Bicol Region, inundating low-lying communities and damaging homes, roads, and agricultural areas.',
-  },
-  {
-    id: 'ompong',
-    name: 'Typhoon Ompong',
-    date: 'Sep 15, 2018',
-    affectedAreas: 'Albay, Camarines Sur',
-    impact: 'moderate',
+    id: 'reming-2006',
+    name: 'Super Typhoon Reming',
+    disasterType: 'typhoon',
+    date: 'Nov 2006',
+    affectedAreas: NORTHERN_ALBAY_SCOPE,
     image: cycloneImage,
-    hazards: 'Strong winds, Heavy rain',
-    description:
-      'Typhoon Ompong caused strong winds and heavy rainfall across parts of Luzon and the Bicol Region, resulting in evacuation, blocked roads, fallen trees, and storm damage.',
+    hazards: 'Strong winds, Heavy rain, Flooding',
+    description: 'The study reports major damage in Albay from Reming in 2006; it does not break out Bacacay-specific losses.',
+    sourceLabel: NORTHERN_ALBAY_SOURCE_LABEL,
+    sourceUrl: NORTHERN_ALBAY_SOURCE,
   },
   {
-    id: 'yolanda',
-    name: 'Super Typhoon Yolanda',
-    date: 'Nov 8, 2013',
-    affectedAreas: 'Albay, Camarines Sur',
-    impact: 'high',
-    image: cycloneImage,
-    hazards: 'Storm surge, Strong winds',
-    description:
-      'Super Typhoon Yolanda affected a wide section of the Philippines and brought destructive winds, heavy rain, storm surge, and widespread disruption to Bicol communities.',
-  },
-  {
-    id: 'mina',
+    id: 'mina-2007',
     name: 'Typhoon Mina',
-    date: 'Aug 22, 2011',
-    affectedAreas: 'Albay, Camarines Sur',
-    impact: 'moderate',
-    image: volcanicImage,
-    hazards: 'Flooding, Landslide',
-    description:
-      'Typhoon Mina produced heavy monsoon-enhanced rain in Luzon and the Bicol Region, causing flooding, landslide threats, and temporary evacuations near vulnerable slopes and waterways.',
+    disasterType: 'typhoon',
+    date: 'Nov 2007',
+    affectedAreas: NORTHERN_ALBAY_SCOPE,
+    image: cycloneImage,
+    hazards: 'Typhoon',
+    description: 'Listed in the study’s Northern Albay disaster-event chronology for 2007.',
+    sourceLabel: NORTHERN_ALBAY_SOURCE_LABEL,
+    sourceUrl: NORTHERN_ALBAY_SOURCE,
   },
   {
-    id: 'durian',
-    name: 'Super Typhoon Durian',
-    date: 'Nov 30, 2006',
-    affectedAreas: 'Albay, Camarines Sur',
-    impact: 'high',
-    image: mayonImage,
-    hazards: 'Lahar, Flooding, Strong winds',
-    description:
-      'Super Typhoon Durian passed through the Bicol Region and triggered deadly lahars and debris flows from Mount Mayon, burying communities and damaging roads and homes across Albay.',
+    id: 'tecf-monsoon-2008',
+    name: 'Tail-end of cold front and monsoon rains',
+    disasterType: 'flood',
+    date: 'Feb 2008',
+    affectedAreas: NORTHERN_ALBAY_SCOPE,
+    image: cycloneImage,
+    hazards: 'Heavy rain, Flood risk',
+    description: 'The study chronology records a tail-end of cold front and monsoon-rain event in 2008.',
+    sourceLabel: NORTHERN_ALBAY_SOURCE_LABEL,
+    sourceUrl: NORTHERN_ALBAY_SOURCE,
   },
-];
+  {
+    id: 'dante-2009',
+    name: 'Typhoon Dante',
+    disasterType: 'typhoon',
+    date: 'Apr 2009',
+    affectedAreas: NORTHERN_ALBAY_SCOPE,
+    image: cycloneImage,
+    hazards: 'Typhoon',
+    description: 'The study chronology notes that Typhoon Dante affected Albay in April 2009.',
+    sourceLabel: NORTHERN_ALBAY_SOURCE_LABEL,
+    sourceUrl: NORTHERN_ALBAY_SOURCE,
+  },
+  {
+    id: 'basyang-2010',
+    name: 'Typhoon Basyang',
+    disasterType: 'typhoon',
+    date: 'Jul 2010',
+    affectedAreas: NORTHERN_ALBAY_SCOPE,
+    image: cycloneImage,
+    hazards: 'Typhoon',
+    description: 'Listed in the study’s Northern Albay disaster-event chronology for 2010.',
+    sourceLabel: NORTHERN_ALBAY_SOURCE_LABEL,
+    sourceUrl: NORTHERN_ALBAY_SOURCE,
+  },
+  {
+    id: 'juaning-2011',
+    name: 'Typhoon Juaning',
+    disasterType: 'typhoon',
+    date: 'Jul 2011',
+    affectedAreas: NORTHERN_ALBAY_SCOPE,
+    image: cycloneImage,
+    hazards: 'Heavy rain',
+    description: 'The study reports significant Albay damage from Juaning in 2011.',
+    sourceLabel: NORTHERN_ALBAY_SOURCE_LABEL,
+    sourceUrl: NORTHERN_ALBAY_SOURCE,
+  },
+  {
+    id: 'ambo-2012',
+    name: 'Typhoon Ambo',
+    disasterType: 'typhoon',
+    date: 'May 2012',
+    affectedAreas: NORTHERN_ALBAY_SCOPE,
+    image: cycloneImage,
+    hazards: 'Heavy rain',
+    description: 'The study chronology notes heavy rain associated with Typhoon Ambo in 2012.',
+    sourceLabel: NORTHERN_ALBAY_SOURCE_LABEL,
+    sourceUrl: NORTHERN_ALBAY_SOURCE,
+  },
+  {
+    id: 'yolanda-2013',
+    name: 'Super Typhoon Yolanda',
+    disasterType: 'typhoon',
+    date: 'Nov 2013',
+    affectedAreas: NORTHERN_ALBAY_SCOPE,
+    image: cycloneImage,
+    hazards: 'Typhoon',
+    description: 'The study chronology records Yolanda at Signal No. 2 in the Northern Albay event history.',
+    sourceLabel: NORTHERN_ALBAY_SOURCE_LABEL,
+    sourceUrl: NORTHERN_ALBAY_SOURCE,
+  },
+  {
+    id: 'glenda-2014',
+    name: 'Typhoon Glenda',
+    disasterType: 'typhoon',
+    date: 'Jul 2014',
+    affectedAreas: NORTHERN_ALBAY_SCOPE,
+    image: cycloneImage,
+    hazards: 'Typhoon',
+    description: 'The study reports that Glenda damaged homes in Albay District 1.',
+    sourceLabel: NORTHERN_ALBAY_SOURCE_LABEL,
+    sourceUrl: NORTHERN_ALBAY_SOURCE,
+  },
+  {
+    id: 'nona-2015',
+    name: 'Typhoon Nona',
+    disasterType: 'typhoon',
+    date: 'Dec 2015',
+    affectedAreas: NORTHERN_ALBAY_SCOPE,
+    image: cycloneImage,
+    hazards: 'Typhoon',
+    description: 'Listed in the study’s Northern Albay disaster-event chronology for 2015.',
+    sourceLabel: NORTHERN_ALBAY_SOURCE_LABEL,
+    sourceUrl: NORTHERN_ALBAY_SOURCE,
+  },
+  {
+    id: 'nina-2016',
+    name: 'Typhoon Nina',
+    disasterType: 'typhoon',
+    date: 'Dec 2016',
+    affectedAreas: NORTHERN_ALBAY_SCOPE,
+    image: cycloneImage,
+    hazards: 'Typhoon',
+    description: 'The study reports major infrastructure damage in the Bicol Region from Nina.',
+    sourceLabel: NORTHERN_ALBAY_SOURCE_LABEL,
+    sourceUrl: NORTHERN_ALBAY_SOURCE,
+  },
+  {
+    id: 'salome-2017',
+    name: 'Typhoon Salome',
+    disasterType: 'typhoon',
+    date: 'Nov 2017',
+    affectedAreas: 'Tabaco, Albay (near Bacacay)',
+    image: cycloneImage,
+    hazards: 'Typhoon',
+    description: 'The study chronology notes boat damage in Tabaco in 2017; it does not report Bacacay-specific impacts.',
+    sourceLabel: NORTHERN_ALBAY_SOURCE_LABEL,
+    sourceUrl: NORTHERN_ALBAY_SOURCE,
+  },
+  {
+    id: 'mayon-2018',
+    name: 'Mayon Volcano Eruption',
+    disasterType: 'volcanic-eruption',
+    date: 'Jan 13, 2018',
+    affectedAreas: 'Albay Province (Bacacay-specific impact not specified)',
+    image: mayonImage,
+    hazards: 'Ash, Lava, Lahar',
+    description: 'IFRC reported heightened Mayon activity, an 8-km danger zone, and 23,786 affected families across 61 Albay barangays.',
+    sourceLabel: 'IFRC Mayon Volcano Eruption DREF Final Report',
+    sourceUrl: 'https://reliefweb.int/report/philippines/philippines-mayon-volcano-eruption-dref-final-report',
+  },
+  {
+    id: 'tisoy-2019',
+    name: 'Typhoon Tisoy',
+    disasterType: 'typhoon',
+    date: 'Dec 2019',
+    affectedAreas: NORTHERN_ALBAY_SCOPE,
+    image: cycloneImage,
+    hazards: 'Typhoon',
+    description: 'Listed in the study’s Northern Albay disaster-event chronology for 2019.',
+    sourceLabel: NORTHERN_ALBAY_SOURCE_LABEL,
+    sourceUrl: NORTHERN_ALBAY_SOURCE,
+  },
+  {
+    id: 'quinta-rolly-2020',
+    name: 'Typhoons Quinta and Rolly',
+    disasterType: 'typhoon',
+    date: 'Oct 2020',
+    affectedAreas: 'Bacacay fisherfolk communities',
+    image: cycloneImage,
+    hazards: 'Typhoons',
+    description: 'UNDP documented recovery and livelihood impacts for Bacacay fisherfolk following the two storms.',
+    sourceLabel: 'UNDP Philippines: Bacacay fisherfolk recovery',
+    sourceUrl: 'https://www.undp.org/philippines/stories/recovery-through-resilient-livelihoods-fisherfolks-bacacay',
+  },
+  {
+    id: 'earthquake-2026',
+    name: 'Magnitude 5.3 Albay Earthquake',
+    disasterType: 'earthquake',
+    date: 'Jun 5, 2026',
+    affectedAreas: 'Bacacay, Albay',
+    image: cycloneImage,
+    hazards: 'Ground shaking, Structural damage',
+    description: 'Bombo Radyo reported damage to Bacacay Rural Health Unit and Cagraray District Hospital buildings.',
+    sourceLabel: 'Bombo Radyo Legazpi report',
+    sourceUrl: 'https://legazpi.bomboradyo.com/nagkapirang-establisyemento-asin-eskwelahan-sa-albay-nadanyaran-huli-sa-nairehistrong-magnitude-5-3-na-linog/',
+  },
+ ] satisfies TyphoonRecord[]).sort((left, right) => Date.parse(right.date) - Date.parse(left.date));

@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { useEvacuationRouting } from '../../../features/evacuation/useEvacuationRouting';
+import { useHazardZones } from '../../../lib/hazardZones';
+import { useWithBase } from '../../../lib/routeBase';
 import { hotlinesPath } from '../../../routes';
 import { MobileEvacuationCenters } from './components/MobileEvacuationCenters';
 import { MobileEvacuationMap } from './components/MobileEvacuationMap';
-import { useWithBase } from '../../../lib/routeBase';
 
 /**
  * Evacuation Plans on mobile: the map on top, the controls and the collapsible centers list underneath.
@@ -11,19 +13,32 @@ import { useWithBase } from '../../../lib/routeBase';
  */
 export function MobileEvacuationPage() {
   const withBase = useWithBase();
-  const { centers, selectedId, select, userLocation, setUserLocation, locate, focus } =
-    useEvacuationRouting();
+  const { centers, selectedId, select, userLocation, setUserLocation, locate, focus } = useEvacuationRouting();
+  const hazardZones = useHazardZones();
+  const [showHazards, setShowHazards] = useState(true);
 
   return (
     <section aria-label="Evacuation plans" className="relative isolate flex flex-1 flex-col">
       <div className="relative min-h-72 flex-1">
         <MobileEvacuationMap
           centers={centers}
+          selectedId={selectedId}
           onSelect={select}
           userLocation={userLocation}
           focus={focus}
           onPickLocation={setUserLocation}
+          hazardZones={hazardZones}
+          showHazards={showHazards}
         />
+        <button
+          type="button"
+          onClick={() => setShowHazards((v) => !v)}
+          className={`absolute top-3 right-3 z-500 cursor-pointer rounded-lg border px-2.5 py-1.5 text-[11px] font-bold shadow-soft ${
+            showHazards ? 'border-danger bg-danger text-white' : 'border-black/20 bg-white text-ink-soft'
+          }`}
+        >
+          Hazards {showHazards ? 'On' : 'Off'}
+        </button>
       </div>
 
       <div className="flex flex-col gap-2.5 rounded-t-slide bg-white px-3.5 pt-3 pb-4 shadow-mobile-sheet">

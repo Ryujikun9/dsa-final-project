@@ -1,16 +1,22 @@
-import { sponsorStyle, type DonatedItem, type DonationCategory, type Sponsor } from '../data/queue';
-import { apiFetch } from './api';
+import { sponsorStyle, toDonationCategory, type DonatedItem, type Sponsor } from '../data/queue';
+import { apiFetch, apiUrl } from './api';
 
 /** One item as GET /api/sponsors returns it. */
-interface DonationItemDto {
+export interface DonationItemDto {
+  id?: number;
   name: string;
   category: string;
   quantity: number;
   unit: string;
+  /** Inventory item this donation is counted in (null = not linked yet). */
+  inventoryItemId?: number | null;
 }
 
 /** One sponsor as GET /api/sponsors returns it. */
-interface SponsorDto {
+export interface SponsorDto {
+  id?: number;
+  /** Path of the uploaded logo under /api, e.g. "/sponsors/4/logo?v=1733...". Null = built-in logo. */
+  logoUrl?: string | null;
   /** Short code that picks the logo, e.g. "dswd". */
   code?: string;
   name: string;
@@ -20,7 +26,6 @@ interface SponsorDto {
   items: DonationItemDto[];
 }
 
-const CATEGORIES: readonly DonationCategory[] = ['FOOD', 'HYGIENE', 'SHELTER', 'WATER', 'MEDICAL'];
 
 /** Code for a sponsor that has none: "Philippine Red Cross" -> "philippineredcross", with the known ones mapped. */
 const KNOWN_NAMES: Record<string, string> = {
@@ -35,22 +40,31 @@ const codeFromName = (name: string) => {
 };
 
 const toItem = (dto: DonationItemDto): DonatedItem => {
-  const category = dto.category?.toUpperCase() as DonationCategory;
   return {
     name: dto.name,
-    category: CATEGORIES.includes(category) ? category : 'FOOD',
+    category: toDonationCategory(dto.category),
     quantity: Number(dto.quantity) || 0,
     unit: dto.unit ?? '',
   };
 };
 
-const toSponsor = (dto: SponsorDto): Sponsor => {
+/** Sizes for an uploaded logo: fits inside the slot whatever its shape. */
+const UPLOADED_LOGO_STYLE = {
+  logoClass: 'mt-9 h-26 w-[80%]',
+  popupLogoClass: 'mt-8 h-30 w-[80%]',
+};
+
+export const toSponsor = (dto: SponsorDto): Sponsor => {
   const id = dto.code?.trim().toLowerCase() || codeFromName(dto.name);
+  const style = sponsorStyle(id, dto.name);
   return {
     id,
+    dbId: dto.id,
     name: dto.name,
     description: dto.description ?? dto.subtitle ?? '',
-    ...sponsorStyle(id, dto.name),
+    ...style,
+    // An uploaded logo replaces the built-in one.
+    ...(dto.logoUrl ? { logo: apiUrl(dto.logoUrl), logoAlt: dto.name, ...UPLOADED_LOGO_STYLE } : {}),
     items: (dto.items ?? []).map(toItem),
   };
 };

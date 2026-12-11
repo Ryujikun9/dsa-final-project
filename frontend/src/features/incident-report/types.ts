@@ -10,7 +10,7 @@ export type ReportStepId = '1' | '2' | '3-1' | '3-2' | '3-3' | '3-4';
 /** Position in the three-part progress bar (03.1 to 03.4 all sit under part 3). */
 export type ProgressStage = 1 | 2 | 3;
 
-interface IncidentEvidenceDto {
+export interface IncidentEvidenceDto {
   attachmentId: string;
   fileName: string;
   contentType: string;
@@ -19,7 +19,7 @@ interface IncidentEvidenceDto {
   uploadedAt: string;
 }
 
-interface IncidentTimelineDto {
+export interface IncidentTimelineDto {
   status: string;
   eventType: string;
   note: string;
@@ -27,19 +27,30 @@ interface IncidentTimelineDto {
   createdAt: string;
 }
 
-interface SuggestedHotlineDto {
+export interface SuggestedHotlineDto {
   id: string;
   name: string;
   numbers: string;
   appliesTo: string;
 }
 
-interface EmergencyGuidanceDto {
+export interface EmergencyGuidanceDto {
   requiresEmergencyRedirect: boolean;
   emergencyAction: string;
   safewayRedirectPath: string | null;
   advisoryMessage: string | null;
   hotlines: SuggestedHotlineDto[];
+}
+
+export interface WeatherLinkDto {
+  linked: boolean;
+  location: string | null;
+  condition: string | null;
+  temperatureC: number | null;
+  windKph: number | null;
+  rainfallMm: number | null;
+  observedAt: string | null;
+  summary: string | null;
 }
 
 export interface IncidentResponseDto {
@@ -57,18 +68,24 @@ export interface IncidentResponseDto {
   estimatedAffectedPeople: number | null;
   hazardTags: string[];
   reporterName: string | null;
+  reporterFirstName?: string | null;
+  reporterMiddleName?: string | null;
+  reporterLastName?: string | null;
+  reporterSuffix?: string | null;
   reporterAffiliation: string | null;
   reporterContact: string | null;
   keepConfidential: boolean;
   latitude: number;
   longitude: number;
   gpsAccuracyMeters: number | null;
+  purok?: string | null;
+  streetLandmark?: string | null;
   locationText: string | null;
   observedAt: string | null;
   authoritiesNotified: boolean;
   authoritiesNotifiedDetail: string | null;
-  isSos: boolean;
   assignedResponseUnit: string | null;
+  assignedOfficerName?: string | null;
   dispatchUpdate: string | null;
   adminNotes: string | null;
   reportedAt: string;
@@ -78,6 +95,9 @@ export interface IncidentResponseDto {
   emergencyGuidance: EmergencyGuidanceDto;
   /** Specific incident under the category (older reports have none). */
   subCategory?: string | null;
+  weatherLinked?: boolean;
+  weatherSummary?: string | null;
+  weatherDetails?: WeatherLinkDto | null;
 }
 
 export interface IncidentSummaryDto {
@@ -95,6 +115,12 @@ export interface IncidentMetadataDto {
   hazardTags: string[];
   bdrrmcHotline: string;
   suggestedHotlines: SuggestedHotlineDto[];
+  suffixes?: string[];
+  affiliations?: string[];
+  puroks?: string[];
+  responseUnits?: string[];
+  hazardTagsByCategory?: Record<string, string[]>;
+  subCategoriesByCategory?: Record<string, { id: string; label: string; priority: string; basis: string }[]>;
 }
 
 export interface IncidentFormState {

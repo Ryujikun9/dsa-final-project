@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import {
   ITEM_GROUP_CHIPS,
   OTHERS_MENU,
+  itemGroupOf,
   matchesItemGroup,
   type ItemGroupFilter,
 } from '../../../data/admin/inventory';
@@ -24,8 +25,6 @@ type LoadedUiItem = ReturnType<typeof toUiInventoryItem>;
 function readCategory(value: string | null): ItemGroupFilter {
   return [...ITEM_GROUP_CHIPS, ...OTHERS_MENU].find((chip) => chip.key === value)?.key ?? 'all';
 }
-
-const SORT_ORDER: ItemSortMode[] = ['default', 'name', 'qty-asc', 'qty-desc', 'exp-asc'];
 
 /**
  * Inventory - Items tab (Figma 2370:6267): live items from Spring Boot, Trie prefix search, category chips,
@@ -60,7 +59,7 @@ export function MayorInventoryItemsPage() {
   }, [searchQuery, loadItems]);
 
   const visibleItems = useMemo(() => {
-    const filtered = items.filter((item) => matchesItemGroup(category, item.group, item.backendCategory));
+    const filtered = items.filter((item) => matchesItemGroup(category, itemGroupOf(item.backendCategory)));
     const copy = [...filtered];
     if (sortMode === 'name') {
       copy.sort((a, b) => a.name.localeCompare(b.name));
@@ -81,10 +80,6 @@ export function MayorInventoryItemsPage() {
     return copy;
   }, [items, category, sortMode]);
 
-  const handleCycleSort = () => {
-    setSortMode((prev) => SORT_ORDER[(SORT_ORDER.indexOf(prev) + 1) % SORT_ORDER.length]);
-  };
-
   return (
     <>
       <ItemsHeader count={visibleItems.length} />
@@ -93,9 +88,10 @@ export function MayorInventoryItemsPage() {
           <ItemsToolbar
             onAdd={() => setForm('add')}
             onArchive={() => setArchiveOpen(true)}
+            searchQuery={searchQuery}
             onSearch={setSearchQuery}
             sortMode={sortMode}
-            onCycleSort={handleCycleSort}
+            onSortChange={setSortMode}
           />
         </div>
         <div className="mt-6.25">

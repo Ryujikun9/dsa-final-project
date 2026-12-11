@@ -86,7 +86,8 @@ The protected refresh endpoint is `POST /api/weather/refresh`. The team's cron-j
 The whole app runs as **one Railway service**: the `Dockerfile` builds the frontend into the Spring Boot jar, so the site and `/api` share one address. Railway builds it on its own servers; Docker isn't needed on your computer.
 
 1. New Project → Deploy from GitHub repo. Leave **Root Directory** as `.` (the repository root); Railway finds the `Dockerfile`.
-2. Variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `OPENWEATHER_API_KEY` (as in `backend/.env`), plus `WEATHER_CRON_SECRET` if the cron job is used. Railway sets `PORT` itself. `VITE_API_BASE_URL` is not needed: the build uses `/api` on the same address.
+2. Variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `OPENWEATHER_API_KEY` (as in `backend/.env`), plus `WEATHER_CRON_SECRET` if the cron job is used.
+   **Required for security:** `APP_JWT_SECRET` and `APP_DATA_ENCRYPTION_KEY`. Without them the app falls back to keys that are public in this repository. Keep the encryption key the same once data exists, or that data becomes unreadable. For the first admin account also set `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD`. Railway sets `PORT` itself. `VITE_API_BASE_URL` is not needed: the build uses `/api` on the same address.
 3. Add a **Volume** mounted at `/app/uploads`, so uploaded IDs and incident photos survive redeploys.
 4. Settings → Networking → **Generate Domain**. Every page route (e.g. `/dashboard`, `/admin/queue`) is sent to the app, so links and refreshes work.
 

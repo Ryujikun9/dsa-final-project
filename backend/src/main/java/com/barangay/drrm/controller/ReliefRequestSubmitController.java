@@ -2,7 +2,12 @@ package com.barangay.drrm.controller;
 
 import com.barangay.drrm.model.ReliefDistribution;
 import com.barangay.drrm.model.ReliefRequest;
+import com.barangay.drrm.model.UserProfile;
+import com.barangay.drrm.model.UserRole;
 import com.barangay.drrm.repository.ReliefRequestRepository;
+import com.barangay.drrm.repository.UserProfileRepository;
+import com.barangay.drrm.security.AuthenticatedUser;
+import com.barangay.drrm.security.SecurityUtils;
 import com.barangay.drrm.service.CurrentDistributionService;
 import com.barangay.drrm.service.DuplicateRegistrationService;
 import com.barangay.drrm.service.IdUploadStorage;
@@ -21,6 +26,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -67,6 +75,7 @@ public class ReliefRequestSubmitController {
     private final QueueOrderService queueOrder;
     private final ReliefBatchService batches;
     private final DuplicateRegistrationService duplicates;
+    private final UserProfileRepository userProfileRepository;
 
     public ReliefRequestSubmitController(ReliefRequestService reliefRequestService,
                                          ReliefRequestRepository reliefRequestRepository,
@@ -74,7 +83,8 @@ public class ReliefRequestSubmitController {
                                          IdUploadStorage storage,
                                          QueueOrderService queueOrder,
                                          ReliefBatchService batches,
-                                         DuplicateRegistrationService duplicates) {
+                                         DuplicateRegistrationService duplicates,
+                                         UserProfileRepository userProfileRepository) {
         this.reliefRequestService = reliefRequestService;
         this.reliefRequestRepository = reliefRequestRepository;
         this.currentDistribution = currentDistribution;
@@ -82,6 +92,7 @@ public class ReliefRequestSubmitController {
         this.queueOrder = queueOrder;
         this.batches = batches;
         this.duplicates = duplicates;
+        this.userProfileRepository = userProfileRepository;
     }
 
     public record SubmitResult(String referenceNumber, Integer queueNumber, String priorityLevel) {
@@ -90,20 +101,55 @@ public class ReliefRequestSubmitController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> submit(
             @RequestParam(required = false) String firstName,
+            @RequestParam(required = false) String middleName,
             @RequestParam(required = false) String middleInitial,
             @RequestParam(required = false) String lastName,
+            @RequestParam(required = false) String birthday,
             @RequestParam(required = false) String age,
             @RequestParam(required = false) String contactNumber,
+            @RequestParam(required = false) String address,
             @RequestParam(required = false) String householdSize,
             @RequestParam(required = false, defaultValue = "false") boolean pwd,
             @RequestParam(required = false, defaultValue = "false") boolean seniorCitizen,
             @RequestParam(required = false, defaultValue = "false") boolean singleParent,
             @RequestParam(required = false, defaultValue = "false") boolean pregnantOrLactating,
+            @RequestParam(required = false, defaultValue = "false") boolean children,
             @RequestParam(required = false) MultipartFile validId,
             @RequestParam(required = false) MultipartFile pwdId,
             @RequestParam(required = false) MultipartFile seniorCitizenId,
             @RequestParam(required = false) MultipartFile singleParentId,
             @RequestParam(required = false) MultipartFile pregnancyRecord) {
+
+        // ---- Resolve authenticated citizen profile (if signed in) to auto-fill missing fields
+        UserProfile currentProfile = SecurityUtils.currentUser()
+                .map(AuthenticatedUser::userId)
+                .flatMap(userProfileRepository::findWithFamilyById)
+                .orElse(null);
+
+        if (currentProfile != null) {
+            if (isBlank(firstName)) firstName = currentProfile.getFirstName();
+            if (isBlank(middleName) && currentProfile.getMiddleName() != null) {
+                middleName = currentProfile.getMiddleName();
+            }
+            if (isBlank(middleInitial) && currentProfile.getMiddleInitial() != null) {
+                middleInitial = currentProfile.getMiddleInitial();
+            }
+            if (isBlank(lastName)) lastName = currentProfile.getLastName();
+            if (isBlank(birthday) && currentProfile.getBirthday() != null) {
+                birthday = currentProfile.getBirthday().toString();
+            }
+            if (isBlank(age) && currentProfile.getAge() != null) {
+                age = String.valueOf(currentProfile.getAge());
+            }
+            if (isBlank(contactNumber)) contactNumber = currentProfile.getContactNumber();
+            if (isBlank(address)) address = currentProfile.getAddress();
+            if (isBlank(householdSize)) {
+                householdSize = String.valueOf(currentProfile.getTotalFamilySize());
+            }
+            if (currentProfile.hasChildren()) {
+                children = true;
+            }
+        }
 
         // ---- Is the current batch open and not full? (checked again while saving)
         ResponseEntity<?> blocked = unavailable(batches.status());
@@ -111,31 +157,70 @@ public class ReliefRequestSubmitController {
             return blocked;
         }
 
+        // Relief needs an account, and residents' households are listed from their accounts
+        // (ReliefEnrolmentService), so this form must not give a household a second slot.
+        if (currentProfile == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                    "message", "Create an account or sign in to be listed for relief goods."));
+        }
+        if (currentProfile.getRole() == UserRole.CITIZEN) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "code", "DUPLICATE",
+                    "message", "Your household is listed automatically from your account. Your reference number is "
+                            + currentProfile.getUrn() + "."));
+        }
+
         Map<String, String> errors = new LinkedHashMap<>();
 
-        // ---- Name: first name, middle initial (optional), last name
+        // ---- Name: first name, middle name (optional), last name
         String first = cleanName(firstName);
+        String midName = cleanName(middleName);
         String middle = middleInitial == null ? "" : middleInitial.trim();
         String last = cleanName(lastName);
         checkNamePart(errors, "firstName", "First name", first);
-        checkNamePart(errors, "lastName", "Last name", last);
-        if (!middle.isEmpty() && !INITIAL.matcher(middle).matches()) {
+        if (!midName.isEmpty()) {
+            checkNamePart(errors, "middleName", "Middle name", midName);
+        } else if (!middle.isEmpty() && !INITIAL.matcher(middle).matches()) {
             errors.put("middleInitial", "Enter one letter, e.g. D.");
         }
-        String initial = middle.isEmpty() ? "" : middle.substring(0, 1).toUpperCase(java.util.Locale.ROOT);
-        // "Juan D. Dela Cruz"
-        String name = ReliefBatchService.toNameCase(first + (initial.isEmpty() ? "" : " " + initial + ".") + " " + last);
+        checkNamePart(errors, "lastName", "Last name", last);
+        String initial = !midName.isEmpty()
+                ? midName.substring(0, 1).toUpperCase(java.util.Locale.ROOT)
+                : (middle.isEmpty() ? "" : middle.substring(0, 1).toUpperCase(java.util.Locale.ROOT));
+        String middleDisplay = !midName.isEmpty() ? " " + midName : (initial.isEmpty() ? "" : " " + initial + ".");
+        String name = ReliefBatchService.toNameCase(first + middleDisplay + " " + last);
 
-        // ---- Age
-        Integer ageValue = parseWholeNumber(age);
-        if (age == null || age.isBlank()) {
-            errors.put("age", "Age is required.");
-        } else if (ageValue == null) {
-            errors.put("age", "Age must be a whole number.");
-        } else if (ageValue < 18) {
-            errors.put("age", "The household representative must be at least 18.");
-        } else if (ageValue > 120) {
-            errors.put("age", "Enter a valid age.");
+        // ---- Birthday (or legacy age)
+        LocalDate birthdayValue = null;
+        Integer ageValue = null;
+        if (!isBlank(birthday)) {
+            try {
+                birthdayValue = LocalDate.parse(birthday.trim());
+                LocalDate today = LocalDate.now();
+                if (birthdayValue.isAfter(today)) {
+                    errors.put("birthday", "Birthday cannot be in the future.");
+                } else {
+                    ageValue = Period.between(birthdayValue, today).getYears();
+                    if (ageValue < 18) {
+                        errors.put("birthday", "The household representative must be at least 18.");
+                    } else if (ageValue > 120) {
+                        errors.put("birthday", "Enter a valid birthday.");
+                    }
+                }
+            } catch (DateTimeParseException e) {
+                errors.put("birthday", "Enter a valid birthday (YYYY-MM-DD).");
+            }
+        } else {
+            ageValue = parseWholeNumber(age);
+            if (age == null || age.isBlank()) {
+                errors.put("birthday", "Birthday is required.");
+            } else if (ageValue == null) {
+                errors.put("birthday", "Enter a valid birthday.");
+            } else if (ageValue < 18) {
+                errors.put("birthday", "The household representative must be at least 18.");
+            } else if (ageValue > 120) {
+                errors.put("birthday", "Enter a valid birthday.");
+            }
         }
 
         // ---- Contact number (optional)
@@ -213,18 +298,23 @@ public class ReliefRequestSubmitController {
                 ReliefRequest request = new ReliefRequest();
                 request.setRepresentativeName(name);
                 request.setFirstName(ReliefBatchService.toNameCase(first));
+                request.setMiddleName(midName.isEmpty() ? null : ReliefBatchService.toNameCase(midName));
                 request.setMiddleInitial(initial.isEmpty() ? null : initial);
                 request.setLastName(ReliefBatchService.toNameCase(last));
                 request.setBatchNumber(status.batchNumber());
                 // Reference starts with the batch number, e.g. batch 2 -> 02-48213-2026
                 request.setReferenceNumber(batches.newReferenceNumber(status.batchNumber()));
+                request.setBirthday(birthdayValue);
                 request.setAge(ageValue);
                 request.setContactNumber(contact);
+                request.setAddress(isBlank(address) ? null : address.trim());
                 request.setHouseholdSize(sizeValue);
                 request.setPwd(pwd);
                 request.setSeniorCitizen(seniorCitizen);
                 request.setSingleParent(singleParent);
                 request.setPregnantOrLactating(pregnantOrLactating);
+                request.setChildren(children);
+                request.setUser(currentProfile);
                 request.setDistribution(distribution.get());
                 // Arrival number (1, 2, 3, ...) kept for records; people see their live place in line (QueueOrderService).
                 request.setQueueNumber((int) reliefRequestRepository.count() + 1);
@@ -300,6 +390,10 @@ public class ReliefRequestSubmitController {
     private static String keep(List<String> stored, String name) {
         stored.add(name);
         return name;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     private static Integer parseWholeNumber(String value) {

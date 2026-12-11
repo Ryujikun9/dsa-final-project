@@ -3,8 +3,9 @@ import { SPONSORS, type Sponsor } from '../../data/queue';
 import { fetchSponsors } from '../../services/sponsors';
 
 /**
- * Sponsors from the backend (GET /api/sponsors). Shows the built-in list while loading,
- * and keeps it if the backend is down or has no sponsors, so the carousel is never empty.
+ * Sponsors from the backend (GET /api/sponsors), as edited in the admin Manage Sponsors.
+ * Shows the built-in list while loading and if the backend can't be reached.
+ * Once loaded, the real list is used even if it's empty (an admin removed every sponsor).
  */
 export function useSponsors(): readonly Sponsor[] {
   const [sponsors, setSponsors] = useState<readonly Sponsor[]>(SPONSORS);
@@ -13,7 +14,7 @@ export function useSponsors(): readonly Sponsor[] {
     const controller = new AbortController();
     fetchSponsors(controller.signal)
       .then((list) => {
-        if (list.length > 0) setSponsors(list);
+        setSponsors(list);
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;

@@ -56,6 +56,7 @@ export type LatLng = [number, number];
 export interface MapZone {
   id: string;
   name: string;
+  description?: string;
   polygon: LatLng[];
 }
 
@@ -132,6 +133,29 @@ export interface HotlineEntry {
   logo?: string;
 }
 
+export type DisasterHazardType =
+  | 'lahar'
+  | 'flood'
+  | 'storm-surge'
+  | 'landslide'
+  | 'typhoon'
+  | 'earthquake'
+  | 'fire';
+
+export type HazardRiskLevel = 'very-high' | 'high' | 'moderate' | 'low';
+
+/** Admin-managed or default disaster hazard land zone displayed on Barangay & Evacuation maps. */
+export interface HazardLandZone {
+  id: string;
+  name: string;
+  hazardType: DisasterHazardType;
+  riskLevel: HazardRiskLevel;
+  description: string;
+  polygon: readonly LatLng[];
+  active: boolean;
+  isDefault?: boolean;
+}
+
 export type Amenity = 'water' | 'medical' | 'restroom' | 'bed';
 
 /** Evacuation center on the Evacuation Plans screen. */
@@ -139,25 +163,40 @@ export interface EvacuationCenter {
   id: string;
   name: string;
   address: string;
+  coverageArea: string;
+  coveragePolygon: readonly LatLng[];
   distanceKm: number;
   position: LatLng;
+  capacity: number;
+  evacuees: number;
+  isFull: boolean;
   amenities: readonly Amenity[];
+  isCustom?: boolean;
 }
 
 export type ImpactLevel = 'high' | 'moderate' | 'low';
+export type DisasterType =
+  | 'typhoon'
+  | 'volcanic-eruption'
+  | 'flood'
+  | 'earthquake'
+  | 'fire'
+  | 'landslide';
 
-/** One typhoon on the Historical Records screen. There is no detail screen (flow doc, screen 6). */
+/** One sourced disaster event shown on the Historical Records screen. */
 export interface TyphoonRecord {
   id: string;
   name: string;
+  disasterType: DisasterType;
   /** Date as Figma prints it, e.g. "Nov 9, 2025". */
   date: string;
   affectedAreas: string;
-  impact: ImpactLevel;
+  impact?: ImpactLevel;
   image: string;
-  /** Shown in the detail panel; Figma only provides these for Super Typhoon Uwan. */
   hazards?: string;
   description?: string;
+  sourceLabel: string;
+  sourceUrl: string;
 }
 
 export type TicketPriority = 'critical' | 'high' | 'medium' | 'low';
@@ -171,7 +210,7 @@ export type TicketStatus =
   | 'duplicate'
   | 'rejected';
 
-interface TicketTimelineItem {
+export interface TicketTimelineItem {
   status: string;
   eventType: string;
   note: string;
@@ -179,7 +218,7 @@ interface TicketTimelineItem {
   createdAt: string;
 }
 
-interface TicketEvidenceItem {
+export interface TicketEvidenceItem {
   attachmentId: string;
   fileName: string;
   contentType: string;
@@ -201,8 +240,9 @@ export interface IncidentTicket {
   dispatchUpdate: string;
   reportedAt: string;
   reportedBy: string;
-  /** Responder name and number under the unit, e.g. "Rico N. Mendoza • 0918-442-8810" (no backend field yet). */
+  /** Responder / admin officer name shown under Assigned Response Unit on tracker. */
   responder?: string;
+  weatherSummary?: string;
   queueingNumber?: string;
   slaTarget?: string;
   timeline?: TicketTimelineItem[];

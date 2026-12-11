@@ -12,4 +12,14 @@ public interface BundleRepository extends JpaRepository<Bundle, Long> {
     boolean existsByNameIgnoreCase(String name);
 
     boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
+
+    /** Active (not archived) bundles. */
+    java.util.List<Bundle> findAllByArchivedAtIsNull();
+
+    /** Archived bundles, most recently archived first. */
+    java.util.List<Bundle> findAllByArchivedAtIsNotNullOrderByArchivedAtDesc();
+
+    boolean existsByNameIgnoreCaseAndArchivedAtIsNull(String name);
+
+    boolean existsByNameIgnoreCaseAndIdNotAndArchivedAtIsNull(String name, Long id);
 }

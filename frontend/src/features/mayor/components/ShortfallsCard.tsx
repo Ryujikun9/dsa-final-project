@@ -1,15 +1,13 @@
 import { useState } from 'react';
-import type { ItemGroupKey } from '../../../data/admin/inventory';
 import type { Shortfall } from '../../../data/mayor/dashboard';
 import { CategoryTag, ProgressBar, SectionCard, SectionHeader, StatusPill } from './ui';
 import { formatNumber } from '../format';
 
-/** Medical and Rescue Gear are shown together as Equipment on this dashboard (Kath, 11 Dec). */
-type ChipKey = 'all' | 'equipment' | Exclude<ItemGroupKey, 'medical' | 'rescue'>;
+/** Medical and Rescue Gear are one Equipment category now; Shelter, Clothing and Hygiene fall under Others. */
+type ChipKey = 'all' | 'food' | 'beverages' | 'medicine' | 'equipment' | 'others';
 
-const EQUIPMENT: readonly ItemGroupKey[] = ['medical', 'rescue'];
-
-const chipOf = (group: ItemGroupKey): ChipKey => (EQUIPMENT.includes(group) ? 'equipment' : (group as ChipKey));
+const chipOf = (group: Shortfall['group']): ChipKey =>
+  group === 'shelter' || group === 'clothing' || group === 'hygiene' ? 'others' : group;
 
 /** Filter chips in design order (Figma 284:2849). */
 const CHIPS: readonly { key: ChipKey; label: string }[] = [

@@ -2,6 +2,15 @@ import dswdLogo from '../assets/queue/sponsor-dswd.png';
 import prcLogo from '../assets/queue/sponsor-prc.png';
 import smFoundationLogo from '../assets/queue/sponsor-sm-foundation.png';
 import donationBoxLogo from '../assets/queue/donation-box.png';
+import type { QueueStatus } from '../types/dashboard';
+
+/** Mock queue status from the After Typhoon banner (Figma 413:568). */
+export const QUEUE_STATUS: QueueStatus = {
+  line: 'Line 1',
+  priority: 'Urgent',
+  nowServing: '2025-01-00245',
+  upNext: '2025-01-40937',
+};
 
 export interface QueueEntry {
   /** Unique key for the row. Live rows use the queue position; sample rows use a reference number. */
@@ -20,9 +29,38 @@ export interface QueueEntry {
   queueNumber: string;
 }
 
+/** Rows of the Queue list (Figma 352:282). The design repeats one sample row; the queue number counts up. */
+export const QUEUE_ENTRIES: readonly QueueEntry[] = Array.from({ length: 12 }, (_, index) => ({
+  reference: '2025-01-03492',
+  prioritization: 'Neutral',
+  scheduleDate: 'November 20, 2026',
+  scheduleTime: '9:30 AM',
+  site: 'Brgy. 8 - Baranggay Hall',
+  queueNumber: String(index + 1),
+}));
+
 /** Sponsor code from the backend, e.g. "dswd", "redcross", "smfoundation". */
 export type SponsorId = string;
-export type DonationCategory = 'FOOD' | 'HYGIENE' | 'SHELTER' | 'WATER' | 'MEDICAL';
+/** Same groups as Inventory > Items; a sponsor item takes the category of the Inventory item it's linked to. */
+export type DonationCategory = 'FOOD' | 'BEVERAGES' | 'MEDICAL' | 'RESCUE_GEAR' | 'MEDICINE' | 'OTHERS';
+
+export const DONATION_CATEGORY_LABELS: Record<DonationCategory, string> = {
+  FOOD: 'Food',
+  BEVERAGES: 'Beverages',
+  MEDICAL: 'Medical',
+  RESCUE_GEAR: 'Rescue Gear',
+  MEDICINE: 'Medicine',
+  OTHERS: 'Others',
+};
+
+/** Older saved values (WATER, HYGIENE, SHELTER) mapped onto the Inventory groups, like the backend does. */
+export function toDonationCategory(value: string | null | undefined): DonationCategory {
+  const key = (value ?? '').trim().toUpperCase().replace(/ /g, '_');
+  if (key in DONATION_CATEGORY_LABELS) return key as DonationCategory;
+  if (key === 'WATER') return 'BEVERAGES';
+  if (key === 'FOOD_AND_WATER') return 'FOOD';
+  return 'OTHERS';
+}
 
 export interface DonatedItem {
   name: string;
@@ -33,6 +71,8 @@ export interface DonatedItem {
 }
 
 export interface Sponsor {
+  /** Database id (live sponsors only); the admin editor uses it. */
+  dbId?: number;
   id: SponsorId;
   name: string;
   /** Line under the name in View All Goods (Figma 1354:6988). */
@@ -64,8 +104,8 @@ export const SPONSORS: readonly Sponsor[] = [
     popupLogoClass: 'mt-14 h-24.5 w-72',
     items: [
       { name: 'Family Food Packs (Rice, Canned Goods, Coffee)', category: 'FOOD', quantity: 500, unit: 'packs' },
-      { name: 'Complete Hygiene & Sanitation Kits', category: 'HYGIENE', quantity: 200, unit: 'kits' },
-      { name: 'Foldable Sleeping Mats & Blankets', category: 'SHELTER', quantity: 150, unit: 'sets' },
+      { name: 'Complete Hygiene & Sanitation Kits', category: 'OTHERS', quantity: 200, unit: 'kits' },
+      { name: 'Foldable Sleeping Mats & Blankets', category: 'OTHERS', quantity: 150, unit: 'sets' },
     ],
   },
   {
@@ -77,9 +117,9 @@ export const SPONSORS: readonly Sponsor[] = [
     logoClass: 'mt-8.5 size-28.5',
     popupLogoClass: 'mt-4.5 size-36',
     items: [
-      { name: 'Potable Drinking Water (6L Gallons)', category: 'WATER', quantity: 350, unit: 'gallons' },
+      { name: 'Potable Drinking Water (6L Gallons)', category: 'BEVERAGES', quantity: 350, unit: 'gallons' },
       { name: 'Emergency First Aid & Trauma Kits', category: 'MEDICAL', quantity: 120, unit: 'kits' },
-      { name: 'Thermal Rescue Blankets', category: 'SHELTER', quantity: 250, unit: 'pcs' },
+      { name: 'Thermal Rescue Blankets', category: 'OTHERS', quantity: 250, unit: 'pcs' },
     ],
   },
   {
@@ -93,7 +133,7 @@ export const SPONSORS: readonly Sponsor[] = [
     items: [
       { name: 'Kalinga Packs (5kg Rice & Noodles)', category: 'FOOD', quantity: 400, unit: 'packs' },
       { name: 'Multivitamins & Pediatric Medicine Packs', category: 'MEDICAL', quantity: 180, unit: 'boxes' },
-      { name: 'Bottled Mineral Water (500ml x 24)', category: 'WATER', quantity: 220, unit: 'cases' },
+      { name: 'Bottled Mineral Water (500ml x 24)', category: 'BEVERAGES', quantity: 220, unit: 'cases' },
     ],
   },
 ];
@@ -106,10 +146,10 @@ export const allSponsorsTotal = (sponsors: readonly Sponsor[]): number =>
   sponsors.reduce((sum, sponsor) => sum + sponsorTotal(sponsor), 0);
 
 /** Look of a sponsor (logo and logo sizes). Kept on the frontend; the backend sends only the data. */
-type SponsorStyle = Pick<Sponsor, 'logo' | 'logoAlt' | 'logoClass' | 'popupLogoClass'>;
+export type SponsorStyle = Pick<Sponsor, 'logo' | 'logoAlt' | 'logoClass' | 'popupLogoClass'>;
 
 /** Styles for the sponsors in the design, keyed by sponsor code. */
-const SPONSOR_STYLES: Readonly<Record<string, SponsorStyle>> = Object.fromEntries(
+export const SPONSOR_STYLES: Readonly<Record<string, SponsorStyle>> = Object.fromEntries(
   SPONSORS.map(({ id, logo, logoAlt, logoClass, popupLogoClass }) => [id, { logo, logoAlt, logoClass, popupLogoClass }]),
 );
 
@@ -141,3 +181,8 @@ export const VULNERABILITIES: readonly Vulnerability[] = [
   { id: 'pregnant', label: 'Pregnant / Lactating', hint: 'Upload Medical Record (required)', upload: 'Upload Medical Record ID' },
 ];
 
+/** Placeholder numbers on the "Request Submitted!" popup (Figma 1541:4831). */
+export const REQUEST_SUBMITTED = {
+  queueingNumber: '1',
+  referenceNumber: '2025-XX-XXXXX',
+} as const;

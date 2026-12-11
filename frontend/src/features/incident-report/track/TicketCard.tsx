@@ -99,6 +99,11 @@ export function TicketCard({ ticket, isAdmin = false, onUpdated, action }: Ticke
         </span>
       </div>
       <p className="mt-2 text-card-title font-bold text-navy">{ticket.location}</p>
+      {ticket.weatherSummary && (
+        <p className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-pill bg-surface px-3 py-0.5 text-xs font-semibold text-primary">
+          Weather Linked: {ticket.weatherSummary}
+        </p>
+      )}
       <div className="flex flex-col">
         <hr className="mt-3 border-ticket-rule" />
         <p className="my-3.5 text-body leading-normal text-ticket-ink">{ticket.summary}</p>
@@ -142,7 +147,7 @@ export function TicketCard({ ticket, isAdmin = false, onUpdated, action }: Ticke
               href="tel:09205550102"
               className="rounded-pill border border-primary/40 bg-white px-4 py-1.5 text-subtitle font-bold text-primary hover:bg-primary/5"
             >
-              Call Desk (0917-516-0037)
+              Call Desk (0920-555-0102)
             </a>
             {evidence.length > 0 && (
               <div className="ml-auto flex flex-wrap items-center gap-2">

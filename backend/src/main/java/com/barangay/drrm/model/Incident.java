@@ -1,7 +1,10 @@
 package com.barangay.drrm.model;
 
+import com.barangay.drrm.security.AesGcmAttributeConverter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.Entity;
@@ -10,6 +13,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
@@ -57,11 +61,29 @@ public class Incident {
     @Column(name = "reporter_name")
     private String reporterName;
 
+    @Column(name = "reporter_first_name")
+    private String reporterFirstName;
+
+    @Column(name = "reporter_middle_name")
+    private String reporterMiddleName;
+
+    @Column(name = "reporter_last_name")
+    private String reporterLastName;
+
+    @Column(name = "reporter_suffix")
+    private String reporterSuffix;
+
     @Column(name = "reporter_affiliation")
     private String reporterAffiliation;
 
-    @Column(name = "reporter_contact")
+    @Convert(converter = AesGcmAttributeConverter.class)
+    @Column(name = "reporter_contact", length = 512)
     private String reporterContact;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private UserProfile user;
 
     @Column(name = "keep_confidential")
     private Boolean keepConfidential = false;
@@ -77,6 +99,12 @@ public class Incident {
 
     @Column(name = "gps_accuracy_meters")
     private Double gpsAccuracyMeters;
+
+    @Column(name = "purok")
+    private String purok;
+
+    @Column(name = "street_landmark", columnDefinition = "TEXT")
+    private String streetLandmark;
 
     @Column(name = "location_text", columnDefinition = "TEXT")
     private String locationText;
@@ -100,8 +128,35 @@ public class Incident {
     @Column(name = "assigned_response_unit")
     private String assignedResponseUnit;
 
+    @Column(name = "assigned_officer_name")
+    private String assignedOfficerName;
+
     @Column(name = "dispatch_update", columnDefinition = "TEXT")
     private String dispatchUpdate;
+
+    @Column(name = "weather_linked")
+    private Boolean weatherLinked = false;
+
+    @Column(name = "weather_location")
+    private String weatherLocation;
+
+    @Column(name = "weather_condition")
+    private String weatherCondition;
+
+    @Column(name = "weather_temp_c")
+    private Double weatherTempC;
+
+    @Column(name = "weather_wind_kph")
+    private Double weatherWindKph;
+
+    @Column(name = "weather_rainfall_mm")
+    private Double weatherRainfallMm;
+
+    @Column(name = "weather_observed_at")
+    private OffsetDateTime weatherObservedAt;
+
+    @Column(name = "weather_summary", columnDefinition = "TEXT")
+    private String weatherSummary;
 
     @Column(name = "admin_notes", columnDefinition = "TEXT")
     private String adminNotes;
@@ -285,6 +340,38 @@ public class Incident {
         this.reporterName = reporterName;
     }
 
+    public String getReporterFirstName() {
+        return reporterFirstName;
+    }
+
+    public void setReporterFirstName(String reporterFirstName) {
+        this.reporterFirstName = reporterFirstName;
+    }
+
+    public String getReporterMiddleName() {
+        return reporterMiddleName;
+    }
+
+    public void setReporterMiddleName(String reporterMiddleName) {
+        this.reporterMiddleName = reporterMiddleName;
+    }
+
+    public String getReporterLastName() {
+        return reporterLastName;
+    }
+
+    public void setReporterLastName(String reporterLastName) {
+        this.reporterLastName = reporterLastName;
+    }
+
+    public String getReporterSuffix() {
+        return reporterSuffix;
+    }
+
+    public void setReporterSuffix(String reporterSuffix) {
+        this.reporterSuffix = reporterSuffix;
+    }
+
     public String getReporterAffiliation() {
         return reporterAffiliation;
     }
@@ -299,6 +386,14 @@ public class Incident {
 
     public void setReporterContact(String reporterContact) {
         this.reporterContact = reporterContact;
+    }
+
+    public UserProfile getUser() {
+        return user;
+    }
+
+    public void setUser(UserProfile user) {
+        this.user = user;
     }
 
     public Boolean getKeepConfidential() {
@@ -339,6 +434,22 @@ public class Incident {
 
     public void setGpsAccuracyMeters(Double gpsAccuracyMeters) {
         this.gpsAccuracyMeters = gpsAccuracyMeters;
+    }
+
+    public String getPurok() {
+        return purok;
+    }
+
+    public void setPurok(String purok) {
+        this.purok = purok;
+    }
+
+    public String getStreetLandmark() {
+        return streetLandmark;
+    }
+
+    public void setStreetLandmark(String streetLandmark) {
+        this.streetLandmark = streetLandmark;
     }
 
     public String getLocationText() {
@@ -397,12 +508,84 @@ public class Incident {
         this.assignedResponseUnit = assignedResponseUnit;
     }
 
+    public String getAssignedOfficerName() {
+        return assignedOfficerName;
+    }
+
+    public void setAssignedOfficerName(String assignedOfficerName) {
+        this.assignedOfficerName = assignedOfficerName;
+    }
+
     public String getDispatchUpdate() {
         return dispatchUpdate;
     }
 
     public void setDispatchUpdate(String dispatchUpdate) {
         this.dispatchUpdate = dispatchUpdate;
+    }
+
+    public Boolean getWeatherLinked() {
+        return weatherLinked;
+    }
+
+    public void setWeatherLinked(Boolean weatherLinked) {
+        this.weatherLinked = weatherLinked;
+    }
+
+    public String getWeatherLocation() {
+        return weatherLocation;
+    }
+
+    public void setWeatherLocation(String weatherLocation) {
+        this.weatherLocation = weatherLocation;
+    }
+
+    public String getWeatherCondition() {
+        return weatherCondition;
+    }
+
+    public void setWeatherCondition(String weatherCondition) {
+        this.weatherCondition = weatherCondition;
+    }
+
+    public Double getWeatherTempC() {
+        return weatherTempC;
+    }
+
+    public void setWeatherTempC(Double weatherTempC) {
+        this.weatherTempC = weatherTempC;
+    }
+
+    public Double getWeatherWindKph() {
+        return weatherWindKph;
+    }
+
+    public void setWeatherWindKph(Double weatherWindKph) {
+        this.weatherWindKph = weatherWindKph;
+    }
+
+    public Double getWeatherRainfallMm() {
+        return weatherRainfallMm;
+    }
+
+    public void setWeatherRainfallMm(Double weatherRainfallMm) {
+        this.weatherRainfallMm = weatherRainfallMm;
+    }
+
+    public OffsetDateTime getWeatherObservedAt() {
+        return weatherObservedAt;
+    }
+
+    public void setWeatherObservedAt(OffsetDateTime weatherObservedAt) {
+        this.weatherObservedAt = weatherObservedAt;
+    }
+
+    public String getWeatherSummary() {
+        return weatherSummary;
+    }
+
+    public void setWeatherSummary(String weatherSummary) {
+        this.weatherSummary = weatherSummary;
     }
 
     public String getAdminNotes() {

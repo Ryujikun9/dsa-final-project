@@ -8,7 +8,7 @@ import firstAidKitIcon from '../../assets/admin/dashboard/first-aid-kit.svg';
 /** Mock data for the Admin Dashboard (Figma Desktop - Admin, 895:17480). */
 
 export interface InventoryStat {
-  key: 'total' | 'ready' | 'low-stock' | 'deployed';
+  key: 'total' | 'ready' | 'low-stock' | 'stock-units';
   label: string;
   value: number;
   illustration: string;
@@ -18,8 +18,8 @@ export const INVENTORY_STATS: readonly InventoryStat[] = [
   { key: 'total', label: 'Total Items', value: 0, illustration: totalItemsIllustration },
   { key: 'ready', label: 'Ready Bundles', value: 0, illustration: readyBundlesIllustration },
   { key: 'low-stock', label: 'Low Stock Alert', value: 0, illustration: lowStockIllustration },
-  // Same figure and name as the Inventory Dashboard's fourth card.
-  { key: 'deployed', label: 'Deployed', value: 0, illustration: deployedIllustration },
+  // Same figure and name as the Inventory Dashboard's fourth card: all units on hand.
+  { key: 'stock-units', label: 'Total Stock Units', value: 0, illustration: deployedIllustration },
 ];
 
 type IncidentType = 'crime' | 'fire' | 'flooding';

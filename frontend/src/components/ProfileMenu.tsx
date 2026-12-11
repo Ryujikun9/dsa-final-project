@@ -21,6 +21,9 @@ export function ProfileMenu({ routes }: { routes: AccountRoutes }) {
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // True while the menu is open only because the mouse is over it. A click then keeps it open instead of
+  // toggling it shut (hover opens it a moment before the click, so a plain toggle closed it again).
+  const openedByHover = useRef(false);
   const menuId = useId();
 
   const cancelClose = () => {
@@ -37,6 +40,7 @@ export function ProfileMenu({ routes }: { routes: AccountRoutes }) {
   };
   const close = (refocus = false) => {
     cancelClose();
+    openedByHover.current = false;
     setOpen(false);
     if (refocus) button.current?.focus();
   };
@@ -99,7 +103,11 @@ export function ProfileMenu({ routes }: { routes: AccountRoutes }) {
     <div
       ref={root}
       className="relative"
-      onPointerEnter={(event) => event.pointerType === 'mouse' && openNow()}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== 'mouse') return;
+        if (!open) openedByHover.current = true;
+        openNow();
+      }}
       onPointerLeave={(event) => event.pointerType === 'mouse' && closeSoon()}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close();
@@ -112,7 +120,11 @@ export function ProfileMenu({ routes }: { routes: AccountRoutes }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        onClick={() => (open ? close() : openNow())}
+        onClick={() => {
+          if (open && !openedByHover.current) close();
+          else openNow();
+          openedByHover.current = false;
+        }}
         onKeyDown={onButtonKey}
         className={`flex cursor-pointer rounded-full transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${open ? 'opacity-80' : ''}`}
       >
@@ -132,11 +144,12 @@ export function ProfileMenu({ routes }: { routes: AccountRoutes }) {
               <p className="truncate type-label text-ink">{displayName(user)}</p>
               {displayName(user) !== user.email && <p className="truncate type-caption text-auth-muted">{user.email}</p>}
             </div>
-            {/* Public pages keep the public bar while logged in, so this is the way back to the staff view. */}
-            <Link role="menuitem" to={routes.dashboard} onClick={() => close()} className={ITEM}>
-              <MenuIcon d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10" />
-              {routes.dashboard.startsWith('/mayor') ? 'Mayor Dashboard' : 'Admin Dashboard'}
-            </Link>
+            {routes.dashboard !== ROUTES.dashboard && (
+              <Link role="menuitem" to={routes.dashboard} onClick={() => close()} className={ITEM}>
+                <MenuIcon d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10" />
+                {routes.dashboard.startsWith('/mayor') ? 'Mayor Dashboard' : 'Admin Dashboard'}
+              </Link>
+            )}
             <Link role="menuitem" to={routes.editProfile} onClick={() => close()} className={ITEM}>
               <MenuIcon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" />
               Edit Profile

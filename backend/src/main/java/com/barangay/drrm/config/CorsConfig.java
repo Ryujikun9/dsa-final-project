@@ -30,7 +30,6 @@ public class CorsConfig implements WebMvcConfigurer {
 
         registry.addMapping("/api/**")
                 .allowedOriginPatterns(origins.toArray(String[]::new))
-                // PATCH: inventory stock adjustments (PATCH /api/v1/inventory/items/{id}/adjust).
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
                 .allowCredentials(true);

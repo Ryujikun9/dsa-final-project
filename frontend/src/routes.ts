@@ -16,6 +16,8 @@ export const ROUTES = {
   /** Log in from the top nav (Figma SINAG / Sign In). */
   signIn: '/sign-in',
   register: '/register',
+  editProfile: '/account/profile',
+  accountSettings: '/account/settings',
 } as const;
 
 /**

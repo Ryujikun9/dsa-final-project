@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { Button } from '../../../components/Button';
 import { Modal } from '../../../components/Modal';
 import {
@@ -29,7 +29,6 @@ import type { IncidentCategory } from '../types';
  */
 export function IncidentPriorityStep() {
   const navigate = useNavigate();
-  const location = useLocation();
   const withBase = useWithBase();
   const { form, updateForm } = useIncidentReportForm();
   const [error, setError] = useState<string | null>(null);
@@ -152,29 +151,23 @@ export function IncidentPriorityStep() {
                 ? 'For life-threatening Crime, Medical, or urgent emergencies, call the Primary Hotline immediately. If unanswered, try the fallback emergency lines below.'
                 : 'For Critical Fire, Rescue, or Utility emergencies, check Disaster Safeway for immediate evacuation facilities and emergency hotlines.'}
             </p>
-            <div className="mt-4 flex flex-col gap-2 rounded-card border border-banner-critical-line/60 bg-banner-critical/30 px-row-x py-row-y type-row-title font-bold text-navy tabular-nums">
-              <span>Primary Hotline: 911 / 0917-516-0037 (Bacacay MDRRMO)</span>
-              <span>Fallback 1 (PNP): 0998-598-5935 / 0908-571-5110</span>
-              <span>Fallback 2 (BFP): 0917-524-0697 / (052) 481-5013</span>
+            <div className="mt-4 flex flex-col gap-2 rounded-card border border-banner-critical-line/60 bg-banner-critical/30 p-4 text-sm font-bold text-navy">
+              <span>Primary Hotline: 911 / 0920-555-0102 (Legazpi City DRRMO)</span>
+              <span>Fallback 1 (PNP): (052) 480-2222 / 0998-598-5952</span>
+              <span>Fallback 2 (BFP): (052) 480-3333 / 0917-123-4567</span>
             </div>
-            <div className="mt-6 grid grid-cols-2 gap-3">
+            <div className="mt-6 flex flex-wrap gap-3">
               <Button
                 variant="outline"
-                size="bare"
-                className="h-auto min-h-control border border-navy/40 px-4 py-2 type-button whitespace-normal shadow-raised"
                 onClick={() => {
                   setShowCriticalAlert(false);
-                  void navigate(withBase(isCallHotlineCategory ? ROUTES.hotlines : ROUTES.evacuation), {
-                    state: { returnTo: location.pathname },
-                  });
+                  void navigate(withBase(isCallHotlineCategory ? ROUTES.hotlines : ROUTES.evacuation));
                 }}
               >
                 {isCallHotlineCategory ? 'Open Emergency Hotlines' : 'Open Disaster Safeway'}
               </Button>
-              {/* Long labels: equal columns that wrap, instead of the fixed form-button width. */}
               <Button
-                size="bare"
-                className="h-auto min-h-control border border-navy/40 px-4 py-2 type-button whitespace-normal shadow-raised"
+                className="ml-auto"
                 onClick={() => {
                   setShowCriticalAlert(false);
                   if (form.category) {

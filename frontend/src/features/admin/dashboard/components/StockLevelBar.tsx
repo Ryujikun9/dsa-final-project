@@ -1,19 +1,21 @@
-import type { StockCategory, StockCategoryKey } from '../../../../data/admin/dashboard';
+import type { DistributionKey, DistributionShare } from '../../../../data/admin/inventory';
 
-const STOCK_COLOR: Record<StockCategoryKey, string> = {
+// Same colors as the Inventory Dashboard's Stock Distribution card.
+const STOCK_COLOR: Record<DistributionKey, string> = {
   food: 'bg-stock-food',
-  medical: 'bg-stock-medical',
-  rescue: 'bg-stock-rescue',
+  beverages: 'bg-stock-rescue',
+  medicine: 'bg-stock-medicine',
+  equipment: 'bg-stock-medical',
   other: 'bg-stock-other',
 };
 
 interface StockLevelBarProps {
-  categories: readonly StockCategory[];
+  categories: readonly DistributionShare[];
 }
 
 /**
  * Stacked bar of stock per category with its legend underneath.
- * Each legend entry sits under the start of its segment, as in the design.
+ * Bar segments are sized by units on hand.
  */
 export function StockLevelBar({ categories }: StockLevelBarProps) {
   return (
@@ -23,15 +25,15 @@ export function StockLevelBar({ categories }: StockLevelBarProps) {
           <span key={category.key} className={STOCK_COLOR[category.key]} style={{ flexGrow: category.share }} />
         ))}
       </div>
-      <ul className="flex gap-0.5">
+      {/* Legend in one row; live shares can be 0, so labels are not sized by their segment. */}
+      <ul className="flex flex-wrap gap-x-4 gap-y-1">
         {categories.map((category) => (
           <li
             key={category.key}
-            className="flex min-w-0 items-center gap-1.5 pl-1.5 text-body font-medium whitespace-nowrap text-legend-ink"
-            style={{ flexGrow: category.share, flexBasis: 0 }}
+            className="flex items-center gap-1.5 text-body font-medium whitespace-nowrap text-legend-ink"
           >
             <span className={`size-2.75 shrink-0 ${STOCK_COLOR[category.key]}`} />
-            {category.label}
+            {category.label} <span className="text-legend-ink/60">{category.percent}%</span>
           </li>
         ))}
       </ul>
