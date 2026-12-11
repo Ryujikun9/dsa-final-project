@@ -23,7 +23,7 @@ export function FirstAidModal({ content, onClose }: FirstAidModalProps) {
       <InfoPanel titleId={TITLE_ID} title={content.title} onClose={onClose}>
         <div className="flex min-h-0 flex-1 flex-col gap-5">
           <CareSection title="Step-by-Step Care" className="h-care-steps shrink-0 pr-4.5">
-            <CareList items={content.steps} />
+            <CareList items={content.steps} ordered />
           </CareSection>
           <div className="flex min-h-0 flex-1 gap-7">
             <CareSection title="DO’s" icon={doIcon} className="flex-1 pr-7.5">
