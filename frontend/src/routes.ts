@@ -78,4 +78,21 @@ export const adminReportPath = (ticketId: string) => `${ADMIN_ROUTES.incidentRep
 export const MAYOR_ROUTES = {
   root: '/mayor',
   dashboard: '/mayor/dashboard',
+  /** The Mayor's own copies of the staff pages, so the Mayor top bar stays on screen. */
+  incidentReport: '/mayor/incident-report',
+  inventory: '/mayor/inventory',
+  inventoryDashboard: '/mayor/inventory/dashboard',
+  inventoryItems: '/mayor/inventory/items',
+  inventoryBundles: '/mayor/inventory/bundles',
+  inventoryLog: '/mayor/inventory/log',
+  /** Profile menu pages, opened from the circular icon in the Mayor top bar. */
+  editProfile: '/mayor/account/profile',
+  accountSettings: '/mayor/account/settings',
 } as const;
+
+/** Edit Profile and Account Settings paths of one signed-in view (admin or Mayor). */
+export interface AccountRoutes {
+  dashboard: string;
+  editProfile: string;
+  accountSettings: string;
+}

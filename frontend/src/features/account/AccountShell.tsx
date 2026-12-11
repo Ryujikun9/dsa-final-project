@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { PageHeader } from '../../components/PageHeader';
 import heroPhoto from '../../assets/auth/hero.png';
 import { displayName, initials, type Profile } from '../auth/session';
-import { ADMIN_ROUTES } from '../../routes';
+import { RouteBaseContext } from '../../lib/routeBase';
+import { ADMIN_ROUTES, MAYOR_ROUTES } from '../../routes';
 
 const TAB = 'flex h-control-compact flex-1 items-center justify-center rounded-full type-button transition-colors';
 
@@ -25,6 +26,8 @@ export function AccountShell({
   children: ReactNode;
 }) {
   const name = displayName(user);
+  // Tabs stay in the view the account pages were opened from (/admin or /mayor).
+  const routes = useContext(RouteBaseContext) === MAYOR_ROUTES.root ? MAYOR_ROUTES : ADMIN_ROUTES;
   return (
     <>
       <PageHeader title={title} subtitle={subtitle} />
@@ -53,8 +56,8 @@ export function AccountShell({
             </div>
             <nav aria-label="Account pages" className="flex w-full rounded-full border border-auth-line bg-auth-tabs p-1">
               {[
-                { to: ADMIN_ROUTES.editProfile, label: 'Edit Profile' },
-                { to: ADMIN_ROUTES.accountSettings, label: 'Account Settings' },
+                { to: routes.editProfile, label: 'Edit Profile' },
+                { to: routes.accountSettings, label: 'Account Settings' },
               ].map((tab) => (
                 <NavLink
                   key={tab.to}

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import userCircle from '../assets/admin/user-circle.svg';
 import { displayName, signOut, useSession } from '../features/auth/session';
-import { ADMIN_ROUTES, ROUTES } from '../routes';
+import { ROUTES, type AccountRoutes } from '../routes';
 
 /** How long the menu waits before closing after the pointer leaves, so crossing the gap doesn't close it. */
 const CLOSE_DELAY_MS = 150;
@@ -11,10 +11,10 @@ const ITEM =
   'flex w-full cursor-pointer items-center gap-3 px-row-x py-compact-y text-left type-nav text-navy outline-none hover:bg-surface focus-visible:bg-surface';
 
 /**
- * Circular profile icon at the right of the logged-in top bar. Opens Admin Dashboard, Edit Profile,
- * Account Settings and Log out on hover, on click or tap, and from the keyboard (Enter, Space or Arrow Down).
+ * Circular profile icon at the right of the logged-in top bar. Opens the Admin or Mayor Dashboard, Edit Profile,
+ * Account Settings (of the view it sits in) and Log out on hover, on click or tap, and from the keyboard (Enter, Space or Arrow Down).
  */
-export function ProfileMenu() {
+export function ProfileMenu({ routes }: { routes: AccountRoutes }) {
   const session = useSession();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -133,15 +133,15 @@ export function ProfileMenu() {
               {displayName(user) !== user.email && <p className="truncate type-caption text-auth-muted">{user.email}</p>}
             </div>
             {/* Public pages keep the public bar while logged in, so this is the way back to the staff view. */}
-            <Link role="menuitem" to={ADMIN_ROUTES.dashboard} onClick={() => close()} className={ITEM}>
+            <Link role="menuitem" to={routes.dashboard} onClick={() => close()} className={ITEM}>
               <MenuIcon d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10" />
-              Admin Dashboard
+              {routes.dashboard.startsWith('/mayor') ? 'Mayor Dashboard' : 'Admin Dashboard'}
             </Link>
-            <Link role="menuitem" to={ADMIN_ROUTES.editProfile} onClick={() => close()} className={ITEM}>
+            <Link role="menuitem" to={routes.editProfile} onClick={() => close()} className={ITEM}>
               <MenuIcon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" />
               Edit Profile
             </Link>
-            <Link role="menuitem" to={ADMIN_ROUTES.accountSettings} onClick={() => close()} className={ITEM}>
+            <Link role="menuitem" to={routes.accountSettings} onClick={() => close()} className={ITEM}>
               <MenuIcon d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14.5 3h-5l-.4 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2l.4 2.6h5l.4-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z" />
               Account Settings
             </Link>

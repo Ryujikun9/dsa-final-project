@@ -1,7 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router';
-import { AdminLayout } from '../../layouts/AdminLayout';
+import { AdminLayout } from './AdminLayout';
 import { ADMIN_ROUTES, hotlinesPath } from '../../routes';
-import { EvacuationPage } from '../evacuation/EvacuationPage';
 import { HotlinesPage } from '../hotlines/HotlinesPage';
 import { FirstAidRoute } from '../info-center/FirstAidRoute';
 import { InfoCenterDashboard } from '../info-center/InfoCenterDashboard';
@@ -11,6 +10,7 @@ import { RecordsPage } from '../records/RecordsPage';
 import { AccountSettingsPage } from '../account/AccountSettingsPage';
 import { EditProfilePage } from '../account/EditProfilePage';
 import { AdminDashboardPage } from './dashboard/AdminDashboardPage';
+import { AdminEvacuationPage } from './evacuation/AdminEvacuationPage';
 import { AdminIncidentReportPage } from './incident-report/AdminIncidentReportPage';
 import { AdminQueuePage } from './queue/AdminQueuePage';
 import { InventoryLayout } from './inventory/InventoryLayout';
@@ -30,9 +30,10 @@ export const adminRoutes: RouteObject = {
     { index: true, element: <Navigate to={ADMIN_ROUTES.dashboard} replace /> },
     // One route for every admin dashboard view so the page stays mounted under its overlays.
     { path: `${ADMIN_ROUTES.dashboard}/*`, element: <AdminDashboardPage /> },
-    // Same content as the public screens (Kath, Phase 5): the public pages, shown in the admin layout.
+    // Admin top bar pages live in this folder: Home (dashboard), Evacuation Plans, Incident Report, Inventory.
+    { path: ADMIN_ROUTES.evacuation, element: <AdminEvacuationPage /> },
+    // Not in the admin top bar: shared public pages, shown in the admin layout.
     // AdminLayout's route base keeps their links under /admin.
-    { path: ADMIN_ROUTES.evacuation, element: <EvacuationPage /> },
     { path: ADMIN_ROUTES.records, element: <RecordsPage /> },
     // Admin Queue: Relief Goods Distribution (Figma 895:5101), replaces the public Queue page here.
     { path: ADMIN_ROUTES.queue, element: <AdminQueuePage /> },

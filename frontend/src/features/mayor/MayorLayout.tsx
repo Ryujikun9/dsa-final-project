@@ -1,9 +1,9 @@
 import { Outlet } from 'react-router';
-import { RequireSession } from '../features/auth/RequireSession';
-import { MayorTopNav } from '../components/MayorTopNav';
-import { RouteBaseContext } from '../lib/routeBase';
-import { MAYOR_ROUTES } from '../routes';
-import { useFitScale } from './useFitScale';
+import { RequireSession } from '../auth/RequireSession';
+import { MayorTopNav } from './MayorTopNav';
+import { RouteBaseContext } from '../../lib/routeBase';
+import { MAYOR_ROUTES } from '../../routes';
+import { useFitScale } from '../../layouts/useFitScale';
 
 /**
  * Mayor shell: the Mayor top bar (Figma 282:2833) plus the routed /mayor screen.

@@ -15,10 +15,12 @@ const COLOR: Record<StockCategoryKey | 'medicine', string> = {
 
 interface StockDistributionCardProps {
   categories: readonly DistributionShare[];
+  /** Where "View all items" goes: the Items tab of the view this card is shown in. */
+  itemsTo?: string;
 }
 
 /** Slim stock-by-category bar; each legend entry shows its label and percentage under its segment. */
-export function StockDistributionCard({ categories }: StockDistributionCardProps) {
+export function StockDistributionCard({ categories, itemsTo = ADMIN_ROUTES.inventoryItems }: StockDistributionCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -67,7 +69,7 @@ export function StockDistributionCard({ categories }: StockDistributionCardProps
             >
               <Link
                 role="menuitem"
-                to={ADMIN_ROUTES.inventoryItems}
+                to={itemsTo}
                 onClick={() => setMenuOpen(false)}
                 className="block px-4 py-2 hover:bg-field-fill"
               >

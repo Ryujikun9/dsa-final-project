@@ -1,13 +1,13 @@
 import { Link, NavLink } from 'react-router';
-import logo from '../assets/sidebar/logo.png';
-import { NAV_LINK_CLASS } from './TopNav';
-import { ProfileMenu } from './ProfileMenu';
-import { MAYOR_TOP_NAV_LINKS } from '../data/navigation';
-import { MAYOR_ROUTES } from '../routes';
+import logo from '../../assets/sidebar/logo.png';
+import { NAV_LINK_CLASS } from '../../components/TopNav';
+import { ProfileMenu } from '../../components/ProfileMenu';
+import { MAYOR_TOP_NAV_LINKS } from '../../data/navigation';
+import { MAYOR_ROUTES } from '../../routes';
 
 /**
- * Top bar of the Mayor's Command Center (Figma 282:2833). "Mayor Dashboard" replaces Home; the other
- * links open the staff (admin) versions of those pages.
+ * Top bar of the Mayor's Command Center (Figma 282:2833). Every link, the profile menu included,
+ * stays under /mayor so the Mayor never lands in the admin view.
  */
 export function MayorTopNav() {
   return (
@@ -30,7 +30,7 @@ export function MayorTopNav() {
           ))}
         </ul>
       </nav>
-      <ProfileMenu />
+      <ProfileMenu routes={MAYOR_ROUTES} />
     </header>
   );
 }
