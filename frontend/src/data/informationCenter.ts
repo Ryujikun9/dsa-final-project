@@ -30,7 +30,6 @@ import { HOTLINES } from './hotlines';
 import type {
   AwarenessFact,
   CareItem,
-  EducationalFactCare,
   FactLink,
   FirstAidProcedure,
   GoBagItem,

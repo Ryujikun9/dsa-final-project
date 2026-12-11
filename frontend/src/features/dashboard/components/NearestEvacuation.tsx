@@ -1,7 +1,10 @@
 import { Card } from '../../../components/Card';
-import { NEAREST_EVACUATION } from '../../../data/dashboard';
+import { useEvacuationCenters } from '../../../lib/evacuationCenters';
+import { EvacuationStatusBadge } from '../../evacuation/components/EvacuationStatusBadge';
 
 export function NearestEvacuation() {
+  const centers = useEvacuationCenters();
+
   return (
     <Card title="Nearest evacuation" className="min-h-evac-panel" bodyClassName="px-5 pt-3.5 pb-3.5">
       <ul className="grid grid-cols-2 gap-x-2.75 gap-y-1.25">

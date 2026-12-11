@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
 import arrowDownIcon from '../../../../assets/records/arrow-down.svg';
-import { useCenterPlans, withPlans } from '../../../../lib/evacuationCenters';
 import type { RoutedCenter } from '../../../../types/evacuation';
 import { MobileEvacuationCenterItem } from './MobileEvacuationCenterItem';
 

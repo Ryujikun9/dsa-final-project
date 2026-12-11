@@ -159,8 +159,13 @@ export interface EvacuationCenter {
   id: string;
   name: string;
   address: string;
+  coverageArea: string;
+  coveragePolygon: readonly LatLng[];
   distanceKm: number;
   position: LatLng;
+  capacity: number;
+  evacuees: number;
+  isFull: boolean;
   amenities: readonly Amenity[];
   isCustom?: boolean;
 }

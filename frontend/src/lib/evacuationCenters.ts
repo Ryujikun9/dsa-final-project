@@ -1,7 +1,9 @@
-import { useSyncExternalStore } from 'react';
-import { EVACUATION_CENTERS } from '../data/evacuation';
+import { useMemo, useSyncExternalStore } from 'react';
+import { CENTER_PLANS, EVACUATION_CENTERS } from '../data/evacuation';
 import type { Amenity, EvacuationCenter, LatLng } from '../types/dashboard';
-import type { EvacuationSite } from '../types/evacuation';
+import type { CenterPlan, EvacuationSite } from '../types/evacuation';
+
+export type ManagedCenter = EvacuationCenter;
 
 /**
  * Shared evacuation center records (capacity, evacuees, coverage area, and full/available status),
@@ -135,8 +137,6 @@ export function isPlanFull(plan: CenterPlan): boolean {
 
 /** Toggle a center between Full and Available (admin-only action). */
 export function toggleEvacuationCenterFull(id: string) {
-  const plan = getPlans()[id];
-  if (!plan) return;
   const { map } = readOverrides();
   const current = getSnapshot().find((c) => c.id === id);
   if (!current) return;
@@ -257,4 +257,29 @@ export function useEvacuationCenters(): readonly EvacuationCenter[] {
 
 export function useEvacuationSites(): readonly EvacuationSite[] {
   return useSyncExternalStore(subscribe, getSnapshot, () => EVACUATION_CENTERS);
+}
+
+/** Live planning details per center id, combining static CENTER_PLANS metadata with admin updates & custom centers. */
+export function useCenterPlans(): Readonly<Record<string, CenterPlan>> {
+  const sites = useEvacuationSites();
+  return useMemo(() => {
+    const plans: Record<string, CenterPlan> = {};
+    for (const site of sites) {
+      const base = CENTER_PLANS[site.id];
+      plans[site.id] = {
+        kind: base?.kind ?? 'hall',
+        evacuees: site.evacuees,
+        capacity: site.capacity,
+        families: base?.families ?? Math.max(0, Math.round(site.evacuees / 4)),
+        coverage: site.coverageArea,
+        planningArea: base?.planningArea ?? site.address,
+        isFull: site.isFull,
+      };
+    }
+    return plans;
+  }, [sites]);
+}
+
+export function withPlans<T extends EvacuationCenter>(centers: readonly T[]): readonly T[] {
+  return centers;
 }

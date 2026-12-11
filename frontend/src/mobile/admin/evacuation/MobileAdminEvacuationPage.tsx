@@ -1,5 +1,4 @@
 import { useId, useState } from 'react';
-import { useEvacuationRouting } from '../../../features/evacuation/useEvacuationRouting';
 import { Link } from 'react-router';
 import arrowDownIcon from '../../../assets/records/arrow-down.svg';
 import { AddEvacuationCenterForm } from '../../../features/admin/evacuation/components/AddEvacuationCenterForm';
@@ -18,7 +17,7 @@ type MobileAdminTab = 'centers' | 'hazards';
 
 /** Mobile Admin Evacuation & Hazard Plans: map with collapsible sheet to manage centers and hazard zones. */
 export function MobileAdminEvacuationPage() {
-  const { centers: routed, selectedId, select, userLocation, setUserLocation, focus } = useEvacuationRouting();
+  const { centers, selectedId, select, userLocation, locate, focus } = useEvacuationRouting();
   const [open, setOpen] = useState(true);
   const [tab, setTab] = useState<MobileAdminTab>('centers');
   const [addingCenter, setAddingCenter] = useState(false);
@@ -33,8 +32,6 @@ export function MobileAdminEvacuationPage() {
   const [mapFocus, setMapFocus] = useState<LatLng | null>(null);
 
   const listId = useId();
-  const centers = routed;
-  const { centers: currentCenters, selectedId: currentSelectedId, select: currentSelect, userLocation: currentUserLocation, locate, focus: currentFocus } = useEvacuationRouting();
   const hazardZones = useHazardZones();
   const withBase = useWithBase();
   const fullCount = centers.filter((c) => c.isFull).length;
