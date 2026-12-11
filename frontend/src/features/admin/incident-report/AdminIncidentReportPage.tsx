@@ -5,6 +5,7 @@ import {
   mapIncidentDtoToDetail,
   mapIncidentDtoToTicket,
   matchesAdminReportFilters,
+  RESPONSE_UNIT_OPTIONS,
   REVIEW_STATUS_LABELS,
   toBackendReviewStatus,
 } from '../../../data/admin/incidentReports';
@@ -13,6 +14,7 @@ import { REPORT_PARAM } from '../../../routes';
 import {
   buildApiAssetUrl,
   getIncidentByIdentifier,
+  getIncidentMetadata,
   listIncidents,
   subscribeToIncidentChanges,
   updateIncidentStatus,
@@ -29,12 +31,13 @@ const NO_FILTERS: ReportFilters = { search: '', status: 'all', priority: 'all', 
 /**
  * Admin Incident Report (Figma 2263:14302), live-connected to /api/incidents?view=admin:
  * filter bar over live ticket cards, with View Report opening ReportReviewModal to edit
- * decision/status, Assigned Response Unit, and Remarks and persist them on Finish.
+ * decision/status, Assigned Response Unit, Officer In-Charge, and Remarks and persist them on Finish.
  */
 export function AdminIncidentReportPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [filters, setFilters] = useState(NO_FILTERS);
   const [reports, setReports] = useState<IncidentResponseDto[]>([]);
+  const [responseUnits, setResponseUnits] = useState<readonly string[]>(RESPONSE_UNIT_OPTIONS);
   const [selectedReport, setSelectedReport] = useState<IncidentResponseDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +62,15 @@ export function AdminIncidentReportPage() {
     const timer = window.setTimeout(() => {
       void loadReports();
     }, 0);
+    void getIncidentMetadata()
+      .then((meta) => {
+        if (meta.responseUnits && meta.responseUnits.length > 0) {
+          setResponseUnits(meta.responseUnits);
+        }
+      })
+      .catch(() => {
+        // Keep fallback response unit options if metadata request fails
+      });
     const unsubscribe = subscribeToIncidentChanges(() => {
       void loadReports();
     });
@@ -112,20 +124,24 @@ export function AdminIncidentReportPage() {
     try {
       const backendStatus = toBackendReviewStatus(values.decision);
       const unit = values.responseUnit.trim();
+      const officer = (values.officerInCharge || values.responderName).trim();
       const remarks = values.remarks.trim();
-      const responder = formatResponderNote(values.responderName, values.responderContact);
+      const responder = formatResponderNote(values.responderName || officer, values.responderContact);
       // "On Hold" and "Escalated" both save as VERIFIED; the label in the note tells them apart.
       const noteParts = [`Status set to ${REVIEW_STATUS_LABELS[values.decision]}`];
       if (unit) noteParts.push(`Assigned: ${unit}`);
+      if (officer) noteParts.push(`In-Charge: ${officer}`);
       if (remarks) noteParts.push(remarks);
 
       const updated = await updateIncidentStatus(activeModalReport.referenceNumber, {
         status: backendStatus,
         assignedResponseUnit: unit,
+        assignedOfficerName: officer || undefined,
         dispatchUpdate: remarks,
         adminNotes: responder,
         note: noteParts.join(' — '),
-        actor: 'Barangay Action Center',
+        actor: officer || 'Barangay Action Center',
+        linkWeather: true,
       });
 
       setReports((prev) =>
@@ -194,6 +210,7 @@ export function AdminIncidentReportPage() {
         <ReportReviewModal
           ticket={mapIncidentDtoToTicket(activeModalReport)}
           detail={mapIncidentDtoToDetail(activeModalReport, buildApiAssetUrl)}
+          responseUnitOptions={responseUnits}
           saving={saving}
           saveError={saveError}
           onFinish={handleFinishReview}

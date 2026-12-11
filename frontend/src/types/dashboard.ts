@@ -238,8 +238,9 @@ export interface IncidentTicket {
   dispatchUpdate: string;
   reportedAt: string;
   reportedBy: string;
-  /** Responder name and number under the unit, e.g. "Rico N. Mendoza • 0918-442-8810" (no backend field yet). */
+  /** Responder / admin officer name shown under Assigned Response Unit on tracker. */
   responder?: string;
+  weatherSummary?: string;
   queueingNumber?: string;
   slaTarget?: string;
   timeline?: TicketTimelineItem[];

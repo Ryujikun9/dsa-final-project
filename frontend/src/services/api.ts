@@ -39,43 +39,38 @@ export interface CreateIncidentPayload {
   visibleHazards?: string;
   estimatedAffectedPeople?: number;
   reporterName: string;
+  reporterFirstName?: string;
+  reporterMiddleName?: string;
+  reporterLastName?: string;
+  reporterSuffix?: string;
   reporterAffiliation?: string;
   reporterContact: string;
   keepConfidential: boolean;
   latitude?: number;
   longitude?: number;
   gpsAccuracyMeters?: number;
+  purok?: string;
+  streetLandmark?: string;
   locationText: string;
   observedAt?: string;
   authoritiesNotified: boolean;
   authoritiesNotifiedDetail?: string;
-  isSos?: boolean;
   hazardTags?: string[];
   /** Specific incident under the category, e.g. "Trapped Individuals" or the reporter's custom issue. */
   subCategory?: string;
-}
-
-export interface SosIncidentPayload {
-  category?: string;
-  description?: string;
-  reporterName?: string;
-  reporterAffiliation?: string;
-  reporterContact?: string;
-  keepConfidential?: boolean;
-  latitude?: number;
-  longitude?: number;
-  gpsAccuracyMeters?: number;
-  locationText?: string;
-  authoritiesNotified?: boolean;
+  customIssue?: string;
+  linkWeather?: boolean;
 }
 
 export interface UpdateIncidentStatusPayload {
   status?: string;
   assignedResponseUnit?: string;
+  assignedOfficerName?: string;
   dispatchUpdate?: string;
   adminNotes?: string;
   note?: string;
   actor?: string;
+  linkWeather?: boolean;
 }
 
 export interface FollowUpPayload {
@@ -238,15 +233,6 @@ export async function createIncident(payload: CreateIncidentPayload, files: File
       }
       return formData;
     })(),
-  });
-  notifyIncidentsChanged();
-  return created;
-}
-
-export async function triggerSosIncident(payload: SosIncidentPayload = {}): Promise<IncidentResponseDto> {
-  const created = await apiFetch<IncidentResponseDto>('/incidents/sos', {
-    method: 'POST',
-    body: JSON.stringify(payload),
   });
   notifyIncidentsChanged();
   return created;

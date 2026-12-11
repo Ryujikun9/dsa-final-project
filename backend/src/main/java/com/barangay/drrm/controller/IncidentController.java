@@ -111,7 +111,6 @@ public class IncidentController {
         IncidentResponse created = incidentService.createSosIncident(request, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
-
     @PostMapping("/{identifier}/follow-up")
     public ResponseEntity<IncidentResponse> addFollowUp(
             @PathVariable String identifier,

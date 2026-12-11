@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { AFFILIATION_OPTIONS, SUFFIX_OPTIONS } from '../../../data/incidentTriage';
 import { useWithBase } from '../../../lib/routeBase';
+import { getReporterAccountPrefill } from '../../auth/accountSession';
 import { useIncidentReportForm } from '../IncidentReportLayout';
 import { ReportField } from '../components/ReportField';
 import { ReportInput } from '../components/ReportInput';
@@ -20,6 +21,22 @@ export function ReporterInfoStep() {
   const withBase = useWithBase();
   const { form, updateForm } = useIncidentReportForm();
   const [error, setError] = useState<string | null>(null);
+  const prefilledOnMount = useRef(false);
+
+  useEffect(() => {
+    if (prefilledOnMount.current) return;
+    prefilledOnMount.current = true;
+    const prefill = getReporterAccountPrefill();
+    if (!prefill) return;
+    if (form.firstName || form.middleName || form.lastName || form.reporterContact) return;
+    updateForm({
+      firstName: prefill.firstName,
+      middleName: prefill.middleName,
+      lastName: prefill.lastName,
+      reporterName: prefill.reporterName,
+      reporterContact: prefill.reporterContact,
+    });
+  }, [form.firstName, form.lastName, form.middleName, form.reporterContact, updateForm]);
 
   const update = (patch: Partial<IncidentFormState>) => {
     setError(null);
