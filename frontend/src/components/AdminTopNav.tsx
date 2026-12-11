@@ -11,8 +11,8 @@ const CHEVRON = { src: chevron, className: 'mx-1 rotate-90', openClassName: 'mx-
 
 /**
  * Admin top bar on every admin page (Figma 2370:7471 / 2370:7488, with the "Inventory"
- * label 2370:7487 / 2370:7504 and its chevron 2370:7485 / 2370:7502). Evacuation Plans and
- * Information Center are not shown in the admin view. This is the logged-in bar: the public
+ * label 2370:7487 / 2370:7504 and its chevron 2370:7485 / 2370:7502). Links: Home, Evacuation
+ * Plans, Incident Report, then Inventory. This is the logged-in bar: the public
  * TopNav renders it too while someone is logged in. The profile icon opens the account menu.
  */
 export function AdminTopNav() {

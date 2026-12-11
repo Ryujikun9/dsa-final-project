@@ -156,41 +156,43 @@ export function InventoryDashboardPage() {
   }, []);
 
   return (
-    <div className="flex flex-col page-canvas">
+    <>
       <OverviewHeader />
+      <div className="flex flex-col page-canvas">
 
-      {error && (
-        <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
-          Backend offline or unreachable: {error}
-        </div>
-      )}
-
-      <div className="mt-6.5 grid grid-cols-4 gap-2.25">
-        {stats.map((stat) => (
-          <OverviewStatCard key={stat.key} stat={stat} />
-        ))}
-      </div>
-
-      <div className="mt-11">
-        <StockDistributionCard categories={stockShares} />
-      </div>
-
-      <section className="mt-6 flex flex-col">
-        <h2 className="text-card-title leading-none font-bold text-legend-ink/65">LIVE ACTIVITY</h2>
-        <p className="mt-2 pl-5 text-label font-semibold text-legend-ink/76">Urgent Alerts &amp; Recent Stock Logs</p>
-        <div className="mt-3.5">
-          <LowStockAlert title={alert.title} detail={alert.detail} size="inventory" />
-        </div>
-        {activities.length === 0 ? (
-          <p className="mt-6 text-subtitle font-medium text-legend-ink/60">No stock transactions recorded yet.</p>
-        ) : (
-          <div className="mt-8.5 grid grid-cols-[581fr_572fr] gap-4.5">
-            {activities.map((activity) => (
-              <ActivityCard key={activity.id} activity={activity} />
-            ))}
+        {error && (
+          <div className="mb-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
+            Backend offline or unreachable: {error}
           </div>
         )}
-      </section>
-    </div>
+
+        <div className="grid grid-cols-4 gap-2.25">
+          {stats.map((stat) => (
+            <OverviewStatCard key={stat.key} stat={stat} />
+          ))}
+        </div>
+
+        <div className="mt-11">
+          <StockDistributionCard categories={stockShares} />
+        </div>
+
+        <section className="mt-6 flex flex-col">
+          <h2 className="text-card-title leading-none font-bold text-legend-ink/65">LIVE ACTIVITY</h2>
+          <p className="mt-2 pl-5 text-label font-semibold text-legend-ink/76">Urgent Alerts &amp; Recent Stock Logs</p>
+          <div className="mt-3.5">
+            <LowStockAlert title={alert.title} detail={alert.detail} size="inventory" />
+          </div>
+          {activities.length === 0 ? (
+            <p className="mt-6 text-subtitle font-medium text-legend-ink/60">No stock transactions recorded yet.</p>
+          ) : (
+            <div className="mt-8.5 grid grid-cols-[581fr_572fr] gap-4.5">
+              {activities.map((activity) => (
+                <ActivityCard key={activity.id} activity={activity} />
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </>
   );
 }

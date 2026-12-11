@@ -6,8 +6,8 @@ import { MAYOR_TOP_NAV_LINKS } from '../data/navigation';
 import { MAYOR_ROUTES } from '../routes';
 
 /**
- * Top bar of the Mayor's Command Center (Figma 282:2833). The other links open the staff (admin)
- * versions of those pages; "Mayor Dashboard" stays in this area and shows as the active link.
+ * Top bar of the Mayor's Command Center (Figma 282:2833). "Mayor Dashboard" replaces Home; the other
+ * links open the staff (admin) versions of those pages.
  */
 export function MayorTopNav() {
   return (

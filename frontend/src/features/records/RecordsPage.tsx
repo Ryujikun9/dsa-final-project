@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { PageHeader } from '../../components/PageHeader';
 import { SearchInput } from '../../components/SearchInput';
 import { TYPHOON_RECORDS } from '../../data/records';
 import { TyphoonDetailPanel } from './components/TyphoonDetailPanel';
@@ -31,40 +32,46 @@ export function RecordsPage() {
   const selected = filteredRecords.find((record) => record.id === selectedId) ?? filteredRecords[0];
 
   return (
-    <div className="flex gap-card-gap page-canvas">
-      <section
-        aria-label="Typhoon records"
-        className="flex h-records-h shrink-0 grow-650 basis-records-list flex-col rounded-sheet bg-card px-8.25 pt-8.25 shadow-raised"
-      >
-        <div className="flex gap-2">
-          <SearchInput
-            variant="inset"
-            placeholder="Search by typhoon name..."
-            label="Search by typhoon name"
-            onSearch={setSearchQuery}
-          />
-          <YearFilter years={years} selectedYear={selectedYear} onChange={setSelectedYear} />
-        </div>
-        <ul className="mt-11.5 flex min-h-0 flex-1 flex-col gap-8.25 overflow-y-auto px-2.5 pb-4">
-          {filteredRecords.map((record) => (
-            <li key={record.id}>
-              <TyphoonRecordItem
-                record={record}
-                selected={record.id === selected.id}
-                onSelect={() => setSelectedId(record.id)}
-              />
-            </li>
-          ))}
-          {filteredRecords.length === 0 && (
-            <li className="py-12 text-center text-card-title font-semibold text-placeholder">No matching historical records</li>
-          )}
-        </ul>
-      </section>
-      {selected ? <TyphoonDetailPanel record={selected} /> : (
-        <section className="flex h-records-h shrink-0 grow-470 basis-records-detail items-center justify-center rounded-sheet bg-white text-card-title font-semibold text-placeholder shadow-raised">
-          Select a record
+    <>
+      <PageHeader
+        title="HISTORICAL RECORDS"
+        subtitle="Past typhoons that affected Barangay 1, Bacacay: dates, affected areas and damage."
+      />
+      <div className="flex gap-card-gap page-canvas">
+        <section
+          aria-label="Typhoon records"
+          className="flex h-records-h shrink-0 grow-650 basis-records-list flex-col rounded-sheet bg-card px-8.25 pt-8.25 shadow-raised"
+        >
+          <div className="flex gap-2">
+            <SearchInput
+              variant="inset"
+              placeholder="Search by typhoon name..."
+              label="Search by typhoon name"
+              onSearch={setSearchQuery}
+            />
+            <YearFilter years={years} selectedYear={selectedYear} onChange={setSelectedYear} />
+          </div>
+          <ul className="mt-11.5 flex min-h-0 flex-1 flex-col gap-8.25 overflow-y-auto px-2.5 pb-4">
+            {filteredRecords.map((record) => (
+              <li key={record.id}>
+                <TyphoonRecordItem
+                  record={record}
+                  selected={record.id === selected.id}
+                  onSelect={() => setSelectedId(record.id)}
+                />
+              </li>
+            ))}
+            {filteredRecords.length === 0 && (
+              <li className="py-12 text-center text-card-title font-semibold text-placeholder">No matching historical records</li>
+            )}
+          </ul>
         </section>
-      )}
-    </div>
+        {selected ? <TyphoonDetailPanel record={selected} /> : (
+          <section className="flex h-records-h shrink-0 grow-470 basis-records-detail items-center justify-center rounded-sheet bg-white text-card-title font-semibold text-placeholder shadow-raised">
+            Select a record
+          </section>
+        )}
+      </div>
+    </>
   );
 }

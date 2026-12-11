@@ -54,25 +54,27 @@ export function InventoryLogPage() {
   }, []);
 
   return (
-    <div className="flex flex-col page-canvas">
+    <>
       <LogHeader />
-      {error && (
-        <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
-          {error}
+      <div className="flex flex-col page-canvas">
+        {error && (
+          <div className="mb-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
+            {error}
+          </div>
+        )}
+        <div>
+          <LowStockAlert title={alert.title} detail={alert.detail} size="log" />
         </div>
-      )}
-      <div className="mt-2.75">
-        <LowStockAlert title={alert.title} detail={alert.detail} size="log" />
+        {logs.length === 0 ? (
+          <p className="mt-10 text-subtitle font-medium text-legend-ink/60">No stock transactions recorded yet.</p>
+        ) : (
+          <div className="mt-14 grid grid-cols-1 gap-y-4 pl-0.5">
+            {logs.map((activity) => (
+              <ActivityCard key={activity.id} activity={activity} size="log" />
+            ))}
+          </div>
+        )}
       </div>
-      {logs.length === 0 ? (
-        <p className="mt-10 text-subtitle font-medium text-legend-ink/60">No stock transactions recorded yet.</p>
-      ) : (
-        <div className="mt-14 grid grid-cols-1 gap-y-4 pl-0.5">
-          {logs.map((activity) => (
-            <ActivityCard key={activity.id} activity={activity} size="log" />
-          ))}
-        </div>
-      )}
-    </div>
+    </>
   );
 }

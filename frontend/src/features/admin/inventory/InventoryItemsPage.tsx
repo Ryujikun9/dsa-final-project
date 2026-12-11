@@ -86,53 +86,55 @@ export function InventoryItemsPage() {
   };
 
   return (
-    <div className="flex flex-col page-canvas">
+    <>
       <ItemsHeader count={visibleItems.length} />
-      <div className="mt-1.75">
-        <ItemsToolbar
-          onAdd={() => setForm('add')}
-          onArchive={() => setArchiveOpen(true)}
-          onSearch={setSearchQuery}
-          sortMode={sortMode}
-          onCycleSort={handleCycleSort}
-        />
-      </div>
-      <div className="mt-6.25">
-        <CategoryChips active={category} />
-      </div>
-
-      {error && (
-        <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
-          {error}
+      <div className="flex flex-col page-canvas">
+        <div>
+          <ItemsToolbar
+            onAdd={() => setForm('add')}
+            onArchive={() => setArchiveOpen(true)}
+            onSearch={setSearchQuery}
+            sortMode={sortMode}
+            onCycleSort={handleCycleSort}
+          />
         </div>
-      )}
+        <div className="mt-6.25">
+          <CategoryChips active={category} />
+        </div>
 
-      <div className="mt-6">
-        <ItemsTableHeader />
+        {error && (
+          <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
+            {error}
+          </div>
+        )}
+
+        <div className="mt-6">
+          <ItemsTableHeader />
+        </div>
+        {visibleItems.length === 0 ? (
+          <p className="mt-6 text-subtitle font-medium text-legend-ink/60">
+            No items found. Click &ldquo;+ Add&rdquo; to register relief supplies.
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-5.75">
+            {visibleItems.map((item) => (
+              <li key={item.id}>
+                <ItemRow item={item} onEdit={() => setForm(item)} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {archiveOpen && (
+          <ItemArchiveModal onClose={() => setArchiveOpen(false)} onRecovered={() => void loadItems(searchQuery)} />
+        )}
+        {form && (
+          <ItemFormModal
+            item={form === 'add' ? undefined : form}
+            onClose={() => setForm(null)}
+            onSaved={() => void loadItems(searchQuery)}
+          />
+        )}
       </div>
-      {visibleItems.length === 0 ? (
-        <p className="mt-6 text-subtitle font-medium text-legend-ink/60">
-          No items found. Click &ldquo;+ Add&rdquo; to register relief supplies.
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-5.75">
-          {visibleItems.map((item) => (
-            <li key={item.id}>
-              <ItemRow item={item} onEdit={() => setForm(item)} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {archiveOpen && (
-        <ItemArchiveModal onClose={() => setArchiveOpen(false)} onRecovered={() => void loadItems(searchQuery)} />
-      )}
-      {form && (
-        <ItemFormModal
-          item={form === 'add' ? undefined : form}
-          onClose={() => setForm(null)}
-          onSaved={() => void loadItems(searchQuery)}
-        />
-      )}
-    </div>
+    </>
   );
 }

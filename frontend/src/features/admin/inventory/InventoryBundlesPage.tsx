@@ -6,6 +6,7 @@ import { BundleArchiveModal } from './components/BundleArchiveModal';
 import { BundleCard } from './components/BundleCard';
 import { ReadyBundlesHero } from './components/ReadyBundlesHero';
 import { ViewBundleModal } from './components/ViewBundleModal';
+import { BundlesHeader } from './components/BundlesHeader';
 
 type LoadedBundle = ReturnType<typeof toUiBundle>;
 
@@ -48,49 +49,52 @@ export function InventoryBundlesPage() {
   };
 
   return (
-    <div className="flex flex-col page-canvas">
-      <ReadyBundlesHero total={totalReady} onAdd={() => setFormBundle('add')} onArchive={() => setArchiveOpen(true)} />
-      {error && (
-        <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
-          {error}
-        </div>
-      )}
-      {bundles.length === 0 ? (
-        <p className="mt-6 text-subtitle font-medium text-legend-ink/60">
-          No bundles available yet. Click &ldquo;Add&rdquo; to assemble relief bundles.
-        </p>
-      ) : (
-        <ul aria-label="Available bundles" className="mt-6 flex flex-col gap-5 px-1">
-          {bundles.map((bundle) => (
-            <li key={bundle.id}>
-              <BundleCard bundle={bundle} onView={() => setViewingBundle(bundle)} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {viewingBundle && (
-        <ViewBundleModal
-          bundle={viewingBundle}
-          archiving={archivingId === viewingBundle.backendId}
-          onClose={() => setViewingBundle(null)}
-          onEdit={() => {
-            const target = viewingBundle;
-            setViewingBundle(null);
-            setFormBundle(target);
-          }}
-          onArchive={() => void handleArchive(viewingBundle)}
-        />
-      )}
-      {formBundle && (
-        <AddBundleModal
-          bundle={formBundle === 'add' ? undefined : formBundle}
-          onClose={() => setFormBundle(null)}
-          onSaved={() => void loadBundles()}
-        />
-      )}
-      {archiveOpen && (
-        <BundleArchiveModal onClose={() => setArchiveOpen(false)} onRecovered={() => void loadBundles()} />
-      )}
-    </div>
+    <>
+      <BundlesHeader />
+      <div className="flex flex-col page-canvas">
+        <ReadyBundlesHero total={totalReady} onAdd={() => setFormBundle('add')} onArchive={() => setArchiveOpen(true)} />
+        {error && (
+          <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
+            {error}
+          </div>
+        )}
+        {bundles.length === 0 ? (
+          <p className="mt-6 text-subtitle font-medium text-legend-ink/60">
+            No bundles available yet. Click &ldquo;Add&rdquo; to assemble relief bundles.
+          </p>
+        ) : (
+          <ul aria-label="Available bundles" className="mt-6 flex flex-col gap-5 px-1">
+            {bundles.map((bundle) => (
+              <li key={bundle.id}>
+                <BundleCard bundle={bundle} onView={() => setViewingBundle(bundle)} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {viewingBundle && (
+          <ViewBundleModal
+            bundle={viewingBundle}
+            archiving={archivingId === viewingBundle.backendId}
+            onClose={() => setViewingBundle(null)}
+            onEdit={() => {
+              const target = viewingBundle;
+              setViewingBundle(null);
+              setFormBundle(target);
+            }}
+            onArchive={() => void handleArchive(viewingBundle)}
+          />
+        )}
+        {formBundle && (
+          <AddBundleModal
+            bundle={formBundle === 'add' ? undefined : formBundle}
+            onClose={() => setFormBundle(null)}
+            onSaved={() => void loadBundles()}
+          />
+        )}
+        {archiveOpen && (
+          <BundleArchiveModal onClose={() => setArchiveOpen(false)} onRecovered={() => void loadBundles()} />
+        )}
+      </div>
+    </>
   );
 }
