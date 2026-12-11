@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import clockIcon from '../../../../assets/admin/incident-report/clock-dot.svg';
 import locationIcon from '../../../../assets/admin/incident-report/location.svg';
 import mobileIcon from '../../../../assets/admin/incident-report/mobile.svg';
@@ -27,8 +28,10 @@ interface ReportReviewModalProps {
   detail: IncidentReportDetail;
   saving?: boolean;
   saveError?: string | null;
-  onFinish: (values: ReviewDecisionValues) => Promise<void> | void;
+  onFinish?: (values: ReviewDecisionValues) => Promise<void> | void;
   onClose: () => void;
+  /** Replaces the editable decision footer (the Mayor view passes a read-only one). */
+  footer?: ReactNode;
 }
 
 const TITLE_ID = 'report-review-title';
@@ -60,7 +63,15 @@ function ProfileCardIcon() {
 }
 
 /** View Report panel (Figma 2263:14422): the whole report in one scrollable panel over the ticket list. */
-export function ReportReviewModal({ ticket, detail, saving = false, saveError = null, onFinish, onClose }: ReportReviewModalProps) {
+export function ReportReviewModal({
+  ticket,
+  detail,
+  saving = false,
+  saveError = null,
+  onFinish = () => {},
+  onClose,
+  footer,
+}: ReportReviewModalProps) {
   const categoryLabel = CATEGORY_LABEL[detail.category];
 
   return (
@@ -191,18 +202,20 @@ export function ReportReviewModal({ ticket, detail, saving = false, saveError = 
             </ReviewSection>
           </div>
 
-          <ReviewDecisionFooter
-            key={`${ticket.id}-${detail.decision}-${detail.responseUnit}-${detail.remarks}-${detail.responderName}`}
-            decision={detail.decision}
-            responseUnit={detail.responseUnit}
-            responderName={detail.responderName}
-            responderContact={detail.responderContact}
-            remarks={detail.remarks}
-            saving={saving}
-            error={saveError}
-            onFinish={onFinish}
-            onClose={onClose}
-          />
+          {footer ?? (
+            <ReviewDecisionFooter
+              key={`${ticket.id}-${detail.decision}-${detail.responseUnit}-${detail.remarks}-${detail.responderName}`}
+              decision={detail.decision}
+              responseUnit={detail.responseUnit}
+              responderName={detail.responderName}
+              responderContact={detail.responderContact}
+              remarks={detail.remarks}
+              saving={saving}
+              error={saveError}
+              onFinish={onFinish}
+              onClose={onClose}
+            />
+          )}
         </div>
       </div>
     </Modal>
