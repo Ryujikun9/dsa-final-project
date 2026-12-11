@@ -2,6 +2,7 @@ import scheduleIcon from '../../../../assets/queue/public/schedule.svg';
 import siteIcon from '../../../../assets/queue/public/site.svg';
 import type { QueueEntry } from '../../../../data/queue';
 import { PublicPriorityPill } from './PublicPriorityPill';
+import { rowReference } from './rowReference';
 
 interface PublicQueueRowProps {
   entry: QueueEntry;
@@ -10,9 +11,6 @@ interface PublicQueueRowProps {
   expanded: boolean;
   onToggle: () => void;
 }
-
-/** Reference number shown for a row; older backends send only the name. */
-export const rowReference = (entry: QueueEntry) => entry.referenceNo ?? entry.name ?? entry.reference;
 
 /**
  * One household in the public Queue list (Figma 2207:17040). Click to show the schedule, site and

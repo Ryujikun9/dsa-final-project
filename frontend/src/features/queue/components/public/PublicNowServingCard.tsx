@@ -1,6 +1,6 @@
 import type { QueueEntry } from '../../../../data/queue';
 import { PublicPriorityPill } from './PublicPriorityPill';
-import { rowReference } from './PublicQueueRow';
+import { rowReference } from './rowReference';
 
 interface PublicNowServingCardProps {
   serving: QueueEntry | undefined;
