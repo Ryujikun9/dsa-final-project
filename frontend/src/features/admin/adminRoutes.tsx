@@ -1,7 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router';
 import { AdminLayout } from '../../layouts/AdminLayout';
 import { ADMIN_ROUTES, hotlinesPath } from '../../routes';
-import { EvacuationPage } from '../evacuation/EvacuationPage';
 import { HotlinesPage } from '../hotlines/HotlinesPage';
 import { FirstAidRoute } from '../info-center/FirstAidRoute';
 import { InfoCenterDashboard } from '../info-center/InfoCenterDashboard';
@@ -9,6 +8,7 @@ import { InfoCenterLayout } from '../info-center/InfoCenterLayout';
 import { InfoGuideRoute } from '../info-center/InfoGuideRoute';
 import { RecordsPage } from '../records/RecordsPage';
 import { AdminDashboardPage } from './dashboard/AdminDashboardPage';
+import { AdminEvacuationPage } from './evacuation/AdminEvacuationPage';
 import { AdminIncidentReportPage } from './incident-report/AdminIncidentReportPage';
 import { AdminQueuePage } from './queue/AdminQueuePage';
 import { InventoryLayout } from './inventory/InventoryLayout';
@@ -30,7 +30,8 @@ export const adminRoutes: RouteObject = {
     { path: `${ADMIN_ROUTES.dashboard}/*`, element: <AdminDashboardPage /> },
     // Same content as the public screens (Kath, Phase 5): the public pages, shown in the admin layout.
     // AdminLayout's route base keeps their links under /admin.
-    { path: ADMIN_ROUTES.evacuation, element: <EvacuationPage /> },
+    // Admin Evacuation Plans: same map with admin-only Full toggle and evacuee/capacity controls.
+    { path: ADMIN_ROUTES.evacuation, element: <AdminEvacuationPage /> },
     { path: ADMIN_ROUTES.records, element: <RecordsPage /> },
     // Admin Queue: Relief Goods Distribution (Figma 895:5101), replaces the public Queue page here.
     { path: ADMIN_ROUTES.queue, element: <AdminQueuePage /> },

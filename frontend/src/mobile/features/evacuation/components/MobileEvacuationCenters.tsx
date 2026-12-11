@@ -13,6 +13,8 @@ interface MobileEvacuationCentersProps {
 export function MobileEvacuationCenters({ centers, selectedId, onSelect }: MobileEvacuationCentersProps) {
   const [open, setOpen] = useState(true);
   const listId = useId();
+  const centers = useEvacuationCenters();
+  const fullCount = centers.filter((c) => c.isFull).length;
 
   return (
     <section className="rounded-slide bg-white shadow-mobile-sheet">
@@ -24,7 +26,10 @@ export function MobileEvacuationCenters({ centers, selectedId, onSelect }: Mobil
           onClick={() => setOpen((value) => !value)}
           className="flex w-full cursor-pointer items-center justify-between py-3.5 pr-3.5 pl-4.5 text-base font-bold text-navy"
         >
-          Evacuation Centers
+          <span>
+            Evacuation Centers{' '}
+            <span className="ml-1 text-xs font-semibold text-danger">({fullCount} Full)</span>
+          </span>
           <img src={arrowDownIcon} alt="" className={`size-6 transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       </h2>

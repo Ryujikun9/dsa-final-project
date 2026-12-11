@@ -7,15 +7,16 @@ export const MAP_CENTER: LatLng = EVACUATION_MAP_CENTER;
 export const MAP_ZOOM = 14;
 
 export const MAP_LAYERS: readonly { key: MapLayerKey; label: string; dotClass: string }[] = [
-  { key: 'safe', label: 'Safe Zones', dotClass: 'bg-zone-safe' },
-  { key: 'danger', label: 'Danger Zones', dotClass: 'bg-zone-danger' },
-  { key: 'evacuation', label: 'Evacuation Zones', dotClass: 'bg-primary' },
+  { key: 'safe', label: 'Low-risk upland areas', dotClass: 'bg-zone-safe' },
+  { key: 'danger', label: 'Flood-prone coastal areas', dotClass: 'bg-zone-danger' },
+  { key: 'evacuation', label: 'Evacuation centers', dotClass: 'bg-primary' },
 ];
 
 export const SAFE_ZONES: readonly MapZone[] = [
   {
     id: 'safe-1',
-    name: 'Upland safe area',
+    name: 'Upland residential & school grounds',
+    description: 'Elevated terrain with minimal flood and storm-surge exposure',
     polygon: [
       [13.2875, 123.7755],
       [13.2965, 123.7735],
@@ -29,7 +30,8 @@ export const SAFE_ZONES: readonly MapZone[] = [
 export const DANGER_ZONES: readonly MapZone[] = [
   {
     id: 'danger-1',
-    name: 'Coastal flood zone',
+    name: 'Low-lying coastal shoreline',
+    description: 'Prone to storm surge, coastal flooding, and strong winds',
     polygon: [
       [13.2895, 123.7975],
       [13.3015, 123.8005],

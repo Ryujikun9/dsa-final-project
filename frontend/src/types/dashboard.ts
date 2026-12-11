@@ -54,6 +54,7 @@ export type LatLng = [number, number];
 export interface MapZone {
   id: string;
   name: string;
+  description?: string;
   polygon: LatLng[];
 }
 
@@ -135,8 +136,13 @@ export interface EvacuationCenter {
   id: string;
   name: string;
   address: string;
+  coverageArea: string;
+  coveragePolygon: readonly LatLng[];
   distanceKm: number;
   position: LatLng;
+  capacity: number;
+  evacuees: number;
+  isFull: boolean;
   amenities: readonly Amenity[];
 }
 
