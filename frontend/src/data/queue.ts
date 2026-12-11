@@ -8,7 +8,11 @@ export interface QueueEntry {
   reference: string;
   /** Household name shown in the public list and Now Serving (live data). Sample rows leave it out. */
   name?: string;
+  /** Reference number from the live queue (public Queue list). */
+  referenceNo?: string;
   prioritization: string;
+  /** Priority for the pill (high / mid / low). Live rows only. */
+  priority?: 'high' | 'mid' | 'low';
   /** Shown when the row is expanded (Figma 895:4947). */
   scheduleDate: string;
   scheduleTime: string;

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { QueueEntry } from '../../data/queue';
 import type { QueueStatus } from '../../types/dashboard';
+import { toQueuePriority } from '../../services/adminQueue';
 import { fetchQueue, type QueueEntryDto } from '../../services/reliefRequests';
 
 /** How often the public queue refreshes on its own. */
@@ -32,7 +33,9 @@ function toQueueEntry(dto: QueueEntryDto): QueueEntry {
     // Rows are keyed by place in line; the public page shows names, not reference numbers.
     reference: `#${dto.queueNumber ?? dto.name}`,
     name: dto.name,
+    referenceNo: dto.referenceNumber,
     prioritization: PRIORITY_LABEL[dto.priorityLevel?.toUpperCase()] ?? 'Neutral',
+    priority: toQueuePriority(dto.priorityLevel),
     scheduleDate: formatScheduleDate(dto.scheduleDate),
     scheduleTime: dto.scheduleDate ? formatScheduleTime(dto.scheduleTime) : '',
     site: dto.site?.trim() || TO_BE_ANNOUNCED,

@@ -93,7 +93,7 @@ export function AdminQueuePage() {
             onClaimAndNext={() => serving?.id != null && void claim(serving.id)}
             onSkip={() => serving?.id != null && setSkipped((list) => [...list.filter((x) => x !== serving.id), serving.id as number])}
           />
-          <StockScheduleCard distribution={overview?.distribution ?? null} claimed={claimedCount} onEdit={() => setPopup('stock')} />
+          <StockScheduleCard distribution={overview?.distribution ?? null} used={claimedCount} onEdit={() => setPopup('stock')} />
         </div>
 
         {viewBatch != null && (

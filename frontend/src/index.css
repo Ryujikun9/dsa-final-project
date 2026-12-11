@@ -391,6 +391,22 @@
   --color-rq-danger-soft: #fff1f2;
   --color-rq-danger-border: #fecdd3;
 
+  /* Public Queue (Figma 2117:10924): alternate row fill and priority pills. */
+  --color-pq-row-alt: #f0f2f6;
+  --color-pq-high: #fff1f2;
+  --color-pq-high-border: #fecdd3;
+  --color-pq-high-ink: #cf4a4f;
+  --color-pq-mid: #fffbeb;
+  --color-pq-mid-border: #fdea9a;
+  --color-pq-mid-ink: #b45309;
+  --color-pq-low: #f0f9ff;
+  --color-pq-low-border: #bae6fd;
+  --color-pq-low-ink: #0369b6;
+  --color-pq-heading: #575757;
+  --color-pq-muted: #606266;
+  --color-pq-search: #f8fafc;
+  --color-pq-label: #616161;
+
 
   /* ------------------------------------------------------------------
    * Standard spacing system (Standard.md). Desktop values; the desktop
@@ -652,6 +668,8 @@
   --spacing-queue-serving: 518px;
   --spacing-queue-serving-h: 348px;
   --spacing-sponsors-h: 294px;
+  /* Public Queue Now Serving card height (Figma 2117:10924). */
+  --spacing-pq-serving-h: 372px;
   --spacing-sponsor-logo: 230px;
 
   /* Type sizes used by the sidebar brand and nav labels */
