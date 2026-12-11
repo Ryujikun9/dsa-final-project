@@ -1,17 +1,18 @@
 import donationBoxIcon from '../../../../assets/queue/donation-box.png';
-import { ALL_SPONSORS_TOTAL, SPONSORS, sponsorTotal, type SponsorId } from '../../../../data/queue';
+import { allSponsorsTotal, sponsorTotal, type Sponsor, type SponsorId } from '../../../../data/queue';
 import { MobileBottomSheet } from './MobileBottomSheet';
 
 interface MobileViewAllGoodsSheetProps {
   onClose: () => void;
   onOpenSponsor: (id: SponsorId) => void;
+  sponsors: readonly Sponsor[];
 }
 
 /**
  * "Sponsor Donations & Relief Inventory" sheet (Figma View All Goods 1375:7361). Each sponsor's
  * items scroll inside its box, as in Figma. Tapping a sponsor name opens its Donated Relief Items popup.
  */
-export function MobileViewAllGoodsSheet({ onClose, onOpenSponsor }: MobileViewAllGoodsSheetProps) {
+export function MobileViewAllGoodsSheet({ onClose, onOpenSponsor, sponsors }: MobileViewAllGoodsSheetProps) {
   return (
     <MobileBottomSheet labelledBy="mobile-goods-title" onClose={onClose} className="h-mobile-goods-sheet">
       {(close) => (
@@ -31,7 +32,7 @@ export function MobileViewAllGoodsSheet({ onClose, onOpenSponsor }: MobileViewAl
           </header>
 
           <div className="flex min-h-0 flex-1 flex-col gap-3.75 overflow-y-auto px-5.5 pt-4.25 pb-4 font-sans">
-            {SPONSORS.map((sponsor) => (
+            {sponsors.map((sponsor) => (
               <section
                 key={sponsor.id}
                 aria-label={sponsor.name}
@@ -69,7 +70,7 @@ export function MobileViewAllGoodsSheet({ onClose, onOpenSponsor }: MobileViewAl
 
           <footer className="mx-5.75 flex h-16.75 shrink-0 items-center justify-between border-t border-panel-grey pr-0 pl-2.75 font-sans">
             <p className="text-mobile-footnote font-bold text-donation-total">
-              Total Sponsor Relief Supplies: {ALL_SPONSORS_TOTAL.toLocaleString('en-US')} Units
+              Total Sponsor Relief Supplies: {allSponsorsTotal(sponsors).toLocaleString('en-US')} Units
             </p>
             <button
               type="button"

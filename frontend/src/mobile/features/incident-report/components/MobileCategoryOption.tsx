@@ -11,12 +11,27 @@ const ICON_CLASS: Record<IncidentCategory, string> = {
   other: 'size-5.75',
 };
 
-/** Incident category tile, static like the desktop tile. */
-export function MobileCategoryOption({ choice }: { choice: CategoryChoice }) {
+interface MobileCategoryOptionProps {
+  choice: CategoryChoice;
+  selected?: boolean;
+  onSelect?: (value: IncidentCategory) => void;
+}
+
+/** Interactive mobile incident category tile. */
+export function MobileCategoryOption({ choice, selected = false, onSelect }: MobileCategoryOptionProps) {
   return (
-    <div className="flex h-mobile-category items-center justify-center gap-1.5 rounded-pill border border-field-border bg-white text-xs font-bold text-navy shadow-chip">
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={() => onSelect?.(choice.value)}
+      className={`flex h-mobile-category cursor-pointer items-center justify-center gap-1.5 rounded-pill border text-xs font-bold shadow-chip transition ${
+        selected
+          ? 'border-primary bg-primary/10 text-primary ring-2 ring-primary/30'
+          : 'border-field-border bg-white text-navy hover:border-primary/60'
+      }`}
+    >
       <img src={choice.icon} alt="" className={ICON_CLASS[choice.value]} />
       {choice.label}
-    </div>
+    </button>
   );
 }

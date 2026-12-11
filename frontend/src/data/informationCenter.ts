@@ -23,6 +23,8 @@ import aidBurns from '../assets/info-center/aid-burns.svg';
 import aidBone from '../assets/info-center/aid-bone.svg';
 import aidCpr from '../assets/info-center/aid-cpr.svg';
 import aidChoking from '../assets/info-center/aid-choking.svg';
+import { BLEEDING_DONTS, BLEEDING_STEPS } from './firstAid';
+import { HOTLINES } from './hotlines';
 import type {
   AwarenessFact,
   EducationalFactCare,
@@ -253,27 +255,15 @@ export const GO_BAG_COLUMNS: readonly (readonly GoBagItem[])[] = [
   ],
 ];
 
-/** Readiness shown in the Go-Bag ring. Static for now; it does not follow the checkboxes. */
-export const GO_BAG_READINESS = '0%';
+/** Readiness shown in the Go-Bag ring: the share of checklist items ticked, e.g. "13%". */
+export function goBagReadiness(checkedCount: number, totalItems: number): string {
+  return `${totalItems === 0 ? 0 : Math.round((checkedCount / totalItems) * 100)}%`;
+}
 
-/** Emergency hotline pills (Group 175). The design shows the same placeholder number six times. */
-export const INFO_HOTLINES: readonly InfoHotline[] = [
-  { id: 'hotline-1', number: '0909-090-09090' },
-  { id: 'hotline-2', number: '0909-090-09090' },
-  { id: 'hotline-3', number: '0909-090-09090' },
-  { id: 'hotline-4', number: '0909-090-09090' },
-  { id: 'hotline-5', number: '0909-090-09090' },
-  { id: 'hotline-6', number: '0909-090-09090' },
-];
-
-/** First aid button icons (Component 15/Component 17), keyed by the procedure slug from the API. */
-export const FIRST_AID_ICONS: Readonly<Record<FirstAidId, FirstAidIcon>> = {
-  'wounded-bleeding': { icon: aidWounded, iconClass: 'h-11.25 w-11' },
-  'thermal-burns': { icon: aidBurns, iconClass: 'h-9.75 w-13' },
-  'bone-fracture-sprains': { icon: aidBone, iconClass: 'h-10.75 w-11.25' },
-  'hands-only-cpr': { icon: aidCpr, iconClass: 'h-11 w-11.75' },
-  choking: { icon: aidChoking, iconClass: 'h-10 w-9.75' },
-};
-
-/** Number of columns in the Go-Bag checklist (Component 23). */
-export const GO_BAG_COLUMN_COUNT = 3;
+/** Emergency hotline pills (Group 175): local mobile numbers, one or two per agency, from the Emergency Hotlines page. */
+const INFO_HOTLINE_IDS = ['bacacay-police', 'red-cross', 'albay-ems', 'bfp-bacacay', 'bacacay-mdrrmo', 'lgu-bacacay'];
+const ALL_HOTLINES = Object.values(HOTLINES).flat();
+export const INFO_HOTLINES: readonly InfoHotline[] = INFO_HOTLINE_IDS.flatMap((id) => {
+  const hotline = ALL_HOTLINES.find((entry) => entry.id === id);
+  return hotline ? [{ id: hotline.id, name: hotline.name, number: hotline.number }] : [];
+});

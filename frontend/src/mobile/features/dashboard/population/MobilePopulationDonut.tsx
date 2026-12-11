@@ -1,9 +1,11 @@
-import { POPULATION_GROUPS, TOTAL_RESIDENTS } from '../../../../data/demographics';
+import type { DemographicsData } from '../../../../data/demographics';
 import { DEMOGRAPHIC_APPEARANCE } from '../../../../features/dashboard/demographicAppearance';
 import { polar, ringSegment } from '../../../../features/dashboard/components/demographics/donutGeometry';
 import type { DemographicKey, PopulationGroup } from '../../../../types/dashboard';
 
 interface MobilePopulationDonutProps {
+  /** Barangay totals from the shared demographics store. */
+  data: DemographicsData;
   /** Group drawn in full color. 'population' (the overview) draws every group in full color. */
   focus: DemographicKey;
   centerLabel: string;
@@ -22,14 +24,15 @@ const LINE = 14;
 /** Rough width of one bold 11px character, to keep labels inside the card. */
 const CHAR_WIDTH = 6.4;
 
-const SLICES = POPULATION_GROUPS.reduce<{ group: PopulationGroup; start: number; end: number; mid: number }[]>(
-  (list, group) => {
+/** Slice angles; an empty population draws no slices instead of dividing by zero. */
+function slicesFor(data: DemographicsData) {
+  if (data.totalResidents === 0) return [];
+  return data.groups.reduce<{ group: PopulationGroup; start: number; end: number; mid: number }[]>((list, group) => {
     const start = list.at(-1)?.end ?? 0;
-    const end = start + (group.count / TOTAL_RESIDENTS) * 360;
+    const end = start + (group.count / data.totalResidents) * 360;
     return [...list, { group, start, end, mid: (start + end) / 2 }];
-  },
-  [],
-);
+  }, []);
+}
 
 /** Labels beside the ring wrap onto two lines, as in the Figma frame ("Person With / Disabilities"). */
 function labelLines(label: string, beside: boolean): string[] {
@@ -52,7 +55,8 @@ function labelBox(label: string, mid: number) {
 }
 
 /** Donut of the barangay population, from the same data and colors as the desktop chart. */
-export function MobilePopulationDonut({ focus, centerLabel }: MobilePopulationDonutProps) {
+export function MobilePopulationDonut({ data, focus, centerLabel }: MobilePopulationDonutProps) {
+  const slices = slicesFor(data);
   const overview = focus === 'population';
   const words = centerLabel.toUpperCase().split(' ');
   const centerLine = 24;
@@ -60,7 +64,7 @@ export function MobilePopulationDonut({ focus, centerLabel }: MobilePopulationDo
 
   return (
     <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="h-auto w-full" role="img" aria-label="Share of the barangay population">
-      {SLICES.map(({ group, start, end }) => (
+      {slices.map(({ group, start, end }) => (
         <path
           key={group.key}
           d={ringSegment(CX, CY, OUTER, INNER, start, end)}
@@ -75,7 +79,7 @@ export function MobilePopulationDonut({ focus, centerLabel }: MobilePopulationDo
           </tspan>
         ))}
       </text>
-      {SLICES.map(({ group, mid }) => {
+      {slices.map(({ group, mid }) => {
         const { lines, x, y } = labelBox(group.chartLabel, mid);
         return (
           <text key={group.key} textAnchor="middle" dominantBaseline="central" className="fill-black text-layer font-bold">

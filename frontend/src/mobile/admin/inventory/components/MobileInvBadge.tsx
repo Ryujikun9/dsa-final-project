@@ -5,6 +5,8 @@ const LOOK: Record<ItemStatus, string> = {
   'low-stock': 'bg-inv-low text-inv-low-ink',
   deployed: 'bg-inv-deployed text-inv-deployed-ink',
   'no-stock': 'bg-inv-none text-inv-none-ink',
+  // Same look as no-stock, like the desktop StockStatusBadge.
+  expired: 'bg-inv-none text-inv-none-ink',
 };
 
 interface MobileInvBadgeProps {

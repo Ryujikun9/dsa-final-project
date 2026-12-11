@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
 /** Size of the Figma Desktop frames every screen is drawn for. */
-export const DESIGN_WIDTH = 1440;
-export const DESIGN_HEIGHT = 1024;
+const DESIGN_WIDTH = 1440;
+const DESIGN_HEIGHT = 1024;
 
 function measure() {
   return Math.min(window.innerWidth / DESIGN_WIDTH, window.innerHeight / DESIGN_HEIGHT);

@@ -1,20 +1,26 @@
-import { useState } from 'react';
+import { useAutoCarousel } from '../../../lib/useAutoCarousel';
 import prevIcon from '../../../assets/queue/sponsor-prev.svg';
 import nextIcon from '../../../assets/queue/sponsor-next.svg';
-import { SPONSORS, type SponsorId } from '../../../data/queue';
+import type { Sponsor, SponsorId } from '../../../data/queue';
 
 interface SponsorsCardProps {
   /** "View All Goods" link (Figma 1375:4905). */
   onViewAll: () => void;
   /** Clicking the logo opens that sponsor's Donated Relief Items popup. */
   onOpenSponsor: (id: SponsorId) => void;
+  /** Sponsors to show (from useSponsors). */
+  sponsors: readonly Sponsor[];
 }
 
-/** "SPONSORS" carousel (Figma Frame 43, 1221:5084). The arrows switch slides as local state and wrap around. */
-export function SponsorsCard({ onViewAll, onOpenSponsor }: SponsorsCardProps) {
-  const [index, setIndex] = useState(0);
-  const sponsor = SPONSORS[index];
-  const step = (delta: number) => setIndex((current) => (current + delta + SPONSORS.length) % SPONSORS.length);
+/**
+ * "SPONSORS" carousel (Figma Frame 43, 1221:5084). Moves to the next sponsor every 4 seconds with a fade, without stopping;
+ * the arrows still switch slides (wrapping around) and restart the 4 seconds.
+ */
+export function SponsorsCard({ onViewAll, onOpenSponsor, sponsors }: SponsorsCardProps) {
+  const carousel = useAutoCarousel(sponsors.length, { intervalMs: 4000, fadeMs: 300 });
+  const sponsor = sponsors[carousel.index];
+
+  if (!sponsor) return null;
 
   return (
     <section
@@ -29,7 +35,8 @@ export function SponsorsCard({ onViewAll, onOpenSponsor }: SponsorsCardProps) {
         type="button"
         onClick={() => onOpenSponsor(sponsor.id)}
         aria-label={`See items donated by ${sponsor.name}`}
-        className={`cursor-pointer ${sponsor.logoClass}`}
+        aria-live="off"
+        className={`cursor-pointer ${sponsor.logoClass} transition-opacity duration-300 ease-in-out motion-reduce:transition-none ${carousel.visible ? 'opacity-100' : 'opacity-0'}`}
       >
         <img src={sponsor.logo} alt={sponsor.logoAlt} className="size-full object-contain" />
       </button>
@@ -44,7 +51,7 @@ export function SponsorsCard({ onViewAll, onOpenSponsor }: SponsorsCardProps) {
       <button
         type="button"
         aria-label="Previous sponsor"
-        onClick={() => step(-1)}
+        onClick={carousel.previous}
         className="absolute top-30.75 left-6.25 size-9.25 cursor-pointer"
       >
         <img src={prevIcon} alt="" className="size-full" />
@@ -52,7 +59,7 @@ export function SponsorsCard({ onViewAll, onOpenSponsor }: SponsorsCardProps) {
       <button
         type="button"
         aria-label="Next sponsor"
-        onClick={() => step(1)}
+        onClick={carousel.next}
         className="absolute top-30.75 right-6.25 size-9.25 cursor-pointer"
       >
         <img src={nextIcon} alt="" className="size-full" />

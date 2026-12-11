@@ -53,7 +53,8 @@ export function Sidebar({ items = NAV_ITEMS }: SidebarProps) {
           {expanded && <span className="font-brand text-brand leading-none text-white">SINAG</span>}
         </div>
 
-        <ul className="mt-14 flex flex-col gap-nav-gap">
+        {/* Eight items (admin) only fit the 1024px design height with a smaller gap than the public seven. */}
+        <ul className={`mt-14 flex flex-col ${items.length > 7 ? 'gap-8' : 'gap-nav-gap'}`}>
           {items.map((item) => (
             <li key={item.to}>
               <SidebarItem item={item} expanded={expanded} onExpand={expand} onNavigate={collapse} />
