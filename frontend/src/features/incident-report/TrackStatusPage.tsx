@@ -49,7 +49,10 @@ function mapDtoToTicket(dto: IncidentResponseDto): IncidentTicket {
     category: dto.subCategory
       ? `${formatCategoryLabel(dto.category || 'OTHER')} • ${dto.subCategory}`
       : formatCategoryLabel(dto.category || 'OTHER'),
-    location: dto.locationText || `GPS (${dto.latitude.toFixed(4)}, ${dto.longitude.toFixed(4)})`,
+    location:
+      [dto.purok, dto.streetLandmark].filter(Boolean).join(', ') ||
+      dto.locationText ||
+      `GPS (${dto.latitude.toFixed(4)}, ${dto.longitude.toFixed(4)})`,
     status: (dto.status?.toLowerCase() || 'pending') as TicketStatus,
     summary: dto.description,
     responseUnit: dto.assignedResponseUnit || 'Pending Assignment',
@@ -57,6 +60,8 @@ function mapDtoToTicket(dto: IncidentResponseDto): IncidentTicket {
     dispatchUpdate: dto.dispatchUpdate || dto.slaTarget || 'Awaiting dispatch',
     reportedAt: formatReportedTime(dto.reportedAt),
     reportedBy: dto.reporterName || 'Confidential Reporter',
+    responder: dto.assignedOfficerName || undefined,
+    weatherSummary: dto.weatherSummary || undefined,
     queueingNumber: dto.queueingNumber,
     slaTarget: dto.slaTarget,
     timeline: dto.timeline,

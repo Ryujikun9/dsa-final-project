@@ -9,7 +9,6 @@ import com.barangay.drrm.service.IncidentService.IncidentNotFoundException;
 import com.barangay.drrm.service.IncidentService.IncidentResponse;
 import com.barangay.drrm.service.IncidentService.IncidentSummaryResponse;
 import com.barangay.drrm.service.IncidentService.IncidentValidationException;
-import com.barangay.drrm.service.IncidentService.SosIncidentRequest;
 import com.barangay.drrm.service.IncidentService.UpdateIncidentStatusRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,12 +92,6 @@ public class IncidentController {
             @RequestPart("report") CreateIncidentRequest request,
             @RequestPart(value = "files", required = false) List<MultipartFile> files) {
         IncidentResponse created = incidentService.createIncident(request, files);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
-    }
-
-    @PostMapping("/sos")
-    public ResponseEntity<IncidentResponse> triggerSos(@RequestBody(required = false) SosIncidentRequest request) {
-        IncidentResponse created = incidentService.createSosIncident(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 

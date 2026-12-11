@@ -2,8 +2,11 @@ package com.barangay.drrm.service;
 
 import com.barangay.drrm.model.Incident;
 import com.barangay.drrm.repository.IncidentRepository;
+import com.barangay.drrm.weather.WeatherReport;
+import com.barangay.drrm.weather.WeatherService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -25,8 +28,10 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
 import java.sql.Statement;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.Year;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -71,6 +76,26 @@ public class IncidentService {
             "Rising Flood Water",
             "Active fire/smoke");
 
+    private static final List<String> SUFFIX_OPTIONS = List.of(
+            "None", "Jr.", "Sr.", "II", "III", "IV");
+
+    private static final List<String> AFFILIATION_OPTIONS = List.of(
+            "Barangay Resident", "Barangay Official", "Barangay Tanod", "Responder", "Passerby");
+
+    private static final List<String> PUROK_OPTIONS = List.of(
+            "Purok 1", "Purok 2", "Purok 3");
+
+    private static final List<String> RESPONSE_UNIT_OPTIONS = List.of(
+            "BDRRMC Rescue Team Alpha",
+            "BDRRMC Rescue Team Bravo",
+            "Barangay Tanod Patrol 1",
+            "BFP Fire Response Unit",
+            "Barangay Health / Medical Desk",
+            "ALECO / Utility Liaison Crew");
+
+    private static final Map<String, List<String>> HAZARD_TAGS_BY_CATEGORY = buildHazardTagsByCategory();
+    private static final Map<String, List<SubCategoryInfo>> SUB_CATEGORIES_BY_CATEGORY = buildSubCategoriesByCategory();
+
     private static final List<SuggestedHotlineInfo> SUGGESTED_HOTLINES = List.of(
             new SuggestedHotlineInfo(
                     "national",
@@ -100,21 +125,43 @@ public class IncidentService {
 
     private final IncidentRepository incidentRepository;
     private final DataSource dataSource;
+    private final WeatherService weatherService;
     private final Path uploadRoot;
 
     public IncidentService(
             IncidentRepository incidentRepository,
             String uploadDir) {
-        this(incidentRepository, null, uploadDir);
+        this(incidentRepository, null, (WeatherService) null, uploadDir);
+    }
+
+    IncidentService(
+            IncidentRepository incidentRepository,
+            WeatherService weatherService,
+            String uploadDir) {
+        this(incidentRepository, null, weatherService, uploadDir);
     }
 
     @Autowired
     public IncidentService(
             IncidentRepository incidentRepository,
             DataSource dataSource,
+            ObjectProvider<WeatherService> weatherServiceProvider,
             @Value("${drrm.uploads.dir:uploads/incidents}") String uploadDir) {
+        this(
+                incidentRepository,
+                dataSource,
+                weatherServiceProvider != null ? weatherServiceProvider.getIfAvailable() : null,
+                uploadDir);
+    }
+
+    private IncidentService(
+            IncidentRepository incidentRepository,
+            DataSource dataSource,
+            WeatherService weatherService,
+            String uploadDir) {
         this.incidentRepository = incidentRepository;
         this.dataSource = dataSource;
+        this.weatherService = weatherService;
         this.uploadRoot = Path.of(uploadDir).toAbsolutePath().normalize();
     }
 
@@ -148,64 +195,56 @@ public class IncidentService {
             throw new IncidentValidationException("Incident report payload is required.");
         }
 
-        boolean isSos = Boolean.TRUE.equals(request.isSos());
-        String category = normalizeCategory(request.category(), isSos);
-        String priority = resolvePriority(request.priority(), request.severityScore(), isSos);
+        String category = normalizeCategory(request.category());
+        TriageResolution triage = resolveTriage(category, request.subCategory(), request.customIssue(),
+                request.priority(), request.severityScore());
+        String priority = triage.priority();
         int severityScore = severityForPriority(priority);
         String slaTarget = slaForPriority(priority);
 
         String description = trimToNull(request.description());
         if (description == null) {
-            if (isSos) {
-                description = "SOS Emergency Alert triggered by resident.";
-            } else {
-                throw new IncidentValidationException("Incident description is required.");
-            }
+            throw new IncidentValidationException("Incident description is required.");
         }
 
-        String locationText = trimToNull(request.locationText());
+        LocationParts locationParts = resolveLocationParts(request.purok(), request.streetLandmark(),
+                request.locationText());
         Double latitude = request.latitude();
         Double longitude = request.longitude();
-        if (locationText == null && (latitude == null || longitude == null)) {
-            if (isSos) {
-                locationText = "SOS Alert (Location pending verification)";
-            } else {
-                throw new IncidentValidationException("Provide either a Purok/landmark location or GPS coordinates.");
-            }
+        if (locationParts.locationText() == null && (latitude == null || longitude == null)) {
+            throw new IncidentValidationException("Provide either a Purok/landmark location or GPS coordinates.");
         }
 
-        String reporterName = trimToNull(request.reporterName());
-        String reporterContact = trimToNull(request.reporterContact());
-        if (!isSos) {
-            if (reporterName == null) {
-                throw new IncidentValidationException("Reporter full name is required.");
-            }
-            if (reporterContact == null) {
-                throw new IncidentValidationException("Reporter mobile number is required.");
-            }
-        }
+        ReporterNameParts nameParts = resolveReporterName(request);
+        String normalizedContact = normalizeAndValidateContact(request.reporterContact());
 
         OffsetDateTime now = OffsetDateTime.now();
         Incident incident = new Incident();
         incident.setCategory(category);
-        incident.setSubCategory(trimToNull(request.subCategory()));
+        incident.setSubCategory(triage.resolvedSubCategory());
         incident.setPriority(priority);
         incident.setSeverityScore(severityScore);
         incident.setSlaTarget(slaTarget);
         incident.setDescription(description);
         incident.setVisibleHazards(trimToNull(request.visibleHazards()));
         incident.setEstimatedAffectedPeople(request.estimatedAffectedPeople());
-        incident.setReporterName(reporterName != null ? reporterName : "SOS Caller");
+        incident.setReporterName(nameParts.fullName());
+        incident.setReporterFirstName(nameParts.firstName());
+        incident.setReporterMiddleName(nameParts.middleName());
+        incident.setReporterLastName(nameParts.lastName());
+        incident.setReporterSuffix(nameParts.suffix());
         incident.setReporterAffiliation(trimToNull(request.reporterAffiliation()));
-        incident.setReporterContact(reporterContact);
+        incident.setReporterContact(normalizedContact);
         incident.setKeepConfidential(Boolean.TRUE.equals(request.keepConfidential()));
         incident.setStatus("PENDING");
         incident.setLatitude(latitude != null ? latitude : 13.1391);
         incident.setLongitude(longitude != null ? longitude : 123.7438);
         incident.setGpsAccuracyMeters(request.gpsAccuracyMeters());
-        incident.setLocationText(locationText != null ? locationText
+        incident.setPurok(locationParts.purok());
+        incident.setStreetLandmark(locationParts.streetLandmark());
+        incident.setLocationText(locationParts.locationText() != null
+                ? locationParts.locationText()
                 : formatCoordinateFallback(incident.getLatitude(), incident.getLongitude()));
-        incident.setSubCategory(trimToNull(request.subCategory()));
         incident.setObservedAt(request.observedAt() != null ? request.observedAt() : now);
 
         boolean authoritiesNotified = Boolean.TRUE.equals(request.authoritiesNotified());
@@ -215,9 +254,11 @@ public class IncidentService {
             detail = authoritiesNotified ? "Yes (Police / 911 / BFP)" : "No (Handled by Barangay Desk)";
         }
         incident.setAuthoritiesNotifiedDetail(detail);
-        incident.setIsSos(isSos);
+        incident.setIsSos(false);
         incident.setReportedAt(now);
         incident.setUpdatedAt(now);
+
+        attachWeatherSnapshot(incident, request.linkWeather());
 
         if (request.hazardTags() != null && !request.hazardTags().isEmpty()) {
             List<String> cleanTags = request.hazardTags().stream()
@@ -237,10 +278,8 @@ public class IncidentService {
 
         String actor = Boolean.TRUE.equals(saved.getKeepConfidential()) ? "Confidential Reporter"
                 : saved.getReporterName();
-        String initialNote = isSos
-                ? "SOS emergency report routed directly to Barangay DRRM Triage Queue."
-                : "Incident report submitted to Barangay DRRM Triage Queue (" + slaTarget + ").";
-        saved.addTimelineEntry("PENDING", isSos ? "SOS_SUBMITTED" : "REPORT_SUBMITTED", initialNote, actor);
+        String initialNote = "Incident report submitted to Barangay DRRM Triage Queue (" + slaTarget + ").";
+        saved.addTimelineEntry("PENDING", "REPORT_SUBMITTED", initialNote, actor);
 
         if (files != null && !files.isEmpty()) {
             storeEvidenceFiles(saved, files, actor);
@@ -248,34 +287,6 @@ public class IncidentService {
 
         saved = incidentRepository.save(saved);
         return toResponse(saved, true);
-    }
-
-    @Transactional
-    public IncidentResponse createSosIncident(SosIncidentRequest request) {
-        CreateIncidentRequest createRequest = new CreateIncidentRequest(
-                request != null && trimToNull(request.category()) != null ? request.category() : "RESCUE",
-                "CRITICAL",
-                4,
-                request != null && trimToNull(request.description()) != null
-                        ? request.description()
-                        : "SOS Emergency Alert: Immediate barangay assistance requested.",
-                request != null ? request.visibleHazards() : null,
-                request != null ? request.estimatedAffectedPeople() : null,
-                request != null ? request.reporterName() : null,
-                request != null ? request.reporterAffiliation() : "Resident",
-                request != null ? request.reporterContact() : null,
-                request != null && Boolean.TRUE.equals(request.keepConfidential()),
-                request != null ? request.latitude() : null,
-                request != null ? request.longitude() : null,
-                request != null ? request.gpsAccuracyMeters() : null,
-                request != null ? request.locationText() : null,
-                OffsetDateTime.now(),
-                request != null && Boolean.TRUE.equals(request.authoritiesNotified()),
-                null,
-                true,
-                List.of(),
-                null);
-        return createIncident(createRequest, List.of());
     }
 
     @Transactional(readOnly = true)
@@ -301,12 +312,12 @@ public class IncidentService {
         }
 
         if (category != null && !category.isBlank()) {
-            String normalizedCat = normalizeCategory(category, false);
+            String normalizedCat = normalizeCategory(category);
             spec = spec.and((root, q, cb) -> cb.equal(cb.upper(root.get("category")), normalizedCat));
         }
 
         if (priority != null && !priority.isBlank()) {
-            String normalizedPriority = resolvePriority(priority, null, false);
+            String normalizedPriority = resolvePriority(priority, null);
             spec = spec.and((root, q, cb) -> cb.equal(cb.upper(root.get("priority")), normalizedPriority));
         }
 
@@ -315,7 +326,10 @@ public class IncidentService {
             spec = spec.and((root, q, cb) -> cb.or(
                     cb.like(cb.lower(cb.coalesce(root.get("referenceNumber"), "")), likePattern),
                     cb.like(cb.lower(cb.coalesce(root.get("queueingNumber"), "")), likePattern),
+                    cb.like(cb.lower(cb.coalesce(root.get("purok"), "")), likePattern),
+                    cb.like(cb.lower(cb.coalesce(root.get("streetLandmark"), "")), likePattern),
                     cb.like(cb.lower(cb.coalesce(root.get("locationText"), "")), likePattern),
+                    cb.like(cb.lower(cb.coalesce(root.get("subCategory"), "")), likePattern),
                     cb.like(cb.lower(cb.coalesce(root.get("description"), "")), likePattern)));
         }
 
@@ -420,7 +434,23 @@ public class IncidentService {
             incident.setAdminNotes(trimToNull(request.adminNotes()));
         }
 
-        String actor = trimToNull(request.actor()) != null ? request.actor().trim() : "Barangay Action Center";
+        String requestedOfficer = trimToNull(request.assignedOfficerName());
+        String requestedActor = trimToNull(request.actor());
+        String officerInCharge = requestedOfficer != null
+                ? requestedOfficer
+                : (requestedActor != null
+                        ? requestedActor
+                        : (trimToNull(incident.getAssignedOfficerName()) != null
+                                ? incident.getAssignedOfficerName()
+                                : "Barangay Action Center"));
+        if (requestedOfficer != null || requestedActor != null) {
+            incident.setAssignedOfficerName(officerInCharge);
+        }
+
+        if (Boolean.TRUE.equals(request.linkWeather())) {
+            attachWeatherSnapshot(incident, true);
+        }
+
         String note = trimToNull(request.note());
         if (note == null) {
             if (!newStatus.equals(previousStatus)) {
@@ -432,7 +462,7 @@ public class IncidentService {
             }
         }
         String eventType = !newStatus.equals(previousStatus) ? "STATUS_CHANGED" : "DISPATCH_UPDATED";
-        incident.addTimelineEntry(newStatus, eventType, note, actor);
+        incident.addTimelineEntry(newStatus, eventType, note, officerInCharge);
 
         Incident saved = incidentRepository.save(incident);
         return toResponse(saved, true);
@@ -508,6 +538,9 @@ public class IncidentService {
      * saved them (e.g. a Windows dev laptop), so for those only the last "folder/file" part is kept.
      */
     Path resolveStoredEvidence(String storedPath) {
+        if (storedPath == null || storedPath.isBlank()) {
+            throw new IncidentNotFoundException("Evidence file path is missing.");
+        }
         Path stored = Path.of(storedPath.replace('\\', '/'));
         if (stored.isAbsolute() || storedPath.contains(":") || storedPath.startsWith("/")) {
             int n = stored.getNameCount();
@@ -527,16 +560,22 @@ public class IncidentService {
                 List.of("FIRE", "CRIME", "MEDICAL", "RESCUE", "UTILITY", "OTHER"),
                 List.of(
                         new PriorityInfo("CRITICAL", "CRITICAL (Priority 1)", "Life-threatening emergency",
-                                "Immediate Life-Safety Dispatch"),
+                                "SLA: < 5 mins dispatch"),
                         new PriorityInfo("HIGH", "HIGH (Priority 2)", "Urgent hazard / active risk",
                                 "SLA: < 15 mins dispatch"),
                         new PriorityInfo("MEDIUM", "MEDIUM (Priority 3)", "Needs timely attention",
-                                "Est. Dispatch < 45 mins"),
+                                "SLA: < 1 hour dispatch"),
                         new PriorityInfo("LOW", "LOW (Priority 4)", "Minor / routine maintenance",
-                                "Scheduled Maintenance Queue")),
+                                "SLA: < Same Day Dispatch")),
                 QUICK_HAZARD_TAGS,
                 BDRRMC_HOTLINE,
-                SUGGESTED_HOTLINES);
+                SUGGESTED_HOTLINES,
+                SUFFIX_OPTIONS,
+                AFFILIATION_OPTIONS,
+                PUROK_OPTIONS,
+                RESPONSE_UNIT_OPTIONS,
+                HAZARD_TAGS_BY_CATEGORY,
+                SUB_CATEGORIES_BY_CATEGORY);
     }
 
     private Incident findByIdentifier(String identifier) {
@@ -639,6 +678,10 @@ public class IncidentService {
 
         boolean confidential = Boolean.TRUE.equals(incident.getKeepConfidential());
         String displayName = (confidential && !includePrivate) ? "Confidential Reporter" : incident.getReporterName();
+        String displayFirstName = (confidential && !includePrivate) ? null : incident.getReporterFirstName();
+        String displayMiddleName = (confidential && !includePrivate) ? null : incident.getReporterMiddleName();
+        String displayLastName = (confidential && !includePrivate) ? null : incident.getReporterLastName();
+        String displaySuffix = (confidential && !includePrivate) ? null : incident.getReporterSuffix();
         String displayAffiliation = (confidential && !includePrivate) ? null : incident.getReporterAffiliation();
         String displayContact = (confidential && !includePrivate) ? null : incident.getReporterContact();
 
@@ -666,6 +709,7 @@ public class IncidentService {
                 .toList();
 
         EmergencyGuidanceDto guidance = buildEmergencyGuidance(incident.getCategory(), prio);
+        WeatherLinkDto weatherDetails = buildWeatherDto(incident);
 
         return new IncidentResponse(
                 incident.getId(),
@@ -682,18 +726,24 @@ public class IncidentService {
                 incident.getEstimatedAffectedPeople(),
                 List.copyOf(incident.getHazardTags()),
                 displayName,
+                displayFirstName,
+                displayMiddleName,
+                displayLastName,
+                displaySuffix,
                 displayAffiliation,
                 displayContact,
                 confidential,
                 incident.getLatitude(),
                 incident.getLongitude(),
                 incident.getGpsAccuracyMeters(),
+                incident.getPurok(),
+                incident.getStreetLandmark(),
                 incident.getLocationText(),
                 incident.getObservedAt(),
                 Boolean.TRUE.equals(incident.getAuthoritiesNotified()),
                 incident.getAuthoritiesNotifiedDetail(),
-                Boolean.TRUE.equals(incident.getIsSos()),
                 incident.getAssignedResponseUnit(),
+                incident.getAssignedOfficerName(),
                 incident.getDispatchUpdate(),
                 includePrivate ? incident.getAdminNotes() : null,
                 incident.getReportedAt(),
@@ -701,7 +751,10 @@ public class IncidentService {
                 evidence,
                 timeline,
                 guidance,
-                incident.getSubCategory());
+                incident.getSubCategory(),
+                Boolean.TRUE.equals(incident.getWeatherLinked()),
+                incident.getWeatherSummary(),
+                weatherDetails);
     }
 
     private EmergencyGuidanceDto buildEmergencyGuidance(String category, String priority) {
@@ -747,12 +800,9 @@ public class IncidentService {
         return String.format("INC - P%d - %03d", pNum, seq);
     }
 
-    private static String normalizeCategory(String category, boolean isSos) {
+    private static String normalizeCategory(String category) {
         String clean = trimToNull(category);
         if (clean == null) {
-            if (isSos) {
-                return "RESCUE";
-            }
             throw new IncidentValidationException(
                     "Incident category is required (FIRE, CRIME, MEDICAL, RESCUE, UTILITY, OTHER).");
         }
@@ -765,10 +815,42 @@ public class IncidentService {
         return upper;
     }
 
-    private static String resolvePriority(String priority, Integer severityScore, boolean isSos) {
-        if (isSos && trimToNull(priority) == null && severityScore == null) {
-            return "CRITICAL";
+    private static TriageResolution resolveTriage(
+            String category,
+            String subCategory,
+            String customIssue,
+            String requestedPriority,
+            Integer requestedSeverity) {
+        String cleanSub = trimToNull(subCategory);
+        String cleanCustom = trimToNull(customIssue);
+
+        if (cleanSub != null) {
+            boolean isOtherOption = "OTHER".equalsIgnoreCase(cleanSub)
+                    || "OTHER (CUSTOM ISSUE)".equalsIgnoreCase(cleanSub)
+                    || cleanSub.toLowerCase(Locale.ROOT).startsWith("other / specify issue");
+            if (isOtherOption) {
+                String resolvedText = cleanCustom != null ? cleanCustom : "Other (Custom Issue)";
+                return new TriageResolution("MEDIUM", resolvedText);
+            }
+
+            List<SubCategoryInfo> presets = SUB_CATEGORIES_BY_CATEGORY.getOrDefault(category, List.of());
+            for (SubCategoryInfo preset : presets) {
+                if (preset.label().equalsIgnoreCase(cleanSub) || preset.id().equalsIgnoreCase(cleanSub)) {
+                    return new TriageResolution(preset.priority(), preset.label());
+                }
+            }
+            // Custom text submitted directly as subCategory (e.g. from "Other" textbox) defaults to P3 MEDIUM.
+            return new TriageResolution("MEDIUM", cleanSub);
         }
+
+        if (cleanCustom != null) {
+            return new TriageResolution("MEDIUM", cleanCustom);
+        }
+
+        return new TriageResolution(resolvePriority(requestedPriority, requestedSeverity), null);
+    }
+
+    private static String resolvePriority(String priority, Integer severityScore) {
         String clean = trimToNull(priority);
         if (clean != null) {
             String upper = clean.toUpperCase(Locale.ROOT);
@@ -785,6 +867,255 @@ public class IncidentService {
             return priorityFromSeverity(severityScore);
         }
         throw new IncidentValidationException("Urgency/priority level is required (CRITICAL, HIGH, MEDIUM, LOW).");
+    }
+
+    private static ReporterNameParts resolveReporterName(CreateIncidentRequest request) {
+        String first = trimToNull(request.reporterFirstName());
+        String middle = trimToNull(request.reporterMiddleName());
+        String last = trimToNull(request.reporterLastName());
+        String suffix = trimToNull(request.reporterSuffix());
+        if ("None".equalsIgnoreCase(suffix)) {
+            suffix = null;
+        }
+
+        if (first != null || last != null) {
+            if (first == null || last == null) {
+                throw new IncidentValidationException("Both reporter first name and last name are required.");
+            }
+            List<String> parts = new ArrayList<>();
+            parts.add(first);
+            if (middle != null) parts.add(middle);
+            parts.add(last);
+            if (suffix != null) parts.add(suffix);
+            String full = String.join(" ", parts);
+            return new ReporterNameParts(full, first, middle, last, suffix);
+        }
+
+        String combined = trimToNull(request.reporterName());
+        if (combined == null) {
+            throw new IncidentValidationException("Reporter full name is required.");
+        }
+        return new ReporterNameParts(combined, null, null, null, suffix);
+    }
+
+    private static String normalizeAndValidateContact(String rawContact) {
+        String clean = trimToNull(rawContact);
+        if (clean == null) {
+            throw new IncidentValidationException("Reporter mobile number is required.");
+        }
+        String stripped = clean.replaceAll("[\\s\\-()]", "");
+        if (stripped.startsWith("+63")) {
+            stripped = "0" + stripped.substring(3);
+        } else if (stripped.startsWith("63") && stripped.length() == 12) {
+            stripped = "0" + stripped.substring(2);
+        }
+        if (!stripped.matches("^09\\d{9}$")) {
+            throw new IncidentValidationException(
+                    "Reporter mobile number must be an 11-digit Philippine number (e.g. 09XXXXXXXXX or +639XXXXXXXXX).");
+        }
+        return stripped;
+    }
+
+    private static LocationParts resolveLocationParts(String rawPurok, String rawStreet, String rawLocationText) {
+        String purok = trimToNull(rawPurok);
+        String street = trimToNull(rawStreet);
+        String locationText = trimToNull(rawLocationText);
+
+        if (locationText == null && (purok != null || street != null)) {
+            List<String> parts = new ArrayList<>();
+            if (purok != null) parts.add(purok);
+            if (street != null) parts.add(street);
+            locationText = String.join(", ", parts);
+        } else if (locationText != null && purok == null && street == null) {
+            int commaIdx = locationText.indexOf(',');
+            if (commaIdx > 0) {
+                String candidatePurok = trimToNull(locationText.substring(0, commaIdx));
+                String candidateStreet = trimToNull(locationText.substring(commaIdx + 1));
+                if (candidatePurok != null && candidatePurok.toLowerCase(Locale.ROOT).startsWith("purok")) {
+                    purok = candidatePurok;
+                    street = candidateStreet;
+                }
+            }
+        }
+        return new LocationParts(purok, street, locationText);
+    }
+
+    private void attachWeatherSnapshot(Incident incident, Boolean linkWeather) {
+        if (Boolean.FALSE.equals(linkWeather) || weatherService == null) {
+            if (incident.getWeatherLinked() == null) {
+                incident.setWeatherLinked(false);
+            }
+            return;
+        }
+        WeatherReport report = weatherService.getLatestReport();
+        if (report == null || report.current() == null) {
+            if (incident.getWeatherLinked() == null) {
+                incident.setWeatherLinked(false);
+            }
+            return;
+        }
+        WeatherReport.Current current = report.current();
+        incident.setWeatherLinked(true);
+        incident.setWeatherLocation(report.location());
+        incident.setWeatherCondition(current.description());
+        incident.setWeatherTempC(current.temperatureC());
+        incident.setWeatherWindKph(current.windKph());
+        incident.setWeatherRainfallMm(current.rainfallMm());
+        incident.setWeatherObservedAt(OffsetDateTime.ofInstant(
+                Instant.ofEpochSecond(current.observedAtEpoch()),
+                ZoneOffset.ofTotalSeconds(report.timezoneOffsetSeconds())));
+        incident.setWeatherSummary(String.format(
+                Locale.ROOT,
+                "%s: %s (%.1f°C, Wind %.1f km/h, Rain %.1f mm)",
+                report.location() != null ? report.location() : "Barangay Area",
+                current.description() != null ? current.description() : "Unknown",
+                current.temperatureC(),
+                current.windKph(),
+                current.rainfallMm()));
+    }
+
+    private static WeatherLinkDto buildWeatherDto(Incident incident) {
+        if (!Boolean.TRUE.equals(incident.getWeatherLinked())) {
+            return null;
+        }
+        return new WeatherLinkDto(
+                true,
+                incident.getWeatherLocation(),
+                incident.getWeatherCondition(),
+                incident.getWeatherTempC(),
+                incident.getWeatherWindKph(),
+                incident.getWeatherRainfallMm(),
+                incident.getWeatherObservedAt(),
+                incident.getWeatherSummary());
+    }
+
+    private static Map<String, List<String>> buildHazardTagsByCategory() {
+        Map<String, List<String>> map = new LinkedHashMap<>();
+        map.put("RESCUE", List.of("Trapped Individuals", "Rising Floodwater", "Stranded Commuters",
+                "Blocked evacuation route", "Needs rescue boat"));
+        map.put("FIRE", List.of("Active fire / heavy smoke", "Trapped occupants inside",
+                "Spreading to nearby houses", "Gas leak / explosion risk", "Needs fire truck access"));
+        map.put("MEDICAL", List.of("Unconscious / unresponsive", "Heavy bleeding / trauma",
+                "Difficulty breathing", "Elderly / pregnant patient", "Needs ambulance / stretcher"));
+        map.put("CRIME", List.of("Armed suspect / weapon seen", "Ongoing physical assault",
+                "Robbery / break-in in progress", "Suspect fled the area", "Needs immediate Tanod / PNP"));
+        map.put("UTILITY", List.of("Live / sparking power line", "Leaning / fallen electric pole",
+                "Burst water pipe / street flood", "Clogged / overflowing drainage",
+                "Transformer explosion / outage"));
+        map.put("OTHER", List.of("Fallen tree blocking road", "Minor landslide / debris",
+                "Hazardous open manhole", "Public safety / crowd disturbance", "Needs barangay inspection"));
+        return Map.copyOf(map);
+    }
+
+    private static Map<String, List<SubCategoryInfo>> buildSubCategoriesByCategory() {
+        Map<String, List<SubCategoryInfo>> map = new LinkedHashMap<>();
+        map.put("RESCUE", List.of(
+                new SubCategoryInfo("Trapped Individuals", "Trapped Individuals", "CRITICAL",
+                        "Immediate threat to human life; persons trapped require instant extraction."),
+                new SubCategoryInfo("Swiftwater / Flash Flood Rescue", "Swiftwater / Flash Flood Rescue", "CRITICAL",
+                        "Fast-rising water poses immediate drowning risk; priority life-safety response."),
+                new SubCategoryInfo("Landslide / Structural Collapse", "Landslide / Structural Collapse", "CRITICAL",
+                        "Active ground movement or collapse threatens lives and nearby structures."),
+                new SubCategoryInfo("Stranded Commuters / Vehicles", "Stranded Commuters / Vehicles", "HIGH",
+                        "Urgent assistance required before water or hazard levels escalate."),
+                new SubCategoryInfo("Fallen Tree Blocking Exit", "Fallen Tree Blocking Exit", "HIGH",
+                        "Active evacuation route obstruction requiring rapid clearing."),
+                new SubCategoryInfo("Minor Roadway Debris / Non-Blocking Branch",
+                        "Minor Roadway Debris / Non-Blocking Branch", "MEDIUM",
+                        "Timely clearing needed to prevent vehicular or pedestrian hazards."),
+                new SubCategoryInfo("Post-Storm Property / Roof Check Request",
+                        "Post-Storm Property / Roof Check Request", "LOW",
+                        "Routine post-incident safety inspection scheduled during desk hours."),
+                new SubCategoryInfo("other", "Other (Custom Issue)", "MEDIUM",
+                        "Custom rescue issue logged for BDRRMC dispatcher assessment and triage.")));
+        map.put("FIRE", List.of(
+                new SubCategoryInfo("Residential / Structural Fire", "Residential / Structural Fire", "CRITICAL",
+                        "Active structure fire threatens lives and neighboring homes."),
+                new SubCategoryInfo("Electrical Fire / Transformer Explosion",
+                        "Electrical Fire / Transformer Explosion", "CRITICAL",
+                        "High-voltage fire hazard requiring immediate BFP & ALECO isolation."),
+                new SubCategoryInfo("Gas Leak / Chemical Spill", "Gas Leak / Chemical Spill", "CRITICAL",
+                        "Toxic or explosive hazard requiring immediate evacuation and containment."),
+                new SubCategoryInfo("Grass / Brush Fire", "Grass / Brush Fire", "HIGH",
+                        "Active outdoor fire that may spread to residential zones if uncontained."),
+                new SubCategoryInfo("Smoke Sighting (Unconfirmed Source)", "Smoke Sighting (Unconfirmed Source)", "HIGH",
+                        "Urgent verification needed to prevent a full-scale fire."),
+                new SubCategoryInfo("Illegal Backyard / Trash Burning", "Illegal Backyard / Trash Burning", "MEDIUM",
+                        "Smoke nuisance and minor fire risk requiring Barangay Tanod intervention."),
+                new SubCategoryInfo("Fire Extinguisher / Hydrant Inspection Request",
+                        "Fire Extinguisher / Hydrant Inspection Request", "LOW",
+                        "Routine fire safety equipment maintenance and check."),
+                new SubCategoryInfo("other", "Other (Custom Issue)", "MEDIUM",
+                        "Custom fire-related report logged for BDRRMC and BFP triage.")));
+        map.put("MEDICAL", List.of(
+                new SubCategoryInfo("Cardiac Arrest / Unconscious Person", "Cardiac Arrest / Unconscious Person",
+                        "CRITICAL", "Life-threatening medical emergency requiring immediate CPR/AED and ambulance."),
+                new SubCategoryInfo("Severe Bleeding / Trauma", "Severe Bleeding / Trauma", "CRITICAL",
+                        "Critical blood loss or major trauma requiring immediate emergency care."),
+                new SubCategoryInfo("Difficulty Breathing / Severe Allergic Reaction",
+                        "Difficulty Breathing / Severe Allergic Reaction", "CRITICAL",
+                        "Acute airway compromise requiring immediate medical intervention."),
+                new SubCategoryInfo("High Fever / Acute Pregnancy Complication",
+                        "High Fever / Acute Pregnancy Complication", "HIGH",
+                        "Urgent patient transport needed to nearest hospital or birthing facility."),
+                new SubCategoryInfo("Minor Injury / First Aid Needed", "Minor Injury / First Aid Needed", "MEDIUM",
+                        "Non-life-threatening wound or sprain needing BDRRMC first aid."),
+                new SubCategoryInfo("Heat Exhaustion / Mild Fainting", "Heat Exhaustion / Mild Fainting", "MEDIUM",
+                        "Needs timely hydration, vitals check, and medical observation."),
+                new SubCategoryInfo("Routine Blood Pressure / Health Desk Assistance",
+                        "Routine Blood Pressure / Health Desk Assistance", "LOW",
+                        "Non-emergency health center assistance or senior wellness check."),
+                new SubCategoryInfo("other", "Other (Custom Issue)", "MEDIUM",
+                        "Custom medical concern logged for BDRRMC health unit review.")));
+        map.put("CRIME", List.of(
+                new SubCategoryInfo("Active Violence / Armed Threat", "Active Violence / Armed Threat", "CRITICAL",
+                        "Immediate threat to public safety requiring urgent PNP & Tanod response."),
+                new SubCategoryInfo("Robbery / Break-in in Progress", "Robbery / Break-in in Progress", "CRITICAL",
+                        "Active criminal threat requiring immediate law enforcement dispatch."),
+                new SubCategoryInfo("Suspicious Individual / Trespassing Alert",
+                        "Suspicious Individual / Trespassing Alert", "HIGH",
+                        "Active perimeter security concern requiring immediate Tanod patrol."),
+                new SubCategoryInfo("Vehicular Accident (No Severe Injury)", "Vehicular Accident (No Severe Injury)",
+                        "MEDIUM", "Traffic incident requiring barangay traffic control and documentation."),
+                new SubCategoryInfo("Noise / Public Disturbance", "Noise / Public Disturbance", "MEDIUM",
+                        "Community peace-and-order issue handled by Barangay Tanod."),
+                new SubCategoryInfo("Lost Property / Minor Blotter Entry", "Lost Property / Minor Blotter Entry", "LOW",
+                        "Routine barangay desk documentation and blotter recording."),
+                new SubCategoryInfo("other", "Other (Custom Issue)", "MEDIUM",
+                        "Custom peace-and-order report logged for Tanod & PNP review.")));
+        map.put("UTILITY", List.of(
+                new SubCategoryInfo("Submerged Live Transformer / Electrocution Risk",
+                        "Submerged Live Transformer / Electrocution Risk", "CRITICAL",
+                        "Immediate lethal electrical hazard in flooded area requiring instant power cut."),
+                new SubCategoryInfo("Downed Live Power Line", "Downed Live Power Line", "HIGH",
+                        "Electrocution and fire hazard requiring immediate perimeter cordon."),
+                new SubCategoryInfo("Burst Water Main / Major Pipe Leak", "Burst Water Main / Major Pipe Leak", "HIGH",
+                        "Roadway flooding and water supply disruption needing urgent utility action."),
+                new SubCategoryInfo("Sagging Telecom / Cable Wire", "Sagging Telecom / Cable Wire", "MEDIUM",
+                        "Low-hanging cable posing clearance hazard to passing vehicles."),
+                new SubCategoryInfo("Localized Power Outage", "Localized Power Outage", "LOW",
+                        "Routine utility outage logged for ALECO coordination."),
+                new SubCategoryInfo("Clogged Drainage / Canal", "Clogged Drainage / Canal", "LOW",
+                        "Preventive maintenance task for barangay clearing crew."),
+                new SubCategoryInfo("Broken Streetlight", "Broken Streetlight", "LOW",
+                        "Routine electrical repair scheduled by barangay maintenance."),
+                new SubCategoryInfo("other", "Other (Custom Issue)", "MEDIUM",
+                        "Custom utility issue logged for barangay maintenance & liaison review.")));
+        map.put("OTHER", List.of(
+                new SubCategoryInfo("Unidentified Chemical / Hazardous Spill",
+                        "Unidentified Chemical / Hazardous Spill", "CRITICAL",
+                        "Potentially toxic or flammable material requiring immediate evacuation."),
+                new SubCategoryInfo("Aggressive Stray Animal Attacking Residents",
+                        "Aggressive Stray Animal Attacking Residents", "HIGH",
+                        "Active physical threat requiring urgent containment and medical check."),
+                new SubCategoryInfo("Hazardous Road Obstruction", "Hazardous Road Obstruction", "MEDIUM",
+                        "Debris or obstacle requiring timely clearing for motorist safety."),
+                new SubCategoryInfo("General Barangay Assistance / Facility Request",
+                        "General Barangay Assistance / Facility Request", "LOW",
+                        "Routine community concern handled during regular desk hours."),
+                new SubCategoryInfo("other", "Other (Custom Issue)", "MEDIUM",
+                        "Custom community report logged for BDRRMC dispatcher triage.")));
+        return Map.copyOf(map);
     }
 
     private static String priorityFromSeverity(Integer severityScore) {
@@ -810,10 +1141,10 @@ public class IncidentService {
 
     private static String slaForPriority(String priority) {
         return switch (priority) {
-            case "CRITICAL" -> "CRITICAL (PRIORITY 1) • Immediate Life-Safety Dispatch";
+            case "CRITICAL" -> "SLA: < 5 mins dispatch";
             case "HIGH" -> "SLA: < 15 mins dispatch";
-            case "MEDIUM" -> "Est. Dispatch < 45 mins";
-            default -> "Scheduled Maintenance Queue";
+            case "MEDIUM" -> "SLA: < 1 hour dispatch";
+            default -> "SLA: < Same Day Dispatch";
         };
     }
 
@@ -868,6 +1199,20 @@ public class IncidentService {
 
     // ── Request / Response DTOs ─────────────────────────────────────────────
 
+    private record TriageResolution(String priority, String resolvedSubCategory) {
+    }
+
+    private record ReporterNameParts(
+            String fullName,
+            String firstName,
+            String middleName,
+            String lastName,
+            String suffix) {
+    }
+
+    private record LocationParts(String purok, String streetLandmark, String locationText) {
+    }
+
     public record CreateIncidentRequest(
             String category,
             String priority,
@@ -876,44 +1221,37 @@ public class IncidentService {
             String visibleHazards,
             Integer estimatedAffectedPeople,
             String reporterName,
+            String reporterFirstName,
+            String reporterMiddleName,
+            String reporterLastName,
+            String reporterSuffix,
             String reporterAffiliation,
             String reporterContact,
             Boolean keepConfidential,
             Double latitude,
             Double longitude,
             Double gpsAccuracyMeters,
+            String purok,
+            String streetLandmark,
             String locationText,
             OffsetDateTime observedAt,
             Boolean authoritiesNotified,
             String authoritiesNotifiedDetail,
-            Boolean isSos,
             List<String> hazardTags,
-            String subCategory) {
-    }
-
-    public record SosIncidentRequest(
-            String category,
-            String description,
-            String visibleHazards,
-            Integer estimatedAffectedPeople,
-            String reporterName,
-            String reporterAffiliation,
-            String reporterContact,
-            Boolean keepConfidential,
-            Double latitude,
-            Double longitude,
-            Double gpsAccuracyMeters,
-            String locationText,
-            Boolean authoritiesNotified) {
+            String subCategory,
+            String customIssue,
+            Boolean linkWeather) {
     }
 
     public record UpdateIncidentStatusRequest(
             String status,
             String assignedResponseUnit,
+            String assignedOfficerName,
             String dispatchUpdate,
             String adminNotes,
             String note,
-            String actor) {
+            String actor,
+            Boolean linkWeather) {
     }
 
     public record FollowUpRequest(
@@ -948,6 +1286,24 @@ public class IncidentService {
             List<SuggestedHotlineInfo> hotlines) {
     }
 
+    public record WeatherLinkDto(
+            boolean linked,
+            String location,
+            String condition,
+            Double temperatureC,
+            Double windKph,
+            Double rainfallMm,
+            OffsetDateTime observedAt,
+            String summary) {
+    }
+
+    public record SubCategoryInfo(
+            String id,
+            String label,
+            String priority,
+            String basis) {
+    }
+
     public record IncidentResponse(
             Long id,
             String referenceNumber,
@@ -963,18 +1319,24 @@ public class IncidentService {
             Integer estimatedAffectedPeople,
             List<String> hazardTags,
             String reporterName,
+            String reporterFirstName,
+            String reporterMiddleName,
+            String reporterLastName,
+            String reporterSuffix,
             String reporterAffiliation,
             String reporterContact,
             boolean keepConfidential,
             Double latitude,
             Double longitude,
             Double gpsAccuracyMeters,
+            String purok,
+            String streetLandmark,
             String locationText,
             OffsetDateTime observedAt,
             boolean authoritiesNotified,
             String authoritiesNotifiedDetail,
-            boolean isSos,
             String assignedResponseUnit,
+            String assignedOfficerName,
             String dispatchUpdate,
             String adminNotes,
             OffsetDateTime reportedAt,
@@ -982,7 +1344,10 @@ public class IncidentService {
             List<EvidenceDto> evidenceFiles,
             List<TimelineDto> timeline,
             EmergencyGuidanceDto emergencyGuidance,
-            String subCategory) {
+            String subCategory,
+            boolean weatherLinked,
+            String weatherSummary,
+            WeatherLinkDto weatherDetails) {
     }
 
     public record IncidentSummaryResponse(
@@ -1013,7 +1378,13 @@ public class IncidentService {
             List<PriorityInfo> priorities,
             List<String> hazardTags,
             String bdrrmcHotline,
-            List<SuggestedHotlineInfo> suggestedHotlines) {
+            List<SuggestedHotlineInfo> suggestedHotlines,
+            List<String> suffixes,
+            List<String> affiliations,
+            List<String> puroks,
+            List<String> responseUnits,
+            Map<String, List<String>> hazardTagsByCategory,
+            Map<String, List<SubCategoryInfo>> subCategoriesByCategory) {
     }
 
     public record EvidenceDownload(

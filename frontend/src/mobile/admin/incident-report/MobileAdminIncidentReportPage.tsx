@@ -4,6 +4,7 @@ import filterIcon from '../../../assets/admin/inventory/filter-navy.svg';
 import searchIcon from '../../../assets/records/search.svg';
 import {
   formatResponderNote,
+  RESPONSE_UNIT_OPTIONS,
   mapIncidentDtoToDetail,
   mapIncidentDtoToTicket,
   matchesAdminReportFilters,
@@ -16,6 +17,7 @@ import { REPORT_PARAM } from '../../../routes';
 import {
   buildApiAssetUrl,
   getIncidentByIdentifier,
+  getIncidentMetadata,
   listIncidents,
   subscribeToIncidentChanges,
   updateIncidentStatus,
@@ -34,6 +36,7 @@ export function MobileAdminIncidentReportPage() {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [filterOpen, setFilterOpen] = useState(false);
   const [reports, setReports] = useState<IncidentResponseDto[]>([]);
+  const [responseUnits, setResponseUnits] = useState<readonly string[]>(RESPONSE_UNIT_OPTIONS);
   const [selectedReport, setSelectedReport] = useState<IncidentResponseDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -58,6 +61,15 @@ export function MobileAdminIncidentReportPage() {
     const timer = window.setTimeout(() => {
       void loadReports();
     }, 0);
+    void getIncidentMetadata()
+      .then((meta) => {
+        if (meta.responseUnits && meta.responseUnits.length > 0) {
+          setResponseUnits(meta.responseUnits);
+        }
+      })
+      .catch(() => {
+        // Keep fallback response unit options
+      });
     const unsubscribe = subscribeToIncidentChanges(() => {
       void loadReports();
     });
@@ -113,18 +125,22 @@ export function MobileAdminIncidentReportPage() {
     try {
       const backendStatus = toBackendReviewStatus(values.decision);
       const unit = values.responseUnit.trim();
+      const officer = (values.officerInCharge || values.responderName).trim();
       const remarks = values.remarks.trim();
       const noteParts = [`Status set to ${backendStatus}`];
       if (unit) noteParts.push(`Assigned: ${unit}`);
+      if (officer) noteParts.push(`In-Charge: ${officer}`);
       if (remarks) noteParts.push(remarks);
 
       const updated = await updateIncidentStatus(activeSheetReport.referenceNumber, {
         status: backendStatus,
         assignedResponseUnit: unit,
+        assignedOfficerName: officer || undefined,
         dispatchUpdate: remarks,
         adminNotes: formatResponderNote(values.responderName, values.responderContact),
         note: noteParts.join(' — '),
-        actor: 'Barangay Action Center',
+        actor: officer || 'Barangay Action Center',
+        linkWeather: true,
       });
 
       setReports((prev) =>
@@ -221,6 +237,7 @@ export function MobileAdminIncidentReportPage() {
           key={`${activeSheetReport.referenceNumber}-${activeSheetReport.updatedAt}`}
           ticket={mapIncidentDtoToTicket(activeSheetReport)}
           detail={mapIncidentDtoToDetail(activeSheetReport, buildApiAssetUrl)}
+          responseUnitOptions={responseUnits}
           saving={saving}
           saveError={saveError}
           onFinish={handleFinishReview}

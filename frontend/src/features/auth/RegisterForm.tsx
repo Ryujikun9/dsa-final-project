@@ -16,6 +16,7 @@ import {
 } from './components/AuthFields';
 import { HouseholdMemberCard } from './components/HouseholdMemberCard';
 import { emptyMember, memberErrors, type HouseholdMember, type MemberErrors } from './household';
+import { saveRegisteredAccount } from './accountSession';
 import { isEmail, isPhMobile } from './validation';
 
 const ID_TYPES = [
@@ -121,6 +122,13 @@ export function RegisterForm() {
     setMembersErrors(nextMemberErrors);
     const valid = Object.keys(nextErrors).length === 0 && nextMemberErrors.every((e) => Object.keys(e).length === 0);
     if (valid) {
+      saveRegisteredAccount({
+        email: account.email,
+        firstName: account.firstName,
+        middleName: account.middleName,
+        lastName: account.lastName,
+        contact: account.contact,
+      });
       void navigate(ROUTES.signIn, { replace: true, state: { registered: account.email.trim() } });
       return;
     }

@@ -91,8 +91,10 @@ export async function refreshWeather(): Promise<void> {
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  if (pollTimer === null) {
+  if (state.source !== 'live') {
     void loadWeather();
+  }
+  if (pollTimer === null) {
     pollTimer = setInterval(() => void loadWeather(), POLL_MS);
   }
   return () => {

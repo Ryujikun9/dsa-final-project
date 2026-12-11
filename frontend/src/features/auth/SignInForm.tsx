@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { ADMIN_ROUTES, ROUTES } from '../../routes';
 import { AuthCheckbox, PasswordInput, PrimaryButton, TextInput } from './components/AuthFields';
 import { AuthHeading, SwitchLink } from './components/AuthChrome';
+import { signInWithAccount } from './accountSession';
 import { isEmail } from './validation';
 
 interface SignInErrors {
@@ -30,7 +31,10 @@ export function SignInForm({ notice }: { notice?: string }) {
     else if (!isEmail(email)) next.email = 'Enter a valid email address.';
     if (!password) next.password = 'Enter your password.';
     setErrors(next);
-    if (Object.keys(next).length === 0) void navigate(ADMIN_ROUTES.dashboard);
+    if (Object.keys(next).length === 0) {
+      signInWithAccount(email);
+      void navigate(ADMIN_ROUTES.dashboard);
+    }
   };
 
   return (

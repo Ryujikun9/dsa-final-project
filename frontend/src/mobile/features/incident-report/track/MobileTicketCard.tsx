@@ -40,11 +40,12 @@ function formatTimelineDate(iso: string): string {
   });
 }
 
-function Detail({ label, value, valueClass }: { label: string; value: string; valueClass: string }) {
+function Detail({ label, value, valueClass, subtext }: { label: string; value: string; valueClass: string; subtext?: string }) {
   return (
     <div className="flex flex-col gap-0.5">
       <span className="text-mobile-ticket-detail tracking-tight text-placeholder">{label}</span>
       <span className={`text-mobile-ticket-detail ${valueClass}`}>{value}</span>
+      {subtext && <span className="text-2xs font-semibold text-placeholder">{subtext}</span>}
     </div>
   );
 }
@@ -131,6 +132,11 @@ export function MobileTicketCard({ ticket, onUpdated, action }: MobileTicketCard
       <p className={`mt-0.5 pl-1.5 font-bold text-navy ${longPlace ? 'text-mobile-ticket-place-long' : 'text-mobile-ticket-place'}`}>
         {ticket.location}
       </p>
+      {ticket.weatherSummary && (
+        <p className="mt-1 ml-1.5 w-fit rounded-pill bg-surface px-2.5 py-0.5 text-2xs font-semibold text-primary">
+          Weather Linked: {ticket.weatherSummary}
+        </p>
+      )}
       {/* Priority, category and status share one line; on narrow phones the category and status shrink. */}
       <div className="mt-2.5 flex items-center gap-1.5 pl-1.5">
         <MobileTicketPriority priority={ticket.priority} />
@@ -142,7 +148,7 @@ export function MobileTicketCard({ ticket, onUpdated, action }: MobileTicketCard
       <p className="mt-3.5 px-0.5 text-sm tracking-tight text-ticket-ink">{ticket.summary}</p>
       <hr className="mt-3 border-ticket-rule" />
       <div className="mt-2.5 grid grid-cols-[minmax(0,192px)_minmax(0,1fr)] gap-x-2 gap-y-3 px-0.5">
-        <Detail label="Assigned Response Unit" value={ticket.responseUnit} valueClass="font-bold text-ink-soft" />
+        <Detail label="Assigned Response Unit" value={ticket.responseUnit} valueClass="font-bold text-ink-soft" subtext={ticket.responder} />
         <Detail label="Authorities Notified" value={ticket.authoritiesNotified} valueClass="font-semibold text-success" />
         <Detail label={`Reported By (${ticket.reportedAt})`} value={ticket.reportedBy} valueClass="font-semibold text-black" />
         <Detail label="Dispatch Update" value={ticket.dispatchUpdate} valueClass="font-semibold text-primary" />
