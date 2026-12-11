@@ -3,6 +3,7 @@ package com.barangay.drrm.controller;
 import com.barangay.drrm.model.ReliefBatch;
 import com.barangay.drrm.model.ReliefRequest;
 import com.barangay.drrm.repository.ReliefRequestRepository;
+import com.barangay.drrm.service.ReliefBundleService;
 import com.barangay.drrm.service.IdUploadStorage;
 import com.barangay.drrm.service.QueueOrderService;
 import com.barangay.drrm.service.ReliefBatchService;
@@ -15,6 +16,8 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -130,15 +133,17 @@ public class AdminReliefQueueController {
             String site,
             String claimStatus,
             String contactNumber,
+            String address,
             Integer age,
             Integer householdSize,
-            List<String> vulnerabilities, // pwd, senior, single-parent, pregnant
+            List<String> vulnerabilities, // pwd, senior, single-parent, pregnant, children
             List<DocumentView> documents) {
     }
 
     // ---------------------------------------------------------------- endpoints
 
     @GetMapping("/overview")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public Overview overview() {
         List<ReliefRequest> all = reliefRequestRepository.findAll().stream().filter(r -> !r.isArchived()).toList();
         List<ReliefRequest> line = queueOrder.servingOrder();
@@ -159,6 +164,7 @@ public class AdminReliefQueueController {
 
     /** Past and current batches, newest first. */
     @GetMapping("/batches")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public List<BatchSummary> batchHistory() {
         batches.current(); // makes sure batch 1 exists
         Map<Integer, Long> registered = new HashMap<>();
@@ -178,6 +184,7 @@ public class AdminReliefQueueController {
      * With ?batch=N: the history of batch N, every request in it including cleared claimed records.
      */
     @GetMapping("/requests")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public List<RequestRow> requests(@RequestParam(required = false) Integer batch) {
         if (batch != null) {
             return batchRequests(batch);
@@ -199,6 +206,7 @@ public class AdminReliefQueueController {
     /* ---------------------------------------------------------------- batch: configuration and banner switch */
 
     @PutMapping("/batch")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> saveBatchConfig(@RequestBody BatchConfigRequest body) {
         Map<String, String> errors = new LinkedHashMap<>();
 
@@ -272,12 +280,14 @@ public class AdminReliefQueueController {
     }
 
     @PostMapping("/batch/activate")
+    @PreAuthorize("hasRole('ADMIN')")
     public DistributionView activate() {
         batches.activate();
         return batchView();
     }
 
     @PostMapping("/batch/deactivate")
+    @PreAuthorize("hasRole('ADMIN')")
     public DistributionView deactivate() {
         batches.deactivate();
         return batchView();
@@ -308,6 +318,7 @@ public class AdminReliefQueueController {
      * Clicking Claim twice takes only one bundle.
      */
     @PostMapping("/requests/{id}/claim")
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public ResponseEntity<?> markClaimed(@PathVariable Long id) {
         ReliefRequest request = reliefRequestRepository.findById(id).orElse(null);
@@ -326,6 +337,7 @@ public class AdminReliefQueueController {
     }
 
     @GetMapping("/requests/{id}/documents/{kind}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public ResponseEntity<Resource> document(@PathVariable Long id, @PathVariable String kind) throws IOException {
         ReliefRequest request = reliefRequestRepository.findById(id).orElse(null);
         if (request == null) return ResponseEntity.notFound().build();
@@ -379,6 +391,7 @@ public class AdminReliefQueueController {
         if (r.isSeniorCitizen()) vulnerabilities.add("senior");
         if (r.isSingleParent()) vulnerabilities.add("single-parent");
         if (r.isPregnantOrLactating()) vulnerabilities.add("pregnant");
+        if (r.isChildren()) vulnerabilities.add("children");
 
         List<DocumentView> documents = new ArrayList<>();
         addDocument(documents, r, "pwdId", "PWD ID", r.getPwdIdFile());
@@ -393,7 +406,7 @@ public class AdminReliefQueueController {
                 ReliefBatchService.toNameCase(r.getLastName()), r.batchOrFirst(),
                 r.getPriorityLevel(), queueNumber,
                 r.getSubmittedAt(), schedule.date(), schedule.time(), schedule.site(), r.getClaimStatus(),
-                r.getContactNumber(), r.getAge(), r.getHouseholdSize(), vulnerabilities, documents);
+                r.getContactNumber(), r.getAddress(), r.getAge(), r.getHouseholdSize(), vulnerabilities, documents);
     }
 
     private void addDocument(List<DocumentView> out, ReliefRequest r, String kind, String label, String storedName) {

@@ -1,7 +1,10 @@
 package com.barangay.drrm.service;
 
 import com.barangay.drrm.model.Incident;
+import com.barangay.drrm.model.UserProfile;
 import com.barangay.drrm.repository.IncidentRepository;
+import com.barangay.drrm.repository.UserProfileRepository;
+import com.barangay.drrm.security.AuthenticatedUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,9 +15,11 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import javax.sql.DataSource;
 import java.io.IOException;
@@ -99,21 +104,24 @@ public class IncidentService {
                     "Applicable for neighborhood disputes, clogged drainage, downed branches, streetlights, and local barangay assistance."));
 
     private final IncidentRepository incidentRepository;
+    private final UserProfileRepository userProfileRepository;
     private final DataSource dataSource;
     private final Path uploadRoot;
 
     public IncidentService(
             IncidentRepository incidentRepository,
             String uploadDir) {
-        this(incidentRepository, null, uploadDir);
+        this(incidentRepository, null, null, uploadDir);
     }
 
     @Autowired
     public IncidentService(
             IncidentRepository incidentRepository,
+            UserProfileRepository userProfileRepository,
             DataSource dataSource,
             @Value("${drrm.uploads.dir:uploads/incidents}") String uploadDir) {
         this.incidentRepository = incidentRepository;
+        this.userProfileRepository = userProfileRepository;
         this.dataSource = dataSource;
         this.uploadRoot = Path.of(uploadDir).toAbsolutePath().normalize();
     }
@@ -144,9 +152,18 @@ public class IncidentService {
 
     @Transactional
     public IncidentResponse createIncident(CreateIncidentRequest request, List<MultipartFile> files) {
+        return createIncident(request, files, null);
+    }
+
+    @Transactional
+    public IncidentResponse createIncident(CreateIncidentRequest request, List<MultipartFile> files, UUID userId) {
         if (request == null) {
             throw new IncidentValidationException("Incident report payload is required.");
         }
+
+        UserProfile owner = (userId != null && userProfileRepository != null)
+                ? userProfileRepository.findById(userId).orElse(null)
+                : null;
 
         boolean isSos = Boolean.TRUE.equals(request.isSos());
         String category = normalizeCategory(request.category(), isSos);
@@ -164,6 +181,9 @@ public class IncidentService {
         }
 
         String locationText = trimToNull(request.locationText());
+        if (locationText == null && owner != null) {
+            locationText = trimToNull(owner.getAddress());
+        }
         Double latitude = request.latitude();
         Double longitude = request.longitude();
         if (locationText == null && (latitude == null || longitude == null)) {
@@ -175,7 +195,13 @@ public class IncidentService {
         }
 
         String reporterName = trimToNull(request.reporterName());
+        if (reporterName == null && owner != null) {
+            reporterName = trimToNull(owner.getFullName());
+        }
         String reporterContact = trimToNull(request.reporterContact());
+        if (reporterContact == null && owner != null) {
+            reporterContact = trimToNull(owner.getContactNumber());
+        }
         if (!isSos) {
             if (reporterName == null) {
                 throw new IncidentValidationException("Reporter full name is required.");
@@ -187,6 +213,7 @@ public class IncidentService {
 
         OffsetDateTime now = OffsetDateTime.now();
         Incident incident = new Incident();
+        incident.setUser(owner);
         incident.setCategory(category);
         incident.setSubCategory(trimToNull(request.subCategory()));
         incident.setPriority(priority);
@@ -252,6 +279,11 @@ public class IncidentService {
 
     @Transactional
     public IncidentResponse createSosIncident(SosIncidentRequest request) {
+        return createSosIncident(request, null);
+    }
+
+    @Transactional
+    public IncidentResponse createSosIncident(SosIncidentRequest request, UUID userId) {
         CreateIncidentRequest createRequest = new CreateIncidentRequest(
                 request != null && trimToNull(request.category()) != null ? request.category() : "RESCUE",
                 "CRITICAL",
@@ -275,7 +307,14 @@ public class IncidentService {
                 true,
                 List.of(),
                 null);
-        return createIncident(createRequest, List.of());
+        return createIncident(createRequest, List.of(), userId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<IncidentResponse> getIncidentsForUser(UUID userId) {
+        return incidentRepository.findByUserIdOrderByReportedAtDesc(userId).stream()
+                .map(incident -> toResponse(incident, true))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -355,8 +394,14 @@ public class IncidentService {
 
     @Transactional(readOnly = true)
     public IncidentResponse getIncident(String identifier, String view) {
-        boolean includePrivate = "admin".equalsIgnoreCase(view);
+        return getIncident(identifier, view, null, "admin".equalsIgnoreCase(view));
+    }
+
+    @Transactional(readOnly = true)
+    public IncidentResponse getIncident(String identifier, String view, UUID requesterId, boolean isAdmin) {
         Incident incident = findByIdentifier(identifier);
+        boolean isOwner = requesterId != null && incident.getUser() != null && requesterId.equals(incident.getUser().getId());
+        boolean includePrivate = isAdmin || isOwner;
         return toResponse(incident, includePrivate);
     }
 
@@ -440,10 +485,16 @@ public class IncidentService {
 
     @Transactional
     public IncidentResponse addFollowUp(String identifier, FollowUpRequest request) {
+        return addFollowUp(identifier, request, null);
+    }
+
+    @Transactional
+    public IncidentResponse addFollowUp(String identifier, FollowUpRequest request, AuthenticatedUser caller) {
         if (request == null || trimToNull(request.message()) == null) {
             throw new IncidentValidationException("Follow-up message is required.");
         }
         Incident incident = findByIdentifier(identifier);
+        assertCanMutateOwnedIncident(incident, caller);
 
         if (request.estimatedAffectedPeople() != null) {
             incident.setEstimatedAffectedPeople(request.estimatedAffectedPeople());
@@ -466,10 +517,16 @@ public class IncidentService {
 
     @Transactional
     public IncidentResponse uploadEvidence(String identifier, List<MultipartFile> files) {
+        return uploadEvidence(identifier, files, null);
+    }
+
+    @Transactional
+    public IncidentResponse uploadEvidence(String identifier, List<MultipartFile> files, AuthenticatedUser caller) {
         if (files == null || files.isEmpty() || files.stream().allMatch(MultipartFile::isEmpty)) {
             throw new IncidentValidationException("At least one photo or video file (JPG, PNG, MP4, MOV) is required.");
         }
         Incident incident = findByIdentifier(identifier);
+        assertCanMutateOwnedIncident(incident, caller);
         String actor = Boolean.TRUE.equals(incident.getKeepConfidential())
                 ? "Confidential Reporter"
                 : (incident.getReporterName() != null ? incident.getReporterName() : "Reporter");
@@ -477,6 +534,16 @@ public class IncidentService {
         storeEvidenceFiles(incident, files, actor);
         Incident saved = incidentRepository.save(incident);
         return toResponse(saved, false);
+    }
+
+    private static void assertCanMutateOwnedIncident(Incident incident, AuthenticatedUser caller) {
+        if (incident.getUser() == null) {
+            return;
+        }
+        if (caller == null || (!caller.isAdmin() && !caller.userId().equals(incident.getUser().getId()))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Only the reporting resident or an admin can update this incident.");
+        }
     }
 
     @Transactional(readOnly = true)
@@ -640,7 +707,8 @@ public class IncidentService {
         boolean confidential = Boolean.TRUE.equals(incident.getKeepConfidential());
         String displayName = (confidential && !includePrivate) ? "Confidential Reporter" : incident.getReporterName();
         String displayAffiliation = (confidential && !includePrivate) ? null : incident.getReporterAffiliation();
-        String displayContact = (confidential && !includePrivate) ? null : incident.getReporterContact();
+        // Never expose raw reporter contact numbers on public/unprivileged responses.
+        String displayContact = includePrivate ? incident.getReporterContact() : null;
 
         String ref = incident.getReferenceNumber() != null
                 ? incident.getReferenceNumber()

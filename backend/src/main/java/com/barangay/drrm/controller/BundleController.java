@@ -5,6 +5,7 @@ import com.barangay.drrm.model.Bundle;
 import com.barangay.drrm.service.BundleService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,6 +32,7 @@ public class BundleController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Bundle> createBundle(@RequestBody BundleCreateRequest request) {
         Bundle bundle = bundleService.createBundle(request);
         return new ResponseEntity<>(bundle, HttpStatus.CREATED);
@@ -42,6 +44,7 @@ public class BundleController {
     }
 
     @PostMapping("/{id}/assemble")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Map<String, Object>> assembleKits(
             @PathVariable Long id,
             @RequestParam(defaultValue = "1") int count) {
@@ -49,6 +52,7 @@ public class BundleController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Bundle> updateBundle(
             @PathVariable Long id,
             @RequestBody BundleCreateRequest request) {
@@ -56,6 +60,7 @@ public class BundleController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteBundle(@PathVariable Long id) {
         bundleService.deleteBundle(id);
         return ResponseEntity.noContent().build();

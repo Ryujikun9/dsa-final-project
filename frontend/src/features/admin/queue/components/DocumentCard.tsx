@@ -1,12 +1,37 @@
+import { useEffect, useState } from 'react';
 import verifiedIcon from '../../../../assets/admin/queue/verified.svg';
 import type { UploadedDocument } from '../../../../data/admin/queue';
+import { fetchProtectedAssetBlobUrl } from '../../../../services/api';
+
+function useProtectedSrc(url: string, live?: boolean): string | null {
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!live) return;
+    const controller = new AbortController();
+    let created: string | null = null;
+    fetchProtectedAssetBlobUrl(url, controller.signal)
+      .then((next) => {
+        created = next;
+        setBlobUrl(next);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setBlobUrl(null);
+      });
+    return () => {
+      controller.abort();
+      if (created) URL.revokeObjectURL(created);
+    };
+  }, [url, live]);
+  return live ? blobUrl : url;
+}
 
 /** Picture of the ID, or a PDF tile with an Open link. Clicking an image opens it full size in a new tab. */
 function Preview({ document, className }: { document: UploadedDocument; className: string }) {
+  const src = useProtectedSrc(document.image, document.live);
   if (document.isPdf) {
     return (
       <a
-        href={document.image}
+        href={src ?? document.image}
         target="_blank"
         rel="noreferrer"
         className={`flex flex-col items-center justify-center gap-1 bg-dropzone text-primary hover:underline ${className}`}
@@ -18,8 +43,8 @@ function Preview({ document, className }: { document: UploadedDocument; classNam
   }
   if (document.live) {
     return (
-      <a href={document.image} target="_blank" rel="noreferrer" className={`block ${className}`} title="Open full size">
-        <img src={document.image} alt={document.name} className="size-full object-cover" />
+      <a href={src ?? '#'} target="_blank" rel="noreferrer" className={`block ${className}`} title="Open full size">
+        {src && <img src={src} alt={document.name} className="size-full object-cover" />}
       </a>
     );
   }

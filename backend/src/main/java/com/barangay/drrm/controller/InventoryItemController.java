@@ -9,6 +9,7 @@ import com.barangay.drrm.model.ItemStatus;
 import com.barangay.drrm.service.InventoryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,6 +36,7 @@ public class InventoryItemController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<InventoryItem> createItem(@RequestBody ItemCreateRequest request) {
         InventoryItem item = inventoryService.createItem(request);
         return new ResponseEntity<>(item, HttpStatus.CREATED);
@@ -56,6 +58,7 @@ public class InventoryItemController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<InventoryItem> updateItem(
             @PathVariable Long id,
             @RequestBody ItemUpdateRequest request) {
@@ -63,6 +66,7 @@ public class InventoryItemController {
     }
 
     @PatchMapping("/{id}/adjust")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<InventoryItem> adjustStock(
             @PathVariable Long id,
             @RequestBody StockAdjustmentRequest request) {
@@ -70,6 +74,7 @@ public class InventoryItemController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteItem(@PathVariable Long id) {
         inventoryService.deleteItem(id);
         return ResponseEntity.noContent().build();

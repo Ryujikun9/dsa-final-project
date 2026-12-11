@@ -14,7 +14,7 @@ export function AdminLayout() {
   const scale = useFitScale();
 
   return (
-    <RequireSession>
+    <RequireSession roles={['ADMIN']}>
       <div className="h-dvh w-dvw overflow-hidden bg-surface">
         <div
           className="relative flex flex-col overflow-hidden"

@@ -4,7 +4,33 @@ import type {
   IncidentSummaryDto,
 } from '../features/incident-report/types';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
+// Relative by default: the Vite dev server proxies /api to the backend (so phones on the same Wi-Fi
+// work too), and the Docker image serves the frontend from the backend itself. Set VITE_API_BASE_URL
+// to call a backend elsewhere, e.g. http://localhost:8080/api.
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+const AUTH_TOKEN_KEY = 'drrm:auth-token';
+
+export function getAuthToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_KEY) ?? window.sessionStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthToken(token: string | null, persist = true): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(AUTH_TOKEN_KEY);
+    window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+    if (token) {
+      (persist ? window.localStorage : window.sessionStorage).setItem(AUTH_TOKEN_KEY, token);
+    }
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+}
 
 export interface CreateIncidentPayload {
   category: string;
@@ -87,6 +113,10 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
   const url = `${normalizedBase}/${normalizedEndpoint}`;
 
   const headers = new Headers(options.headers);
+  const token = getAuthToken();
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
   if (!headers.has('Content-Type') && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
@@ -145,6 +175,21 @@ export function describeApiError(error: unknown): string {
 export function buildApiAssetUrl(path: string): string {
   const root = BASE_URL.replace(/\/api\/?$/, '').replace(/\/+$/, '');
   return path.startsWith('http') ? path : `${root}${path.startsWith('/') ? '' : '/'}${path}`;
+}
+
+/** Fetches a Bearer-protected asset (such as an admin ID photo/PDF) and returns a revocable object URL. */
+export async function fetchProtectedAssetBlobUrl(url: string, signal?: AbortSignal): Promise<string> {
+  const headers = new Headers();
+  const token = getAuthToken();
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  const response = await fetch(url, { headers, signal });
+  if (!response.ok) {
+    throw new ApiError(response.status, `Failed to load asset (${response.status})`);
+  }
+  const blob = await response.blob();
+  return URL.createObjectURL(blob);
 }
 
 const INCIDENTS_CHANGED_EVENT = 'drrm:incidents-changed';

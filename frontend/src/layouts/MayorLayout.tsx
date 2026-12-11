@@ -13,7 +13,7 @@ export function MayorLayout() {
   const scale = useFitScale();
 
   return (
-    <RequireSession>
+    <RequireSession roles={['ADMIN', 'MAYOR']}>
       <div className="h-dvh w-dvw overflow-hidden bg-surface">
         <div
           className="relative flex flex-col overflow-hidden"

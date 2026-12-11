@@ -9,6 +9,7 @@ import com.barangay.drrm.service.InventoryService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -42,11 +43,13 @@ public class InventoryDashboardController {
     }
 
     @GetMapping("/transactions/recent")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public ResponseEntity<List<StockTransaction>> getRecentTransactions() {
         return ResponseEntity.ok(inventoryService.getRecentTransactions());
     }
 
     @GetMapping("/transactions")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public ResponseEntity<List<StockTransaction>> getAllTransactions() {
         return ResponseEntity.ok(inventoryService.getAllTransactions());
     }
@@ -57,11 +60,13 @@ public class InventoryDashboardController {
     }
 
     @PostMapping("/dispatch")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<InventoryItem> dispatchReliefGoods(@RequestBody DispatchOrderRequest request) {
         return ResponseEntity.ok(inventoryService.dispatchReliefGoods(request));
     }
 
     @GetMapping("/export/excel")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public ResponseEntity<byte[]> exportExcel() {
         byte[] xlsxBytes = inventoryService.exportToExcel();
 
@@ -72,6 +77,7 @@ public class InventoryDashboardController {
     }
 
     @GetMapping("/export/csv")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public ResponseEntity<byte[]> exportCsv() {
         String csvContent = inventoryService.exportToCsv();
         byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
