@@ -2,17 +2,20 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { CENTER_PLANS, EVACUATION_CENTERS } from '../data/evacuation';
 import type { Amenity, EvacuationCenter, LatLng } from '../types/dashboard';
 import type { CenterPlan, EvacuationSite } from '../types/evacuation';
+import { sharedStore } from './sharedStore';
 
 export type ManagedCenter = EvacuationCenter;
 
 /**
  * Shared evacuation center records (capacity, evacuees, coverage area, and full/available status),
- * plus admin-added evacuation centers. Persisted in localStorage so changes propagate live across
- * admin, public, dashboard, and mobile views.
+ * plus admin-added evacuation centers. Saved on the server (localStorage keeps an offline copy) so
+ * changes reach admin, public, dashboard, and mobile views.
  */
 const OVERRIDES_KEY = 'evacuation-centers-records-v1';
 const ADDED_KEY = 'evacuation-centers-added-v1';
 const CHANGE = 'evacuation-centers-change';
+const sharedOverrides = sharedStore(OVERRIDES_KEY, CHANGE);
+const sharedAdded = sharedStore(ADDED_KEY, CHANGE);
 
 interface CenterOverride {
   name?: string;
@@ -103,6 +106,7 @@ function writeOverrides(map: OverridesMap) {
   } catch {
     // Storage can be unavailable.
   }
+  sharedOverrides.push(map);
   notifyChange();
 }
 
@@ -112,6 +116,7 @@ function writeAdded(list: EvacuationSite[]) {
   } catch {
     // Storage can be unavailable.
   }
+  sharedAdded.push(list);
   notifyChange();
 }
 
@@ -124,7 +129,9 @@ function subscribe(onChange: () => void) {
   };
   window.addEventListener('storage', onStorage);
   window.addEventListener(CHANGE, onChange);
+  const unwatch = [sharedOverrides.watch(), sharedAdded.watch()];
   return () => {
+    unwatch.forEach((stop) => stop());
     window.removeEventListener('storage', onStorage);
     window.removeEventListener(CHANGE, onChange);
   };

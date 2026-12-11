@@ -297,6 +297,25 @@ class AuthAndSecurityIntegrationTest {
         mockMvc.perform(get("/api/incidents/" + ticket)).andExpect(status().isNotFound());
     }
 
+    @Test
+    void onlyAdminsSaveEvacuationDataAndEveryoneReadsIt() throws Exception {
+        String url = "/api/shared/hazard-zones-v1";
+        var admin = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                .user("staff").roles("ADMIN");
+        mockMvc.perform(put(url).contentType(MediaType.APPLICATION_JSON).content("[]"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(put(url).header("Authorization", "Bearer " + register())
+                        .contentType(MediaType.APPLICATION_JSON).content("[]"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put(url).with(admin).contentType(MediaType.APPLICATION_JSON).content("[{\"id\":\"a\"}]"))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get(url)).andExpect(content().json("{\"saved\":true,\"value\":[{\"id\":\"a\"}]}"));
+        mockMvc.perform(put(url).with(admin).contentType(MediaType.APPLICATION_JSON).content("null"))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get(url)).andExpect(content().json("{\"saved\":true,\"value\":null}"));
+        mockMvc.perform(get("/api/shared/anything-else")).andExpect(status().isNotFound());
+    }
+
     private String register() throws Exception {
         String body = mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"r-" + UUID.randomUUID() + "@barangay.ph\",\"password\":\"Password123!\","
