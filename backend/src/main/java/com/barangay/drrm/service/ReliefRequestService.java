@@ -51,6 +51,7 @@ public class ReliefRequestService {
         if (request.isSeniorCitizen()) vulnerabilityCount++;
         if (request.isSingleParent()) vulnerabilityCount++;
         if (request.isPregnantOrLactating()) vulnerabilityCount++;
+        if (request.isChildren()) vulnerabilityCount++;
 
         if (vulnerabilityCount == 0) {
             request.setPriorityLevel("LOW");

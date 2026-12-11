@@ -1,5 +1,7 @@
 package com.barangay.drrm.controller;
 
+import com.barangay.drrm.security.AuthenticatedUser;
+import com.barangay.drrm.security.SecurityUtils;
 import com.barangay.drrm.service.IncidentService;
 import com.barangay.drrm.service.IncidentService.CreateIncidentRequest;
 import com.barangay.drrm.service.IncidentService.EvidenceDownload;
@@ -18,6 +20,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,6 +39,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/incidents")
@@ -51,16 +55,18 @@ public class IncidentController {
 
     @GetMapping
     public ResponseEntity<List<IncidentResponse>> listIncidents(
-            @RequestParam(required = false) String scope,
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) String category,
-            @RequestParam(required = false) String priority,
-            @RequestParam(required = false) String q,
-            @RequestParam(defaultValue = "public") String view) {
-        return ResponseEntity.ok(incidentService.getIncidents(scope, status, category, priority, q, view));
+            @RequestParam(value = "scope", required = false) String scope,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "category", required = false) String category,
+            @RequestParam(value = "priority", required = false) String priority,
+            @RequestParam(value = "q", required = false) String q,
+            @RequestParam(value = "view", defaultValue = "public") String view) {
+        String effectiveView = ("admin".equalsIgnoreCase(view) && SecurityUtils.isAdminOrMayor()) ? "admin" : "public";
+        return ResponseEntity.ok(incidentService.getIncidents(scope, status, category, priority, q, effectiveView));
     }
 
     @GetMapping("/triage")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MAYOR')")
     public ResponseEntity<List<IncidentResponse>> getTriageQueue() {
         return ResponseEntity.ok(incidentService.getTriageQueue());
     }
@@ -77,14 +83,16 @@ public class IncidentController {
 
     @GetMapping("/{identifier}")
     public ResponseEntity<IncidentResponse> getIncident(
-            @PathVariable String identifier,
-            @RequestParam(defaultValue = "public") String view) {
-        return ResponseEntity.ok(incidentService.getIncident(identifier, view));
+            @PathVariable("identifier") String identifier,
+            @RequestParam(value = "view", defaultValue = "public") String view) {
+        UUID requesterId = SecurityUtils.currentUser().map(AuthenticatedUser::userId).orElse(null);
+        return ResponseEntity.ok(incidentService.getIncident(identifier, view, requesterId, SecurityUtils.isAdminOrMayor()));
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<IncidentResponse> createIncidentJson(@RequestBody CreateIncidentRequest request) {
-        IncidentResponse created = incidentService.createIncident(request, List.of());
+        UUID userId = SecurityUtils.currentUser().map(AuthenticatedUser::userId).orElse(null);
+        IncidentResponse created = incidentService.createIncident(request, List.of(), userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
@@ -92,28 +100,31 @@ public class IncidentController {
     public ResponseEntity<IncidentResponse> createIncidentMultipart(
             @RequestPart("report") CreateIncidentRequest request,
             @RequestPart(value = "files", required = false) List<MultipartFile> files) {
-        IncidentResponse created = incidentService.createIncident(request, files);
+        UUID userId = SecurityUtils.currentUser().map(AuthenticatedUser::userId).orElse(null);
+        IncidentResponse created = incidentService.createIncident(request, files, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PostMapping("/sos")
     public ResponseEntity<IncidentResponse> triggerSos(@RequestBody(required = false) SosIncidentRequest request) {
-        IncidentResponse created = incidentService.createSosIncident(request);
+        UUID userId = SecurityUtils.currentUser().map(AuthenticatedUser::userId).orElse(null);
+        IncidentResponse created = incidentService.createSosIncident(request, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
-
     @PostMapping("/{identifier}/follow-up")
     public ResponseEntity<IncidentResponse> addFollowUp(
             @PathVariable String identifier,
             @RequestBody FollowUpRequest request) {
-        return ResponseEntity.ok(incidentService.addFollowUp(identifier, request));
+        AuthenticatedUser caller = SecurityUtils.currentUser().orElse(null);
+        return ResponseEntity.ok(incidentService.addFollowUp(identifier, request, caller));
     }
 
     @PostMapping(value = "/{identifier}/evidence", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<IncidentResponse> uploadEvidence(
             @PathVariable String identifier,
             @RequestParam("files") List<MultipartFile> files) {
-        return ResponseEntity.ok(incidentService.uploadEvidence(identifier, files));
+        AuthenticatedUser caller = SecurityUtils.currentUser().orElse(null);
+        return ResponseEntity.ok(incidentService.uploadEvidence(identifier, files, caller));
     }
 
     @GetMapping("/{identifier}/evidence/{attachmentId}")
@@ -133,6 +144,7 @@ public class IncidentController {
     }
 
     @PatchMapping("/{identifier}/status")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<IncidentResponse> patchStatus(
             @PathVariable String identifier,
             @RequestBody UpdateIncidentStatusRequest request) {
@@ -140,6 +152,7 @@ public class IncidentController {
     }
 
     @PutMapping("/{identifier}/status")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<IncidentResponse> putStatus(
             @PathVariable String identifier,
             @RequestBody UpdateIncidentStatusRequest request) {
@@ -147,7 +160,8 @@ public class IncidentController {
     }
 
     @DeleteMapping("/{identifier}")
-    public ResponseEntity<Void> deleteIncident(@PathVariable String identifier) {
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteIncident(@PathVariable("identifier") String identifier) {
         incidentService.deleteIncident(identifier);
         return ResponseEntity.noContent().build();
     }

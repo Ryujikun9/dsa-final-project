@@ -7,6 +7,7 @@ import com.barangay.drrm.hazardmap.service.LandmarkService;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -62,16 +63,19 @@ public class LandmarkController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<LandmarkResponse> create(@RequestBody LandmarkRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(landmarkService.create(request));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public LandmarkResponse update(@PathVariable("id") Long id, @RequestBody LandmarkRequest request) {
         return landmarkService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
         landmarkService.delete(id);
         return ResponseEntity.noContent().build();

@@ -12,10 +12,18 @@ export interface ReviewDecisionValues {
   responseUnit: string;
   responderName: string;
   responderContact: string;
+  officerInCharge?: string;
   remarks: string;
 }
 
-interface ReviewDecisionFooterProps extends ReviewDecisionValues {
+interface ReviewDecisionFooterProps {
+  decision: ReviewStatus;
+  responseUnit: string;
+  responderName: string;
+  responderContact: string;
+  officerInCharge?: string;
+  responseUnitOptions?: readonly string[];
+  remarks: string;
   saving?: boolean;
   error?: string | null;
   onFinish: (values: ReviewDecisionValues) => Promise<void> | void;
@@ -45,6 +53,8 @@ export function ReviewDecisionFooter({
   responseUnit,
   responderName,
   responderContact,
+  officerInCharge = '',
+  responseUnitOptions = RESPONSE_UNITS,
   remarks,
   saving = false,
   error = null,
@@ -53,19 +63,26 @@ export function ReviewDecisionFooter({
 }: ReviewDecisionFooterProps) {
   const [status, setStatus] = useState<ReviewStatus>(decision);
   const [unit, setUnit] = useState(responseUnit);
-  const [name, setName] = useState(responderName);
+  const [name, setName] = useState(responderName || officerInCharge);
   const [contact, setContact] = useState(responderContact);
   const [remarksText, setRemarksText] = useState(remarks);
 
   // A unit saved before the list existed stays selectable.
-  const unitMenu = [...(unit && !RESPONSE_UNITS.includes(unit) ? [unit] : []), ...RESPONSE_UNITS].map((value) => ({
+  const unitMenu = [...(unit && !responseUnitOptions.includes(unit) ? [unit] : []), ...responseUnitOptions].map((value) => ({
     value,
     label: value,
   }));
 
   const handleFinish = () => {
     if (saving) return;
-    void onFinish({ decision: status, responseUnit: unit, responderName: name, responderContact: contact, remarks: remarksText });
+    void onFinish({
+      decision: status,
+      responseUnit: unit,
+      responderName: name,
+      responderContact: contact,
+      officerInCharge: name || officerInCharge,
+      remarks: remarksText,
+    });
   };
 
   return (

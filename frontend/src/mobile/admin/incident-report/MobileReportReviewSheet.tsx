@@ -7,8 +7,9 @@ import chevronIcon from '../../../assets/admin/incident-report/chevron-down.svg'
 import dateTimeIcon from '../../../assets/admin/incident-report/date-time.svg';
 import magnifierIcon from '../../../assets/admin/incident-report/magnifier-plus.svg';
 import roleIcon from '../../../assets/admin/incident-report/role.svg';
-import { REVIEW_STATUSES, type IncidentReportDetail } from '../../../data/admin/incidentReports';
+import { RESPONSE_UNIT_OPTIONS, REVIEW_STATUSES, type IncidentReportDetail } from '../../../data/admin/incidentReports';
 import { INCIDENT_CATEGORIES, INCIDENT_PRIORITIES } from '../../../data/incidentReport';
+import { DispatchSafetyAssessment } from '../../../features/admin/incident-report/components/DispatchSafetyAssessment';
 import type { ReviewDecisionValues } from '../../../features/admin/incident-report/components/ReviewDecisionFooter';
 import { StatusMenu } from '../../../features/admin/incident-report/components/StatusMenu';
 import type { IncidentTicket } from '../../../types/dashboard';
@@ -18,6 +19,7 @@ import { MobileBottomSheet } from '../../features/queue/components/MobileBottomS
 interface MobileReportReviewSheetProps {
   ticket: IncidentTicket;
   detail: IncidentReportDetail;
+  responseUnitOptions?: readonly string[];
   saving?: boolean;
   saveError?: string | null;
   onFinish: (values: ReviewDecisionValues) => Promise<void> | void;
@@ -68,6 +70,7 @@ function Field({ icon, label, value, iconClass = 'size-5' }: { icon: string; lab
 export function MobileReportReviewSheet({
   ticket,
   detail,
+  responseUnitOptions = RESPONSE_UNIT_OPTIONS,
   saving = false,
   saveError = null,
   onFinish,
@@ -77,10 +80,15 @@ export function MobileReportReviewSheet({
   const priority = INCIDENT_PRIORITIES.find((choice) => choice.value === ticket.priority);
   const [status, setStatus] = useState(detail.decision);
   const [responseUnit, setResponseUnit] = useState(detail.responseUnit);
+  const [officerInCharge, setOfficerInCharge] = useState(detail.officerInCharge);
   const [remarks, setRemarks] = useState(detail.remarks);
   const [statusOpen, setStatusOpen] = useState(false);
   const [fullEvidenceOpen, setFullEvidenceOpen] = useState(false);
   const currentStatus = REVIEW_STATUSES.find((option) => option.value === status) ?? REVIEW_STATUSES[0];
+  const unitChoices =
+    responseUnit && !responseUnitOptions.includes(responseUnit)
+      ? [responseUnit, ...responseUnitOptions]
+      : responseUnitOptions;
   const isVideo = Boolean(
     detail.evidence &&
       (detail.evidence.contentType?.startsWith('video/') || /\.(mp4|mov|webm)$/i.test(detail.evidence.fileName)),
@@ -97,6 +105,7 @@ export function MobileReportReviewSheet({
             // Mobile has no responder fields; keep what desktop saved.
             responderName: detail.responderName,
             responderContact: detail.responderContact,
+            officerInCharge,
             remarks,
           });
         };
@@ -153,6 +162,9 @@ export function MobileReportReviewSheet({
                         <img src={category.icon} alt="" className="size-7" />
                         <span className="text-2xl font-black text-ink-soft">{category.label}</span>
                       </span>
+                      {detail.subCategory && (
+                        <span className="mt-1 text-xs font-bold text-primary">{detail.subCategory}</span>
+                      )}
                     </div>
                   )}
                   {priority && (
@@ -187,6 +199,11 @@ export function MobileReportReviewSheet({
                     {detail.authorities ?? 'NOT NOTIFIED'}
                   </span>
                 </div>
+                {detail.weatherSummary && (
+                  <p className="mt-2.5 rounded-card bg-surface px-3 py-1.5 text-xs font-semibold text-primary">
+                    Weather Linked: {detail.weatherSummary}
+                  </p>
+                )}
               </Section>
 
               <Section number={4} title="Incident Details, Hazard Tags & Full Description">
@@ -237,7 +254,11 @@ export function MobileReportReviewSheet({
                 )}
               </Section>
 
-              <Section number={6} title="Dispatch & Review Activity History">
+              <Section number={6} title="SINAG Weather-Linked Dispatch Safety Assessment">
+                <DispatchSafetyAssessment compact />
+              </Section>
+
+              <Section number={7} title="Dispatch & Review Activity History">
                 <ol className="mt-4 flex flex-col pl-1">
                   {detail.activity.map((item, index) => {
                     const last = index === detail.activity.length - 1;
@@ -289,16 +310,35 @@ export function MobileReportReviewSheet({
                   <label htmlFor="mobile-review-unit" className="text-inv-2xs font-extrabold text-decision-label">
                     ASSIGNED RESPONSE UNIT
                   </label>
-                  <input
+                  <select
                     id="mobile-review-unit"
-                    type="text"
                     value={responseUnit}
                     onChange={(event) => setResponseUnit(event.target.value)}
                     disabled={saving}
-                    placeholder="e.g. BDRRMC Rescue Team"
-                    className="h-11 min-w-0 rounded-search border border-decision-border bg-decision px-3 text-sm font-semibold text-black outline-none placeholder:font-normal placeholder:text-placeholder focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
-                  />
+                    className="h-11 min-w-0 cursor-pointer rounded-search border border-decision-border bg-decision px-2.5 text-sm font-semibold text-black shadow-raised outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
+                  >
+                    <option value="">Select Unit...</option>
+                    {unitChoices.map((unit) => (
+                      <option key={unit} value={unit}>
+                        {unit}
+                      </option>
+                    ))}
+                  </select>
                 </div>
+              </div>
+              <div className="mt-2.5 flex items-center gap-2.5">
+                <label htmlFor="mobile-review-officer" className="shrink-0 text-xs font-bold text-review-caption">
+                  Officer In-Charge:
+                </label>
+                <input
+                  id="mobile-review-officer"
+                  type="text"
+                  value={officerInCharge}
+                  onChange={(event) => setOfficerInCharge(event.target.value)}
+                  disabled={saving}
+                  placeholder="Name shown on public tracker"
+                  className="h-9 min-w-0 flex-1 rounded-search border border-remarks-border bg-white px-3 text-sm font-semibold text-navy shadow-raised outline-none placeholder:font-normal placeholder:text-placeholder focus:border-primary disabled:opacity-60"
+                />
               </div>
               <div className="mt-2.5 flex items-center gap-2.5">
                 <label htmlFor="mobile-review-remarks" className="shrink-0 text-xs font-bold text-review-caption">

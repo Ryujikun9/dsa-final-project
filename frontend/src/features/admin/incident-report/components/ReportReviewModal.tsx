@@ -25,6 +25,7 @@ import { ReviewSection } from './ReviewSection';
 interface ReportReviewModalProps {
   ticket: IncidentTicket;
   detail: IncidentReportDetail;
+  responseUnitOptions?: readonly string[];
   saving?: boolean;
   saveError?: string | null;
   onFinish: (values: ReviewDecisionValues) => Promise<void> | void;
@@ -60,7 +61,15 @@ function ProfileCardIcon() {
 }
 
 /** View Report panel (Figma 2263:14422): the whole report in one scrollable panel over the ticket list. */
-export function ReportReviewModal({ ticket, detail, saving = false, saveError = null, onFinish, onClose }: ReportReviewModalProps) {
+export function ReportReviewModal({
+  ticket,
+  detail,
+  responseUnitOptions,
+  saving = false,
+  saveError = null,
+  onFinish,
+  onClose,
+}: ReportReviewModalProps) {
   const categoryLabel = CATEGORY_LABEL[detail.category];
 
   return (
@@ -102,6 +111,11 @@ export function ReportReviewModal({ ticket, detail, saving = false, saveError = 
                   <MetaPill className="text-subtitle text-review-pill-ink">{detail.privacy}</MetaPill>
                 </div>
               </div>
+              {detail.subCategory && (
+                <p className="mt-3 ml-8.25 text-base font-bold text-primary">
+                  Specific Incident (Sub-Category): <span className="text-ink-soft">{detail.subCategory}</span>
+                </p>
+              )}
             </ReviewSection>
 
             <ReviewSection
@@ -117,6 +131,12 @@ export function ReportReviewModal({ ticket, detail, saving = false, saveError = 
                   <span className="text-body text-ink-soft">{detail.priorityBasis || 'No triage basis recorded for this report.'}</span>
                 </div>
               </div>
+              {detail.weatherSummary && (
+                <div className="mt-3 flex items-center pl-8">
+                  <p className="w-150.25 text-base font-semibold text-review-muted">Weather Linked (Live Tracking):</p>
+                  <MetaPill className="text-primary">{detail.weatherSummary}</MetaPill>
+                </div>
+              )}
             </ReviewSection>
 
             <ReviewSection number={3} title="Location, Date / Time Observed & External Authorities Status">
@@ -192,11 +212,13 @@ export function ReportReviewModal({ ticket, detail, saving = false, saveError = 
           </div>
 
           <ReviewDecisionFooter
-            key={`${ticket.id}-${detail.decision}-${detail.responseUnit}-${detail.remarks}-${detail.responderName}`}
+            key={`${ticket.id}-${detail.decision}-${detail.responseUnit}-${detail.remarks}-${detail.responderName}-${detail.officerInCharge}`}
             decision={detail.decision}
             responseUnit={detail.responseUnit}
             responderName={detail.responderName}
             responderContact={detail.responderContact}
+            officerInCharge={detail.officerInCharge}
+            responseUnitOptions={responseUnitOptions}
             remarks={detail.remarks}
             saving={saving}
             error={saveError}

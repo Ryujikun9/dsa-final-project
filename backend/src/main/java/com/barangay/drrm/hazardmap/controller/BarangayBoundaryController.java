@@ -6,6 +6,7 @@ import com.barangay.drrm.hazardmap.service.BarangayBoundaryService;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,16 +47,19 @@ public class BarangayBoundaryController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<BoundaryResponse> create(@RequestBody BoundaryRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(boundaryService.create(request));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public BoundaryResponse update(@PathVariable("id") Long id, @RequestBody BoundaryRequest request) {
         return boundaryService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
         boundaryService.delete(id);
         return ResponseEntity.noContent().build();

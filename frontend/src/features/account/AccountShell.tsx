@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import heroPhoto from '../../assets/auth/hero.png';
 import { displayName, initials, type Profile } from '../auth/session';
-import { ADMIN_ROUTES } from '../../routes';
+import { useWithBase } from '../../lib/routeBase';
+import { ROUTES } from '../../routes';
 
 const TAB = 'flex h-control-compact flex-1 items-center justify-center rounded-full type-button transition-colors';
 
@@ -12,6 +13,7 @@ const TAB = 'flex h-control-compact flex-1 items-center justify-center rounded-f
  * with the same pill tabs, fields and navy button. Shown under the logged-in top bar.
  */
 export function AccountShell({ user, children }: { user: Profile; children: ReactNode }) {
+  const withBase = useWithBase();
   return (
     <div className="flex min-h-full items-start justify-center p-auth">
       <div className="flex w-full max-w-275 overflow-hidden rounded-2xl border border-auth-line bg-white shadow-raised">
@@ -46,8 +48,8 @@ export function AccountShell({ user, children }: { user: Profile; children: Reac
           <div className="mx-auto flex w-full max-w-auth-signup flex-col gap-form-row">
             <nav aria-label="Account pages" className="flex w-full rounded-full border border-auth-line bg-auth-tabs p-1">
               {[
-                { to: ADMIN_ROUTES.editProfile, label: 'Edit Profile' },
-                { to: ADMIN_ROUTES.accountSettings, label: 'Account Settings' },
+                { to: withBase(ROUTES.editProfile), label: 'Edit Profile' },
+                { to: withBase(ROUTES.accountSettings), label: 'Account Settings' },
               ].map((tab) => (
                 <NavLink
                   key={tab.to}

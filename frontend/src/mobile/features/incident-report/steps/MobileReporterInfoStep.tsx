@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import userIcon from '../../../../assets/incident-report/user.png';
 import phoneIcon from '../../../../assets/incident-report/phone.png';
+import { getReporterAccountPrefill } from '../../../../features/auth/accountSession';
 import { useIncidentReportForm } from '../../../../features/incident-report/IncidentReportLayout';
 import { reportStepPath } from '../../../../features/incident-report/steps';
 import { MobileStepCard } from '../components/MobileStepCard';
@@ -13,6 +14,22 @@ export function MobileReporterInfoStep() {
   const navigate = useNavigate();
   const { form, updateForm } = useIncidentReportForm();
   const [error, setError] = useState<string | null>(null);
+  const prefilledOnMount = useRef(false);
+
+  useEffect(() => {
+    if (prefilledOnMount.current) return;
+    prefilledOnMount.current = true;
+    const prefill = getReporterAccountPrefill();
+    if (!prefill) return;
+    if (form.reporterName || form.reporterContact) return;
+    updateForm({
+      firstName: prefill.firstName,
+      middleName: prefill.middleName,
+      lastName: prefill.lastName,
+      reporterName: prefill.reporterName,
+      reporterContact: prefill.reporterContact,
+    });
+  }, [form.reporterContact, form.reporterName, updateForm]);
 
   const handleContinue = () => {
     if (!form.reporterName.trim()) {
