@@ -1,4 +1,5 @@
 import chevronIcon from '../../../../assets/records/chevron.svg';
+import { DISASTER_TYPE_LABELS } from '../../../../data/records';
 import type { TyphoonRecord } from '../../../../types/dashboard';
 import { MobileImpactBadge } from './MobileImpactBadge';
 
@@ -23,11 +24,11 @@ export function MobileTyphoonRecordItem({ record, highlighted, onOpen }: MobileT
           {record.name}
         </span>
         <span className="truncate font-display text-mobile-fine text-black/50">
-          {record.date} • Affected: {record.affectedAreas}
+          {record.date} • {DISASTER_TYPE_LABELS[record.disasterType]} • Affected: {record.affectedAreas}
         </span>
-        <span className="mt-0.5">
+        {record.impact && <span className="mt-0.5">
           <MobileImpactBadge impact={record.impact} />
-        </span>
+        </span>}
       </span>
       <img src={chevronIcon} alt="" className="size-3 shrink-0" />
     </button>

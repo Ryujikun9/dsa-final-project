@@ -147,19 +147,28 @@ export interface EvacuationCenter {
 }
 
 export type ImpactLevel = 'high' | 'moderate' | 'low';
+export type DisasterType =
+  | 'typhoon'
+  | 'volcanic-eruption'
+  | 'flood'
+  | 'earthquake'
+  | 'fire'
+  | 'landslide';
 
-/** One typhoon on the Historical Records screen. There is no detail screen (flow doc, screen 6). */
+/** One sourced disaster event shown on the Historical Records screen. */
 export interface TyphoonRecord {
   id: string;
   name: string;
+  disasterType: DisasterType;
   /** Date as Figma prints it, e.g. "Nov 9, 2025". */
   date: string;
   affectedAreas: string;
-  impact: ImpactLevel;
+  impact?: ImpactLevel;
   image: string;
-  /** Shown in the detail panel; Figma only provides these for Super Typhoon Uwan. */
   hazards?: string;
   description?: string;
+  sourceLabel: string;
+  sourceUrl: string;
 }
 
 export type TicketPriority = 'critical' | 'high' | 'medium' | 'low';
