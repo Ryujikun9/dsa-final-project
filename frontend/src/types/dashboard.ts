@@ -208,7 +208,7 @@ export type TicketStatus =
   | 'duplicate'
   | 'rejected';
 
-interface TicketTimelineItem {
+export interface TicketTimelineItem {
   status: string;
   eventType: string;
   note: string;
@@ -216,7 +216,7 @@ interface TicketTimelineItem {
   createdAt: string;
 }
 
-interface TicketEvidenceItem {
+export interface TicketEvidenceItem {
   attachmentId: string;
   fileName: string;
   contentType: string;

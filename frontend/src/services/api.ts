@@ -1,11 +1,12 @@
-import type { IncidentResponseDto, IncidentSummaryDto } from '../features/incident-report/types';
+import type {
+  IncidentMetadataDto,
+  IncidentResponseDto,
+  IncidentSummaryDto,
+} from '../features/incident-report/types';
 
-// Relative by default: the Vite dev server proxies /api to the backend (so phones on the same Wi-Fi
-// work too), and the Docker image serves the frontend from the backend itself. Set VITE_API_BASE_URL
-// to call a backend elsewhere, e.g. http://localhost:8080/api.
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
 
-interface CreateIncidentPayload {
+export interface CreateIncidentPayload {
   category: string;
   priority: string;
   description: string;
@@ -28,7 +29,7 @@ interface CreateIncidentPayload {
   subCategory?: string;
 }
 
-interface SosIncidentPayload {
+export interface SosIncidentPayload {
   category?: string;
   description?: string;
   reporterName?: string;
@@ -42,7 +43,7 @@ interface SosIncidentPayload {
   authoritiesNotified?: boolean;
 }
 
-interface UpdateIncidentStatusPayload {
+export interface UpdateIncidentStatusPayload {
   status?: string;
   assignedResponseUnit?: string;
   dispatchUpdate?: string;
@@ -51,7 +52,7 @@ interface UpdateIncidentStatusPayload {
   actor?: string;
 }
 
-interface FollowUpPayload {
+export interface FollowUpPayload {
   message: string;
   reporterName?: string;
   visibleHazards?: string;
@@ -150,7 +151,7 @@ const INCIDENTS_CHANGED_EVENT = 'drrm:incidents-changed';
 const INCIDENTS_CHANNEL_NAME = 'drrm-incidents-sync';
 
 /** Notify listeners in the current tab and other open browser tabs that incident data changed. */
-function notifyIncidentsChanged(): void {
+export function notifyIncidentsChanged(): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new Event(INCIDENTS_CHANGED_EVENT));
   if (typeof BroadcastChannel !== 'undefined') {
@@ -233,6 +234,10 @@ export async function getIncidentSummary(): Promise<IncidentSummaryDto> {
   return apiFetch<IncidentSummaryDto>('/incidents/summary');
 }
 
+export async function getIncidentMetadata(): Promise<IncidentMetadataDto> {
+  return apiFetch<IncidentMetadataDto>('/incidents/metadata');
+}
+
 export async function getIncidentByIdentifier(
   identifier: string,
   view: 'public' | 'admin' = 'public',
@@ -244,6 +249,19 @@ export async function addIncidentFollowUp(identifier: string, payload: FollowUpP
   const updated = await apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(identifier)}/follow-up`, {
     method: 'POST',
     body: JSON.stringify(payload),
+  });
+  notifyIncidentsChanged();
+  return updated;
+}
+
+export async function uploadIncidentEvidence(identifier: string, files: File[]): Promise<IncidentResponseDto> {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append('files', file);
+  }
+  const updated = await apiFetch<IncidentResponseDto>(`/incidents/${encodeURIComponent(identifier)}/evidence`, {
+    method: 'POST',
+    body: formData,
   });
   notifyIncidentsChanged();
   return updated;

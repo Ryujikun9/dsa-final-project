@@ -51,12 +51,12 @@ public class IncidentController {
 
     @GetMapping
     public ResponseEntity<List<IncidentResponse>> listIncidents(
-            @RequestParam(value = "scope", required = false) String scope,
-            @RequestParam(value = "status", required = false) String status,
-            @RequestParam(value = "category", required = false) String category,
-            @RequestParam(value = "priority", required = false) String priority,
-            @RequestParam(value = "q", required = false) String q,
-            @RequestParam(value = "view", defaultValue = "public") String view) {
+            @RequestParam(required = false) String scope,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String priority,
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "public") String view) {
         return ResponseEntity.ok(incidentService.getIncidents(scope, status, category, priority, q, view));
     }
 
@@ -77,8 +77,8 @@ public class IncidentController {
 
     @GetMapping("/{identifier}")
     public ResponseEntity<IncidentResponse> getIncident(
-            @PathVariable("identifier") String identifier,
-            @RequestParam(value = "view", defaultValue = "public") String view) {
+            @PathVariable String identifier,
+            @RequestParam(defaultValue = "public") String view) {
         return ResponseEntity.ok(incidentService.getIncident(identifier, view));
     }
 
@@ -104,22 +104,22 @@ public class IncidentController {
 
     @PostMapping("/{identifier}/follow-up")
     public ResponseEntity<IncidentResponse> addFollowUp(
-            @PathVariable("identifier") String identifier,
+            @PathVariable String identifier,
             @RequestBody FollowUpRequest request) {
         return ResponseEntity.ok(incidentService.addFollowUp(identifier, request));
     }
 
     @PostMapping(value = "/{identifier}/evidence", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<IncidentResponse> uploadEvidence(
-            @PathVariable("identifier") String identifier,
+            @PathVariable String identifier,
             @RequestParam("files") List<MultipartFile> files) {
         return ResponseEntity.ok(incidentService.uploadEvidence(identifier, files));
     }
 
     @GetMapping("/{identifier}/evidence/{attachmentId}")
     public ResponseEntity<Resource> downloadEvidence(
-            @PathVariable("identifier") String identifier,
-            @PathVariable("attachmentId") String attachmentId) {
+            @PathVariable String identifier,
+            @PathVariable String attachmentId) {
         EvidenceDownload download = incidentService.loadEvidenceFile(identifier, attachmentId);
         MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
         try {
@@ -134,20 +134,20 @@ public class IncidentController {
 
     @PatchMapping("/{identifier}/status")
     public ResponseEntity<IncidentResponse> patchStatus(
-            @PathVariable("identifier") String identifier,
+            @PathVariable String identifier,
             @RequestBody UpdateIncidentStatusRequest request) {
         return ResponseEntity.ok(incidentService.updateIncidentStatus(identifier, request));
     }
 
     @PutMapping("/{identifier}/status")
     public ResponseEntity<IncidentResponse> putStatus(
-            @PathVariable("identifier") String identifier,
+            @PathVariable String identifier,
             @RequestBody UpdateIncidentStatusRequest request) {
         return ResponseEntity.ok(incidentService.updateIncidentStatus(identifier, request));
     }
 
     @DeleteMapping("/{identifier}")
-    public ResponseEntity<Void> deleteIncident(@PathVariable("identifier") String identifier) {
+    public ResponseEntity<Void> deleteIncident(@PathVariable String identifier) {
         incidentService.deleteIncident(identifier);
         return ResponseEntity.noContent().build();
     }
