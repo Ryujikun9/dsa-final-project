@@ -4,6 +4,8 @@ import logo from '../assets/sidebar/logo.png';
 import chevronDown from '../mobile/assets/chevron-down.svg';
 import { INCIDENT_REPORT_MENU, INFO_CENTER_MENU, TOP_NAV_LINKS, type TopNavLink } from '../data/navigation';
 import { ROUTES } from '../routes';
+import { useSession } from '../features/auth/session';
+import { AdminTopNav } from './AdminTopNav';
 
 export const NAV_LINK_CLASS =
   'rounded-sm type-nav whitespace-nowrap text-white transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
@@ -113,8 +115,18 @@ function isInfoItemActive(item: TopNavLink, pathname: string): boolean {
   );
 }
 
-/** Global top navigation bar (Figma: navy bar at the top of every Desktop frame, e.g. 2066:18635). */
+/**
+ * Global top navigation bar (Figma: navy bar at the top of every Desktop frame, e.g. 2066:18635).
+ * Logged out it shows the public links and Log in; logged in it shows the logged-in bar instead.
+ */
 export function TopNav() {
+  const session = useSession();
+  if (session) return <AdminTopNav />;
+  return <PublicTopNav />;
+}
+
+/** Public / logged-out bar: Home, Evacuation Plans, Historical Records, the two menus and Log in. */
+function PublicTopNav() {
   return (
     <header className="relative z-40 flex h-top-nav shrink-0 items-center justify-between bg-navy page-gutter">
       <nav aria-label="Main" className="flex items-center gap-10">

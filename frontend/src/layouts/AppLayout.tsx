@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { Outlet } from 'react-router';
+import { clearSignOutDestination } from '../features/auth/session';
 import { TopNav } from '../components/TopNav';
 import { useFitScale } from './useFitScale';
 
@@ -10,6 +12,9 @@ import { useFitScale } from './useFitScale';
  */
 export function AppLayout() {
   const scale = useFitScale();
+
+  // Once the public pages are up after Log out, logged-in pages ask to sign in again.
+  useEffect(clearSignOutDestination, []);
 
   return (
     <div className="h-dvh w-dvw overflow-hidden bg-surface">

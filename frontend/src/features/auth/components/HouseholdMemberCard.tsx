@@ -15,10 +15,12 @@ interface HouseholdMemberCardProps {
   member: HouseholdMember;
   errors?: MemberErrors;
   onChange: (member: HouseholdMember) => void;
+  /** Edit Profile: name of the ID already on file, shown until a new one is picked. */
+  savedIdName?: string;
 }
 
 /** Auth/Household member (Figma 261:2400): numbered card with one member's details and ID. */
-export function HouseholdMemberCard({ number, member, errors = {}, onChange }: HouseholdMemberCardProps) {
+export function HouseholdMemberCard({ number, member, errors = {}, onChange, savedIdName }: HouseholdMemberCardProps) {
   const set = <K extends keyof HouseholdMember>(key: K) => (value: HouseholdMember[K]) => onChange({ ...member, [key]: value });
 
   return (
@@ -44,7 +46,7 @@ export function HouseholdMemberCard({ number, member, errors = {}, onChange }: H
       <VulnerableSectors value={member.sectors} onChange={set('sectors')} />
       <IdUpload
         title="Upload valid ID or birth certificate"
-        hint="Optional for minors. JPG or PNG, up to 5 MB"
+        hint={savedIdName && !member.idFile ? `On file: ${savedIdName}. Upload to replace.` : 'Optional for minors. JPG or PNG, up to 5 MB'}
         file={member.idFile}
         onChange={set('idFile')}
       />

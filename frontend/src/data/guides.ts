@@ -1,3 +1,21 @@
+import earthquakeAfterBottom from '../assets/info-center/guides/earthquake-after-bottom.webp';
+import earthquakeAfterTop from '../assets/info-center/guides/earthquake-after-top.webp';
+import earthquakeBeforeBottom from '../assets/info-center/guides/earthquake-before-bottom.webp';
+import earthquakeBeforeTop from '../assets/info-center/guides/earthquake-before-top.webp';
+import earthquakeDuringBottom from '../assets/info-center/guides/earthquake-during-bottom.webp';
+import earthquakeDuringTop from '../assets/info-center/guides/earthquake-during-top.webp';
+import fireAfterBottom from '../assets/info-center/guides/fire-after-bottom.webp';
+import fireAfterTop from '../assets/info-center/guides/fire-after-top.webp';
+import fireBeforeBottom from '../assets/info-center/guides/fire-before-bottom.webp';
+import fireBeforeTop from '../assets/info-center/guides/fire-before-top.webp';
+import fireDuringBottom from '../assets/info-center/guides/fire-during-bottom.webp';
+import fireDuringTop from '../assets/info-center/guides/fire-during-top.webp';
+import floodAfterBottom from '../assets/info-center/guides/flood-after-bottom.webp';
+import floodAfterTop from '../assets/info-center/guides/flood-after-top.webp';
+import floodBeforeBottom from '../assets/info-center/guides/flood-before-bottom.webp';
+import floodBeforeTop from '../assets/info-center/guides/flood-before-top.webp';
+import floodDuringBottom from '../assets/info-center/guides/flood-during-bottom.webp';
+import floodDuringTop from '../assets/info-center/guides/flood-during-top.webp';
 import landslideAfterBottom from '../assets/info-center/guides/landslide-after-bottom.webp';
 import landslideAfterTop from '../assets/info-center/guides/landslide-after-top.webp';
 import landslideBeforeBottom from '../assets/info-center/guides/landslide-before-bottom.webp';
@@ -23,8 +41,8 @@ const s = (title: string, item: string): GuideSection => ({ title, items: [item]
 
 /**
  * Disaster guides copied from the Figma guide components (Typhoon, Volcanic, Landslide,
- * Flood, Earthquake, Fire; node 2251-*). Flood, Earthquake and Fire reuse the landslide
- * photos, as they do in Figma.
+ * Flood, Earthquake, Fire). Text from node 2251-*. Each phase's photo column comes from
+ * Figma 2338:5933-6262, cut into a top and a bottom image that stack to the full column.
  */
 export const DISASTER_GUIDES: readonly DisasterGuide[] = [
   {
@@ -247,11 +265,10 @@ export const DISASTER_GUIDES: readonly DisasterGuide[] = [
   {
     topic: 'flood',
     title: 'Flood Guide',
-    // Figma reuses the landslide photos on the flood guide.
     images: {
-      before: [landslideBeforeTop, landslideBeforeBottom],
-      during: [landslideDuringTop, landslideDuringBottom],
-      after: [landslideAfterTop, landslideAfterBottom],
+      before: [floodBeforeTop, floodBeforeBottom],
+      during: [floodDuringTop, floodDuringBottom],
+      after: [floodAfterTop, floodAfterBottom],
     },
     phases: {
       before: {
@@ -294,11 +311,10 @@ export const DISASTER_GUIDES: readonly DisasterGuide[] = [
   {
     topic: 'earthquake',
     title: 'Earthquake Guide',
-    // Figma reuses the landslide photos on the earthquake guide.
     images: {
-      before: [landslideBeforeTop, landslideBeforeBottom],
-      during: [landslideDuringTop, landslideDuringBottom],
-      after: [landslideAfterTop, landslideAfterBottom],
+      before: [earthquakeBeforeTop, earthquakeBeforeBottom],
+      during: [earthquakeDuringTop, earthquakeDuringBottom],
+      after: [earthquakeAfterTop, earthquakeAfterBottom],
     },
     phases: {
       before: {
@@ -340,11 +356,10 @@ export const DISASTER_GUIDES: readonly DisasterGuide[] = [
   {
     topic: 'fire',
     title: 'Fire Guide',
-    // Figma reuses the landslide photos on the fire guide.
     images: {
-      before: [landslideBeforeTop, landslideBeforeBottom],
-      during: [landslideDuringTop, landslideDuringBottom],
-      after: [landslideAfterTop, landslideAfterBottom],
+      before: [fireBeforeTop, fireBeforeBottom],
+      during: [fireDuringTop, fireDuringBottom],
+      after: [fireAfterTop, fireAfterBottom],
     },
     phases: {
       before: {
