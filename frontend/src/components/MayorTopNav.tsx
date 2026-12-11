@@ -1,9 +1,9 @@
 import { Link, NavLink } from 'react-router';
 import logo from '../assets/sidebar/logo.png';
-import userCircle from '../assets/admin/user-circle.svg';
 import { NAV_LINK_CLASS } from './TopNav';
+import { ProfileMenu } from './ProfileMenu';
 import { MAYOR_TOP_NAV_LINKS } from '../data/navigation';
-import { MAYOR_ROUTES, ROUTES } from '../routes';
+import { MAYOR_ROUTES } from '../routes';
 
 /**
  * Top bar of the Mayor's Command Center (Figma 282:2833). The other links open the staff (admin)
@@ -30,15 +30,7 @@ export function MayorTopNav() {
           ))}
         </ul>
       </nav>
-      {/* Figma's user-circle: back to the public site, as in the admin bar. */}
-      <Link
-        to={ROUTES.dashboard}
-        aria-label="Public view"
-        title="Public view"
-        className="rounded-full transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      >
-        <img src={userCircle} alt="" width={32} height={32} />
-      </Link>
+      <ProfileMenu />
     </header>
   );
 }
