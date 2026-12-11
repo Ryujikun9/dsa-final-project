@@ -1,11 +1,11 @@
 import { Outlet } from 'react-router';
-import { InventoryTabs } from './components/InventoryTabs';
+import { InventoryTopNav } from './components/InventoryTopNav';
 
-/** Shared frame of every Inventory page: white canvas, the tab bar, then the tab's page. */
+/** Shared frame of every Inventory page: the admin top bar with its Inventory menu, then the page. */
 export function InventoryLayout() {
   return (
-    <div className="min-h-full bg-white">
-      <InventoryTabs />
+    <div className="flex min-h-full flex-col bg-white">
+      <InventoryTopNav />
       <Outlet />
     </div>
   );
