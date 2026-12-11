@@ -1,16 +1,20 @@
 import { useSyncExternalStore } from 'react';
 import { EVACUATION_CENTERS } from '../data/evacuation';
-import type { EvacuationCenter } from '../types/dashboard';
+import type { Amenity, EvacuationCenter, LatLng } from '../types/dashboard';
+import type { EvacuationSite } from '../types/evacuation';
 
 /**
- * Shared evacuation center records (capacity, evacuees, coverage area, and full/available status).
- * Only the admin UI mutates this store; public screens read from it via useEvacuationCenters().
- * Persisted in localStorage so changes propagate across views and open tabs.
+ * Shared evacuation center records (capacity, evacuees, coverage area, and full/available status),
+ * plus admin-added evacuation centers. Persisted in localStorage so changes propagate live across
+ * admin, public, dashboard, and mobile views.
  */
-const KEY = 'evacuation-centers-records-v1';
+const OVERRIDES_KEY = 'evacuation-centers-records-v1';
+const ADDED_KEY = 'evacuation-centers-added-v1';
 const CHANGE = 'evacuation-centers-change';
 
 interface CenterOverride {
+  name?: string;
+  address?: string;
   coverageArea?: string;
   capacity?: number;
   evacuees?: number;
@@ -19,15 +23,26 @@ interface CenterOverride {
 
 type OverridesMap = Record<string, CenterOverride>;
 
-let cachedRaw: string | null | undefined;
-let cachedSnapshot: readonly EvacuationCenter[] = EVACUATION_CENTERS;
+let cachedKey: string | undefined;
+let cachedSnapshot: readonly EvacuationSite[] = EVACUATION_CENTERS;
+
+/** Great-circle distance in km (used for distance fallback and admin-added centers). */
+export function haversineKm(a: LatLng, b: LatLng): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(b[0] - a[0]);
+  const dLng = toRad(b[1] - a[1]);
+  const lat1 = toRad(a[0]);
+  const lat2 = toRad(b[0]);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+}
 
 function readOverrides(): { raw: string | null; map: OverridesMap } {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(OVERRIDES_KEY);
     if (!raw) return { raw: null, map: {} };
     const parsed = JSON.parse(raw) as unknown;
-    if (parsed && typeof parsed === 'object') {
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
       return { raw, map: parsed as OverridesMap };
     }
   } catch {
@@ -36,17 +51,36 @@ function readOverrides(): { raw: string | null; map: OverridesMap } {
   return { raw: null, map: {} };
 }
 
-function getSnapshot(): readonly EvacuationCenter[] {
-  const { raw, map } = readOverrides();
-  if (raw === cachedRaw) {
+function readAdded(): { raw: string | null; list: EvacuationSite[] } {
+  try {
+    const raw = localStorage.getItem(ADDED_KEY);
+    if (!raw) return { raw: null, list: [] };
+    const parsed = JSON.parse(raw) as unknown;
+    if (Array.isArray(parsed)) {
+      return { raw, list: parsed as EvacuationSite[] };
+    }
+  } catch {
+    // Ignore malformed storage or private mode restrictions.
+  }
+  return { raw: null, list: [] };
+}
+
+function getSnapshot(): readonly EvacuationSite[] {
+  const { raw: rawOverrides, map } = readOverrides();
+  const { raw: rawAdded, list: added } = readAdded();
+  const key = `${rawOverrides ?? ''}|${rawAdded ?? ''}`;
+  if (key === cachedKey) {
     return cachedSnapshot;
   }
-  cachedRaw = raw;
-  cachedSnapshot = EVACUATION_CENTERS.map((center) => {
+  cachedKey = key;
+  const combined = [...EVACUATION_CENTERS, ...added];
+  cachedSnapshot = combined.map((center) => {
     const override = map[center.id];
     if (!override) return center;
     return {
       ...center,
+      name: override.name ?? center.name,
+      address: override.address ?? center.address,
       coverageArea: override.coverageArea ?? center.coverageArea,
       capacity: override.capacity ?? center.capacity,
       evacuees: override.evacuees ?? center.evacuees,
@@ -56,21 +90,33 @@ function getSnapshot(): readonly EvacuationCenter[] {
   return cachedSnapshot;
 }
 
-function writeOverrides(map: OverridesMap) {
-  const raw = JSON.stringify(map);
-  try {
-    localStorage.setItem(KEY, raw);
-  } catch {
-    // Storage can be unavailable; update in-memory cache for this session.
-  }
-  cachedRaw = undefined;
+function notifyChange() {
+  cachedKey = undefined;
   window.dispatchEvent(new Event(CHANGE));
+}
+
+function writeOverrides(map: OverridesMap) {
+  try {
+    localStorage.setItem(OVERRIDES_KEY, JSON.stringify(map));
+  } catch {
+    // Storage can be unavailable.
+  }
+  notifyChange();
+}
+
+function writeAdded(list: EvacuationSite[]) {
+  try {
+    localStorage.setItem(ADDED_KEY, JSON.stringify(list));
+  } catch {
+    // Storage can be unavailable.
+  }
+  notifyChange();
 }
 
 function subscribe(onChange: () => void) {
   const onStorage = (event: StorageEvent) => {
-    if (event.key === KEY) {
-      cachedRaw = undefined;
+    if (event.key === OVERRIDES_KEY || event.key === ADDED_KEY) {
+      cachedKey = undefined;
       onChange();
     }
   };
@@ -87,20 +133,26 @@ export function toggleEvacuationCenterFull(id: string) {
   const { map } = readOverrides();
   const current = getSnapshot().find((c) => c.id === id);
   if (!current) return;
-  const nextFull = !current.isFull;
   writeOverrides({
     ...map,
     [id]: {
       ...map[id],
-      isFull: nextFull,
+      isFull: !current.isFull,
     },
   });
 }
 
-/** Update evacuees, capacity, coverage area, or full status for a center (admin-only action). */
+/** Update name, address, coverage area, evacuees, capacity, or full status for a center. */
 export function updateEvacuationCenter(
   id: string,
-  patch: { coverageArea?: string; capacity?: number; evacuees?: number; isFull?: boolean },
+  patch: {
+    name?: string;
+    address?: string;
+    coverageArea?: string;
+    capacity?: number;
+    evacuees?: number;
+    isFull?: boolean;
+  },
 ) {
   const { map } = readOverrides();
   const current = getSnapshot().find((c) => c.id === id);
@@ -119,6 +171,8 @@ export function updateEvacuationCenter(
     ...map,
     [id]: {
       ...map[id],
+      ...(patch.name !== undefined ? { name: patch.name } : {}),
+      ...(patch.address !== undefined ? { address: patch.address } : {}),
       ...(patch.coverageArea !== undefined ? { coverageArea: patch.coverageArea } : {}),
       capacity: nextCapacity,
       evacuees: nextEvacuees,
@@ -127,6 +181,73 @@ export function updateEvacuationCenter(
   });
 }
 
+export interface NewEvacuationCenterInput {
+  name: string;
+  address: string;
+  coverageArea: string;
+  capacity: number;
+  evacuees: number;
+  isFull?: boolean;
+  position: LatLng;
+  amenities: readonly Amenity[];
+}
+
+/** Add a new evacuation center created by the admin. */
+export function addEvacuationCenter(input: NewEvacuationCenterInput): EvacuationSite {
+  const { list } = readAdded();
+  const capacity = Math.max(1, Math.floor(input.capacity));
+  const evacuees = Math.max(0, Math.floor(input.evacuees));
+  const isFull = input.isFull ?? evacuees >= capacity;
+  const [lat, lng] = input.position;
+  const slug = input.name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 28);
+
+  const created: EvacuationSite = {
+    id: `custom-${slug || 'center'}-${Date.now().toString(36)}`,
+    name: input.name.trim(),
+    address: input.address.trim() || 'Barangay 1 (Poblacion), Bacacay',
+    coverageArea: input.coverageArea.trim() || 'Barangay 1',
+    coveragePolygon: [
+      [lat + 0.0006, lng - 0.0007],
+      [lat + 0.0006, lng + 0.0007],
+      [lat - 0.0006, lng + 0.0007],
+      [lat - 0.0006, lng - 0.0007],
+    ],
+    distanceKm: 0.2,
+    position: [lat, lng],
+    capacity,
+    evacuees,
+    isFull,
+    amenities: input.amenities.length > 0 ? input.amenities : ['water', 'restroom'],
+    isCustom: true,
+    roadNode: '',
+    via: input.address.trim() || 'Barangay Road',
+  };
+
+  writeAdded([...list, created]);
+  return created;
+}
+
+/** Remove an admin-added evacuation center. */
+export function deleteEvacuationCenter(id: string) {
+  const { list } = readAdded();
+  const next = list.filter((c) => c.id !== id);
+  if (next.length === list.length) return;
+  const { map } = readOverrides();
+  if (map[id]) {
+    const { [id]: _, ...rest } = map;
+    writeOverrides(rest);
+  }
+  writeAdded(next);
+}
+
 export function useEvacuationCenters(): readonly EvacuationCenter[] {
+  return useSyncExternalStore(subscribe, getSnapshot, () => EVACUATION_CENTERS);
+}
+
+export function useEvacuationSites(): readonly EvacuationSite[] {
   return useSyncExternalStore(subscribe, getSnapshot, () => EVACUATION_CENTERS);
 }

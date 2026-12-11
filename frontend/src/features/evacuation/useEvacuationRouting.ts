@@ -1,18 +1,25 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { USER_LOCATION } from '../../data/evacuation';
+import { haversineKm, useEvacuationSites } from '../../lib/evacuationCenters';
 import { fetchEvacuationCenters } from '../../services/drrmApi';
 import type { LatLng } from '../../types/dashboard';
 import type { RoutedCenter } from '../../types/evacuation';
 
-/** State shared by the desktop and mobile Evacuation Plans pages: user location, selection and the active route. */
+/** Approximate walking duration in minutes at 4.5 km/h. */
+function estimateWalkMinutes(km: number): number {
+  return Math.max(1, Math.round((km / 4.5) * 60));
+}
+
+/** State shared by the desktop and mobile Evacuation Plans pages: user location, selection and center list. */
 export function useEvacuationRouting() {
   const [userLocation, setUserLocation] = useState<LatLng>(USER_LOCATION);
-  const [centers, setCenters] = useState<RoutedCenter[]>([]);
+  const [routedCenters, setRoutedCenters] = useState<RoutedCenter[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [routeId, setRouteId] = useState<string | null>(null);
   /** Where the map should fly to next (a tapped center or the user's new location). */
   const [focus, setFocus] = useState<LatLng | null>(null);
+  const siteRecords = useEvacuationSites();
 
   // Ask the Java backend (Dijkstra) for the centers ranked from the user's location.
   useEffect(() => {
@@ -20,7 +27,7 @@ export function useEvacuationRouting() {
     fetchEvacuationCenters(userLocation[0], userLocation[1])
       .then((data) => {
         if (cancelled) return;
-        setCenters(data);
+        setRoutedCenters(data);
         setError(null);
       })
       .catch((e: unknown) => {
@@ -30,6 +37,37 @@ export function useEvacuationRouting() {
       cancelled = true;
     };
   }, [userLocation]);
+
+  // Merge backend Dijkstra routes with live admin-managed center data + newly added centers.
+  const centers = useMemo<readonly RoutedCenter[]>(() => {
+    const routedById = new Map(routedCenters.map((c) => [c.id, c]));
+    return siteRecords
+      .map((site) => {
+        const routed = routedById.get(site.id);
+        if (routed) {
+          return {
+            ...routed,
+            name: site.name,
+            address: site.address,
+            coverageArea: site.coverageArea,
+            coveragePolygon: site.coveragePolygon,
+            capacity: site.capacity,
+            evacuees: site.evacuees,
+            isFull: site.isFull,
+            amenities: site.amenities,
+            isCustom: site.isCustom,
+          };
+        }
+        const distanceKm = Number(haversineKm(userLocation, site.position).toFixed(2));
+        return {
+          ...site,
+          distanceKm,
+          walkMinutes: estimateWalkMinutes(distanceKm),
+          path: [userLocation, site.position],
+        };
+      })
+      .sort((a, b) => a.distanceKm - b.distanceKm);
+  }, [routedCenters, siteRecords, userLocation]);
 
   const route = routeId ? (centers.find((center) => center.id === routeId) ?? null) : null;
 

@@ -127,6 +127,29 @@ export interface HotlineEntry {
   logo?: string;
 }
 
+export type DisasterHazardType =
+  | 'lahar'
+  | 'flood'
+  | 'storm-surge'
+  | 'landslide'
+  | 'typhoon'
+  | 'earthquake'
+  | 'fire';
+
+export type HazardRiskLevel = 'very-high' | 'high' | 'moderate' | 'low';
+
+/** Admin-managed or default disaster hazard land zone displayed on Barangay & Evacuation maps. */
+export interface HazardLandZone {
+  id: string;
+  name: string;
+  hazardType: DisasterHazardType;
+  riskLevel: HazardRiskLevel;
+  description: string;
+  polygon: readonly LatLng[];
+  active: boolean;
+  isDefault?: boolean;
+}
+
 export type Amenity = 'water' | 'medical' | 'restroom' | 'bed';
 
 /** Evacuation center on the Evacuation Plans screen. */
@@ -142,6 +165,7 @@ export interface EvacuationCenter {
   evacuees: number;
   isFull: boolean;
   amenities: readonly Amenity[];
+  isCustom?: boolean;
 }
 
 export type ImpactLevel = 'high' | 'moderate' | 'low';

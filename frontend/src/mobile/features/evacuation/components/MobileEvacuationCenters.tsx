@@ -13,7 +13,7 @@ interface MobileEvacuationCentersProps {
 export function MobileEvacuationCenters({ centers, selectedId, onSelect }: MobileEvacuationCentersProps) {
   const [open, setOpen] = useState(true);
   const listId = useId();
-  const centers = useEvacuationCenters();
+  
   const fullCount = centers.filter((c) => c.isFull).length;
 
   return (

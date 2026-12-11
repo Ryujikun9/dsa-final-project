@@ -1,5 +1,6 @@
 import homeIcon from '../../../../assets/evacuation/home.svg';
 import {
+  deleteEvacuationCenter,
   toggleEvacuationCenterFull,
   updateEvacuationCenter,
 } from '../../../../lib/evacuationCenters';
@@ -24,26 +25,38 @@ export function AdminEvacuationCenterCard({ center, selected, onSelect }: AdminE
             : 'border-black/8 bg-surface/60'
       }`}
     >
-      <button
-        type="button"
-        onClick={onSelect}
-        aria-pressed={selected}
-        className="flex w-full cursor-pointer items-start gap-3 text-left"
-      >
-        <img src={homeIcon} alt="" className="mt-0.5 size-7 shrink-0" />
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="flex items-start justify-between gap-2">
-            <span className="text-sm leading-snug font-bold text-ink">{center.name}</span>
-            <EvacuationStatusBadge isFull={center.isFull} compact />
+      <div className="flex items-start gap-2">
+        <button
+          type="button"
+          onClick={onSelect}
+          aria-pressed={selected}
+          className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
+        >
+          <img src={homeIcon} alt="" className="mt-0.5 size-7 shrink-0" />
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="flex items-start justify-between gap-2">
+              <span className="text-sm leading-snug font-bold text-ink">{center.name}</span>
+              <EvacuationStatusBadge isFull={center.isFull} compact />
+            </span>
+            <span className="text-xs text-ink-soft">
+              {center.address} · {center.distanceKm.toFixed(center.distanceKm < 1 ? 2 : 1)} km
+            </span>
+            <span className="text-xs font-medium text-navy">
+              Coverage: <span className="font-normal text-ink-soft">{center.coverageArea}</span>
+            </span>
           </span>
-          <span className="text-xs text-ink-soft">
-            {center.address} · {center.distanceKm.toFixed(center.distanceKm < 1 ? 2 : 1)} km
-          </span>
-          <span className="text-xs font-medium text-navy">
-            Coverage: <span className="font-normal text-ink-soft">{center.coverageArea}</span>
-          </span>
-        </span>
-      </button>
+        </button>
+        {center.isCustom && (
+          <button
+            type="button"
+            onClick={() => deleteEvacuationCenter(center.id)}
+            aria-label={`Remove ${center.name}`}
+            className="shrink-0 cursor-pointer rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-danger hover:bg-danger/10"
+          >
+            Remove
+          </button>
+        )}
+      </div>
 
       <CapacityMeter evacuees={center.evacuees} capacity={center.capacity} isFull={center.isFull} />
 
@@ -54,8 +67,8 @@ export function AdminEvacuationCenterCard({ center, selected, onSelect }: AdminE
             <button
               type="button"
               aria-label={`Decrease evacuees at ${center.name}`}
-              onClick={() => updateEvacuationCenter(center.id, { evacuees: Math.max(0, center.evacuees - 10) })}
-              className="cursor-pointer px-2 py-1 text-xs font-bold text-ink hover:bg-surface"
+              onClick={() => updateEvacuationCenter(center.id, { evacuees: Math.max(0, center.evacuees - 1) })}
+              className="cursor-pointer px-2.5 py-1 text-xs font-bold text-ink hover:bg-surface"
             >
               -
             </button>
@@ -73,8 +86,8 @@ export function AdminEvacuationCenterCard({ center, selected, onSelect }: AdminE
             <button
               type="button"
               aria-label={`Increase evacuees at ${center.name}`}
-              onClick={() => updateEvacuationCenter(center.id, { evacuees: center.evacuees + 10 })}
-              className="cursor-pointer px-2 py-1 text-xs font-bold text-ink hover:bg-surface"
+              onClick={() => updateEvacuationCenter(center.id, { evacuees: center.evacuees + 1 })}
+              className="cursor-pointer px-2.5 py-1 text-xs font-bold text-ink hover:bg-surface"
             >
               +
             </button>

@@ -1,7 +1,5 @@
 import factEarthquake from '../../assets/info-center/fact-earthquake.jpg';
-import factEye from '../../assets/info-center/fact-eye.jpg';
 import factFlood from '../../assets/info-center/fact-flood.jpg';
-import factLahar from '../../assets/info-center/fact-lahar.jpg';
 import weatherVolcanic from '../../assets/info-center/weather-volcanic.jpg';
 import { GO_BAG_COLUMNS } from '../../data/informationCenter';
 import type { InfoTopic } from '../../routes';
@@ -136,9 +134,9 @@ const FIRE_FACTS: MobileFacts = {
  * TODO(assets): the Figma photos could not be exported, so these reuse the closest desktop photos.
  */
 export const MOBILE_FACT_SLIDES: readonly MobileFactSlide[] = [
-  { topic: 'typhoon', title: 'Facts about Typhoon', image: factEye, facts: TYPHOON_FACTS },
+  { topic: 'typhoon', title: 'Facts about Typhoon', image: '/info-center/fact-eye.jpg', facts: TYPHOON_FACTS },
   { topic: 'volcanic', title: 'Facts about Volcanic Eruption', image: weatherVolcanic, facts: VOLCANIC_FACTS },
-  { topic: 'landslide', title: 'Facts about Landslide', image: factLahar, facts: LANDSLIDE_FACTS },
+  { topic: 'landslide', title: 'Facts about Landslide', image: '/info-center/fact-lahar.jpg', facts: LANDSLIDE_FACTS },
   { topic: 'flood', title: 'Facts about Flood', image: factFlood, facts: FLOOD_FACTS },
   { topic: 'earthquake', title: 'Facts about Earthquake', image: factEarthquake, facts: EARTHQUAKE_FACTS },
   { topic: 'fire', title: 'Facts about Fire', facts: FIRE_FACTS },
