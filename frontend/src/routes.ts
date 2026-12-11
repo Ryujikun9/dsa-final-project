@@ -60,6 +60,9 @@ export const ADMIN_ROUTES = {
   inventoryItems: '/admin/inventory/items',
   inventoryBundles: '/admin/inventory/bundles',
   inventoryLog: '/admin/inventory/log',
+  /** Profile menu pages, opened from the circular icon in the logged-in top bar. */
+  editProfile: '/admin/account/profile',
+  accountSettings: '/admin/account/settings',
 } as const;
 
 /** Search param on the admin Incident Report page that names the report whose panel is open. */

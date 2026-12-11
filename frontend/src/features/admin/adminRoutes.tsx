@@ -7,6 +7,8 @@ import { InfoCenterDashboard } from '../info-center/InfoCenterDashboard';
 import { InfoCenterLayout } from '../info-center/InfoCenterLayout';
 import { InfoGuideRoute } from '../info-center/InfoGuideRoute';
 import { RecordsPage } from '../records/RecordsPage';
+import { AccountSettingsPage } from '../account/AccountSettingsPage';
+import { EditProfilePage } from '../account/EditProfilePage';
 import { AdminDashboardPage } from './dashboard/AdminDashboardPage';
 import { AdminEvacuationPage } from './evacuation/AdminEvacuationPage';
 import { AdminIncidentReportPage } from './incident-report/AdminIncidentReportPage';
@@ -64,6 +66,9 @@ export const adminRoutes: RouteObject = {
         { path: '*', element: <Navigate to={ADMIN_ROUTES.inventoryDashboard} replace /> },
       ],
     },
+    // Profile menu pages (the circular icon in the top bar).
+    { path: ADMIN_ROUTES.editProfile, element: <EditProfilePage /> },
+    { path: ADMIN_ROUTES.accountSettings, element: <AccountSettingsPage /> },
     { path: '*', element: <Navigate to={ADMIN_ROUTES.dashboard} replace /> },
   ],
 };

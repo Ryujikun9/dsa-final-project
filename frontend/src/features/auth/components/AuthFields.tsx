@@ -173,6 +173,92 @@ export function SelectInput({ label, value, onChange, options, placeholder, erro
   );
 }
 
+interface NumberInputProps {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  min: number;
+  max: number;
+  className?: string;
+}
+
+const STEP =
+  'flex flex-1 cursor-pointer items-center justify-center text-auth-muted transition-colors hover:bg-auth-line hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent';
+
+/** Whole-number field with up and down stepper arrows. Typing works too; the value stays within min and max. */
+export function NumberInput({ label, value, onChange, min, max, className }: NumberInputProps) {
+  // What is typed, so the box can be cleared for a moment while someone types a new number.
+  const [draft, setDraft] = useState<string | null>(null);
+  const clamp = (next: number) => Math.min(max, Math.max(min, next));
+
+  const type = (text: string) => {
+    const digits = text.replace(/\D/g, '');
+    setDraft(digits);
+    if (digits !== '') onChange(clamp(Number(digits)));
+  };
+
+  return (
+    <Field label={label} className={className}>
+      {(id) => (
+        <div className={`${BOX} border-auth-input overflow-hidden pr-0`}>
+          <input
+            id={id}
+            type="text"
+            inputMode="numeric"
+            role="spinbutton"
+            aria-valuemin={min}
+            aria-valuemax={max}
+            aria-valuenow={value}
+            value={draft ?? String(value)}
+            onChange={(event) => type(event.target.value)}
+            onBlur={() => setDraft(null)}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+                event.preventDefault();
+                setDraft(null);
+                onChange(clamp(value + (event.key === 'ArrowUp' ? 1 : -1)));
+              }
+            }}
+            className={CONTROL}
+          />
+          <div className="flex h-full w-8 shrink-0 flex-col border-l border-auth-input bg-auth-tabs">
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label={`Increase ${label.toLowerCase()}`}
+              disabled={value >= max}
+              onClick={() => {
+                setDraft(null);
+                onChange(clamp(value + 1));
+              }}
+              className={`${STEP} border-b border-auth-input`}
+            >
+              <svg aria-hidden viewBox="0 0 10 6" className="h-1.5 w-2.5 fill-current">
+                <path d="M5 0 10 6H0z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label={`Decrease ${label.toLowerCase()}`}
+              disabled={value <= min}
+              onClick={() => {
+                setDraft(null);
+                onChange(clamp(value - 1));
+              }}
+              className={STEP}
+            >
+              <svg aria-hidden viewBox="0 0 10 6" className="h-1.5 w-2.5 fill-current">
+                <path d="M0 0h10L5 6z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+    </Field>
+  );
+}
+
 interface AuthCheckboxProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
