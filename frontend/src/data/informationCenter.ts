@@ -25,13 +25,15 @@ import aidCpr from '../assets/info-center/aid-cpr.svg';
 import aidChoking from '../assets/info-center/aid-choking.svg';
 import { BLEEDING_DONTS, BLEEDING_STEPS } from './firstAid';
 import { HOTLINES } from './hotlines';
+import type { FirstAidId } from '../routes';
 import type {
   AwarenessFact,
   EducationalFactCare,
+  FirstAidIcon,
   FirstAidProcedure,
-  GoBagItem,
   InfoHotline,
   InfoTab,
+  MobileGoBagItem,
   WeatherUpdateSlide,
 } from '../types/infoCenter';
 
@@ -48,17 +50,28 @@ export const INFO_TABS: readonly InfoTab[] = [
 
 /** Weather update carousel (Rectangle 82: Default, Variant2, Variant3). */
 export const WEATHER_UPDATES: readonly WeatherUpdateSlide[] = [
-  { id: 'rain', label: 'Weather Update', headline: 'Rainy weather conditions expected today', image: weatherRain },
+  {
+    id: 'rain',
+    category: 'WEATHER',
+    label: 'Weather Update',
+    headline: 'summary',
+    mobileHeadline: 'Rainy weather conditions expected today',
+    image: weatherRain,
+  },
   {
     id: 'volcanic',
+    category: 'VOLCANO',
     label: 'Volcanic Activity',
-    headline: 'Phivolcs: Beware of possible Mayon lahar flow due to weather',
+    headline: 'title',
+    mobileHeadline: 'Phivolcs: Beware of possible Mayon lahar flow due to weather',
     image: weatherVolcanic,
   },
   {
     id: 'cyclone',
+    category: 'ADVISORY',
     label: 'Tropical Cyclones',
-    headline: 'Typhoon Samuel exits PAR; amihan to bring strong winds, rough seas',
+    headline: 'summary',
+    mobileHeadline: 'Typhoon Samuel exits PAR; amihan to bring strong winds, rough seas',
     image: weatherCyclone,
   },
 ];
@@ -96,8 +109,20 @@ export const FIRST_AID_PROCEDURES: readonly FirstAidProcedure[] = [
   { id: 'choking', label: 'Choking', icon: aidChoking, iconClass: 'h-10 w-9.75' },
 ];
 
+/** First aid button icons (Component 15/Component 17), keyed by the procedure slug from the API. */
+export const FIRST_AID_ICONS: Readonly<Record<FirstAidId, FirstAidIcon>> = {
+  'wounded-bleeding': { icon: aidWounded, iconClass: 'h-11.25 w-11' },
+  'thermal-burns': { icon: aidBurns, iconClass: 'h-9.75 w-13' },
+  'bone-fracture-sprains': { icon: aidBone, iconClass: 'h-10.75 w-11.25' },
+  'hands-only-cpr': { icon: aidCpr, iconClass: 'h-11 w-11.75' },
+  choking: { icon: aidChoking, iconClass: 'h-10 w-9.75' },
+};
+
+/** Number of columns in the Go-Bag checklist (Component 23). */
+export const GO_BAG_COLUMN_COUNT = 3;
+
 /** Emergency Go-Bag checklist, one array per column (Component 23). */
-export const GO_BAG_COLUMNS: readonly (readonly GoBagItem[])[] = [
+export const GO_BAG_COLUMNS: readonly (readonly MobileGoBagItem[])[] = [
   [
     { id: 'water', label: 'Drinking Water' },
     { id: 'food', label: 'Non-Perishable Food' },

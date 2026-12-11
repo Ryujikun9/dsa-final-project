@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import pinIcon from '../../../assets/incident-report/pin.png';
 import calendarIcon from '../../../assets/incident-report/calendar.png';
@@ -35,29 +34,10 @@ export function LocationStep() {
       : gpsStatus === 'locating'
         ? 'Acquiring GPS coordinates...'
         : gpsError || 'GPS not pinned';
-  const { form, updateForm, gpsStatus, gpsError, repinGps } = useIncidentReportForm();
-  const [error, setError] = useState<string | null>(null);
-
-  const handleContinue = () => {
-    if (!form.locationText.trim() && (form.latitude === null || form.longitude === null)) {
-      setError('Please enter the Purok / landmark or pin your GPS location.');
-      return;
-    }
-    setError(null);
-    void navigate(withBase(reportStepPath('3-3')));
-  };
-
-  const gpsSummary =
-    form.latitude !== null && form.longitude !== null
-      ? `GPS: ${form.latitude.toFixed(5)}, ${form.longitude.toFixed(5)}${form.gpsAccuracyMeters !== null ? ` (±${form.gpsAccuracyMeters}m)` : ''}`
-      : gpsStatus === 'locating'
-        ? 'Acquiring GPS coordinates...'
-        : gpsError || 'GPS not pinned';
 
   return (
     <LocationDetailsCard
       onBack={() => void navigate(withBase(reportStepPath('3-1')))}
-      onContinue={handleContinue}
       onContinue={handleContinue}
     >
       <SectionHeading

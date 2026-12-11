@@ -29,29 +29,7 @@ function createSamplePngFile(): File {
   ]);
   return new File([pngBytes], 'sample-incident-photo.png', { type: 'image/png' });
 }
-import type { IncidentPriority, IncidentResponseDto } from '../types';
 
-function buildObservedIso(dateText: string, timeText: string): string | undefined {
-  const combined = `${dateText} ${timeText}`.trim();
-  if (!combined) return undefined;
-  const parsed = new Date(combined);
-  if (!Number.isNaN(parsed.getTime())) {
-    return parsed.toISOString();
-  }
-  return undefined;
-}
-
-function createSamplePngFile(): File {
-  // Valid 1x1 PNG image bytes so backend evidence validation accepts it cleanly
-  const pngBytes = new Uint8Array([
-    137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1,
-    8, 2, 0, 0, 0, 144, 119, 83, 222, 0, 0, 0, 12, 73, 68, 65, 84, 8, 215, 99, 248, 207,
-    192, 0, 0, 3, 1, 1, 0, 24, 221, 141, 176, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
-  ]);
-  return new File([pngBytes], 'sample-incident-photo.png', { type: 'image/png' });
-}
-
-/** Step 03.4: Photo / Video Evidence (flow screen 12). Submits report + files to /api/incidents. */
 /** Step 03.4: Photo / Video Evidence (flow screen 12). Submits report + files to /api/incidents. */
 export function EvidenceStep() {
   const navigate = useNavigate();

@@ -1,11 +1,11 @@
 import factEarthquake from '../../assets/info-center/fact-earthquake.jpg';
-import factEye from '../../assets/info-center/fact-eye.jpg';
+import factEye from '../../assets/info-center/fact-panel-typhoon.jpg';
 import factFlood from '../../assets/info-center/fact-flood.jpg';
-import factLahar from '../../assets/info-center/fact-lahar.jpg';
+import factLahar from '../../assets/info-center/fact-panel-lahar.jpg';
 import weatherVolcanic from '../../assets/info-center/weather-volcanic.jpg';
 import { GO_BAG_COLUMNS } from '../../data/informationCenter';
 import type { InfoTopic } from '../../routes';
-import type { GoBagItem } from '../../types/infoCenter';
+import type { MobileGoBagItem } from '../../types/infoCenter';
 
 interface MobileFactArticle {
   title: string;
@@ -145,11 +145,11 @@ export const MOBILE_FACT_SLIDES: readonly MobileFactSlide[] = [
 ];
 
 const GO_BAG_ITEMS = new Map(GO_BAG_COLUMNS.flat().map((item) => [item.id, item]));
-const pick = (ids: readonly string[]): GoBagItem[] =>
-  ids.map((id) => GO_BAG_ITEMS.get(id)).filter((item): item is GoBagItem => item !== undefined);
+const pick = (ids: readonly string[]): MobileGoBagItem[] =>
+  ids.map((id) => GO_BAG_ITEMS.get(id)).filter((item): item is MobileGoBagItem => item !== undefined);
 
 /** Go-Bag checklist in two columns, in the mobile Figma order (gobag/mobile 1661:14683). */
-export const MOBILE_GO_BAG_COLUMNS: readonly (readonly GoBagItem[])[] = [
+export const MOBILE_GO_BAG_COLUMNS: readonly (readonly MobileGoBagItem[])[] = [
   pick(['water', 'documents', 'goggles', 'clothes', 'lighter', 'masks', 'first-aid-kit']),
   pick(['cash', 'flashlight', 'power-bank', 'sanitation', 'medications', 'food', 'radio']),
 ];

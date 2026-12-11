@@ -46,9 +46,9 @@ const BLEEDING_CARE = { steps: BLEEDING_STEPS, dos: BLEEDING_DOS, donts: BLEEDIN
 
 /** First-aid modal content, in the dashboard button order. */
 export const FIRST_AID_CONTENT: readonly FirstAidContent[] = [
-  { id: 'wounded-bleeding', title: 'Wounded and bleeding', ...BLEEDING_CARE },
-  { id: 'thermal-burns', title: 'Thermal burns', ...BLEEDING_CARE },
-  { id: 'bone-fracture-sprains', title: 'Bone fracture & sprains', ...BLEEDING_CARE },
-  { id: 'hands-only-cpr', title: 'Hands-only CPR', ...BLEEDING_CARE },
-  { id: 'choking', title: 'Choking', ...BLEEDING_CARE },
+  { id: 'wounded-bleeding', slug: 'wounded-bleeding', title: 'Wounded and bleeding', ...BLEEDING_CARE },
+  { id: 'thermal-burns', slug: 'thermal-burns', title: 'Thermal burns', ...BLEEDING_CARE },
+  { id: 'bone-fracture-sprains', slug: 'bone-fracture-sprains', title: 'Bone fracture & sprains', ...BLEEDING_CARE },
+  { id: 'hands-only-cpr', slug: 'hands-only-cpr', title: 'Hands-only CPR', ...BLEEDING_CARE },
+  { id: 'choking', slug: 'choking', title: 'Choking', ...BLEEDING_CARE },
 ];

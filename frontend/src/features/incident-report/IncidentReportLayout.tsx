@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Outlet } from 'react-router';
 import { getIncidentSummary, subscribeToIncidentChanges } from '../../services/api';
 import { ReportTabs } from './components/ReportTabs';
@@ -68,8 +68,13 @@ export function useIncidentReportForm(): IncidentReportContextValue {
   return ctx;
 }
 
-/** Shared frame for the report form and Track Status: header tabs + shared form state. */
-export function IncidentReportLayout() {
+/** Clears saved draft state on submit or reset (shared with mobile flow). */
+export function clearIncidentDraft(): void {
+  // No-op when using in-memory layout state
+}
+
+/** Shared provider for desktop and mobile Incident Report flows. */
+export function IncidentReportProvider({ children }: { children: ReactNode }) {
   const [form, setForm] = useState<IncidentFormState>(createInitialFormState);
   const [activeCount, setActiveCount] = useState<number | null>(null);
   const [gpsStatus, setGpsStatus] = useState<'idle' | 'locating' | 'pinned' | 'unavailable'>('idle');
@@ -175,12 +180,21 @@ export function IncidentReportLayout() {
         repinGps,
       }}
     >
+      {children}
+    </IncidentReportContext.Provider>
+  );
+}
+
+/** Shared frame for the report form and Track Status: header tabs + shared form state. */
+export function IncidentReportLayout() {
+  return (
+    <IncidentReportProvider>
       <div className="pt-19.5 pb-13.25">
         <ReportTabs />
         <div className="mt-10.75">
           <Outlet />
         </div>
       </div>
-    </IncidentReportContext.Provider>
+    </IncidentReportProvider>
   );
 }

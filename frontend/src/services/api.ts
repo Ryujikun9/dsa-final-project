@@ -6,7 +6,7 @@ import type {
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
 
-interface CreateIncidentPayload {
+export interface CreateIncidentPayload {
   category: string;
   priority: string;
   description: string;
@@ -27,7 +27,7 @@ interface CreateIncidentPayload {
   hazardTags?: string[];
 }
 
-interface SosIncidentPayload {
+export interface SosIncidentPayload {
   category?: string;
   description?: string;
   reporterName?: string;
@@ -41,7 +41,7 @@ interface SosIncidentPayload {
   authoritiesNotified?: boolean;
 }
 
-interface UpdateIncidentStatusPayload {
+export interface UpdateIncidentStatusPayload {
   status?: string;
   assignedResponseUnit?: string;
   dispatchUpdate?: string;
@@ -50,7 +50,7 @@ interface UpdateIncidentStatusPayload {
   actor?: string;
 }
 
-interface FollowUpPayload {
+export interface FollowUpPayload {
   message: string;
   reporterName?: string;
   visibleHazards?: string;

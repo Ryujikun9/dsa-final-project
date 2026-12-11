@@ -1,7 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import { addIncidentFollowUp, buildApiAssetUrl, updateIncidentStatus } from '../../../services/api';
-import { useState, type ReactNode } from 'react';
-import { addIncidentFollowUp, buildApiAssetUrl, updateIncidentStatus } from '../../../services/api';
 import type { IncidentTicket } from '../../../types/dashboard';
 import { TicketCategoryChip } from './TicketCategoryChip';
 import { TicketDetail } from './TicketDetail';
@@ -10,9 +8,6 @@ import { TicketStatusPill } from './TicketStatusPill';
 
 interface TicketCardProps {
   ticket: IncidentTicket;
-  isAdmin?: boolean;
-  onUpdated?: () => void;
-  /** Button at the bottom right (admin: View Report, Figma 1503:9189). */
   isAdmin?: boolean;
   onUpdated?: () => void;
   /** Button at the bottom right (admin: View Report, Figma 1503:9189). */
@@ -88,79 +83,9 @@ export function TicketCard({ ticket, isAdmin = false, onUpdated, action }: Ticke
   const timeline = ticket.timeline ?? [];
   const evidence = ticket.evidenceFiles ?? [];
 
-const ADMIN_STATUS_OPTIONS = ['PENDING', 'VERIFIED', 'DISPATCHED', 'IN_PROGRESS', 'RESOLVED', 'DUPLICATE', 'REJECTED'] as const;
-
-function formatTimelineDate(iso: string): string {
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return iso;
-  return parsed.toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-}
-
-/** Ticket card on Track Status with expandable timeline, follow-up submission, evidence links, and admin action/dispatch controls. */
-export function TicketCard({ ticket, isAdmin = false, onUpdated, action }: TicketCardProps) {
-  const [expanded, setExpanded] = useState(false);
-  const [followUpOpen, setFollowUpOpen] = useState(false);
-  const [followUpMessage, setFollowUpMessage] = useState('');
-  const [submittingFollowUp, setSubmittingFollowUp] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
-
-  const [adminStatus, setAdminStatus] = useState(ticket.status.toUpperCase());
-  const [responseUnit, setResponseUnit] = useState(
-    ticket.responseUnit === 'Pending Assignment' ? '' : ticket.responseUnit,
-  );
-  const [dispatchUpdate, setDispatchUpdate] = useState(
-    ticket.dispatchUpdate === 'Awaiting dispatch' ? '' : ticket.dispatchUpdate,
-  );
-  const [savingAdmin, setSavingAdmin] = useState(false);
-
-  const handleFollowUpSubmit = async () => {
-    if (!followUpMessage.trim() || submittingFollowUp) return;
-    setSubmittingFollowUp(true);
-    setActionError(null);
-    try {
-      await addIncidentFollowUp(ticket.id, { message: followUpMessage.trim() });
-      setFollowUpMessage('');
-      setFollowUpOpen(false);
-      setExpanded(true);
-      onUpdated?.();
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to send follow-up.');
-    } finally {
-      setSubmittingFollowUp(false);
-    }
-  };
-
-  const handleAdminSave = async () => {
-    if (savingAdmin) return;
-    setSavingAdmin(true);
-    setActionError(null);
-    try {
-      await updateIncidentStatus(ticket.id, {
-        status: adminStatus,
-        assignedResponseUnit: responseUnit.trim(),
-        dispatchUpdate: dispatchUpdate.trim(),
-        adminNotes: dispatchUpdate.trim(),
-      });
-      onUpdated?.();
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to update ticket status.');
-    } finally {
-      setSavingAdmin(false);
-    }
-  };
-
-  const timeline = ticket.timeline ?? [];
-  const evidence = ticket.evidenceFiles ?? [];
-
   return (
     <article
       aria-labelledby={`ticket-${ticket.id}`}
-      className={`flex min-w-ticket flex-col rounded-sheet bg-card pt-8 pr-6 pb-6 pl-8.75 shadow-raised ${action ? 'min-h-admin-ticket-h' : 'min-h-ticket-h'}`}
       className={`flex min-w-ticket flex-col rounded-sheet bg-card pt-8 pr-6 pb-6 pl-8.75 shadow-raised ${action ? 'min-h-admin-ticket-h' : 'min-h-ticket-h'}`}
     >
       <div className="flex items-center">

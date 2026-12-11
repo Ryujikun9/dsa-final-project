@@ -10,10 +10,29 @@ export interface InfoTab {
   iconClass: string;
 }
 
+/** Categories the news scraper files items under (drrm.scraper.sources[*].category). */
+export type NewsCategory = 'WEATHER' | 'VOLCANO' | 'ADVISORY' | 'NEWS';
+
+/** GET /api/news */
+export interface NewsAdvisory {
+  id: string;
+  /** Scraper source name, e.g. "PAGASA Weather". */
+  source: string;
+  category: NewsCategory;
+  title: string;
+  summary: string;
+  /** Link to the original advisory or article. */
+  url: string;
+  /** ISO 8601. For scraped web pages this is when the item was fetched. */
+  publishedAt: string;
+}
+
 export interface WeatherUpdateSlide {
   id: string;
+  category: NewsCategory;
   label: string;
-  headline: string;
+  headline: 'title' | 'summary';
+  mobileHeadline: string;
   image: string;
   /** Source page of a scraped update (PAGASA / PHIVOLCS); the headline links to it. */
   url?: string;
@@ -44,7 +63,21 @@ export interface FirstAidProcedure {
   iconClass: string;
 }
 
+/** Icon for a first-aid button, looked up by the procedure's slug. */
+export interface FirstAidIcon {
+  icon: string;
+  iconClass: string;
+}
+
+/** GET /api/go-bag/items */
 export interface GoBagItem {
+  id: number;
+  name: string;
+  displayOrder: number;
+}
+
+/** Static Go-Bag checklist entry used on mobile. */
+export interface MobileGoBagItem {
   id: string;
   label: string;
 }
@@ -63,7 +96,8 @@ export interface CareItem {
 }
 
 export interface FirstAidContent {
-  id: FirstAidId;
+  id: FirstAidId | number;
+  slug: FirstAidId;
   title: string;
   steps: readonly CareItem[];
   dos: readonly CareItem[];
