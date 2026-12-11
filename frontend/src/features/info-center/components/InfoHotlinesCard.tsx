@@ -24,7 +24,7 @@ export function InfoHotlinesCard({ className = '' }: InfoHotlinesCardProps) {
       <ul className="grid grid-cols-2 gap-x-5.75 gap-y-0.75">
         {INFO_HOTLINES.map((hotline) => (
           <li key={hotline.id}>
-            <HotlineNumberPill number={hotline.number} />
+            <HotlineNumberPill number={hotline.number} name={hotline.name} />
           </li>
         ))}
       </ul>

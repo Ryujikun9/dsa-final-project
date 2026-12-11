@@ -13,10 +13,16 @@ backend/data/
 !**/.env.example
 
 # Build Tooling
+# Keep .mvn/wrapper/maven-wrapper.properties: mvnw / mvnw.cmd can't run without it.
+**/.mvn/*
+!**/.mvn/wrapper/
+**/.mvn/wrapper/*.jar
 
 # IDE & Editor Configurations
+# .vscode/tasks.json is shared: it gives VS Code / Antigravity a one-click "Run app".
 .idea/
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 
 # OS Metadata
 .DS_Store

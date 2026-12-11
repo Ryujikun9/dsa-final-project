@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +22,10 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.JsonNode;
 
-/** Retrieves live conditions and a five-day forecast from OpenWeather. */
+/**
+ * Retrieves live conditions and a five-day forecast from OpenWeather, plus each day's maximum UV index
+ * from Open-Meteo (OpenWeather's free forecast has no UV data).
+ */
 @Service
 public class WeatherService {
 
@@ -36,14 +40,18 @@ public class WeatherService {
     @Value("${drrm.weather.api-key:}")
     private String apiKey;
 
-    @Value("${drrm.weather.latitude:13.1391}")
+    @Value("${drrm.weather.latitude:13.2934}")
     private double latitude;
 
-    @Value("${drrm.weather.longitude:123.7438}")
+    @Value("${drrm.weather.longitude:123.7919}")
     private double longitude;
 
-    @Value("${drrm.weather.display-name:Legazpi City, Albay}")
+    @Value("${drrm.weather.display-name:Bacacay, Albay}")
     private String displayName;
+
+    /** Open-Meteo daily UV maximum; free, no API key. */
+    @Value("${drrm.weather.uv-url:https://api.open-meteo.com/v1/forecast?latitude=13.2934&longitude=123.7919&daily=uv_index_max&timezone=Asia%2FSingapore}")
+    private String uvUrl;
 
     @EventListener(ApplicationReadyEvent.class)
     public void loadOnStartup() {
@@ -63,7 +71,7 @@ public class WeatherService {
         try {
             JsonNode current = get(buildRequest(CURRENT_URL));
             JsonNode forecast = get(buildRequest(FORECAST_URL));
-            WeatherReport report = mapResponse(current, forecast);
+            WeatherReport report = withUvIndex(mapResponse(current, forecast));
             latestReport.set(report);
             log.info("Weather report refreshed successfully for {} using OpenWeather.", report.location());
             return true;
@@ -179,6 +187,47 @@ public class WeatherService {
                 conditions,
                 today,
                 days);
+    }
+
+    /** Fills each day's UV index from Open-Meteo. If that call fails, the report keeps its null UV values. */
+    private WeatherReport withUvIndex(WeatherReport report) {
+        Map<LocalDate, Double> uvByDate = fetchUvByDate();
+        if (uvByDate.isEmpty()) {
+            return report;
+        }
+        int offset = report.timezoneOffsetSeconds();
+        List<WeatherReport.Daily> forecast = report.forecast().stream()
+                .map(day -> withUv(day, uvByDate.get(localDate(day.dateEpoch(), offset))))
+                .toList();
+        WeatherReport.Daily today = withUv(report.today(), uvByDate.get(localDate(report.today().dateEpoch(), offset)));
+        return new WeatherReport(report.location(), offset, report.fetchedAtEpoch(), report.current(), today, forecast);
+    }
+
+    private static WeatherReport.Daily withUv(WeatherReport.Daily day, Double uvIndex) {
+        if (uvIndex == null) {
+            return day;
+        }
+        return new WeatherReport.Daily(day.dateEpoch(), day.highC(), day.lowC(), day.rainChancePercent(),
+                uvIndex, day.description(), day.weatherId());
+    }
+
+    /** Open-Meteo's daily.time ("2026-12-09") paired with daily.uv_index_max. Empty when the call fails. */
+    private Map<LocalDate, Double> fetchUvByDate() {
+        Map<LocalDate, Double> uvByDate = new HashMap<>();
+        try {
+            JsonNode daily = get(URI.create(uvUrl)).path("daily");
+            JsonNode dates = daily.path("time");
+            JsonNode values = daily.path("uv_index_max");
+            for (int i = 0; i < dates.size() && i < values.size(); i++) {
+                if (values.get(i).isNumber()) {
+                    uvByDate.put(LocalDate.parse(dates.get(i).asText()), values.get(i).asDouble());
+                }
+            }
+        } catch (Exception exception) {
+            log.warn("Open-Meteo UV index refresh failed ({}); UV stays unavailable.",
+                    exception.getClass().getSimpleName());
+        }
+        return uvByDate;
     }
 
     private WeatherReport.Daily mapDay(LocalDate date, List<JsonNode> entries, int offset) {

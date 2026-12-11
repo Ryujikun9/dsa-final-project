@@ -30,7 +30,7 @@ export function DisasterGuidePage({ guide }: DisasterGuidePageProps) {
           <GuideContent phase={phase} content={guide.phases[phase]} />
         </div>
         <div className="mt-3 flex shrink-0 justify-end pr-8">
-          <DownloadPdfButton guideTitle={guide.title} />
+          <DownloadPdfButton guide={guide} />
         </div>
       </article>
     </div>

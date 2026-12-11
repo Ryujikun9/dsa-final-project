@@ -1,4 +1,3 @@
-import { ITEMS_UPDATED_LABEL } from '../../../../data/admin/inventory';
 import { ITEMS_GRID } from './itemsGrid';
 
 const HEADING = 'text-label font-bold text-legend-ink/75';
@@ -12,7 +11,7 @@ export function ItemsTableHeader() {
       <span className={`${HEADING} pl-4.5`}>STOCK</span>
       <span className={`${HEADING} pl-4`}>STATUS</span>
       <span className={`${HEADING} pl-2.25`}>EXPIRATION</span>
-      <span className="justify-self-end text-layer font-bold text-black/37">{ITEMS_UPDATED_LABEL}</span>
+      <span aria-hidden />
     </div>
   );
 }

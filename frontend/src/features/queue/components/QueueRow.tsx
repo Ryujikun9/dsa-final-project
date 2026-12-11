@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { QueueEntry } from '../../../data/queue';
+import { priorityPillClass } from '../priorityStyle';
 import { QueueRowDetails } from './QueueRowDetails';
 
 interface QueueRowProps {
@@ -8,7 +9,7 @@ interface QueueRowProps {
   tinted: boolean;
 }
 
-/** One reference number and its prioritization pill. Click expands the schedule details (Figma 895:4947). */
+/** One household's name and its prioritization pill. Click expands the schedule details (Figma 895:4947). */
 export function QueueRow({ entry, tinted }: QueueRowProps) {
   const [open, setOpen] = useState(false);
 
@@ -20,13 +21,17 @@ export function QueueRow({ entry, tinted }: QueueRowProps) {
         onClick={() => setOpen((value) => !value)}
         className="flex h-14.5 w-full cursor-pointer items-center justify-between pr-3.5 pl-7"
       >
-        <span className="text-reference text-black">{entry.reference}</span>
-        <span className="flex h-10.75 w-39.25 items-center justify-center rounded-search bg-primary text-2xl text-white">
+        <span className="min-w-0 truncate pr-4 text-left text-reference text-black" title={entry.name ?? entry.reference}>
+          {entry.name ?? entry.reference}
+        </span>
+        <span
+          className={`flex h-10.75 w-39.25 shrink-0 items-center justify-center rounded-search text-2xl ${priorityPillClass(entry.prioritization)}`}
+        >
           {entry.prioritization}
         </span>
       </button>
       {open && (
-        <div className="mt-1.75">
+        <div className="mt-2">
           <QueueRowDetails entry={entry} tinted={tinted} />
         </div>
       )}

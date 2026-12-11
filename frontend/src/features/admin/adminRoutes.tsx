@@ -1,23 +1,24 @@
 import { Navigate, type RouteObject } from 'react-router';
 import { AdminLayout } from '../../layouts/AdminLayout';
 import { ADMIN_ROUTES, hotlinesPath } from '../../routes';
-import { EvacuationPage } from '../evacuation/EvacuationPage';
 import { HotlinesPage } from '../hotlines/HotlinesPage';
-import { IncidentReportLayout } from '../incident-report/IncidentReportLayout';
-import { ReportStepRoute } from '../incident-report/ReportStepRoute';
-import { TrackStatusPage } from '../incident-report/TrackStatusPage';
 import { FirstAidRoute } from '../info-center/FirstAidRoute';
 import { InfoCenterDashboard } from '../info-center/InfoCenterDashboard';
 import { InfoCenterLayout } from '../info-center/InfoCenterLayout';
 import { InfoGuideRoute } from '../info-center/InfoGuideRoute';
-import { QueuePage } from '../queue/QueuePage';
 import { RecordsPage } from '../records/RecordsPage';
 import { AdminDashboardPage } from './dashboard/AdminDashboardPage';
+import { AdminEvacuationPage } from './evacuation/AdminEvacuationPage';
+import { AdminIncidentReportPage } from './incident-report/AdminIncidentReportPage';
+import { AdminQueuePage } from './queue/AdminQueuePage';
 import { InventoryLayout } from './inventory/InventoryLayout';
 import { InventoryDashboardPage } from './inventory/InventoryDashboardPage';
 import { InventoryBundlesPage } from './inventory/InventoryBundlesPage';
 import { InventoryItemsPage } from './inventory/InventoryItemsPage';
 import { InventoryLogPage } from './inventory/InventoryLogPage';
+
+/** The Information Center's index route draws no panel over the dashboard (an element keeps React Router from warning). */
+const NO_PANEL = <></>;
 
 /** Every admin screen, under /admin with the admin layout. */
 export const adminRoutes: RouteObject = {
@@ -29,18 +30,15 @@ export const adminRoutes: RouteObject = {
     { path: `${ADMIN_ROUTES.dashboard}/*`, element: <AdminDashboardPage /> },
     // Same content as the public screens (Kath, Phase 5): the public pages, shown in the admin layout.
     // AdminLayout's route base keeps their links under /admin.
-    { path: ADMIN_ROUTES.evacuation, element: <EvacuationPage /> },
+    // Admin Evacuation Plans: same map with admin-only Full toggle and evacuee/capacity controls.
+    { path: ADMIN_ROUTES.evacuation, element: <AdminEvacuationPage /> },
     { path: ADMIN_ROUTES.records, element: <RecordsPage /> },
-    { path: ADMIN_ROUTES.queue, element: <QueuePage /> },
-    {
-      path: ADMIN_ROUTES.incidentReport,
-      element: <IncidentReportLayout />,
-      children: [
-        { index: true, element: <Navigate to="1" replace /> },
-        { path: 'track-status', element: <TrackStatusPage /> },
-        { path: ':step', element: <ReportStepRoute /> },
-      ],
-    },
+    // Admin Queue: Relief Goods Distribution (Figma 895:5101), replaces the public Queue page here.
+    { path: ADMIN_ROUTES.queue, element: <AdminQueuePage /> },
+    // Admin Incident Report (Figma 1503:9189): ticket list with View Report, no New Report tab.
+    // Shared by the during- and after-typhoon views; old step paths fall back to the list.
+    { path: ADMIN_ROUTES.incidentReport, element: <AdminIncidentReportPage /> },
+    { path: `${ADMIN_ROUTES.incidentReport}/*`, element: <Navigate to={ADMIN_ROUTES.incidentReport} replace /> },
     { path: ADMIN_ROUTES.hotlines, element: <Navigate to={`${ADMIN_ROUTES.root}${hotlinesPath('police')}`} replace /> },
     { path: `${ADMIN_ROUTES.hotlines}/:agency`, element: <HotlinesPage /> },
     {
@@ -49,7 +47,7 @@ export const adminRoutes: RouteObject = {
       children: [
         {
           element: <InfoCenterDashboard />,
-          children: [{ index: true }, { path: 'first-aid/:aid', element: <FirstAidRoute /> }],
+          children: [{ index: true, element: NO_PANEL }, { path: 'first-aid/:aid', element: <FirstAidRoute /> }],
         },
         { path: ':topic', element: <InfoGuideRoute /> },
       ],

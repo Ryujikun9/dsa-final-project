@@ -18,7 +18,8 @@
   --color-primary: #1f5fa8;
   --color-success: #1b8a72;
   --color-danger: #ff4141;
-  --color-zone-safe: #18794e;
+  /* Bright enough to read as the legend dot once drawn semi-transparent over the map. */
+  --color-zone-safe: #16a34a;
   --color-zone-danger: #ff383c;
   --color-nav-hover: rgb(255 255 255 / 0.13);
   --color-nav-active: rgb(255 255 255 / 0.24);
@@ -36,6 +37,7 @@
   --color-panel-grey: #d9d9d9;
   /* Hotlines page */
   --color-placeholder: #606266;
+  --color-search-placeholder: #757575;
   /* Evacuation Plans */
   --color-you: #16a34a;
   --color-map-label: #70757a;
@@ -61,9 +63,29 @@
   --color-request-border: #bebebe;
   --color-request-placeholder: #908e8e;
   --color-request-muted: #848484;
-  --color-request-hint: #9c9c9c;
   --color-request-chip-ink: #1458a6;
+  --color-request-note: #ffecce;
+  --color-request-note-ink: #786136;
+  --color-request-optional: #877d7d;
+  --color-request-hint: #9c9c9c;
   --color-dropzone: #f6f6f6;
+  --color-priority-high: rgb(255 130 130 / 0.72);
+  --color-priority-high-border: #b30000;
+  /* Sponsor donations (View All Goods, Donated Relief Items) */
+  --color-sponsor-link: #585858;
+  --color-sponsor-section: #efefef;
+  --color-sponsor-border: #c0bdbd;
+  --color-donation-muted: #797979;
+  --color-donation-total: #636363;
+  --color-donation-unit: #9b9b9b;
+  --color-category-tag: #e9f4f1;
+  --color-category-tag-ink: #248f73;
+  --color-donated-panel: #eaf4ff;
+  --color-donated-border: #3b79bd;
+  --color-donated-badge-border: #5188c5;
+  --color-donated-badge-ink: #1062bd;
+  --color-donated-chip-border: #6294cb;
+  --color-donated-chip-ink: #1c518d;
   --color-success-deep: #066752;
   /* Submitted popup */
   --color-check: #109a7c;
@@ -93,6 +115,9 @@
   --color-slide-to: #093263;
   --color-awareness-from: #041c36;
   --color-awareness-to: #1b8872;
+  --color-hazard-navy: #05172b;
+  --color-hazard-blue: #031c36;
+  --color-hazard-to: #030312;
   --color-fact-from: #f5f5f5;
   --color-fact-to: #839a95;
   --color-care: #fafafb;
@@ -133,13 +158,104 @@
   --color-status-none-ink: #720909;
   --color-status-none-dot: #b3211c;
 
+  /* Admin Incident Report: View report panel (Figma 1571:11723) and status menu (1532:12110) */
+  --color-review-label: #ababab;
+  --color-review-section: #a3a3a3;
+  --color-review-meta: rgb(208 208 208 / 0.33);
+  --color-review-meta-ink: #6c6c6c;
+  --color-review-muted: #727272;
+  --color-review-pill-ink: #474747;
+  --color-review-icon-bg: #d5fbff;
+  --color-review-box: #e8fffc;
+  --color-review-box-border: #e6e6e6;
+  --color-review-caption: #828282;
+  --color-priority-critical: #ff0004;
+  --color-notified-dot: #009000;
+  --color-notified-ink: #096700;
+  --color-hazard: #ffdfdf;
+  --color-hazard-line: #ff0000;
+  --color-hazard-ink: #d00000;
+  --color-notes: #f4f4f4;
+  --color-file-link: #0055ff;
+  --color-file-meta: #4e4e4e;
+  --color-inspect-border: #797979;
+  --color-timeline-dot: #007fff;
+  --color-timeline-line: #3eebff;
+  --color-decision-label: #6e6e6e;
+  --color-decision: #e5f2ff;
+  --color-decision-border: #00aeff;
+  --color-remarks-border: #b5b5b5;
+  --color-cancel-border: #a0a0a0;
+  --color-finish: #002c59;
+  /* Admin Incident Report filter bar (Figma 1503:9189) */
+  --color-filter-border: #afafaf;
+  --color-showing: #e0e0e0;
+  --color-review-pending: #ffd500;
+  --color-review-ongoing: #ff5d00;
+  --color-review-resolved: #0bd436;
+  --color-review-rejected: #ff0000;
+
+  /* Admin Queue: Relief Goods Distribution (Figma 895:5101, 1771:9323, 1805:16601) */
+  --color-aq-config: #ededed;
+  --color-aq-config-border: #939393;
+  --color-aq-rule: #c3c3c3;
+  --color-aq-edit-border: #d9ebff;
+  --color-aq-overview: #d9ebff;
+  --color-aq-overview-border: #9cc2f0;
+  --color-aq-overview-label: #0f62a1;
+  --color-aq-high: #eaa9a9;
+  --color-aq-high-border: #790b0b;
+  --color-aq-high-ink: #a02121;
+  --color-aq-high-title: #900b0b;
+  --color-aq-mid: #f5cf85;
+  --color-aq-mid-ink: #a06900;
+  --color-aq-mid-title: #a86f00;
+  --color-aq-low: #a5ceff;
+  --color-aq-low-card: #b5eaa9;
+  --color-aq-low-title: #1b9300;
+  --color-aq-table-border: #919191;
+  --color-aq-grid: #b3b6b9;
+  --color-aq-tab: #d9ebff;
+  --color-aq-tab-active: #1785ff;
+  --color-aq-unclaimed: #c4c4c4;
+  --color-aq-claimed: #b4ffc7;
+  --color-aq-claimed-ink: #2f6518;
+  --color-aq-view: #1d5ca8;
+  --color-aq-calendar-link: #0095ff;
+  --color-aq-calendar-muted: #737373;
+  --color-aq-view-idle: #a6a6a6;
+  --color-aq-menu-hover: #dbdbdb;
+  --color-aq-avatar: #d4eeff;
+  --color-aq-box-border: #d8d8d8;
+  --color-aq-field-border: #545454;
+  --color-aq-section: #808080;
+  --color-aq-submitted: #9d9d9d;
+  --color-aq-chip-high: #ffd5d5;
+  --color-aq-chip-high-border: #f7b1b1;
+  --color-aq-chip-queue: #c7e1ff;
+  --color-aq-chip-queue-border: #add3ff;
+  --color-aq-senior: #fff7cf;
+  --color-aq-senior-border: #ffe566;
+  --color-aq-senior-ink: #ac8f00;
+  --color-aq-pwd: #c1e6ff;
+  --color-aq-pwd-border: #7eb9ff;
+  --color-aq-doc-border: #c7c7c7;
+  --color-aq-caption-border: #878787;
+  --color-aq-verified: #37c083;
+  --color-aq-file-size: #919191;
+  --color-aq-close: #f2f2f2;
+  --color-aq-close-border: #cbcbcb;
+  --color-aq-close-ink: #686868;
+  --color-aq-claim: #00c407;
+  --color-aq-claim-pressed: #007c04;
+
   /* Fonts */
-  --font-sans: "Inter", system-ui, sans-serif;
+  /* Standard: Inter for headings, Roboto for all other text. */
+  --font-sans: "Roboto", system-ui, sans-serif;
   --font-display: "Roboto", system-ui, sans-serif;
   --font-brand: "Instrument Serif", serif;
-  --font-heading: "Work Sans", system-ui, sans-serif;
-  /* Admin Inventory tab labels */
-  --font-tab: "Kedebideri", system-ui, sans-serif;
+  --font-heading: "Inter", system-ui, sans-serif;
+  --font-tab: "Roboto", system-ui, sans-serif;
 
   /* Radii */
   --radius-card: 10px;
@@ -161,9 +277,13 @@
   --radius-dialog: 30px;
   --radius-queue: 58px;
   --radius-request: 13px;
+  --radius-view-goods: 38px;
+  --radius-donated: 80px;
+  --radius-donated-panel: 44px;
   --radius-field: 12px;
   --radius-chip: 6px;
   --radius-form: 54px;
+  --radius-review: 41px;
 
   /* Shadows */
   --shadow-card: 0 2px 4px 1px rgb(0 0 0 / 0.25);
@@ -230,8 +350,12 @@
   --spacing-report-field: 462px;
   --spacing-popup: 594px;
   --spacing-popup-h: 528px;
-  --spacing-request: 760px;
-  --spacing-request-done: 580px;
+  --spacing-request: 711px;
+  --spacing-request-done: 646px;
+  --spacing-view-goods: 1236px;
+  --spacing-view-goods-h: 838px;
+  --spacing-donated: 1059px;
+  --spacing-donated-h: 813px;
   --spacing-ticket: 1129px;
   --spacing-ticket-h: 330px;
   --spacing-info-tabs: 95px;
@@ -249,17 +373,49 @@
   --spacing-hazard-tag: 212px;
   --spacing-hazard-notes: 216px;
   --spacing-evidence-h: 190px;
+  /* Admin Incident Report: ticket card with View Report, and the View report panel */
+  --spacing-admin-ticket-h: 377px;
+  --spacing-review: 1190px;
+  --spacing-review-h: 944px;
+  --spacing-review-box: 510px;
+  --spacing-evidence: 341px;
   --spacing-queue-header-h: 152px;
   --spacing-queue-search: 419px;
   --spacing-queue-list: 611px;
-  --spacing-queue-list-h: 580px;
+  --spacing-queue-list-h: 598px;
   --spacing-queue-serving: 518px;
   --spacing-queue-serving-h: 348px;
-  --spacing-sponsors-h: 312px;
-  --spacing-sponsor-logo: 342px;
+  --spacing-sponsors-h: 294px;
+  --spacing-sponsor-logo: 230px;
 
   /* Type sizes used by the sidebar brand and nav labels */
   --text-nav: 20px;
+  /* Admin Queue type sizes */
+  --text-aq-title: 40px;
+  /* Mobile admin Inventory type scale */
+  --text-inv-2xs: 11px;
+  --text-inv-2xs--line-height: 14px;
+  --text-inv-xs: 12px;
+  --text-inv-xs--line-height: 16px;
+  --text-inv-sm: 13px;
+  --text-inv-sm--line-height: 17px;
+  --text-inv-base: 14px;
+  --text-inv-base--line-height: 18px;
+  --text-inv-name: 15px;
+  --text-inv-name--line-height: 20px;
+  --text-inv-heading: 17px;
+  --text-inv-heading--line-height: 22px;
+  --text-inv-stat: 28px;
+  --text-inv-stat--line-height: 32px;
+  --text-inv-title: 29px;
+  --text-inv-title--line-height: 33px;
+  --text-aq-toggle: 22px;
+  --text-aq-heading: 22px;
+  --text-aq-now: 32px;
+  --text-aq-cell: 19px;
+  --text-aq-range: 15px;
+  --text-aq-detail-title: 25px;
+  --text-aq-tiny: 11px;
   --text-brand: 64px;
   --text-2xs: 10px;
   --text-2xs--line-height: 15.4px;
@@ -268,8 +424,9 @@
   --text-label: 15px;
   --text-incident: 17px;
   --text-headline: 28px;
-  --text-news: 45px;
-  --text-news--line-height: 50px;
+  /* Scraped summaries run longer than the design's headlines, hence smaller than Figma's 45px. */
+  --text-news: 32px;
+  --text-news--line-height: 38px;
   --text-hero: 80px;
   --text-search: 17px;
   --text-hotline-number: 26px;
@@ -288,10 +445,13 @@
   --text-stat-label: 20px;
   --text-page-title: 26px;
   --text-stat-value: 46px;
+  --text-register: 64px;
+  --text-register--line-height: 55px;
+  --text-mobile-register: 48px;
   --text-slide-title: 32px;
   --text-slide-title--line-height: 35px;
-  --text-slide-headline: 24px;
-  --text-slide-headline--line-height: 35px;
+  --text-slide-headline: 20px;
+  --text-slide-headline--line-height: 28px;
   --text-fact: 15px;
   --text-fact--line-height: 30px;
   --text-advice: 15px;
@@ -299,6 +459,8 @@
   --text-ticket: 53px;
   --text-now-serving: 55px;
   --text-request: 27px;
+  --text-request-title: 44px;
+  --text-view-goods-title: 29px;
   --text-map-title: 32px;
   --text-map-title--line-height: 1;
   --text-condition: 38px;
@@ -308,6 +470,259 @@
   --text-temp: 150px;
   --text-temp--line-height: 140px;
 
+  /* Mobile shell (Figma Mobile page: Nav Bar 1713:11127, Sidebar Navigation 1710:15312) */
+  --color-nav-indicator: #2f9bff;
+  --color-mobile-nav-active: rgb(255 255 255 / 0.12);
+  --spacing-mobile-bar: 64px;
+  --spacing-mobile-logo: 49px;
+  --spacing-mobile-menu-bar: 39px;
+  --spacing-mobile-nav-row: 52px;
+  --spacing-mobile-nav-sub: 44px;
+  --spacing-mobile-nav-icon: 26px;
+  --spacing-mobile-nav-x: 27px;
+  --spacing-mobile-nav-sub-x: 85px;
+  --spacing-mobile-nav-top: 100px;
+  --text-mobile-brand: 36px;
+  --text-mobile-brand--line-height: normal;
+  --text-mobile-nav: 26px;
+  --text-mobile-nav--line-height: 38px;
+  --text-mobile-nav-sub: 22px;
+  --text-mobile-nav-sub--line-height: 32px;
+  /* Mobile dashboard (Figma 1710:14842, 1736:15231) */
+  --spacing-mobile-stat: 176px;
+  --spacing-mobile-stat-h: 88px;
+  --spacing-mobile-banner: 312px;
+  --spacing-mobile-map: 436px;
+  --spacing-mobile-fab: 56px;
+  --radius-mobile-fab: 16px;
+  --shadow-mobile-fab: 0 4px 8px 0 rgb(0 0 0 / 0.3);
+  --text-mobile-stat-label: 14px;
+  --text-mobile-stat-label--line-height: 18px;
+  --text-mobile-stat-value: 28px;
+  --text-mobile-stat-value--line-height: 34px;
+  --text-mobile-temp: 45px;
+  --text-mobile-temp--line-height: 52px;
+  --text-mobile-ticket: 40px;
+  --text-mobile-ticket--line-height: normal;
+  --tracking-mobile-metric: 1.68px;
+  --tracking-mobile-temp: -0.9px;
+  /* Mobile Weather (1710:14946), Map (1710:14927), Population (1733:10784) */
+  --color-mobile-page: #f1f4f8;
+  --text-mobile-eyebrow: 9px;
+  --text-mobile-date: 9.5px;
+  --text-mobile-fine: 10px;
+  --text-mobile-note: 10.5px;
+  --text-mobile-note--line-height: 15px;
+  --text-mobile-row: 11.5px;
+  --text-mobile-high: 12.5px;
+  --text-mobile-heading: 19px;
+  --text-mobile-heading--line-height: 22px;
+  --text-mobile-condition: 22px;
+  --text-mobile-condition--line-height: 26px;
+  --text-mobile-hero-temp: 88px;
+  --text-mobile-hero-temp--line-height: 84px;
+  --text-mobile-tile: 41px;
+  --text-mobile-tile--line-height: 1.2;
+  --text-mobile-tile-large: 49px;
+  --text-mobile-tile-large--line-height: 1.2;
+  --tracking-mobile-eyebrow: 1.08px;
+  --tracking-mobile-day: 0.8px;
+  --tracking-mobile-hero: -1.76px;
+  --spacing-mobile-back: 36px;
+
+  /* Mobile incident report (Figma: incident report 1 / 2) */
+  --color-mobile-tab-border: #dee6ee;
+  --color-mobile-tab-active: #ccdef2;
+  --color-mobile-tab-text: #52677b;
+  /* Mobile admin Inventory (Figma Mobile · Dashboard / Items / Bundles / Logs, 1733:17929 etc.) */
+  --color-inv-page: #f4f7fa;
+  --color-inv-ink: #132a42;
+  --color-inv-link: #1c548b;
+  --color-inv-in: #def5e9;
+  --color-inv-in-ink: #176348;
+  --color-inv-low: #fcefd7;
+  --color-inv-low-ink: #7c4318;
+  --color-inv-low-tile: #f8dcb0;
+  --color-inv-deployed: #efedfa;
+  --color-inv-deployed-ink: #504691;
+  --color-inv-none: #fbe6e7;
+  --color-inv-none-ink: #9d2f35;
+  --spacing-mobile-report-tabs: 60px;
+  --spacing-mobile-report-progress: 98px;
+  --spacing-mobile-report-card: 646px;
+  --spacing-mobile-step-dot: 33px;
+  --spacing-mobile-field: 50px;
+  --spacing-mobile-check: 19.5px;
+  --spacing-mobile-category: 56px;
+  --spacing-mobile-priority: 69px;
+  --spacing-mobile-step-button: 106px;
+  --spacing-mobile-step-button-h: 31px;
+  --spacing-mobile-sla: 111px;
+  --spacing-mobile-sla-h: 18px;
+  --spacing-mobile-sla-dot: 6.8px;
+  --radius-mobile-report: 24px;
+  --radius-mobile-field: 19.5px;
+  --radius-mobile-step-button: 14.6px;
+  --text-mobile-step-eyebrow: 19px;
+  --text-mobile-step-eyebrow--line-height: 23px;
+  --text-mobile-step-title: 21px;
+  --text-mobile-step-title--line-height: 25px;
+  --text-mobile-field-label: 17px;
+  --text-mobile-field-label--line-height: 21px;
+  --text-mobile-stage: 11px;
+  --text-mobile-stage--line-height: 18px;
+  --text-mobile-field: 15px;
+  --text-mobile-field--line-height: 20px;
+  --text-mobile-check: 14px;
+  --text-mobile-check--line-height: 18px;
+  --text-mobile-priority: 13px;
+  --text-mobile-priority--line-height: 16px;
+  --text-mobile-hotline-name: 13px;
+  --text-mobile-hotline-name--line-height: 16px;
+  --text-mobile-hotline-number: 14px;
+  --text-mobile-hotline-number--line-height: 17px;
+  --text-mobile-hotline-911: 15px;
+  --text-mobile-hotline-911--line-height: 18px;
+  --text-mobile-hotline-note: 11px;
+  --text-mobile-hotline-note--line-height: 13px;
+  --spacing-mobile-hotline: 86px;
+  --spacing-mobile-siren: 33.5px;
+  --spacing-mobile-toggle: 79px;
+  --spacing-mobile-toggle-h: 18.5px;
+  --radius-mobile-hotline: 17.6px;
+  --text-mobile-hint: 12px;
+  --text-mobile-hint--line-height: 15px;
+  --text-mobile-section: 17px;
+  --text-mobile-section--line-height: 21px;
+  --spacing-mobile-landmark: 60px;
+  --spacing-mobile-date: 41px;
+  --spacing-mobile-pin: 32px;
+  --spacing-mobile-hazard-tag: 32px;
+  --spacing-mobile-hazard-notes: 221px;
+  --radius-mobile-tag: 14.5px;
+  --spacing-mobile-evidence: 335px;
+  --spacing-mobile-upload: 64px;
+  --text-mobile-upload: 22px;
+  --text-mobile-upload--line-height: 27px;
+  --text-mobile-upload-note: 16px;
+  --text-mobile-upload-note--line-height: 21px;
+  --spacing-mobile-ticket: 305px;
+  --spacing-mobile-ticket-status: 118px;
+  --spacing-mobile-ticket-status-h: 22px;
+  --spacing-mobile-ticket-badge: 100px;
+  --spacing-mobile-ticket-badge-h: 26px;
+  --spacing-mobile-ticket-chip: 87px;
+  --spacing-mobile-ticket-chip-h: 24px;
+  --spacing-mobile-ticket-dot: 9.5px;
+  --spacing-mobile-ticket-alert: 14.5px;
+  --spacing-mobile-filter: 127px;
+  --spacing-mobile-filter-h: 35px;
+  --radius-mobile-badge: 9.6px;
+  --text-mobile-ticket-id: 25px;
+  --text-mobile-ticket-id--line-height: 30px;
+  --text-mobile-ticket-place: 24px;
+  --text-mobile-ticket-place--line-height: 29px;
+  --text-mobile-ticket-place-long: 19px;
+  --text-mobile-ticket-place-long--line-height: 23px;
+  --text-mobile-ticket-detail: 13px;
+  --text-mobile-ticket-detail--line-height: 16px;
+  --shadow-mobile-sheet: 0 4px 16px 0 rgb(0 0 0 / 0.12);
+  --shadow-mobile-button: 0 4px 6px rgb(0 0 0 / 0.15);
+  --spacing-mobile-evac-list: 285px;
+  --spacing-mobile-evac-pill: 150px;
+  --spacing-mobile-evac-hotlines: 160px;
+  --spacing-mobile-hotlines-header: 152px;
+  --spacing-mobile-hotlines-phone: 73px;
+  --spacing-mobile-hotline-card: 94px;
+  --spacing-mobile-hotline-logo-w: 69px;
+  --spacing-mobile-hotline-logo-h: 66px;
+  --spacing-mobile-hotline-copy: 79px;
+  --spacing-mobile-hotline-copy-h: 29px;
+  --spacing-mobile-search-h: 34px;
+  --spacing-mobile-chip-h: 37px;
+  --color-mobile-mist: #c3d2e4;
+  --shadow-mobile-copy: 0 2px 4px 0 rgb(0 0 0 / 0.25);
+  --text-mobile-hotlines-title: 25px;
+  --text-mobile-hotlines-title--line-height: 35px;
+  --tracking-mobile-hotlines-title: -0.625px;
+  --text-mobile-chip: 14.5px;
+  --text-mobile-chip--line-height: 18px;
+  --text-mobile-hotline-label: 15.5px;
+  --text-mobile-hotline-label--line-height: 19px;
+  --text-mobile-hotline-phone: 20px;
+  --text-mobile-hotline-phone--line-height: 24px;
+  --spacing-mobile-record-photo: 91px;
+  --spacing-mobile-records-search: 37px;
+  --spacing-mobile-year-filter: 97px;
+  --spacing-mobile-record-popup: 752px;
+  --spacing-mobile-record-hero: 167px;
+  --radius-mobile-record: 20px;
+  --text-mobile-record-title: 15px;
+  --text-mobile-record-title--line-height: 18px;
+  --text-mobile-record-popup-title: 22px;
+  --text-mobile-record-popup-title--line-height: 28px;
+  --text-mobile-record-body: 15px;
+  --text-mobile-record-body--line-height: 24px;
+  --spacing-mobile-info-tabs: 69px;
+  --spacing-mobile-info-tab-w: 90px;
+  --spacing-mobile-info-tab-h: 51px;
+  --spacing-mobile-news: 175px;
+  --spacing-mobile-facts: 180px;
+  --spacing-mobile-aid-row: 46px;
+  --spacing-mobile-aid-popup-w: 340px;
+  --spacing-mobile-aid-popup-h: 730px;
+  --spacing-mobile-aid-popup-top: 113px;
+  --spacing-mobile-gobag-ring: 109px;
+  --spacing-mobile-gobag-ring-inner: 76px;
+  --radius-mobile-info-hotlines: 20px;
+  --color-mobile-news-from: #081623;
+  --color-mobile-news-to: #051426;
+  --color-mobile-facts-from: rgb(14 35 64 / 0.75);
+  --color-mobile-facts-to: rgb(6 27 23 / 0.75);
+  --color-mobile-scrim-from: rgb(9 26 45 / 0.6);
+  --color-mobile-scrim-to: rgb(1 6 12 / 0.6);
+  --text-mobile-info-tab: 11px;
+  --text-mobile-news-label: 20px;
+  --text-mobile-news-label--line-height: 18px;
+  --text-mobile-care-step: 14px;
+  --text-mobile-care-step--line-height: 35px;
+  --spacing-mobile-queue-banner: 161px;
+  --spacing-mobile-queue-serving: 169px;
+  --spacing-mobile-queue-list: 453px;
+  --spacing-mobile-queue-row: 58px;
+  --spacing-mobile-queue-sponsors: 292px;
+  --spacing-mobile-goods-sheet: 495px;
+  --spacing-mobile-submitted-w: 334px;
+  --spacing-mobile-donated-w: 392px;
+  --radius-mobile-queue: 20px;
+  --radius-mobile-sheet-top: 28px;
+  --shadow-mobile-queue: 6px 10px 25.7px 2px rgb(0 0 0 / 0.25);
+  --shadow-mobile-serving: 6px 18px 16.1px -13px rgb(0 0 0 / 0.25);
+  --shadow-mobile-row: 0 4px 2px rgb(0 0 0 / 0.25);
+  --color-mobile-live: #14e33a;
+  --color-mobile-search: #f7f9fb;
+  --color-mobile-search-ink: #757575;
+  --color-mobile-up-next: #818181;
+  --color-mobile-up-next-ink: #5c5c5c;
+  --color-mobile-unclaimed: #5f5f5f;
+  --color-mobile-handle: #cdcdcd;
+  --color-mobile-item-border: #bdbdbd;
+  --color-mobile-cancel-hover: #c4c4c4;
+  --text-mobile-badge: 8px;
+  --text-mobile-footnote: 9px;
+  --text-mobile-caption: 10px;
+  --text-mobile-tag: 11px;
+  --text-mobile-small: 13px;
+  --text-mobile-body: 15px;
+  --text-mobile-lead: 17px;
+  --text-mobile-reference: 18px;
+  --text-mobile-sponsor-name: 19px;
+  --text-mobile-queue-title: 23px;
+  --text-mobile-sponsors: 28px;
+  --text-mobile-now: 30px;
+  --text-mobile-sla: 8px;
+  --text-mobile-sla--line-height: 10px;
+
   /* Letter spacing */
   --tracking-heading: 0.72px;
   --tracking-stat: 2.24px;
@@ -315,6 +730,35 @@
   --tracking-day: 0.88px;
   --leading-stat: 1;
   --tracking-guide: -0.16px;
+
+  /* Pop-up panel open / close (fade + slight scale, 200ms). */
+  --animate-dialog-in: dialog-in 200ms ease-out both;
+  --animate-dialog-out: dialog-out 200ms ease-in both;
+  --animate-scrim-in: scrim-in 200ms ease-out both;
+  --animate-scrim-out: scrim-out 200ms ease-in both;
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes scrim-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes scrim-out {
+    to {
+      opacity: 0;
+    }
+  }
 }
 
 body {
@@ -322,7 +766,14 @@ body {
   background-color: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  /* Fixed-width digits app-wide so counters, phone numbers and dates never jitter or misalign. */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Unlayered on purpose: beats per-component font-display classes so every heading is Inter. */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
 }
 
 /* Leaflet needs an explicit size to render tiles. */
@@ -334,8 +785,14 @@ body {
 
 /* Barangay map zone overlays (Leaflet SVG paths). */
 .map-zone {
-  stroke-width: 1;
-  fill-opacity: 0.4;
+  stroke-width: 2.5;
+  stroke-opacity: 1;
+  fill-opacity: 0.3;
+}
+
+/* The app's fractional CSS zoom leaves hairline gaps between map tiles; blending hides the seams. */
+.leaflet-container img.leaflet-tile {
+  mix-blend-mode: plus-lighter;
 }
 .map-zone--safe {
   stroke: var(--color-zone-safe);
@@ -351,14 +808,7 @@ body {
   writing-mode: vertical-rl;
 }
 
-/* Evacuation Plans map: barangay boundary and place labels (Leaflet SVG / tooltip). */
-.map-boundary {
-  stroke: var(--color-danger);
-  stroke-width: 2;
-  stroke-dasharray: 2 4;
-  fill: white;
-  fill-opacity: 0.5;
-}
+/* Evacuation Plans map: place labels (Leaflet tooltip). */
 .leaflet-tooltip.evac-label {
   background: transparent;
   border: 0;
@@ -374,9 +824,52 @@ body {
 .leaflet-tooltip.evac-label--selected {
   color: var(--color-primary);
 }
+.leaflet-tooltip.evac-label--full {
+  color: var(--color-danger);
+}
 .map-user {
   stroke: white;
   stroke-width: 2;
   fill: var(--color-you);
   fill-opacity: 1;
+}
+
+/*
+ * Rounded scrollbar for panels with big rounded corners (admin Report Review).
+ * The track is inset top and bottom by the corner radius so the thumb stays
+ * inside the curve. Chrome/Edge/Safari use the ::-webkit-scrollbar parts;
+ * Firefox only supports a thin coloured bar.
+ */
+.scroll-rounded::-webkit-scrollbar {
+  width: 14px;
+}
+.scroll-rounded::-webkit-scrollbar-track {
+  margin-block: var(--radius-review);
+  background: transparent;
+}
+.scroll-rounded::-webkit-scrollbar-thumb {
+  border: 4px solid transparent;
+  border-radius: 9999px;
+  background: var(--color-review-label) padding-box;
+}
+.scroll-rounded::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-review-caption);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .scroll-rounded {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-review-label) transparent;
+  }
+}
+
+/* Mobile: the desktop Submitted popup at 64% so its 594px panel fits a 412px phone. */
+@utility zoom-mobile-popup {
+  zoom: 0.64;
+}
+
+/* iPad Safari enlarges small text when a page is shown shrunk (tablets get the 1440px layout, see
+   index.html), overflowing fixed-size controls like the map buttons. It only honours `none` here. */
+html {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
 }

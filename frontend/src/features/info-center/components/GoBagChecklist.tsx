@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import schoolBagIcon from '../../../assets/info-center/school-bag.svg';
 import { Checkbox } from '../../../components/Checkbox';
-import { GO_BAG_COLUMNS, GO_BAG_READINESS } from '../../../data/informationCenter';
+import { GO_BAG_COLUMNS, goBagReadiness } from '../../../data/informationCenter';
 import { ReadinessRing } from './ReadinessRing';
 
 interface GoBagChecklistProps {
@@ -9,8 +9,9 @@ interface GoBagChecklistProps {
 }
 
 const COLUMN_WIDTH = ['w-38.75', 'w-38.5', 'w-38.5'] as const;
+const TOTAL_ITEMS = GO_BAG_COLUMNS.flat().length;
 
-/** Emergency Go-Bag checklist. Checkboxes are local state only. */
+/** Emergency Go-Bag checklist. Checkboxes are local state only; the ring shows how many are ticked. */
 export function GoBagChecklist({ className = '' }: GoBagChecklistProps) {
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
 
@@ -51,7 +52,7 @@ export function GoBagChecklist({ className = '' }: GoBagChecklistProps) {
           ))}
         </div>
         <div className="ml-auto pr-12">
-          <ReadinessRing value={GO_BAG_READINESS} />
+          <ReadinessRing value={goBagReadiness(checked.size, TOTAL_ITEMS)} />
         </div>
       </div>
     </section>

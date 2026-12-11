@@ -15,16 +15,19 @@ export interface InventoryStat {
 }
 
 export const INVENTORY_STATS: readonly InventoryStat[] = [
-  { key: 'total', label: 'Total Items', value: 5789, illustration: totalItemsIllustration },
-  { key: 'ready', label: 'Ready Bundles', value: 5789, illustration: readyBundlesIllustration },
-  { key: 'low-stock', label: 'Low Stock Alert', value: 5789, illustration: lowStockIllustration },
-  { key: 'deployed', label: 'Deployed', value: 5789, illustration: deployedIllustration },
+  { key: 'total', label: 'Total Items', value: 0, illustration: totalItemsIllustration },
+  { key: 'ready', label: 'Ready Bundles', value: 0, illustration: readyBundlesIllustration },
+  { key: 'low-stock', label: 'Low Stock Alert', value: 0, illustration: lowStockIllustration },
+  // Same figure and name as the Inventory Dashboard's fourth card.
+  { key: 'deployed', label: 'Total Stock Units', value: 0, illustration: deployedIllustration },
 ];
 
-export type IncidentType = 'crime' | 'fire' | 'flooding';
+type IncidentType = 'crime' | 'fire' | 'flooding';
 
 export interface IncidentReportSummary {
   id: string;
+  /** The matching ticket on the admin Incident Report page (View Report opens it). */
+  ticketId: string;
   type: IncidentType;
   reporter: string;
   location: string;
@@ -40,9 +43,10 @@ export interface IncidentReportSummary {
 export const RECENT_INCIDENTS: readonly IncidentReportSummary[] = [
   {
     id: 'inc-1',
+    ticketId: 'BRGY-2026-090',
     type: 'crime',
     reporter: 'Maria Santos',
-    location: 'Em’s Barrio, Legazpi City',
+    location: 'Barangay 1 (Poblacion), Bacacay',
     preview: 'ninakaw wallet ko. papatayin ako ni mam...',
     timeAgo: '1 min ago',
     contact: '0909-090-0909',
@@ -50,6 +54,7 @@ export const RECENT_INCIDENTS: readonly IncidentReportSummary[] = [
   },
   {
     id: 'inc-2',
+    ticketId: 'BRGY-2026-089',
     type: 'fire',
     reporter: 'Santos Maria',
     location: 'Brgy. 1, Bacacay',
@@ -60,9 +65,10 @@ export const RECENT_INCIDENTS: readonly IncidentReportSummary[] = [
   },
   {
     id: 'inc-3',
+    ticketId: 'BRGY-2026-088',
     type: 'flooding',
     reporter: 'Maria Santos Santos',
-    location: 'Em’s Barrio, Legazpi City',
+    location: 'Barangay 1 (Poblacion), Bacacay',
     preview: 'ADGHAJHGFGGHHJHGHFHJJHGHipsumlorem...',
     timeAgo: '8 hour ago',
     contact: '0909-090-0909',

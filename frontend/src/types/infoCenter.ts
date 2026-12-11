@@ -15,13 +15,36 @@ export interface WeatherUpdateSlide {
   label: string;
   headline: string;
   image: string;
+  /** Source page of a scraped update (PAGASA / PHIVOLCS); the headline links to it. */
+  url?: string;
 }
 
 export interface AwarenessFact {
   id: string;
+  /** Hazard name shown on the card. */
   title: string;
-  fact: string;
+  /** Full-bleed card photo. */
   image: string;
+  /** Photo in the Educational Facts pop-up panel. */
+  panelImage: string;
+  /** Start colour of the dark overlay; Figma alternates two navy shades. */
+  tint: 'navy' | 'blue';
+  /** Text in the fact's Educational Facts pop-up panel. */
+  care: EducationalFactCare;
+}
+
+/** Text in an Educational Facts pop-up panel. */
+export interface EducationalFactCare {
+  /** Key Facts about the hazard. */
+  facts: readonly CareItem[];
+  /** Linked sources for the hazard's educational facts. */
+  sources: readonly FactSource[];
+}
+
+/** A linked source shown in an Educational Facts panel. */
+export interface FactSource {
+  title: string;
+  url: string;
 }
 
 export interface FirstAidProcedure {
@@ -38,6 +61,8 @@ export interface GoBagItem {
 
 export interface InfoHotline {
   id: string;
+  /** Agency name, for the copy button's label and the hover tip. */
+  name: string;
   number: string;
 }
 
@@ -72,4 +97,10 @@ export interface DisasterGuide {
   topic: InfoTopic;
   title: string;
   phases: Record<GuidePhase, GuidePhaseContent>;
+}
+
+/** Icon for a first-aid button, looked up by the procedure's slug. */
+export interface FirstAidIcon {
+  icon: string;
+  iconClass: string;
 }

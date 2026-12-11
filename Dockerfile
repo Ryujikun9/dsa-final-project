@@ -3,6 +3,8 @@ WORKDIR /workspace/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+# The backend serves this build, so the app calls its own /api instead of localhost:8080.
+ENV VITE_API_BASE_URL=/api
 RUN npm run build
 
 FROM maven:3.9-eclipse-temurin-17-alpine AS backend-build

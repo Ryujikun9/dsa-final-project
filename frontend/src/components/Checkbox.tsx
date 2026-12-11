@@ -5,8 +5,8 @@ interface CheckboxProps {
   checked: boolean;
   /** Leave out for a static checkbox that only shows its state (incident report step 01). */
   onChange?: (checked: boolean) => void;
-  /** "md" is the form checkbox; "sm" is the compact checklist box. */
-  size?: 'md' | 'sm';
+  /** "md" is the form checkbox; "sm" is the compact checklist box; "fill" is the Queue request box (fills blue, no tick). */
+  size?: 'md' | 'sm' | 'fill';
   children: ReactNode;
 }
 
@@ -25,6 +25,13 @@ const SIZE = {
     tick: 'inset-1.25 stroke-4',
     text: 'text-xs leading-4.5 text-ink',
   },
+  fill: {
+    label: 'gap-2.75',
+    slot: 'h-6.5 w-7.5',
+    box: 'size-full rounded-control border border-field-border checked:border-primary checked:bg-primary',
+    tick: '',
+    text: 'text-lg text-black',
+  },
 } as const;
 
 /** Square checkbox with a label to its right. */
@@ -42,13 +49,15 @@ export function Checkbox({ id, checked, onChange, size = 'md', children }: Check
           onChange={(event) => onChange?.(event.target.checked)}
           className={`peer appearance-none enabled:cursor-pointer bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${styles.box}`}
         />
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          className={`pointer-events-none absolute hidden fill-none stroke-white peer-checked:block ${styles.tick}`}
-        >
-          <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        {styles.tick && (
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className={`pointer-events-none absolute hidden fill-none stroke-white peer-checked:block ${styles.tick}`}
+          >
+            <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )}
       </span>
       <span className={styles.text}>{children}</span>
     </label>
