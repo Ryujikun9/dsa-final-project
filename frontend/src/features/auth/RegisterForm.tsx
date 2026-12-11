@@ -138,6 +138,7 @@ export function RegisterForm() {
             lastName: account.lastName.trim(),
             email: account.email.trim(),
             birthday: account.birthday,
+            sex: '',
             contact: account.contact.trim(),
             address: composeAddress(account.streetAddress, account.purok),
             sectors: account.sectors,

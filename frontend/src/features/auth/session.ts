@@ -35,6 +35,8 @@ export interface Profile {
   lastName: string;
   email: string;
   birthday: string;
+  /** 'female' or 'male', as on the household member cards; '' until chosen on Edit Profile. */
+  sex: string;
   contact: string;
   address: string;
   sectors: VulnerableSector[];
@@ -57,6 +59,7 @@ export const emptyProfile = (email = ''): Profile => ({
   lastName: '',
   email,
   birthday: '',
+  sex: '',
   contact: '',
   address: '',
   sectors: [],
@@ -112,6 +115,7 @@ function fromVulnerabilityCategory(category: VulnerabilityCategory): VulnerableS
 function toFamilyMemberInput(member: SavedMember): FamilyMemberInput {
   return {
     firstName: member.firstName.trim(),
+    middleName: member.middleName.trim() || undefined,
     lastName: member.lastName.trim(),
     relationship: member.relationship,
     birthday: member.birthday || null,
@@ -125,6 +129,7 @@ function dtoMemberToSaved(dto: FamilyMemberDto, prev?: SavedMember): SavedMember
   const member: SavedMember = {
     id: dto.id,
     firstName: dto.firstName ?? dto.fullName.split(/\s+/)[0] ?? '',
+    middleName: dto.middleName ?? prev?.middleName ?? '',
     lastName: dto.lastName ?? dto.fullName.split(/\s+/).slice(1).join(' ') ?? '',
     relationship: dto.relationship,
     birthday: dto.birthday ?? '',
@@ -145,6 +150,7 @@ function dtoToProfile(dto: UserProfileDto, cached?: Profile): Profile {
     lastName: dto.lastName ?? '',
     email: dto.email,
     birthday: dto.birthday ?? '',
+    sex: cached?.sex ?? '',
     contact: dto.contactNumber ?? '',
     address: dto.address ?? '',
     sectors: dto.categories?.length || !cached?.sectors.length ? sectorsFrom(dto.categories, dto.primaryCategory) : cached.sectors,
