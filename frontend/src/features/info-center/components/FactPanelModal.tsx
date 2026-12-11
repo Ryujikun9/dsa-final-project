@@ -1,5 +1,4 @@
 import { Modal } from '../../../components/Modal';
-import { EDUCATIONAL_FACT_CARE } from '../../../data/informationCenter';
 import type { AwarenessFact } from '../../../types/infoCenter';
 import { FactPanel } from './FactPanel';
 import { InfoPanel } from './InfoPanel';
@@ -19,7 +18,7 @@ export function FactPanelModal({ fact, number, onClose }: FactPanelModalProps) {
     <Modal onClose={onClose} labelledBy={TITLE_ID} tinted closeOnBackdrop contained>
       {(close) => (
         <InfoPanel titleId={TITLE_ID} title={`Educational Facts ${number}`} onClose={close}>
-          <FactPanel care={EDUCATIONAL_FACT_CARE} image={fact.panelImage} />
+          <FactPanel care={fact.care} image={fact.panelImage} />
         </InfoPanel>
       )}
     </Modal>

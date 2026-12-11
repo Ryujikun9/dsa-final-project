@@ -1,12 +1,13 @@
 import { Link } from 'react-router';
 import phoneIcon from '../../../../assets/info-center/phone-call.svg';
-import { BARANGAY_HOTLINES } from '../../../../data/dashboard';
+import { useHotlineRows } from '../../../../features/hotlines/useHotlines';
 import { hotlinesPath } from '../../../../routes';
 import { MobileHotlineItem } from '../../dashboard/components/MobileHotlineItem';
 import { useWithBase } from '../../../../lib/routeBase';
 
 /** Emergency Hotlines card (Figma emergencyHotlines 1661:14857). See More opens Hotlines - Police, like desktop. */
 export function MobileInfoHotlinesCard() {
+  const barangayHotlines = useHotlineRows('barangay');
   const withBase = useWithBase();
   return (
     <section
@@ -23,7 +24,7 @@ export function MobileInfoHotlinesCard() {
         </h2>
       </header>
       <ul className="mt-3.75 flex flex-col gap-2.5 px-4.25">
-        {BARANGAY_HOTLINES.map((hotline) => (
+        {barangayHotlines.map((hotline) => (
           <li key={hotline.id}>
             <MobileHotlineItem hotline={hotline} tone="dark" compact />
           </li>

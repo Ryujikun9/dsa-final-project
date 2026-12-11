@@ -33,8 +33,8 @@ export const infoGuidePath = (topic: InfoTopic) => `${ROUTES.infoCenter}/${topic
 
 export type FirstAidId = 'wounded-bleeding' | 'hands-only-cpr' | 'choking' | 'bone-fracture-sprains' | 'thermal-burns';
 
-/** /information-center/first-aid/choking, ... The slug comes from the API, so any string is allowed. */
-export const firstAidPath = (slug: string) => `${ROUTES.infoCenter}/first-aid/${slug}`;
+/** /information-center/first-aid/choking, ... */
+export const firstAidPath = (id: FirstAidId) => `${ROUTES.infoCenter}/first-aid/${id}`;
 
 /** Admin route paths (Desktop - Admin page). Every admin route starts with /admin. */
 export const ADMIN_ROUTES = {

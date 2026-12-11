@@ -7,8 +7,12 @@ import { adminReportPath } from '../../../routes';
 /** default: one-line preview. expanded: contact, details and View Report. collapsed: thin coloured bar. */
 export type MobileIncidentMode = 'default' | 'expanded' | 'collapsed';
 
+export interface MobileAdminIncidentSummary extends Omit<IncidentReportSummary, 'type'> {
+  type: string;
+}
+
 interface MobileAdminIncidentItemProps {
-  incident: IncidentReportSummary;
+  incident: MobileAdminIncidentSummary;
   mode: MobileIncidentMode;
   onToggle: () => void;
 }
@@ -18,7 +22,7 @@ interface MobileAdminIncidentItemProps {
  * Tap to expand or collapse; the expanded card's View Report (1759:12413) opens that report.
  */
 export function MobileAdminIncidentItem({ incident, mode, onToggle }: MobileAdminIncidentItemProps) {
-  const type = INCIDENT_TYPE[incident.type];
+  const type = INCIDENT_TYPE[incident.type.toLowerCase()] ?? INCIDENT_TYPE.other;
 
   if (mode === 'collapsed') {
     return (

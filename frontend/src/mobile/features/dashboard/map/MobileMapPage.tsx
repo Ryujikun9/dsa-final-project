@@ -23,7 +23,7 @@ interface MobileMapPageProps {
 export function MobileMapPage({ onBack }: MobileMapPageProps) {
   useScrollToTop();
   const [layersOpen, setLayersOpen] = useState(false);
-  const [visible, setVisible] = useState<Record<MapLayerKey, boolean>>({ safe: false, danger: false, evacuation: false });
+  const [visible, setVisible] = useState<Record<MapLayerKey, boolean>>({ safe: true, danger: true, evacuation: false });
   const toggleLayer = (key: MapLayerKey) => setVisible((current) => ({ ...current, [key]: !current[key] }));
 
   return (

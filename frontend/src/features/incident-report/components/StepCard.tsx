@@ -15,7 +15,7 @@ export function StepCard({ stage, title, description, children, footer }: StepCa
   return (
     <section
       aria-labelledby="report-step-title"
-      className="mx-28 mt-3.25 flex h-report-card-h flex-col rounded-sheet bg-card pt-9.75 pr-19.25 pl-11.75 shadow-raised"
+      className="mx-28 mt-3.25 flex min-h-report-card-h flex-col rounded-sheet bg-card pt-9.75 pr-19.25 pl-11.75 shadow-raised"
     >
       <p className="text-xl leading-normal font-bold text-primary">STEP {stage} OF 3</p>
       <h1 id="report-step-title" className="text-step-title font-bold text-navy">

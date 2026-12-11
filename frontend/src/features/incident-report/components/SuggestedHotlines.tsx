@@ -11,7 +11,7 @@ export function SuggestedHotlines() {
       <div className="flex items-center">
         <span className="size-2.5 rounded-full bg-success" />
         <h2 id="suggested-hotlines" className="ml-1.25 text-base font-bold text-navy">
-          SUGGESTED EMERGENCY HOTLINES (LEGAZPI CITY &amp; NATIONAL)
+          SUGGESTED EMERGENCY HOTLINES (BACACAY &amp; NATIONAL)
         </h2>
         <span className="ml-auto text-base font-semibold text-primary">Tap number to call or copy</span>
       </div>

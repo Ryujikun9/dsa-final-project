@@ -2,6 +2,7 @@ import { useState } from 'react';
 import scheduleIcon from '../../../../assets/queue/schedule.svg';
 import siteIcon from '../../../../assets/queue/site.svg';
 import type { QueueEntry } from '../../../../data/queue';
+import { priorityPillClass } from '../../../../features/queue/priorityStyle';
 
 interface MobileQueueRowProps {
   entry: QueueEntry;
@@ -10,7 +11,7 @@ interface MobileQueueRowProps {
   claimed: boolean;
 }
 
-/** One reference number and its prioritization. Tapping expands the schedule (Figma 1114:10693). Same icons as desktop. */
+/** One household's name (or a sample reference number) and its prioritization. Tapping expands the schedule (Figma 1114:10693). Same icons as desktop. */
 export function MobileQueueRow({ entry, tinted, claimed }: MobileQueueRowProps) {
   const [open, setOpen] = useState(false);
 
@@ -22,8 +23,12 @@ export function MobileQueueRow({ entry, tinted, claimed }: MobileQueueRowProps) 
         onClick={() => setOpen((value) => !value)}
         className="flex h-mobile-queue-row w-full cursor-pointer items-center justify-between pr-5.5 pl-4.5 font-display"
       >
-        <span className="text-mobile-reference text-black">{entry.reference}</span>
-        <span className="flex h-7.75 w-22.75 items-center justify-center rounded-[15px] bg-primary text-xl text-white">
+        <span className="min-w-0 truncate pr-3 text-left text-mobile-reference text-black" title={entry.name ?? entry.reference}>
+          {entry.name ?? entry.reference}
+        </span>
+        <span
+          className={`flex h-7.75 w-22.75 shrink-0 items-center justify-center rounded-[15px] text-xl ${priorityPillClass(entry.prioritization)}`}
+        >
           {entry.prioritization}
         </span>
       </button>
@@ -39,8 +44,12 @@ export function MobileQueueRow({ entry, tinted, claimed }: MobileQueueRowProps) 
             </span>
             <dd className="ml-1">
               {entry.scheduleDate}
-              <br />
-              {entry.scheduleTime}
+              {entry.scheduleTime && (
+                <>
+                  <br />
+                  {entry.scheduleTime}
+                </>
+              )}
             </dd>
             <img src={siteIcon} alt="" className="size-4.5" />
             <dt className="font-bold">Site</dt>
@@ -59,7 +68,7 @@ export function MobileQueueRow({ entry, tinted, claimed }: MobileQueueRowProps) 
                 claimed ? 'bg-success text-white' : 'bg-mobile-unclaimed text-white/85'
               }`}
             >
-              {claimed ? 'claimed' : 'unclaimed'}
+              {claimed ? 'claimed' : 'waiting'}
             </span>
           </div>
         </div>

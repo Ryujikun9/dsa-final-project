@@ -36,6 +36,8 @@ const PRIORITY_CHIP: Record<QueuePriority, { label: string; star: string; classN
 const VULNERABILITY_CHIP: Record<Vulnerability, { label: string; icon: string; className: string; iconClass: string }> = {
   senior: { label: 'Senior Citizen', icon: elderlyIcon, className: 'border-aq-senior-border bg-aq-senior text-aq-senior-ink', iconClass: 'size-4.75' },
   pwd: { label: 'Person with Disability (PWD)', icon: wheelchairIcon, className: 'border-aq-pwd-border bg-aq-pwd text-primary', iconClass: 'size-4' },
+  'single-parent': { label: 'Single Parent', icon: familyIcon, className: 'border-aq-senior-border bg-aq-senior text-aq-senior-ink', iconClass: 'size-4.75' },
+  pregnant: { label: 'Pregnant / Lactating', icon: heartIcon, className: 'border-aq-pwd-border bg-aq-pwd text-primary', iconClass: 'size-4' },
 };
 
 /** "Dec 9, 2026 | 08:15 AM" from 2026-12-09T08:15. */
@@ -80,7 +82,10 @@ interface MobileHouseholdSheetProps {
 export function MobileHouseholdSheet({ request, status, onMarkClaimed, onClose }: MobileHouseholdSheetProps) {
   const [documentsOpen, setDocumentsOpen] = useState(false);
   const priority = PRIORITY_CHIP[request.priority];
-  const documents = request.vulnerabilities.map((item) => VULNERABILITY_DOCUMENTS[item]);
+  // Live requests carry their uploaded IDs; the sample rows fall back to the sample images.
+  const documents =
+    request.documents ??
+    request.vulnerabilities.flatMap((item) => (VULNERABILITY_DOCUMENTS[item] ? [VULNERABILITY_DOCUMENTS[item]] : []));
   const claimed = status === 'claimed';
 
   return (
@@ -166,7 +171,7 @@ export function MobileHouseholdSheet({ request, status, onMarkClaimed, onClose }
                     type="button"
                     onClick={() => setDocumentsOpen(true)}
                     aria-haspopup="dialog"
-                    className={`flex h-5.5 cursor-pointer items-center gap-1 rounded-md border border-aq-box-border px-1.5 text-[9px] text-black transition ${
+                    className={`flex h-5.5 cursor-pointer items-center gap-1 rounded-md border border-aq-box-border px-1.5 text-mobile-footnote text-black transition ${
                       documentsOpen ? 'bg-aq-tab' : 'bg-dropzone hover:bg-aq-tab'
                     }`}
                   >

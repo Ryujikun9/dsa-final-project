@@ -17,7 +17,7 @@ export function MobileFirstAidPopup({ content, onClose }: MobileFirstAidPopupPro
   return (
     <MobileInfoPopup title={content.title} onClose={onClose}>
       <div className="flex min-h-0 flex-1 flex-col gap-5.75 overflow-y-auto px-5 pt-3.5 pb-10">
-        <MobileCareSection title="Step-by-Step Care" items={content.steps} text="step" />
+        <MobileCareSection title="Step-by-Step Care" items={content.steps} text="step" ordered />
         <MobileCareSection title="DO’s" icon={doIcon} items={content.dos} text="advice" />
         <MobileCareSection title="DON’Ts" icon={dontIcon} items={content.donts} boldLabels={false} text="advice" />
       </div>
