@@ -202,6 +202,47 @@
   --color-status-none-ink: #720909;
   --color-status-none-dot: #b3211c;
 
+  /* Mayor Dashboard (Figma 282:2832) and its pop-ups (297:3582). */
+  --color-mayor-title: #3c3c3c;
+  --color-mayor-subtitle: #5b5b5b;
+  --color-mayor-meta: #3c4a5c;
+  --color-mayor-field-border: #c7d4e0;
+  --color-mayor-tile: #f4f6f8;
+  --color-mayor-track: #dce3ea;
+  --color-mayor-close: #eef2f7;
+  --color-mayor-chip: #1e2a3b;
+  --color-mayor-critical: #c62828;
+  --color-mayor-warning: #d99720;
+  --color-mayor-covered: #2e9e62;
+  --color-mayor-trend: #2e8b3e;
+  --color-mayor-dispatch-ink: #7899b1;
+  --color-mayor-served: #2a8576;
+  --color-mayor-pending: #8a94a6;
+  --color-mayor-ink: #1b1717;
+  --color-mayor-in: #b8f2d2;
+  --color-mayor-in-ink: #1e6b45;
+  --color-mayor-low: #f6ee96;
+  --color-mayor-low-ink: #7a5a00;
+  --color-mayor-low-dot: #b4532a;
+  --color-mayor-none: #f8b9b9;
+  --color-mayor-none-ink: #8b1a1a;
+  --color-mayor-transit: #d6e6f5;
+  --color-mayor-packed: #e3e8ee;
+  --color-mayor-deployed: #eceafa;
+  --color-mayor-deployed-ink: #5b4fb0;
+  --color-mayor-alert: rgb(253 221 162 / 0.52);
+  --color-mayor-alert-icon: #f3ce97;
+  --color-mayor-alert-ink: #b6630b;
+  --color-mayor-alert-detail: #ae8073;
+  --color-mayor-out: #fff3de;
+  --color-mayor-out-ink: #b26a1d;
+  --color-mayor-in-flow: #e8f6ef;
+  --color-mayor-in-flow-ink: #62914e;
+  --color-mayor-bundle-muted: #a9b8c9;
+  --color-mayor-note: #fdf0d5;
+  --color-mayor-note-ink: #8a5a0b;
+  --color-mayor-danger-note: #fde7e7;
+
   /* Admin Incident Report: View report panel (Figma 1571:11723) and status menu (1532:12110) */
   --color-review-label: #ababab;
   --color-review-section: #a3a3a3;
@@ -572,6 +613,8 @@
   --shadow-inset-sm: inset 0 0.5px 2px 0 rgb(0 0 0 / 0.25);
   --shadow-inset: inset 0 1px 3px 0 rgb(0 0 0 / 0.25);
   --shadow-control: 2px 4px 4px 0 rgb(0 0 0 / 0.25);
+  /* Mayor Dashboard pop-ups (Figma 297:3582). */
+  --shadow-mayor-modal: 0 12px 40px 0 rgb(10 41 74 / 0.35);
   --shadow-checkbox: inset 0 0 0 2px var(--color-card);
   --shadow-modal: 10px 20px 30px 0 rgb(0 0 0 / 0.25);
   --shadow-sheet: 0 0 5px 5px rgb(0 0 0 / 0.25);

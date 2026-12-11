@@ -67,3 +67,12 @@ export const REPORT_PARAM = 'report';
 
 /** Admin Incident Report with one ticket's View Report panel open (linked from the dashboard Incidents). */
 export const adminReportPath = (ticketId: string) => `${ADMIN_ROUTES.incidentReport}?${REPORT_PARAM}=${ticketId}`;
+
+/**
+ * Mayor's Command Center (Figma 282:2832): its own area and layout, separate from the
+ * public pages and from /admin. Reached at /mayor until the sign-in picks a role.
+ */
+export const MAYOR_ROUTES = {
+  root: '/mayor',
+  dashboard: '/mayor/dashboard',
+} as const;
