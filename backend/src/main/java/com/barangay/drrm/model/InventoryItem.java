@@ -1,6 +1,7 @@
 package com.barangay.drrm.model;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -27,7 +28,7 @@ public class InventoryItem {
     @Column(name = "name", nullable = false, length = 255)
     private String name;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = ItemCategory.JpaConverter.class)
     @Column(name = "category", nullable = false, length = 64)
     private ItemCategory category;
 
