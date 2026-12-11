@@ -105,51 +105,47 @@ export function EvacuationCenterModal({
         </span>
       </p>
       <ProgressBar percent={percent} fill={servedFill(center.served, center.registered)} height="h-3" label="Evacuees served" />
-      {/* Wide panel: who is here on the left, what they received on the right. */}
-      <div className="grid grid-cols-2 items-start gap-section">
-        <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-2 gap-2.5">
-            <StatTile label="Families" value={formatNumber(center.families)} />
-            <StatTile label="Seniors" value={formatNumber(center.seniors)} />
-            <StatTile label="PWD" value={formatNumber(center.pwd)} />
-            <StatTile label="Pregnant" value={formatNumber(center.pregnant)} />
-          </div>
-          {waiting > 0 && (
-            <Note>
-              {formatNumber(waiting)} evacuees have not received relief yet. Next distribution: {center.nextDistribution}.
-            </Note>
-          )}
-        </div>
-        <div className="flex flex-col gap-3">
-          <h3 className="font-heading text-body font-bold text-mayor-title">Supplies received</h3>
-          {center.received.length === 0 && inTransit.length === 0 ? (
-            <p className="type-body text-muted">No supplies have been sent here yet.</p>
-          ) : (
-            <ul className="flex flex-col gap-2.5">
-              {center.received.map((supply) => (
-                <li key={`${supply.item}-${supply.amount}`} className="flex items-center gap-2.5 rounded-card bg-mayor-tile px-3.5 py-2.5">
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5 font-heading">
-                    <span className="truncate text-subtitle font-bold text-navy">{supply.item}</span>
-                    <span className="text-caption font-medium text-muted">{supply.amount}</span>
-                  </span>
-                  <StatusPill tone="delivered" />
-                </li>
-              ))}
-              {inTransit.map((dispatch) => (
-                <li key={dispatch.code} className="flex items-center gap-2.5 rounded-card bg-mayor-tile px-3.5 py-2.5">
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5 font-heading">
-                    <span className="truncate text-subtitle font-bold text-navy">{dispatch.item}</span>
-                    <span className="text-caption font-medium text-muted">
-                      {formatNumber(dispatch.quantity)} {dispatch.unit}
-                    </span>
-                  </span>
-                  <StatusPill tone={dispatch.stage} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+      {/* One column: the counts in a row, the supplies side by side, then the note. */}
+      <div className="grid grid-cols-4 gap-2.5">
+        <StatTile label="Families" value={formatNumber(center.families)} />
+        <StatTile label="Seniors" value={formatNumber(center.seniors)} />
+        <StatTile label="PWD" value={formatNumber(center.pwd)} />
+        <StatTile label="Pregnant" value={formatNumber(center.pregnant)} />
       </div>
+      <div className="flex flex-col gap-3">
+        <h3 className="font-heading text-body font-bold text-mayor-title">Supplies received</h3>
+        {center.received.length === 0 && inTransit.length === 0 ? (
+          <p className="type-body text-muted">No supplies have been sent here yet.</p>
+        ) : (
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-2.5">
+            {center.received.map((supply) => (
+              <li key={`${supply.item}-${supply.amount}`} className="flex items-center gap-2.5 rounded-card bg-mayor-tile px-3.5 py-2.5">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5 font-heading">
+                  <span className="truncate text-subtitle font-bold text-navy">{supply.item}</span>
+                  <span className="text-caption font-medium text-muted">{supply.amount}</span>
+                </span>
+                <StatusPill tone="delivered" />
+              </li>
+            ))}
+            {inTransit.map((dispatch) => (
+              <li key={dispatch.code} className="flex items-center gap-2.5 rounded-card bg-mayor-tile px-3.5 py-2.5">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5 font-heading">
+                  <span className="truncate text-subtitle font-bold text-navy">{dispatch.item}</span>
+                  <span className="text-caption font-medium text-muted">
+                    {formatNumber(dispatch.quantity)} {dispatch.unit}
+                  </span>
+                </span>
+                <StatusPill tone={dispatch.stage} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {waiting > 0 && (
+        <Note>
+          {formatNumber(waiting)} evacuees have not received relief yet. Next distribution: {center.nextDistribution}.
+        </Note>
+      )}
       <ClaimsTable rows={PUROK_CLAIMS[center.id] ?? []} />
     </MayorModal>
   );
