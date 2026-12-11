@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router';
 import { ROUTES } from '../../routes';
 import { describeApiError } from '../../services/api';
 import { composeAddress, PUROK_OPTIONS } from '../../services/auth';
+import { countRegistration } from '../../services/demographics';
+import { refreshDemographics } from '../dashboard/demographicsStore';
 import { AuthHeading, SwitchLink } from './components/AuthChrome';
 import {
   AuthCheckbox,
@@ -143,6 +145,10 @@ export function RegisterForm() {
           },
           account.password,
         );
+        const everyone = [account, ...members].map(({ birthday, sectors }) => ({ birthday, sectors }));
+        void countRegistration(account.email.trim(), everyone)
+          .then(() => refreshDemographics())
+          .catch(() => undefined);
         void navigate(ROUTES.signIn, { replace: true, state: { registered: account.email.trim() } });
       } catch (error) {
         setSubmitError(describeApiError(error));

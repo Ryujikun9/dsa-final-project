@@ -12,7 +12,7 @@ export interface DemographicRecord {
   updatedAt: string | null;
 }
 
-/** Body of an update. infantsToddlers is the Children count. */
+/** Body of an update. infantsToddlers is the Infants and Minors count. */
 export type DemographicInput = Omit<DemographicRecord, 'id' | 'updatedAt'>;
 
 /** Barangay-wide totals, as GET /api/demographics/summary returns them. */
@@ -33,5 +33,33 @@ export const fetchDemographicRecords = () => apiFetch<DemographicRecord[]>('/dem
 /** Saves changes to an existing record. Needs a signed-in admin. */
 export const updateDemographicRecord = (id: number, input: DemographicInput) =>
   apiFetch<DemographicRecord>(`/demographics/${id}`, { method: 'PUT', body: JSON.stringify(input) });
+
+/** One person in a registration: only what the counts need (age comes from the birthday). */
+export interface RegistrationPerson {
+  /** yyyy-mm-dd */
+  birthday: string;
+  /** Ticked sector ids: child, senior, pwd, pregnant. */
+  sectors: string[];
+}
+
+/** What one registration added to the totals. */
+export interface RegistrationCount {
+  people: number;
+  seniorCitizens: number;
+  pwdCount: number;
+  infantsAndMinors: number;
+  pregnantWomen: number;
+}
+
+/**
+ * Adds a new household (the account holder and each member) to the barangay counts. The email only
+ * stops the same account being counted twice (the backend keeps a hash, not the address); a repeat
+ * answers 409.
+ */
+export const countRegistration = (email: string, people: RegistrationPerson[]) =>
+  apiFetch<RegistrationCount>('/demographics/registrations', {
+    method: 'POST',
+    body: JSON.stringify({ email, people }),
+  });
 
 export { describeApiError } from './api';

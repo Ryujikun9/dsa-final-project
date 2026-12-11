@@ -19,13 +19,13 @@ interface DemographicTotals {
   seniorCitizens: number;
   pwdCount: number;
   pregnantWomen: number;
-  /** Children, stored by the backend as infantsToddlers. */
+  /** Infants and minors (0-17 years), stored by the backend as infantsToddlers. */
   infantsToddlers: number;
 }
 
 const CHART_LABELS: Record<DemographicKey, string> = {
   pregnant: 'Pregnant Women',
-  children: 'Children',
+  children: 'Infants and Minors',
   pwd: 'Person With Disabilities',
   senior: 'Senior Citizens',
   population: 'General Population',
@@ -76,8 +76,14 @@ export function countFor(data: DemographicsData, key: DemographicKey): number {
   return data.groups.find((group) => group.key === key)?.count ?? 0;
 }
 
+/** Share of all residents as a number rounded to two decimals (e.g. 24.13). */
 export function shareOfResidents(data: DemographicsData, count: number): number {
-  return data.totalResidents === 0 ? 0 : Math.round((count / data.totalResidents) * 100);
+  return data.totalResidents === 0 ? 0 : Math.round((count / data.totalResidents) * 10000) / 100;
+}
+
+/** Share of all residents as text with exactly two decimals (e.g. "24.13%", "30.00%", "0.00%"). */
+export function formatShare(data: DemographicsData, count: number): string {
+  return `${shareOfResidents(data, count).toFixed(2)}%`;
 }
 
 /** Tabs of the Demographics panel, in Figma order. */
@@ -108,9 +114,9 @@ export const DEMOGRAPHIC_VIEWS: readonly DemographicView[] = [
   },
   {
     key: 'children',
-    tabLabel: 'Children',
-    centerLabel: 'Children',
-    description: 'Young children who depend on adults for evacuation, feeding and health care during emergencies.',
+    tabLabel: 'Infants and Minors',
+    centerLabel: 'Infants and minors',
+    description: 'Infants, toddlers and minors up to 17 years old who depend on adults for care, feeding and safe evacuation during emergencies.',
   },
 ];
 

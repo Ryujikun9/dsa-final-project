@@ -15,7 +15,7 @@ const COUNT_FIELDS: readonly { key: CountField; label: string }[] = [
   { key: 'seniorCitizens', label: 'Senior citizens' },
   { key: 'pwdCount', label: 'Persons with disability' },
   { key: 'pregnantWomen', label: 'Pregnant women' },
-  { key: 'infantsToddlers', label: 'Children' },
+  { key: 'infantsToddlers', label: 'Infants and minors' },
 ];
 
 /** Form values are strings so a field can be empty while typing. */
