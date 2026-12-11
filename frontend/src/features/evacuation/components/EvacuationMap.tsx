@@ -56,7 +56,7 @@ export function EvacuationMap({ centers, selectedId, onSelect, userLocation, foc
       <button
         type="button"
         onClick={onLocate}
-        className="absolute top-7 left-5 z-500 flex h-12 w-45 cursor-pointer items-center gap-2.5 rounded-xl border border-ink-soft bg-card pl-4.5 text-label font-bold text-ink-soft hover:brightness-95"
+        className="absolute top-7 left-5 z-500 flex h-12 w-45 cursor-pointer items-center gap-2.5 rounded-xl border border-ink-soft bg-card pl-4.5 type-body font-bold text-ink-soft hover:brightness-95"
       >
         <span aria-hidden className="size-3 rounded-full bg-you" />
         Your location

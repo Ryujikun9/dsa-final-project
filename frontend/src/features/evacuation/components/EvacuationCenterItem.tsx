@@ -34,13 +34,13 @@ export function EvacuationCenterItem({ center, selected, onSelect }: EvacuationC
           <img src={KIND_ICONS[plan?.kind ?? 'hall']} alt="" className="max-h-8 max-w-8" />
         </span>
         <span className="flex min-w-0 flex-col gap-1.5">
-          <span className="type-row-title font-bold">{center.name}</span>
-          <span className="type-caption tabular-nums">
+          <span className="text-base leading-tight font-bold">{center.name}</span>
+          <span className="type-body leading-none tabular-nums">
             {center.address} · {center.distanceKm.toFixed(center.distanceKm < 1 ? 2 : 1)} km
           </span>
           {status && (
             <span
-              className={`mt-0.5 w-fit rounded-pill px-2 py-0.5 type-caption font-medium ${CAPACITY_STYLES[status.level].pill} ${CAPACITY_STYLES[status.level].ink}`}
+              className={`mt-0.5 w-fit rounded-pill px-2 py-0.5 text-xs font-semibold ${CAPACITY_STYLES[status.level].pill} ${CAPACITY_STYLES[status.level].ink}`}
             >
               {status.label}
             </span>
@@ -51,8 +51,8 @@ export function EvacuationCenterItem({ center, selected, onSelect }: EvacuationC
         {plan && (
           <>
             <CapacityBar plan={plan} />
-            <span className="type-caption">Coverage: {plan.coverage}</span>
-            <span className="type-caption">Planning Area: {plan.planningArea}</span>
+            <span className="text-2xs leading-tight">Coverage: {plan.coverage}</span>
+            <span className="text-2xs leading-tight">Planning Area: {plan.planningArea}</span>
           </>
         )}
         <span className="mt-0.5">

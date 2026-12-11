@@ -75,24 +75,26 @@ export const CENTER_PLANS: Readonly<Record<string, CenterPlan>> = {
     evacuees: 160,
     capacity: 450,
     families: 40,
-    coverage: 'Purok 3 - 7 & Coastal Overflow',
-    planningArea: 'Elevated Inland Hub',
+    coverage: 'Purok 3 (Western sector) and All-Barangay Overflow (Purok 1-3)',
+    planningArea: 'Elevated Inland Zone - Main relocation hub when centers reach capacity or during severe weather',
   },
 };
 
-/** Planning areas drawn on the Evacuation Plans map and listed in its legend (Figma 2245:10391, 2245:10392). Outlines are approximate. */
+/** Planning areas drawn on the Evacuation Plans map and listed in its legend (Figma 2334:5414, 2245:10392). Outlines are approximate. */
 export const PLANNING_ZONES: readonly PlanningZone[] = [
   {
     id: 'coastal',
     name: 'Coastal & Low-Lying Zone ( Purok 1 & 2 )',
+    // Shore strip around the Barangay Hall and Basketball Court, with a tongue south toward the church (Figma 2334:5414).
     polygon: [
-      [13.2984, 123.7905],
-      [13.2979, 123.7952],
-      [13.2986, 123.7992],
-      [13.2958, 123.7998],
-      [13.2953, 123.7962],
-      [13.2949, 123.7924],
-      [13.2962, 123.7903],
+      [13.2984, 123.7915],
+      [13.2980, 123.7945],
+      [13.2983, 123.7972],
+      [13.2966, 123.7970],
+      [13.2962, 123.7948],
+      [13.2950, 123.7930],
+      [13.2948, 123.7920],
+      [13.2962, 123.7914],
     ],
   },
   {
