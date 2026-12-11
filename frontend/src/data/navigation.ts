@@ -30,12 +30,17 @@ export interface TopNavLink {
   to: string;
 }
 
-/** Top navigation links in Figma order (Desktop frames, node 2066:18640). Information Center is a menu. */
+/** Top navigation links in Figma order (Desktop frames, node 2066:18640). Incident Report and Information Center are menus. */
 export const TOP_NAV_LINKS: readonly TopNavLink[] = [
   { label: 'Home', to: ROUTES.dashboard },
   { label: 'Evacuation Plans', to: ROUTES.evacuation },
   { label: 'Historical Records', to: ROUTES.records },
-  { label: 'Incident Report', to: ROUTES.incidentReport },
+];
+
+/** Items under "Incident Report ⌄" (replaces the New Report / Track Status tabs on the page). */
+export const INCIDENT_REPORT_MENU: readonly TopNavLink[] = [
+  { label: 'New Report', to: `${ROUTES.incidentReport}/1` },
+  { label: 'Track Status', to: ROUTES.trackStatus },
 ];
 
 /** Items under "Information Center ⌄". */
