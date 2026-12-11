@@ -16,6 +16,8 @@ export const ROUTES = {
   /** Log in from the top nav (Figma SINAG / Sign In). */
   signIn: '/sign-in',
   register: '/register',
+  editProfile: '/account/profile',
+  accountSettings: '/account/settings',
 } as const;
 
 /**
@@ -78,4 +80,6 @@ export const adminReportPath = (ticketId: string) => `${ADMIN_ROUTES.incidentRep
 export const MAYOR_ROUTES = {
   root: '/mayor',
   dashboard: '/mayor/dashboard',
+  editProfile: '/mayor/account/profile',
+  accountSettings: '/mayor/account/settings',
 } as const;

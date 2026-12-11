@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import userCircle from '../assets/admin/user-circle.svg';
 import { displayName, signOut, useSession } from '../features/auth/session';
-import { ADMIN_ROUTES, ROUTES } from '../routes';
+import { useWithBase } from '../lib/routeBase';
+import { ROUTES } from '../routes';
 
 /** How long the menu waits before closing after the pointer leaves, so crossing the gap doesn't close it. */
 const CLOSE_DELAY_MS = 150;
@@ -94,6 +95,7 @@ export function ProfileMenu() {
 
   if (!session) return null;
   const { user } = session;
+  const withBase = useWithBase();
 
   return (
     <div
@@ -132,11 +134,11 @@ export function ProfileMenu() {
               <p className="truncate type-label text-ink">{displayName(user)}</p>
               {displayName(user) !== user.email && <p className="truncate type-caption text-auth-muted">{user.email}</p>}
             </div>
-            <Link role="menuitem" to={ADMIN_ROUTES.editProfile} onClick={() => close()} className={ITEM}>
+            <Link role="menuitem" to={withBase(ROUTES.editProfile)} onClick={() => close()} className={ITEM}>
               <MenuIcon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" />
               Edit Profile
             </Link>
-            <Link role="menuitem" to={ADMIN_ROUTES.accountSettings} onClick={() => close()} className={ITEM}>
+            <Link role="menuitem" to={withBase(ROUTES.accountSettings)} onClick={() => close()} className={ITEM}>
               <MenuIcon d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14.5 3h-5l-.4 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2l.4 2.6h5l.4-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z" />
               Account Settings
             </Link>
