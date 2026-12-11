@@ -140,7 +140,7 @@ const SAMPLE_SHARES: DistributionShare[] = [
 ];
 
 const SAMPLE_LOGS: readonly MovementLog[] = [
-  { id: 's1', time: 'Today, 10:40 AM', detail: 'Dispatched to Brgy. Rawis', change: '-50 boxes', direction: 'out' },
+  { id: 's1', time: 'Today, 10:40 AM', detail: 'Dispatched to Purok 1', change: '-50 boxes', direction: 'out' },
   { id: 's2', time: 'Yesterday, 4:04 PM', detail: 'Prepositioned at Albay Astrodome', change: '-120 boxes', direction: 'out' },
   { id: 's3', time: 'Nov 20, 2:15 PM', detail: 'Received from DSWD Region V', change: '+300 boxes', direction: 'in' },
 ];
