@@ -31,9 +31,9 @@ export function GoBagChecklist({ className = '' }: GoBagChecklistProps) {
           Emergency Go-Bag Checklist
         </h2>
       </header>
-      {/* Distribute the checklist columns and ring evenly while keeping balanced side margins. */}
-      <div className="relative flex h-50.5 items-center rounded-info bg-white px-6 min-[1400px]:px-8 shadow-raised">
-        <div className="mx-auto flex h-full w-full max-w-215 items-center justify-between gap-2">
+      {/* Shift columns left to widen column gaps while keeping the progress ring fixed and slightly further from the last column. */}
+      <div className="relative flex h-50.5 items-center rounded-info bg-white pl-4 pr-[max(1.25rem,(100%-58.75rem)/2)] min-[1400px]:pl-4.5 min-[1400px]:pr-[max(1.5rem,(100%-58.75rem)/2)] shadow-raised">
+        <div className="flex h-full w-full items-center justify-between gap-2">
           {GO_BAG_COLUMNS.map((column) => (
             <ul key={column[0].id} className="flex min-w-0 flex-col self-start pt-6 font-heading">
               {column.map((item) => (
@@ -50,7 +50,7 @@ export function GoBagChecklist({ className = '' }: GoBagChecklistProps) {
               ))}
             </ul>
           ))}
-          <div className="shrink-0">
+          <div className="ml-2 shrink-0 min-[1400px]:ml-2.5">
             <ReadinessRing
               value={goBagReadiness(checked.size, TOTAL_ITEMS)}
               progress={TOTAL_ITEMS === 0 ? 0 : (checked.size / TOTAL_ITEMS) * 100}
