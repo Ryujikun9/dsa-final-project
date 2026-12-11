@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Outlet } from 'react-router';
 import { getIncidentSummary, subscribeToIncidentChanges } from '../../services/api';
-import { SosEmergencyButton } from './components/SosEmergencyButton';
 import type { IncidentFormState } from './types';
 
 function currentDateString(): string {
@@ -239,14 +238,11 @@ function ReportPageHeader() {
           Bacacay BDRRMC.
         </p>
       </div>
-      <div className="ml-auto">
-        <SosEmergencyButton />
-      </div>
     </header>
   );
 }
 
-/** Shared frame for the report form and Track Status: page header (with SOS) and shared form state. */
+/** Shared frame for the report form and Track Status: page header and shared form state. */
 export function IncidentReportLayout() {
   return (
     <IncidentReportProvider>
