@@ -4,7 +4,8 @@ import recordsIcon from '../assets/sidebar/records.png';
 import incidentReportIcon from '../assets/sidebar/incident-report.png';
 import infoCenterIcon from '../assets/sidebar/info-center.png';
 import adminIcon from '../assets/sidebar/admin.svg';
-import { ADMIN_ROUTES, ROUTES } from '../routes';
+import { ADMIN_ROUTES, ROUTES, infoGuidePath } from '../routes';
+import { GUIDE_MENU } from './informationCenter';
 
 export interface NavItem {
   label: string;
@@ -43,9 +44,8 @@ export const INCIDENT_REPORT_MENU: readonly TopNavLink[] = [
   { label: 'Track Status', to: ROUTES.trackStatus },
 ];
 
-/** Items under "Information Center ⌄". */
+/** Items under "Information Center ⌄": Overview, then the Disaster Guidelines pages (replaces the header dropdown). */
 export const INFO_CENTER_MENU: readonly TopNavLink[] = [
-  { label: 'Information Center', to: ROUTES.infoCenter },
-  { label: 'Emergency Hotlines', to: ROUTES.hotlines },
-  { label: 'Relief Queue', to: ROUTES.queue },
+  { label: 'Overview', to: ROUTES.infoCenter },
+  ...GUIDE_MENU.map((guide) => ({ label: guide.label, to: infoGuidePath(guide.key) })),
 ];

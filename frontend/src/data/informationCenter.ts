@@ -49,7 +49,7 @@ export const INFO_TABS: readonly InfoTab[] = [
   { key: 'fire', label: 'Fire', icon: tabFire, iconClass: 'size-10' },
 ];
 
-/** Disaster Guidelines dropdown (Figma drop-down menu 2251:6743): the six guides with their tab icons. */
+/** The six Disaster Guidelines pages (Figma drop-down menu 2251:6743), listed in the top nav Information Center menu. */
 export const GUIDE_MENU: readonly (InfoTab & { key: InfoTopic })[] = INFO_TABS.flatMap((tab) =>
   tab.key === 'home' ? [] : [{ ...tab, key: tab.key, label: tab.key === 'volcanic' ? 'Volcanic Eruption' : tab.label }],
 );

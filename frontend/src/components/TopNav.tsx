@@ -99,6 +99,15 @@ function isIncidentItemActive(item: TopNavLink, pathname: string): boolean {
   return item.to === ROUTES.trackStatus ? onTrack : !onTrack && matchPath({ path: ROUTES.incidentReport, end: false }, pathname) !== null;
 }
 
+/** Overview covers the dashboard and its first-aid pop-ups; each guide only its own page. */
+function isInfoItemActive(item: TopNavLink, pathname: string): boolean {
+  if (item.to !== ROUTES.infoCenter) return matchPath({ path: item.to, end: false }, pathname) !== null;
+  return (
+    matchPath(ROUTES.infoCenter, pathname) !== null ||
+    matchPath({ path: `${ROUTES.infoCenter}/first-aid`, end: false }, pathname) !== null
+  );
+}
+
 /** Global top navigation bar (Figma: navy bar at the top of every Desktop frame, e.g. 2066:18635). */
 export function TopNav() {
   return (
@@ -128,7 +137,12 @@ export function TopNav() {
             />
           </li>
           <li>
-            <NavMenu label="Information Center" items={INFO_CENTER_MENU} activePath={INFO_CENTER_MENU.map((item) => item.to)} />
+            <NavMenu
+              label="Information Center"
+              items={INFO_CENTER_MENU}
+              activePath={ROUTES.infoCenter}
+              isItemActive={isInfoItemActive}
+            />
           </li>
         </ul>
       </nav>
