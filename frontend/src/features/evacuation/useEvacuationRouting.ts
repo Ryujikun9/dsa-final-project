@@ -68,7 +68,6 @@ export function useEvacuationRouting() {
       .sort((a, b) => a.distanceKm - b.distanceKm);
   }, [routedCenters, siteRecords, userLocation]);
 
-  const route = routeId ? (centers.find((center) => center.id === routeId) ?? null) : null;
   const select = useCallback(
     (id: string) => {
       setSelectedId(id);
@@ -107,5 +106,5 @@ export function useEvacuationRouting() {
     );
   }, []);
 
-  return { centers, error, selectedId, select, userLocation, setUserLocation, locate, route, toggleRoute, focus };
+  return { centers, error, selectedId, select, userLocation, setUserLocation, locate, focus };
 }

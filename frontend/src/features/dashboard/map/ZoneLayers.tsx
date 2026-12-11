@@ -10,7 +10,6 @@ const EVAC_ICON = L.icon({ iconUrl: evacMarkerIcon, iconSize: [45, 40], iconAnch
 
 // Colors come from the .map-zone--* classes in index.css. Pass className to the shape so Leaflet applies it when created.
 const SAFE_CLASS = 'map-zone map-zone--safe';
-const DANGER_CLASS = 'map-zone map-zone--danger';
 
 interface ZoneLayersProps {
   visible: Readonly<Record<MapLayerKey, boolean>>;

@@ -23,20 +23,17 @@ import aidBurns from '../assets/info-center/aid-burns.svg';
 import aidBone from '../assets/info-center/aid-bone.svg';
 import aidCpr from '../assets/info-center/aid-cpr.svg';
 import aidChoking from '../assets/info-center/aid-choking.svg';
-import { BLEEDING_DONTS, BLEEDING_STEPS } from './firstAid';
 import type { FirstAidId } from '../routes';
 import { HOTLINES } from './hotlines';
 import type {
   AwarenessFact,
   EducationalFactCare,
-  FirstAidIcon,
   FirstAidProcedure,
   GoBagItem,
   InfoHotline,
   InfoTab,
   WeatherUpdateSlide,
 } from '../types/infoCenter';
-import type { FirstAidId } from '../routes';
 
 /** Navigation set C, in Figma order (Component 50). */
 export const INFO_TABS: readonly InfoTab[] = [
