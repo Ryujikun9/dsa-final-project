@@ -7,12 +7,14 @@ const BADGE: Record<BundleStatus, { status: ItemStatus; label?: string }> = {
 };
 
 interface BundleCardProps {
-  bundle: ReliefBundle;
+  bundle: ReliefBundle & { description?: string };
   onView?: () => void;
 }
 
-/** One available relief bundle on the Bundles tab: name, assembled count, contents and View. */
+/** One available relief bundle on the Bundles tab (Figma 2370:6465): name, assembled count, description and View. */
 export function BundleCard({ bundle, onView }: BundleCardProps) {
+  // The design shows the bundle's description under the count; fall back to the recipe summary.
+  const summary = bundle.description || bundle.contents;
   const badge = BADGE[bundle.status];
 
   return (
@@ -22,7 +24,7 @@ export function BundleCard({ bundle, onView }: BundleCardProps) {
         <p className="font-heading text-card-title">
           {bundle.count} {bundle.count === 1 ? 'bundle' : 'bundles'}
         </p>
-        <p className="text-caption leading-tight text-navy/80">{bundle.contents}</p>
+        <p className="text-caption leading-tight text-navy/80">{summary}</p>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2.5">
         <StockStatusBadge status={badge.status} label={badge.label} />

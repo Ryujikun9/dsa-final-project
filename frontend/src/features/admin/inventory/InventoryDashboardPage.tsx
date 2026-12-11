@@ -3,14 +3,14 @@ import deployedIllustration from '../../../assets/admin/dashboard/deployed.svg';
 import lowStockIllustration from '../../../assets/admin/dashboard/low-stock.svg';
 import readyBundlesIllustration from '../../../assets/admin/dashboard/ready-bundles.svg';
 import totalItemsIllustration from '../../../assets/admin/dashboard/total-items.svg';
-import type { StockActivity, StockCategoryKey } from '../../../data/admin/dashboard';
-import type { OverviewStat, StockShare } from '../../../data/admin/inventory';
+import type { StockActivity } from '../../../data/admin/dashboard';
+import { itemGroupOf, type DistributionShare, type OverviewStat } from '../../../data/admin/inventory';
 import {
   fetchInventoryItems,
   fetchInventoryStatValues,
   fetchRecentTransactions,
   toStockActivity,
-  toUiCategory,
+  unitsById,
   type BackendInventoryItem,
 } from '../../../services/inventoryApi';
 import { LowStockAlert } from '../dashboard/components/LowStockAlert';
@@ -19,34 +19,40 @@ import { OverviewHeader } from './components/OverviewHeader';
 import { OverviewStatCard } from './components/OverviewStatCard';
 import { StockDistributionCard } from './components/StockDistributionCard';
 
-const CATEGORY_LABELS: Record<StockCategoryKey, string> = {
-  food: 'Food & Water',
-  medical: 'Medical',
-  rescue: 'Rescue Gear',
-  other: 'Others',
-};
+type ShareKey = DistributionShare['key'];
 
-function computeStockDistribution(items: BackendInventoryItem[]): StockShare[] {
-  const counts: Record<StockCategoryKey, number> = { food: 0, medical: 0, rescue: 0, other: 0 };
+/** Stock Distribution segments in design order (Figma 2370:6126). */
+const SEGMENTS: readonly { key: ShareKey; label: string }[] = [
+  { key: 'food', label: 'Food & Water' },
+  { key: 'medicine', label: 'Medicines' },
+  { key: 'medical', label: 'Medical' },
+  { key: 'rescue', label: 'Rescue Gear' },
+  { key: 'other', label: 'Others' },
+];
+
+/** Units on hand per segment: Food and Beverages are Food & Water; Medicine is split out of Medical. */
+function computeStockDistribution(items: BackendInventoryItem[]): DistributionShare[] {
+  const counts: Record<ShareKey, number> = { food: 0, medicine: 0, medical: 0, rescue: 0, other: 0 };
   for (const item of items) {
-    counts[toUiCategory(item.category)] += Math.max(0, item.quantity);
+    const group = itemGroupOf(item.displayCategory, item.category).key;
+    const key: ShareKey =
+      group === 'food' || group === 'beverages'
+        ? 'food'
+        : group === 'medicine' || group === 'medical' || group === 'rescue'
+          ? group
+          : 'other';
+    counts[key] += Math.max(0, item.quantity);
   }
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
-  const keys: StockCategoryKey[] = ['food', 'medical', 'rescue', 'other'];
-
-  return keys.map((key) => {
-    const qty = counts[key];
-    const percent = total > 0 ? Math.round((qty / total) * 100) : 0;
-    return {
-      key,
-      label: CATEGORY_LABELS[key],
-      share: qty,
-      percent,
-    };
-  });
+  return SEGMENTS.map(({ key, label }) => ({
+    key,
+    label,
+    share: counts[key],
+    percent: total > 0 ? Math.round((counts[key] / total) * 100) : 0,
+  }));
 }
 
-/** Inventory - Dashboard tab: live overview of relief supplies from Spring Boot API. */
+/** Inventory - Dashboard tab, OVERVIEW (Figma 2370:6126): live summary of relief supplies from the Spring Boot API. */
 export function InventoryDashboardPage() {
   const [stats, setStats] = useState<OverviewStat[]>([
     {
@@ -55,6 +61,7 @@ export function InventoryDashboardPage() {
       value: 0,
       note: 'In catalog',
       noteClass: 'text-trend-up',
+      trendUp: true,
       illustration: totalItemsIllustration,
       illustrationClass: 'h-21.75 w-25',
     },
@@ -78,15 +85,15 @@ export function InventoryDashboardPage() {
     },
     {
       key: 'deployed',
-      label: 'Total Stock Units',
+      label: 'Deployed',
       value: 0,
-      note: 'Across categories',
+      note: 'Active locations',
       noteClass: 'text-deployed-ink',
       illustration: deployedIllustration,
       illustrationClass: 'h-20.5 w-24.25',
     },
   ]);
-  const [stockShares, setStockShares] = useState<StockShare[]>(() => computeStockDistribution([]));
+  const [stockShares, setStockShares] = useState<DistributionShare[]>(() => computeStockDistribution([]));
   const [alert, setAlert] = useState<{ title: string; detail: string }>({
     title: 'All stock levels healthy',
     detail: 'No items are currently below their safety threshold.',
@@ -105,7 +112,20 @@ export function InventoryDashboardPage() {
         ]);
         if (!active) return;
 
-        setStats((prev) => prev.map((card) => ({ ...card, value: values[card.key] })));
+        // Total Items note (design: "↑ 5% this month"): share of today's catalog added this calendar month.
+        const now = new Date();
+        const addedThisMonth = items.filter((i) => {
+          const created = i.createdAt ? new Date(i.createdAt) : null;
+          return created && created.getFullYear() === now.getFullYear() && created.getMonth() === now.getMonth();
+        }).length;
+        const growth = items.length > 0 ? Math.round((addedThisMonth / items.length) * 100) : 0;
+        setStats((prev) =>
+          prev.map((card) => ({
+            ...card,
+            value: values[card.key],
+            ...(card.key === 'total' ? { note: `${growth}% this month` } : {}),
+          })),
+        );
 
         setStockShares(computeStockDistribution(items));
 
@@ -115,12 +135,14 @@ export function InventoryDashboardPage() {
         if (lowItems.length > 0) {
           const names = lowItems.slice(0, 3).map((i) => i.name).join(', ');
           setAlert({
-            title: `${lowItems.length} item${lowItems.length === 1 ? '' : 's'} running low or out of stock`,
+            title: `${lowItems.length} item${lowItems.length === 1 ? ' is' : 's are'} running low`,
             detail: `${names}${lowItems.length > 3 ? ` and ${lowItems.length - 3} more` : ''} require immediate restocking.`,
           });
         }
 
-        setActivities(transactions.slice(0, 4).map(toStockActivity));
+        const units = unitsById(items);
+        // The design shows the two latest movements side by side.
+        setActivities(transactions.slice(0, 2).map((tx) => toStockActivity(tx, units)));
         setError(null);
       } catch (err) {
         if (!active) return;

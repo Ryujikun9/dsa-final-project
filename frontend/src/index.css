@@ -162,6 +162,7 @@
   --color-hint: #fbffca;
   /* Admin dashboard (Desktop - Admin) */
   --color-stock-food: #164a70;
+  --color-stock-medicine: #2ab42a;
   --color-stock-medical: #b4532a;
   --color-stock-rescue: #4e82a4;
   --color-stock-other: #8b83c9;
@@ -179,6 +180,13 @@
   --color-trend-up: #3a913d;
   --color-ready-ink: #8796a8;
   --color-attention-ink: #d99720;
+  /* Inventory Archive buttons and Item / Bundle Archive popups (Figma 2370:6011, 2370:6072). */
+  --color-archive-border: #ffc3c5;
+  --color-archive-ink: #cb101b;
+  --color-archive-muted: #415870;
+  --color-archive-row-border: #d4dee8;
+  --color-archive-button-border: #9eb2c7;
+  --color-archive-icon-bg: #e5f0fa;
   --color-deployed-ink: #93add2;
   /* Admin Inventory item status badges */
   --color-status-in: rgb(119 255 187 / 0.67);

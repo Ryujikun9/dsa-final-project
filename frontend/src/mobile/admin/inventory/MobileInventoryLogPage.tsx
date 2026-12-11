@@ -28,7 +28,7 @@ export function MobileInventoryLogPage() {
         ]);
         if (!active) return;
 
-        setLogs(transactions.map(toStockActivity));
+        setLogs(transactions.map((tx) => toStockActivity(tx)));
         const lowItems = items.filter(
           (i) => i.status === 'LOW_STOCK' || i.status === 'RESTOCK_NEEDED' || i.status === 'OUT_OF_STOCK',
         );

@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { ITEM_CATEGORY_CHIPS, type ItemCategoryFilter } from '../../../data/admin/inventory';
+import {
+  ITEM_GROUP_CHIPS,
+  OTHERS_MENU,
+  matchesItemGroup,
+  type ItemGroupFilter,
+} from '../../../data/admin/inventory';
 import {
   fetchInventoryItems,
   searchInventoryTrie,
   toUiInventoryItem,
 } from '../../../services/inventoryApi';
 import { CategoryChips } from './components/CategoryChips';
+import { ItemArchiveModal } from './components/ItemArchiveModal';
 import { ItemFormModal, type EditableItem } from './components/ItemFormModal';
 import { ItemRow } from './components/ItemRow';
 import { ItemsHeader } from './components/ItemsHeader';
@@ -15,14 +21,15 @@ import { ItemsToolbar, type ItemSortMode } from './components/ItemsToolbar';
 
 type LoadedUiItem = ReturnType<typeof toUiInventoryItem>;
 
-function readCategory(value: string | null): ItemCategoryFilter {
-  return ITEM_CATEGORY_CHIPS.find((chip) => chip.key === value)?.key ?? 'all';
+function readCategory(value: string | null): ItemGroupFilter {
+  return [...ITEM_GROUP_CHIPS, ...OTHERS_MENU].find((chip) => chip.key === value)?.key ?? 'all';
 }
 
 const SORT_ORDER: ItemSortMode[] = ['default', 'name', 'qty-asc', 'qty-desc', 'exp-asc'];
 
 /**
- * Inventory - Items tab: live items from Spring Boot + Trie prefix search + CSV export.
+ * Inventory - Items tab (Figma 2370:6267): live items from Spring Boot, Trie prefix search, category chips,
+ * Excel export, the Add new item / Edit Item popups and the Item Archive.
  */
 export function InventoryItemsPage() {
   const [params] = useSearchParams();
@@ -31,6 +38,7 @@ export function InventoryItemsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortMode, setSortMode] = useState<ItemSortMode>('default');
   const [form, setForm] = useState<'add' | EditableItem | null>(null);
+  const [archiveOpen, setArchiveOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadItems = useCallback(async (query: string) => {
@@ -52,7 +60,7 @@ export function InventoryItemsPage() {
   }, [searchQuery, loadItems]);
 
   const visibleItems = useMemo(() => {
-    const filtered = category === 'all' ? items : items.filter((item) => item.category === category);
+    const filtered = items.filter((item) => matchesItemGroup(category, item.group, item.backendCategory));
     const copy = [...filtered];
     if (sortMode === 'name') {
       copy.sort((a, b) => a.name.localeCompare(b.name));
@@ -83,6 +91,7 @@ export function InventoryItemsPage() {
       <div className="mt-1.75">
         <ItemsToolbar
           onAdd={() => setForm('add')}
+          onArchive={() => setArchiveOpen(true)}
           onSearch={setSearchQuery}
           sortMode={sortMode}
           onCycleSort={handleCycleSort}
@@ -113,6 +122,9 @@ export function InventoryItemsPage() {
             </li>
           ))}
         </ul>
+      )}
+      {archiveOpen && (
+        <ItemArchiveModal onClose={() => setArchiveOpen(false)} onRecovered={() => void loadItems(searchQuery)} />
       )}
       {form && (
         <ItemFormModal

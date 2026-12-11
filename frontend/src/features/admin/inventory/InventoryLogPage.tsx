@@ -4,12 +4,13 @@ import {
   fetchAllTransactions,
   fetchInventoryItems,
   toStockActivity,
+  unitsById,
 } from '../../../services/inventoryApi';
 import { LowStockAlert } from '../dashboard/components/LowStockAlert';
 import { ActivityCard } from './components/ActivityCard';
 import { LogHeader } from './components/LogHeader';
 
-/** Inventory - Log tab: live recent stock movement from Spring Boot API. */
+/** Inventory - Log tab, Stock movement (Figma 2370:6406): every stock transaction from the Spring Boot API. */
 export function InventoryLogPage() {
   const [logs, setLogs] = useState<StockActivity[]>([]);
   const [alert, setAlert] = useState<{ title: string; detail: string }>({
@@ -28,14 +29,15 @@ export function InventoryLogPage() {
         ]);
         if (!active) return;
 
-        setLogs(transactions.map(toStockActivity));
+        const units = unitsById(items);
+        setLogs(transactions.map((tx) => toStockActivity(tx, units)));
         const lowItems = items.filter(
           (i) => i.status === 'LOW_STOCK' || i.status === 'RESTOCK_NEEDED' || i.status === 'OUT_OF_STOCK',
         );
         if (lowItems.length > 0) {
           const names = lowItems.slice(0, 3).map((i) => i.name).join(', ');
           setAlert({
-            title: `${lowItems.length} item${lowItems.length === 1 ? '' : 's'} running low or out of stock`,
+            title: `${lowItems.length} item${lowItems.length === 1 ? ' is' : 's are'} running low`,
             detail: `${names}${lowItems.length > 3 ? ` and ${lowItems.length - 3} more` : ''} require immediate restocking.`,
           });
         }

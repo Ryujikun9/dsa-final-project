@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import type { StockCategoryKey } from '../../../../data/admin/dashboard';
-import type { StockShare } from '../../../../data/admin/inventory';
+import type { DistributionShare } from '../../../../data/admin/inventory';
 import { ADMIN_ROUTES } from '../../../../routes';
 import { downloadInventoryExcel } from '../../../../services/inventoryApi';
 
-const COLOR: Record<StockCategoryKey, string> = {
+const COLOR: Record<StockCategoryKey | 'medicine', string> = {
   food: 'bg-stock-food',
+  medicine: 'bg-stock-medicine',
   medical: 'bg-stock-medical',
   rescue: 'bg-stock-rescue',
   other: 'bg-stock-other',
 };
 
 interface StockDistributionCardProps {
-  categories: readonly StockShare[];
+  categories: readonly DistributionShare[];
 }
 
 /** Slim stock-by-category bar; each legend entry shows its label and percentage under its segment. */

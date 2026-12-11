@@ -1,6 +1,6 @@
 import { useInventoryStats } from '../../../features/admin/dashboard/useInventoryStats';
 
-/** Total Items / Ready Bundles / Low Stock Alert / Total Stock Units tiles on mobile Admin Dashboard. */
+/** Total Items / Ready Bundles / Low Stock Alert / Deployed tiles on mobile Admin Dashboard. */
 export function MobileInventoryTiles() {
   const stats = useInventoryStats();
 
