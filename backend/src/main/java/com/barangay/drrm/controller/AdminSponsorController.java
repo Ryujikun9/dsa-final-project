@@ -219,8 +219,11 @@ public class AdminSponsorController {
             }
             int oldQty = row.getQuantity() == null ? 0 : row.getQuantity();
             Long oldLink = row.getInventoryItemId();
-            if (oldLink == null || oldLink.equals(item.getId())) {
-                // Same item (or an old row being linked for the first time): only the difference counts.
+            if (oldLink == null) {
+                // Not linked yet (saved before the Inventory link existed): its whole quantity goes into Inventory now.
+                plan.add(item.getId(), newQty, "linked " + item.getName() + ", added " + newQty + " " + unit);
+            } else if (oldLink.equals(item.getId())) {
+                // Same item: only the difference counts.
                 plan.add(item.getId(), newQty - oldQty, item.getName() + " " + oldQty + " -> " + newQty + " " + unit);
             } else {
                 // Switched to another Inventory item: give back the old one, add the new one.

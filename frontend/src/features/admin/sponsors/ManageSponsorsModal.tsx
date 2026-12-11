@@ -27,6 +27,8 @@ interface DraftItem {
   category: string;
   quantity: string;
   unit: string;
+  /** Saved before the Inventory link existed: saving adds its whole quantity to Inventory. */
+  unlinked: boolean;
 }
 
 interface Draft {
@@ -52,6 +54,7 @@ const toDraft = (dto: SponsorDto): Draft => ({
     category: (item.category ?? 'FOOD').toUpperCase(),
     quantity: String(item.quantity ?? 0),
     unit: item.unit ?? '',
+    unlinked: item.inventoryItemId == null,
   })),
 });
 
@@ -159,6 +162,8 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
     const strip = (d: Draft) => JSON.stringify({ ...d, items: d.items.map(({ key: _key, ...rest }) => rest) });
     return strip(draft) !== strip(saved);
   }, [draft, saved]);
+
+  const needsLinking = draft.items.some((item) => item.unlinked);
 
   const confirmDiscard = () => !dirty || window.confirm('Discard your unsaved changes to this sponsor?');
 
@@ -492,9 +497,16 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
                           if (!item.name.trim() || !inventoryByName) return null;
                           const match = inventoryByName.get(inventoryKey(item.name));
                           return match ? (
-                            <span className="text-xs text-black/55">
-                              In Inventory: {match.quantity.toLocaleString('en-US')} {match.unit}
-                            </span>
+                            item.unlinked ? (
+                              <span className="text-xs font-bold text-aq-mid-ink">
+                                Not counted in Inventory yet. Save to add {Number(item.quantity || 0).toLocaleString('en-US')}{' '}
+                                {match.unit} (Inventory now: {match.quantity.toLocaleString('en-US')}).
+                              </span>
+                            ) : (
+                              <span className="text-xs text-black/55">
+                                In Inventory: {match.quantity.toLocaleString('en-US')} {match.unit}
+                              </span>
+                            )
                           ) : (
                             <span role="alert" className="text-xs font-bold text-aq-high-title">
                               Not in Inventory. Add &quot;{item.name.trim()}&quot; in Inventory &gt; Items first.
@@ -552,7 +564,7 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
                   <button
                     type="button"
                     onClick={() =>
-                      setDraft((d) => ({ ...d, items: [...d.items, { key: newKey(), name: '', category: 'FOOD', quantity: '0', unit: '' }] }))
+                      setDraft((d) => ({ ...d, items: [...d.items, { key: newKey(), name: '', category: 'FOOD', quantity: '0', unit: '', unlinked: false }] }))
                     }
                     className="self-start cursor-pointer rounded-md border border-dashed border-primary px-3 py-1.5 text-sm font-bold text-primary hover:bg-aq-tab"
                   >
@@ -582,7 +594,7 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
                   </button>
                   <button
                     type="submit"
-                    disabled={busy || (!dirty && draft.id != null)}
+                    disabled={busy || (!dirty && !needsLinking && draft.id != null)}
                     className="cursor-pointer rounded-md bg-primary px-6 py-2 text-base font-bold text-white hover:bg-navy disabled:cursor-default disabled:opacity-50"
                   >
                     {busy ? 'Saving…' : draft.id == null ? 'Add sponsor' : 'Save changes'}
