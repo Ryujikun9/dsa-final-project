@@ -41,7 +41,26 @@ export const QUEUE_ENTRIES: readonly QueueEntry[] = Array.from({ length: 12 }, (
 
 /** Sponsor code from the backend, e.g. "dswd", "redcross", "smfoundation". */
 export type SponsorId = string;
-export type DonationCategory = 'FOOD' | 'HYGIENE' | 'SHELTER' | 'WATER' | 'MEDICAL';
+/** Same groups as Inventory > Items; a sponsor item takes the category of the Inventory item it's linked to. */
+export type DonationCategory = 'FOOD' | 'BEVERAGES' | 'MEDICAL' | 'RESCUE_GEAR' | 'MEDICINE' | 'OTHERS';
+
+export const DONATION_CATEGORY_LABELS: Record<DonationCategory, string> = {
+  FOOD: 'Food',
+  BEVERAGES: 'Beverages',
+  MEDICAL: 'Medical',
+  RESCUE_GEAR: 'Rescue Gear',
+  MEDICINE: 'Medicine',
+  OTHERS: 'Others',
+};
+
+/** Older saved values (WATER, HYGIENE, SHELTER) mapped onto the Inventory groups, like the backend does. */
+export function toDonationCategory(value: string | null | undefined): DonationCategory {
+  const key = (value ?? '').trim().toUpperCase().replace(/ /g, '_');
+  if (key in DONATION_CATEGORY_LABELS) return key as DonationCategory;
+  if (key === 'WATER') return 'BEVERAGES';
+  if (key === 'FOOD_AND_WATER') return 'FOOD';
+  return 'OTHERS';
+}
 
 export interface DonatedItem {
   name: string;
@@ -85,8 +104,8 @@ export const SPONSORS: readonly Sponsor[] = [
     popupLogoClass: 'mt-14 h-24.5 w-72',
     items: [
       { name: 'Family Food Packs (Rice, Canned Goods, Coffee)', category: 'FOOD', quantity: 500, unit: 'packs' },
-      { name: 'Complete Hygiene & Sanitation Kits', category: 'HYGIENE', quantity: 200, unit: 'kits' },
-      { name: 'Foldable Sleeping Mats & Blankets', category: 'SHELTER', quantity: 150, unit: 'sets' },
+      { name: 'Complete Hygiene & Sanitation Kits', category: 'OTHERS', quantity: 200, unit: 'kits' },
+      { name: 'Foldable Sleeping Mats & Blankets', category: 'OTHERS', quantity: 150, unit: 'sets' },
     ],
   },
   {
@@ -98,9 +117,9 @@ export const SPONSORS: readonly Sponsor[] = [
     logoClass: 'mt-8.5 size-28.5',
     popupLogoClass: 'mt-4.5 size-36',
     items: [
-      { name: 'Potable Drinking Water (6L Gallons)', category: 'WATER', quantity: 350, unit: 'gallons' },
+      { name: 'Potable Drinking Water (6L Gallons)', category: 'BEVERAGES', quantity: 350, unit: 'gallons' },
       { name: 'Emergency First Aid & Trauma Kits', category: 'MEDICAL', quantity: 120, unit: 'kits' },
-      { name: 'Thermal Rescue Blankets', category: 'SHELTER', quantity: 250, unit: 'pcs' },
+      { name: 'Thermal Rescue Blankets', category: 'OTHERS', quantity: 250, unit: 'pcs' },
     ],
   },
   {
@@ -114,7 +133,7 @@ export const SPONSORS: readonly Sponsor[] = [
     items: [
       { name: 'Kalinga Packs (5kg Rice & Noodles)', category: 'FOOD', quantity: 400, unit: 'packs' },
       { name: 'Multivitamins & Pediatric Medicine Packs', category: 'MEDICAL', quantity: 180, unit: 'boxes' },
-      { name: 'Bottled Mineral Water (500ml x 24)', category: 'WATER', quantity: 220, unit: 'cases' },
+      { name: 'Bottled Mineral Water (500ml x 24)', category: 'BEVERAGES', quantity: 220, unit: 'cases' },
     ],
   },
 ];

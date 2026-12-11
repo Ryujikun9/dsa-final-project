@@ -9,7 +9,8 @@ export interface SponsorItemInput {
   unit: string;
 }
 
-export const SPONSOR_CATEGORIES = ['FOOD', 'WATER', 'MEDICAL', 'SHELTER', 'HYGIENE'] as const;
+/** Sponsor categories follow Inventory > Items (see DONATION_CATEGORY_LABELS). */
+export const SPONSOR_CATEGORIES = ['FOOD', 'BEVERAGES', 'MEDICAL', 'RESCUE_GEAR', 'MEDICINE', 'OTHERS'] as const;
 
 /** An Inventory item a sponsor item can be (sponsor items must exist in Inventory > Items). */
 export interface SponsorInventoryOption {
@@ -17,6 +18,8 @@ export interface SponsorInventoryOption {
   name: string;
   unit: string;
   quantity: number;
+  /** Sponsor category a donation of this item gets (from its Inventory category). */
+  category: string;
 }
 
 export const fetchSponsorInventoryItems = (signal?: AbortSignal) =>

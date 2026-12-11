@@ -5,9 +5,8 @@ import plusIcon from '../../../../../assets/admin/queue/relief/plus.svg';
 import trashInkIcon from '../../../../../assets/admin/queue/relief/trash-ink.svg';
 import trashIcon from '../../../../../assets/admin/queue/relief/trash.svg';
 import uploadIcon from '../../../../../assets/admin/queue/relief/upload.svg';
-import chevronIcon from '../../../../../assets/admin/queue/relief/chevron-down.svg';
 import { Modal } from '../../../../../components/Modal';
-import type { DonationCategory } from '../../../../../data/queue';
+import { DONATION_CATEGORY_LABELS, toDonationCategory, type DonationCategory } from '../../../../../data/queue';
 import {
   createSponsor,
   deleteSponsor,
@@ -28,13 +27,6 @@ const TITLE_ID = 'rq-sponsors-title';
 const INVENTORY_LIST_ID = 'rq-sponsors-inventory';
 /** Draft id of a sponsor that isn't saved yet. */
 const NEW_ID = -1;
-const CATEGORIES: { value: DonationCategory; label: string }[] = [
-  { value: 'FOOD', label: 'Food' },
-  { value: 'WATER', label: 'Water' },
-  { value: 'HYGIENE', label: 'Hygiene' },
-  { value: 'MEDICAL', label: 'Medical' },
-  { value: 'SHELTER', label: 'Shelter' },
-];
 const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 interface DraftItem {
@@ -55,17 +47,15 @@ interface Draft {
 }
 
 let nextKey = 1;
-const CATEGORY_VALUES = new Set<string>(CATEGORIES.map((c) => c.value));
 const toDraft = (s: SponsorDto): Draft => ({
   id: s.id as number,
   name: s.name,
   description: s.description ?? '',
   items: (s.items ?? []).map((i) => {
-    const category = (i.category ?? 'FOOD').toUpperCase();
     return {
       key: nextKey++,
       name: i.name,
-      category: (CATEGORY_VALUES.has(category) ? category : 'FOOD') as DonationCategory,
+      category: toDonationCategory(i.category),
       quantity: String(i.quantity ?? 0),
       unit: i.unit ?? '',
       unlinked: i.inventoryItemId == null,
@@ -474,25 +464,21 @@ export function ManageSponsorsModal({ onClose }: { onClose: () => void }) {
                               placeholder="Pick from Inventory"
                               onChange={(e) => {
                                 const found = inventoryByName?.get(inventoryKey(e.target.value));
-                                patchItem(item.key, found ? { name: e.target.value, unit: found.unit } : { name: e.target.value });
+                                patchItem(
+                                  item.key,
+                                  found ? { name: e.target.value, unit: found.unit, category: toDonationCategory(found.category) } : { name: e.target.value },
+                                );
                               }}
                               className={`${input(`items.${index}.name`)} h-6.5`}
                             />
-                            <span className="relative">
-                              <select
-                                aria-label="Category"
-                                value={item.category}
-                                onChange={(e) => patchItem(item.key, { category: e.target.value as DonationCategory })}
-                                className={`${input()} h-6.5 cursor-pointer appearance-none pr-6`}
-                              >
-                                {CATEGORIES.map((c) => (
-                                  <option key={c.value} value={c.value}>
-                                    {c.label}
-                                  </option>
-                                ))}
-                              </select>
-                              <img src={chevronIcon} alt="" width={9} height={5} className="pointer-events-none absolute top-2.5 right-2" />
-                            </span>
+                            <input
+                              aria-label="Category"
+                              readOnly
+                              title="The category comes from Inventory > Items"
+                              placeholder="—"
+                              value={DONATION_CATEGORY_LABELS[match ? toDonationCategory(match.category) : item.category]}
+                              className={`${input()} h-6.5 cursor-default bg-rq-panel text-rq-sponsor-muted`}
+                            />
                             <input
                               aria-label="Quantity"
                               inputMode="numeric"

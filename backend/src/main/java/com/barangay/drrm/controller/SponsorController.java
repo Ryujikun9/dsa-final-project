@@ -4,6 +4,7 @@ import com.barangay.drrm.model.DonationItem;
 import com.barangay.drrm.model.Sponsor;
 import com.barangay.drrm.repository.SponsorLogoRepository;
 import com.barangay.drrm.repository.SponsorRepository;
+import com.barangay.drrm.service.SponsorCategories;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -86,7 +87,7 @@ public class SponsorController {
     }
 
     private static ItemView toView(DonationItem i) {
-        return new ItemView(i.getId(), i.getName(), i.getCategory(),
+        return new ItemView(i.getId(), i.getName(), SponsorCategories.normalize(i.getCategory()),
                 i.getQuantity() == null ? 0 : i.getQuantity(), i.getUnit(), i.getInventoryItemId());
     }
 }
