@@ -149,14 +149,143 @@ const VOLCANIC_FACTS: readonly CareItem[] = [
 
 const VOLCANIC_LINKS: readonly FactLink[] = [
   { title: 'Introduction to Volcanoes', url: 'https://www.phivolcs.dost.gov.ph/introduction-to-volcanoes' },
-  { title: 'Volcanic eruptions', url: 'https://www.ifrc.org/our-work/what-disaster/volcanic-eruptions' },
+  { title: 'Volcanoes - British Geological Survey', url: 'https://www.bgs.ac.uk/discovering-geology/earth-hazards/volcanoes/' },
+];
+
+const LANDSLIDE_FACTS: readonly CareItem[] = [
+  {
+    label: 'How they form',
+    text: 'Landslides occur when the downward pull of gravity on rock, soil, or debris becomes stronger than the friction and internal strength holding the slope together.',
+  },
+  {
+    label: 'Common triggers',
+    text: 'Heavy or prolonged rainfall, earthquakes, volcanic activity, and erosion at the base of a slope are the leading natural triggers.',
+  },
+  {
+    label: 'Human factors',
+    text: 'Excavating hillsides for roads or buildings, deforestation, and poor drainage can destabilize slopes and make slides far more likely.',
+  },
+  {
+    label: 'Types of movement',
+    text: 'Geologists classify landslides by how material moves downslope—including rock falls, topples, rotational or translational slides, and fast-moving debris flows.',
+  },
+  {
+    label: 'Warning signs',
+    text: 'Tilting trees or utility poles, new cracks in the ground or walls, bulging soil at the base of a slope, and sudden muddy stream water can signal an impending slide.',
+  },
+  {
+    label: 'Deadly speed',
+    text: 'While some slopes creep slowly over years, water-saturated debris flows and mudslides can rush down hillsides faster than a person can run.',
+  },
+];
+
+const LANDSLIDE_LINKS: readonly FactLink[] = [
+  { title: 'Introduction to Landslide', url: 'https://www.phivolcs.dost.gov.ph/introduction-to-landslide' },
+  { title: 'Understanding landslides', url: 'https://www.bgs.ac.uk/discovering-geology/earth-hazards/landslides' },
+];
+
+const FLOOD_FACTS: readonly CareItem[] = [
+  {
+    label: 'How they form',
+    text: 'Floods happen when water overflows onto normally dry land—most often from intense monsoon or typhoon rainfall, overflowing rivers, coastal storm surges, or dam releases.',
+  },
+  {
+    label: 'Types of floods',
+    text: 'River floods rise gradually over hours or days, whereas flash floods strike within minutes of intense rain and carry fast, debris-filled currents.',
+  },
+  {
+    label: 'Urban flooding',
+    text: 'Concrete roads and buildings prevent rain from soaking into the soil, turning clogged drains and low-lying streets into fast-rising flood zones.',
+  },
+  {
+    label: 'Hidden power',
+    text: 'Just 15 centimeters (6 inches) of fast-moving water can knock an adult off their feet, and 30 to 60 centimeters can sweep away most vehicles.',
+  },
+  {
+    label: 'Health hazards',
+    text: 'Floodwater often mixes with sewage, sharp debris, chemicals, and downed power lines, creating serious risks of electrocution and waterborne diseases like leptospirosis.',
+  },
+  {
+    label: 'Signal advisories',
+    text: 'PAGASA issues color-coded Heavy Rainfall Warnings—Yellow (flooding possible), Orange (flooding threatening), and Red (severe flooding expected).',
+  },
+];
+
+const FLOOD_LINKS: readonly FactLink[] = [
+  { title: 'Floods', url: 'https://pagasa.dost.gov.ph/learning-tools/floods' },
+  { title: 'Flood Safety Tips and Resources', url: 'https://www.weather.gov/safety/flood' },
+];
+
+const EARTHQUAKE_FACTS: readonly CareItem[] = [
+  {
+    label: 'How they form',
+    text: 'Earthquakes happen when stress builds up along faults and tectonic plate boundaries until rocks suddenly fracture and slip, releasing energy as seismic waves.',
+  },
+  {
+    label: 'Focus vs. epicenter',
+    text: 'The focus (hypocenter) is the underground point where the rock ruptures, while the epicenter is the point on the surface directly above it.',
+  },
+  {
+    label: 'Magnitude vs. intensity',
+    text: 'Magnitude measures the total energy released at the source, whereas intensity (rated on the PHIVOLCS Earthquake Intensity Scale) describes how strongly shaking is felt at a location.',
+  },
+  {
+    label: 'Seismic waves',
+    text: 'Primary (P) waves travel fastest through the Earth and arrive first, while slower Secondary (S) waves and surface waves cause the strongest structural shaking.',
+  },
+  {
+    label: 'Secondary hazards',
+    text: 'Strong quakes can trigger landslides, soil liquefaction (where saturated sand behaves like liquid), fires from ruptured lines, and tsunamis if the seafloor shifts.',
+  },
+  {
+    label: 'Aftershocks',
+    text: 'Smaller earthquakes called aftershocks frequently follow a major quake for days or weeks as the crust settles, and they can collapse already weakened structures.',
+  },
+];
+
+const EARTHQUAKE_LINKS: readonly FactLink[] = [
+  { title: 'Introduction to Earthquake', url: 'https://www.phivolcs.dost.gov.ph/introduction-to-earthquake' },
+  {
+    title: 'Earthquake | Definition, Causes, Effects, & Facts',
+    url: 'https://www.britannica.com/science/earthquake-geology',
+  },
+];
+
+const FIRE_FACTS: readonly CareItem[] = [
+  {
+    label: 'The fire triangle',
+    text: 'A fire needs three elements to ignite and keep burning—fuel (combustible material), heat (an ignition source), and oxygen—and removing any one extinguishes it.',
+  },
+  {
+    label: 'Rapid spread',
+    text: 'House fires can double in size every 30 to 60 seconds, and a room can reach flashover—where every surface ignites at once—in under five minutes.',
+  },
+  {
+    label: 'Deadly smoke',
+    text: 'Thick smoke and toxic gases like carbon monoxide cause more fire deaths than flames themselves, quickly disorienting people and cutting off oxygen.',
+  },
+  {
+    label: 'Extreme heat',
+    text: 'Superheated air inside a burning building can exceed 600°C near the ceiling, scorching lungs in a single breath—which is why staying low to the floor is critical.',
+  },
+  {
+    label: 'Common causes',
+    text: 'Faulty electrical wiring, overloaded outlets, unattended cooking, candles, and liquefied petroleum gas (LPG) leaks are among the leading causes of residential fires.',
+  },
+  {
+    label: 'Fire classes',
+    text: 'Fires differ by fuel—ordinary combustibles (Class A), flammable liquids (Class B), electrical equipment (Class C)—and using water on grease or live electrical fires can make them worse.',
+  },
+];
+
+const FIRE_LINKS: readonly FactLink[] = [
+  { title: 'Home Fires | Ready.gov', url: 'https://www.ready.gov/home-fires' },
+  { title: 'Fire Hazards - an overview', url: 'https://www.sciencedirect.com/topics/engineering/fire-hazards' },
 ];
 
 /**
  * Hazard title cards that follow the title slide (Rectangle 84 Variant2-Variant7).
  * Clicking a card opens its facts pop-up (Figma educfacts-typhoon, educfacts-volcanic, ...).
- * TODO(content): the Landslide, Flood, Earthquake and Fire pop-ups in Figma still show the
- * typhoon facts and links (the first five of them), so they reuse that text until real content exists.
  */
 export const AWARENESS_FACTS: readonly AwarenessFact[] = [
   {
@@ -185,8 +314,8 @@ export const AWARENESS_FACTS: readonly AwarenessFact[] = [
     image: hazardLandslide,
     panelImage: factLandslide,
     panelTitle: 'Landslide Facts',
-    facts: TYPHOON_FACTS.slice(0, 5),
-    links: TYPHOON_LINKS,
+    facts: LANDSLIDE_FACTS,
+    links: LANDSLIDE_LINKS,
     tint: 'navy',
   },
   {
@@ -195,8 +324,8 @@ export const AWARENESS_FACTS: readonly AwarenessFact[] = [
     image: hazardFlood,
     panelImage: factFlood,
     panelTitle: 'Flood Facts',
-    facts: TYPHOON_FACTS.slice(0, 5),
-    links: TYPHOON_LINKS,
+    facts: FLOOD_FACTS,
+    links: FLOOD_LINKS,
     tint: 'blue',
   },
   {
@@ -205,8 +334,8 @@ export const AWARENESS_FACTS: readonly AwarenessFact[] = [
     image: hazardEarthquake,
     panelImage: factEarthquake,
     panelTitle: 'Earthquake Facts',
-    facts: TYPHOON_FACTS.slice(0, 5),
-    links: TYPHOON_LINKS,
+    facts: EARTHQUAKE_FACTS,
+    links: EARTHQUAKE_LINKS,
     tint: 'navy',
   },
   {
@@ -215,8 +344,8 @@ export const AWARENESS_FACTS: readonly AwarenessFact[] = [
     image: hazardFire,
     panelImage: factFire,
     panelTitle: 'Facts About Fire',
-    facts: TYPHOON_FACTS.slice(0, 5),
-    links: TYPHOON_LINKS,
+    facts: FIRE_FACTS,
+    links: FIRE_LINKS,
     tint: 'blue',
   },
 ];
@@ -267,9 +396,16 @@ export const GO_BAG_COLUMNS: readonly (readonly GoBagItem[])[] = [
     { id: 'lighter', label: 'Lighter/Matches' },
     { id: 'goggles', label: 'Safety Goggles' },
   ],
+  [
+    { id: 'whistle', label: 'Emergency Whistle' },
+    { id: 'batteries', label: 'Extra Batteries' },
+    { id: 'blanket', label: 'Blanket' },
+    { id: 'multi-tool', label: 'Multi-Tool' },
+    { id: 'contact-list', label: 'Contact List' },
+  ],
 ];
 /** Number of columns in the Go-Bag checklist. */
-export const GO_BAG_COLUMN_COUNT = 3;
+export const GO_BAG_COLUMN_COUNT = 4;
 
 /** Readiness shown in the Go-Bag ring: the share of checklist items ticked, e.g. "13%". */
 export function goBagReadiness(checkedCount: number, totalItems: number): string {

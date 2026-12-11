@@ -54,8 +54,8 @@ const VOLCANIC_FACTS: MobileFacts = {
       text: 'Volcanic hazards indirectly associated with an eruption include lahar, flooding, debris avalanche, landslide, volcanic tsunami, and ground deformation such as subsidence and fissuring.',
     },
     {
-      title: 'Volcanic eruptions',
-      url: 'https://www.ifrc.org/our-work/what-disaster/volcanic-eruptions',
+      title: 'Volcanoes - British Geological Survey',
+      url: 'https://www.bgs.ac.uk/discovering-geology/earth-hazards/volcanoes/',
       text: 'A volcanic eruption occurs when gas and/or lava are released from a volcano—sometimes explosively—though volcanoes also provide a number of environmental benefits.',
     },
   ],
@@ -88,8 +88,8 @@ const FLOOD_FACTS: MobileFacts = {
       text: 'Flood is "an abnormal progressive rise in the water level of a stream that may result in the overflowing by the water of the normal confines of the stream."',
     },
     {
-      title: 'Severe Weather 101: Flood Basics',
-      url: 'https://www.nssl.noaa.gov/education/svrwx101/floods',
+      title: 'Flood Safety Tips and Resources',
+      url: 'https://www.weather.gov/safety/flood',
       text: 'Flooding is an overflowing of water onto land that is normally dry. Floods can happen during heavy rains, when ocean waves come on shore, when snow melts.',
     },
   ],
@@ -117,8 +117,8 @@ const FIRE_FACTS: MobileFacts = {
   popupTitle: 'Facts about fire',
   articles: [
     {
-      title: 'Dangers of Fire - Fire Department',
-      url: 'https://www.purdue.edu/ehps/fire/dangers-of-fire',
+      title: 'Home Fires | Ready.gov',
+      url: 'https://www.ready.gov/home-fires',
       text: 'Skin can burn with permanent injuries at 160 degrees. The heat given off from a fire can kill, and if super heated air is inhaled, it can scorch lungs.',
     },
     {
@@ -148,6 +148,6 @@ const pick = (ids: readonly string[]): GoBagItem[] =>
 
 /** Go-Bag checklist in two columns, in the mobile Figma order (gobag/mobile 1661:14683). */
 export const MOBILE_GO_BAG_COLUMNS: readonly (readonly GoBagItem[])[] = [
-  pick(['water', 'documents', 'goggles', 'clothes', 'lighter', 'masks', 'first-aid-kit']),
-  pick(['cash', 'flashlight', 'power-bank', 'sanitation', 'medications', 'food', 'radio']),
+  pick(['water', 'documents', 'goggles', 'clothes', 'lighter', 'masks', 'first-aid-kit', 'whistle', 'batteries', 'blanket']),
+  pick(['cash', 'flashlight', 'power-bank', 'sanitation', 'medications', 'food', 'radio', 'multi-tool', 'contact-list']),
 ];
