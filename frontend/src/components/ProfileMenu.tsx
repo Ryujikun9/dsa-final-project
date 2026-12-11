@@ -11,8 +11,8 @@ const ITEM =
   'flex w-full cursor-pointer items-center gap-3 px-row-x py-compact-y text-left type-nav text-navy outline-none hover:bg-surface focus-visible:bg-surface';
 
 /**
- * Circular profile icon at the right of the logged-in top bar. Opens Edit Profile, Account Settings
- * and Log out on hover, on click or tap, and from the keyboard (Enter, Space or Arrow Down).
+ * Circular profile icon at the right of the logged-in top bar. Opens Admin Dashboard, Edit Profile,
+ * Account Settings and Log out on hover, on click or tap, and from the keyboard (Enter, Space or Arrow Down).
  */
 export function ProfileMenu() {
   const session = useSession();
@@ -132,6 +132,11 @@ export function ProfileMenu() {
               <p className="truncate type-label text-ink">{displayName(user)}</p>
               {displayName(user) !== user.email && <p className="truncate type-caption text-auth-muted">{user.email}</p>}
             </div>
+            {/* Public pages keep the public bar while logged in, so this is the way back to the staff view. */}
+            <Link role="menuitem" to={ADMIN_ROUTES.dashboard} onClick={() => close()} className={ITEM}>
+              <MenuIcon d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10" />
+              Admin Dashboard
+            </Link>
             <Link role="menuitem" to={ADMIN_ROUTES.editProfile} onClick={() => close()} className={ITEM}>
               <MenuIcon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" />
               Edit Profile

@@ -5,7 +5,7 @@ import chevronDown from '../mobile/assets/chevron-down.svg';
 import { INCIDENT_REPORT_MENU, INFO_CENTER_MENU, TOP_NAV_LINKS, type TopNavLink } from '../data/navigation';
 import { ROUTES } from '../routes';
 import { useSession } from '../features/auth/session';
-import { AdminTopNav } from './AdminTopNav';
+import { ProfileMenu } from './ProfileMenu';
 
 export const NAV_LINK_CLASS =
   'rounded-sm type-nav whitespace-nowrap text-white transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
@@ -116,17 +116,13 @@ function isInfoItemActive(item: TopNavLink, pathname: string): boolean {
 }
 
 /**
- * Global top navigation bar (Figma: navy bar at the top of every Desktop frame, e.g. 2066:18635).
- * Logged out it shows the public links and Log in; logged in it shows the logged-in bar instead.
+ * Public top navigation bar (Figma: navy bar at the top of every Desktop frame, e.g. 2066:18635):
+ * Home, Evacuation Plans, Historical Records, then the Incident Report and Information Center menus.
+ * Public pages always show these links, logged in or not (admin and Mayor pages have their own bars);
+ * the right side is Log in when logged out and the profile menu when logged in.
  */
 export function TopNav() {
   const session = useSession();
-  if (session) return <AdminTopNav />;
-  return <PublicTopNav />;
-}
-
-/** Public / logged-out bar: Home, Evacuation Plans, Historical Records, the two menus and Log in. */
-function PublicTopNav() {
   return (
     <header className="relative z-40 flex h-top-nav shrink-0 items-center justify-between bg-navy page-gutter">
       <nav aria-label="Main" className="flex items-center gap-10">
@@ -163,12 +159,16 @@ function PublicTopNav() {
           </li>
         </ul>
       </nav>
-      <Link
-        to={ROUTES.signIn}
-        className="flex h-control-compact items-center rounded-nav border border-white/70 px-compact-x type-button text-white transition-colors hover:bg-nav-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      >
-        Log in
-      </Link>
+      {session ? (
+        <ProfileMenu />
+      ) : (
+        <Link
+          to={ROUTES.signIn}
+          className="flex h-control-compact items-center rounded-nav border border-white/70 px-compact-x type-button text-white transition-colors hover:bg-nav-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          Log in
+        </Link>
+      )}
     </header>
   );
 }
