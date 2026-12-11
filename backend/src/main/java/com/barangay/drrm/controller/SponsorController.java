@@ -34,7 +34,7 @@ public class SponsorController {
     }
 
     // What the frontend receives (matches frontend/src/services/sponsors.ts)
-    public record ItemView(Long id, String name, String category, int quantity, String unit) {
+    public record ItemView(Long id, String name, String category, int quantity, String unit, Long inventoryItemId) {
     }
 
     /** logoUrl: path under /api of the uploaded logo, or null to use the built-in logo for known codes. */
@@ -71,6 +71,6 @@ public class SponsorController {
 
     private static ItemView toView(DonationItem i) {
         return new ItemView(i.getId(), i.getName(), i.getCategory(),
-                i.getQuantity() == null ? 0 : i.getQuantity(), i.getUnit());
+                i.getQuantity() == null ? 0 : i.getQuantity(), i.getUnit(), i.getInventoryItemId());
     }
 }

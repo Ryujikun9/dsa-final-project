@@ -11,6 +11,20 @@ export interface SponsorItemInput {
 
 export const SPONSOR_CATEGORIES = ['FOOD', 'WATER', 'MEDICAL', 'SHELTER', 'HYGIENE'] as const;
 
+/** An Inventory item a sponsor item can be (sponsor items must exist in Inventory > Items). */
+export interface SponsorInventoryOption {
+  id: number;
+  name: string;
+  unit: string;
+  quantity: number;
+}
+
+export const fetchSponsorInventoryItems = (signal?: AbortSignal) =>
+  apiFetch<SponsorInventoryOption[]>('/admin/sponsors/inventory-items', { method: 'GET', signal });
+
+/** Same matching as the backend: ignore case and extra spaces. */
+export const inventoryKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
+
 /** Every sponsor with its id, items and logo (same list the public pages use). */
 export const fetchSponsorList = (signal?: AbortSignal) => apiFetch<SponsorDto[]>('/sponsors', { method: 'GET', signal });
 

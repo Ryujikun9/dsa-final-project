@@ -1,10 +1,12 @@
 package com.barangay.drrm.controller;
 
 import com.barangay.drrm.model.DonationItem;
+import com.barangay.drrm.model.InventoryItem;
 import com.barangay.drrm.model.Sponsor;
 import com.barangay.drrm.model.SponsorLogo;
 import com.barangay.drrm.repository.SponsorLogoRepository;
 import com.barangay.drrm.repository.SponsorRepository;
+import com.barangay.drrm.service.SponsorInventorySync;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -29,8 +31,10 @@ import java.util.Set;
  *
  * POST   /api/admin/sponsors              create  { name, description }
  * PUT    /api/admin/sponsors/{id}         rename  { name, description }
- * DELETE /api/admin/sponsors/{id}         remove the sponsor, its items and its logo
+ * DELETE /api/admin/sponsors/{id}         remove the sponsor, its items and its logo (its quantities leave Inventory)
  * PUT    /api/admin/sponsors/{id}/items   replace the item list [ { name, category, quantity, unit } ]
+ *                                         every item must exist in Inventory > Items; Inventory changes by the difference
+ * GET    /api/admin/sponsors/inventory-items   Inventory items the editor can choose from
  * POST   /api/admin/sponsors/{id}/logo    upload a logo (multipart "file": PNG, JPG or WebP, up to 1 MB)
  * DELETE /api/admin/sponsors/{id}/logo    remove the uploaded logo
  *
@@ -49,15 +53,19 @@ public class AdminSponsorController {
 
     private final SponsorRepository sponsorRepository;
     private final SponsorLogoRepository logoRepository;
+    private final SponsorInventorySync sync;
 
-    public AdminSponsorController(SponsorRepository sponsorRepository, SponsorLogoRepository logoRepository) {
+    public AdminSponsorController(SponsorRepository sponsorRepository, SponsorLogoRepository logoRepository,
+                                  SponsorInventorySync sync) {
         this.sponsorRepository = sponsorRepository;
         this.logoRepository = logoRepository;
+        this.sync = sync;
     }
 
     public record SponsorInput(String name, String description) {
     }
 
+    /** unit is ignored: the Inventory item's unit is used. */
     public record ItemInput(String name, String category, Integer quantity, String unit) {
     }
 
@@ -85,20 +93,37 @@ public class AdminSponsorController {
         return ResponseEntity.ok(SponsorController.toView(sponsorRepository.save(sponsor)));
     }
 
+    /** Removes a sponsor. Its donated quantities are taken back out of Inventory. */
     @DeleteMapping("/{id}")
     @Transactional
     public ResponseEntity<?> delete(@PathVariable Long id) {
-        if (!sponsorRepository.existsById(id)) return ResponseEntity.notFound().build();
+        Sponsor sponsor = sponsorRepository.findById(id).orElse(null);
+        if (sponsor == null) return ResponseEntity.notFound().build();
+
+        SponsorInventorySync.Plan plan = new SponsorInventorySync.Plan();
+        for (DonationItem row : sponsor.getItems()) {
+            int qty = row.getQuantity() == null ? 0 : row.getQuantity();
+            plan.add(row.getInventoryItemId(), -qty, "sponsor removed, " + row.getName() + " -" + qty);
+        }
+        Map<Long, String> problems = sync.problems(plan);
+        if (!problems.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "message", "Can't remove this sponsor: " + String.join(" ", problems.values())
+                            + " Lower that item's quantity first.",
+                    "errors", Map.of()));
+        }
+
         try {
+            String name = sponsor.getName();
             logoRepository.deleteById(id);
-            sponsorRepository.deleteById(id); // its items go with it (orphanRemoval)
+            sponsorRepository.delete(sponsor); // its items go with it (orphanRemoval)
             sponsorRepository.flush();
+            sync.apply(name, plan);
         } catch (DataIntegrityViolationException e) {
             log.warn("Deleting sponsor {} failed", id, e);
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                    "message", "This sponsor's items are still used somewhere else (for example in inventory), "
-                            + "so the sponsor can't be removed yet.",
+                    "message", "The database refused to remove this sponsor. Check the backend console for \"Deleting sponsor\".",
                     "errors", Map.of()));
         }
         return ResponseEntity.noContent().build();
@@ -106,6 +131,16 @@ public class AdminSponsorController {
 
     /* ------------------------------------------------------------------ items */
 
+    /** Inventory items the editor suggests (sponsor items must be one of these). */
+    @GetMapping("/inventory-items")
+    public List<SponsorInventorySync.InventoryOption> inventoryItems() {
+        return sync.options();
+    }
+
+    /**
+     * Saves a sponsor's item list and updates Inventory by the difference.
+     * Every item must already exist in Inventory > Items (matched by name); otherwise nothing is saved.
+     */
     @PutMapping("/{id}/items")
     @Transactional
     public ResponseEntity<?> replaceItems(@PathVariable Long id, @RequestBody List<ItemInput> body) {
@@ -124,61 +159,118 @@ public class AdminSponsorController {
             if (!CATEGORIES.contains(category)) errors.put("items." + i + ".category", "Choose a category.");
             if (item.quantity() == null) errors.put("items." + i + ".quantity", "Quantity is required.");
             else if (item.quantity() < 0 || item.quantity() > 1_000_000) errors.put("items." + i + ".quantity", "Quantity must be 0 to 1,000,000.");
-            String unit = clean(item.unit());
-            if (unit.isEmpty()) errors.put("items." + i + ".unit", "Unit is required.");
-            else if (unit.length() > 20) errors.put("items." + i + ".unit", "Unit must be 20 characters or fewer.");
         }
         if (!errors.isEmpty()) return badRequest(errors);
 
-        // Update the rows in place instead of deleting and re-inserting them. Hibernate inserts new rows
-        // BEFORE it deletes old ones, so "delete all + insert all" breaks if the database has a unique
-        // rule on item names or another table points at these rows. Here a kept item keeps its row (and id),
-        // and only items the admin really removed are deleted.
-        List<DonationItem> existing = new ArrayList<>(sponsor.getItems());
-        List<DonationItem> unused = new ArrayList<>(existing);
-        DonationItem[] target = new DonationItem[items.size()];
-
-        // 1) same name (ignoring case) -> same row
+        // 1) Every item must be in Inventory.
+        Map<String, InventoryItem> inventory = sync.inventoryByName();
+        InventoryItem[] stock = new InventoryItem[items.size()];
         for (int i = 0; i < items.size(); i++) {
-            String name = clean(items.get(i).name());
+            stock[i] = inventory.get(SponsorInventorySync.key(items.get(i).name()));
+            if (stock[i] == null) {
+                errors.put("items." + i + ".name", "Not in Inventory. Add \"" + clean(items.get(i).name())
+                        + "\" in Inventory > Items first.");
+            } else {
+                for (int j = 0; j < i; j++) {
+                    if (stock[j] != null && stock[j].getId().equals(stock[i].getId())) {
+                        errors.put("items." + i + ".name", stock[i].getName() + " is already listed above. Change that row's quantity instead.");
+                        break;
+                    }
+                }
+            }
+        }
+        if (!errors.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "message", "Some items aren't in Inventory yet. Add them in Inventory > Items first, then save again.",
+                    "errors", errors));
+        }
+
+        // 2) Match the new list to the existing rows (nothing is changed yet).
+        //    Same Inventory item -> same row; then renamed items reuse the remaining rows; the rest are new.
+        //    Kept rows keep their id, so nothing is deleted and re-inserted.
+        List<DonationItem> unused = new ArrayList<>(sponsor.getItems());
+        DonationItem[] target = new DonationItem[items.size()];
+        for (int i = 0; i < items.size(); i++) {
             for (DonationItem row : unused) {
-                if (row.getName() != null && row.getName().trim().equalsIgnoreCase(name)) {
+                boolean sameItem = stock[i].getId().equals(row.getInventoryItemId())
+                        || (row.getInventoryItemId() == null
+                            && SponsorInventorySync.key(row.getName()).equals(SponsorInventorySync.key(stock[i].getName())));
+                if (sameItem) {
                     target[i] = row;
                     unused.remove(row);
                     break;
                 }
             }
         }
-        // 2) renamed items reuse the remaining rows in order; anything left over is new
         for (int i = 0; i < items.size(); i++) {
             if (target[i] == null && !unused.isEmpty()) target[i] = unused.remove(0);
         }
-        // 3) rows nobody uses any more are the removed items
-        for (DonationItem row : unused) sponsor.getItems().remove(row); // orphanRemoval deletes it
 
+        // 3) Work out how Inventory changes: by how much each donation went up or down.
+        SponsorInventorySync.Plan plan = new SponsorInventorySync.Plan();
         for (int i = 0; i < items.size(); i++) {
-            ItemInput item = items.get(i);
+            DonationItem row = target[i];
+            InventoryItem item = stock[i];
+            int newQty = items.get(i).quantity();
+            String unit = item.getUnit();
+            if (row == null) {
+                plan.add(item.getId(), newQty, "added " + item.getName() + " " + newQty + " " + unit);
+                continue;
+            }
+            int oldQty = row.getQuantity() == null ? 0 : row.getQuantity();
+            Long oldLink = row.getInventoryItemId();
+            if (oldLink == null || oldLink.equals(item.getId())) {
+                // Same item (or an old row being linked for the first time): only the difference counts.
+                plan.add(item.getId(), newQty - oldQty, item.getName() + " " + oldQty + " -> " + newQty + " " + unit);
+            } else {
+                // Switched to another Inventory item: give back the old one, add the new one.
+                plan.add(oldLink, -oldQty, "replaced " + row.getName() + " " + oldQty);
+                plan.add(item.getId(), newQty, "added " + item.getName() + " " + newQty + " " + unit);
+            }
+        }
+        for (DonationItem row : unused) {
+            int oldQty = row.getQuantity() == null ? 0 : row.getQuantity();
+            plan.add(row.getInventoryItemId(), -oldQty, "removed " + row.getName() + " " + oldQty);
+        }
+
+        // 4) Inventory can't go below 0.
+        Map<Long, String> problems = sync.problems(plan);
+        if (!problems.isEmpty()) {
+            for (int i = 0; i < items.size(); i++) {
+                String problem = problems.get(stock[i].getId());
+                if (problem != null) errors.put("items." + i + ".quantity", problem);
+            }
+            if (errors.isEmpty()) errors.put("items", String.join(" ", problems.values())); // only removed rows
+            return ResponseEntity.badRequest().body(Map.of(
+                    "message", "Inventory doesn't have enough stock for this change.",
+                    "errors", errors));
+        }
+
+        // 5) Save the rows, then Inventory, in one transaction (all or nothing).
+        for (DonationItem row : unused) sponsor.getItems().remove(row); // orphanRemoval deletes it
+        for (int i = 0; i < items.size(); i++) {
+            ItemInput input = items.get(i);
             DonationItem row = target[i];
             if (row == null) {
                 row = new DonationItem();
                 sponsor.addItem(row);
             }
-            row.setName(clean(item.name()));
-            row.setCategory(item.category().trim().toUpperCase(Locale.ROOT));
-            row.setQuantity(item.quantity());
-            row.setUnit(clean(item.unit()).toLowerCase(Locale.ROOT));
+            row.setName(stock[i].getName());          // Inventory's spelling
+            row.setUnit(stock[i].getUnit());          // Inventory's unit, so both sides count the same thing
+            row.setInventoryItemId(stock[i].getId());
+            row.setCategory(input.category().trim().toUpperCase(Locale.ROOT));
+            row.setQuantity(input.quantity());
         }
 
         try {
             Sponsor saved = sponsorRepository.saveAndFlush(sponsor);
+            sync.apply(saved.getName(), plan);
             return ResponseEntity.ok(SponsorController.toView(saved));
         } catch (DataIntegrityViolationException e) {
             log.warn("Saving sponsor items failed", e);
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
-                    "message", "The database refused this change. Either an item you removed is still used somewhere "
-                            + "else (for example in inventory), so set its quantity to 0 instead of removing it, or "
-                            + "another item already has this name.",
+                    "message", "The database refused this change. Check the backend console for \"Saving sponsor items failed\".",
                     "errors", Map.of()));
         }
     }

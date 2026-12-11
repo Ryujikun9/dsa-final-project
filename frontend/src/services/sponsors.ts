@@ -8,6 +8,8 @@ export interface DonationItemDto {
   category: string;
   quantity: number;
   unit: string;
+  /** Inventory item this donation is counted in (null = not linked yet). */
+  inventoryItemId?: number | null;
 }
 
 /** One sponsor as GET /api/sponsors returns it. */

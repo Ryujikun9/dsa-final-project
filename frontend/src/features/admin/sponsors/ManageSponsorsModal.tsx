@@ -5,16 +5,20 @@ import {
   SPONSOR_CATEGORIES,
   createSponsor,
   deleteSponsor,
+  fetchSponsorInventoryItems,
   fetchSponsorList,
+  inventoryKey,
   removeSponsorLogo,
   replaceSponsorItems,
   updateSponsor,
   uploadSponsorLogo,
+  type SponsorInventoryOption,
   type SponsorItemInput,
 } from '../../../services/adminSponsors';
 import { toSponsor, type SponsorDto } from '../../../services/sponsors';
 
 const TITLE_ID = 'manage-sponsors-title';
+const INVENTORY_LIST_ID = 'manage-sponsors-inventory';
 const MAX_LOGO_BYTES = 1024 * 1024;
 
 interface DraftItem {
@@ -53,8 +57,8 @@ const toDraft = (dto: SponsorDto): Draft => ({
 
 const EMPTY_DRAFT: Draft = { id: null, name: '', description: '', items: [] };
 
-/** Same rules as AdminSponsorController, for instant feedback. */
-function validate(draft: Draft): Errors {
+/** Same rules as AdminSponsorController, for instant feedback. `inventory` is null while it's loading. */
+function validate(draft: Draft, inventory: Map<string, SponsorInventoryOption> | null): Errors {
   const errors: Errors = {};
   const name = draft.name.trim();
   if (!name) errors.name = 'Sponsor name is required.';
@@ -65,8 +69,12 @@ function validate(draft: Draft): Errors {
     if (!item.name.trim()) errors[`items.${i}.name`] = 'Required.';
     else if (item.name.trim().length > 80) errors[`items.${i}.name`] = 'Max 80 characters.';
     if (!/^\d{1,7}$/.test(item.quantity.trim()) || Number(item.quantity) > 1_000_000) errors[`items.${i}.quantity`] = '0 to 1,000,000.';
-    if (!item.unit.trim()) errors[`items.${i}.unit`] = 'Required.';
-    else if (item.unit.trim().length > 20) errors[`items.${i}.unit`] = 'Max 20 characters.';
+    if (item.name.trim() && inventory) {
+      const match = inventory.get(inventoryKey(item.name));
+      if (!match) errors[`items.${i}.name`] = `Not in Inventory. Add "${item.name.trim()}" in Inventory > Items first.`;
+      else if (draft.items.slice(0, i).some((other) => inventoryKey(other.name) === inventoryKey(item.name)))
+        errors[`items.${i}.name`] = `${match.name} is already listed above.`;
+    }
   });
   return errors;
 }
@@ -91,17 +99,36 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
   const [sponsors, setSponsors] = useState<SponsorDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  /** The backend sent sponsors without ids: it's running code from before Manage Sponsors. */
+  const [outdatedBackend, setOutdatedBackend] = useState(false);
   const [selectedId, setSelectedId] = useState<number | 'new' | null>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [saved, setSaved] = useState<Draft>(EMPTY_DRAFT);
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Inventory > Items, for suggestions, units and the "add it to Inventory first" warning. */
+  const [inventory, setInventory] = useState<SponsorInventoryOption[] | null>(null);
+  const [inventoryFailed, setInventoryFailed] = useState(false);
+  const inventoryByName = useMemo(
+    () => (inventory ? new Map(inventory.map((item) => [inventoryKey(item.name), item])) : null),
+    [inventory],
+  );
+
+  const loadInventory = async () => {
+    try {
+      setInventory(await fetchSponsorInventoryItems());
+      setInventoryFailed(false);
+    } catch {
+      setInventoryFailed(true);
+    }
+  };
 
   const load = async (select?: number | 'new' | null) => {
     setLoading(true);
     try {
       const list = await fetchSponsorList();
+      setOutdatedBackend(list.some((s) => s.id == null));
       setSponsors(list);
       setLoadError(false);
       const target = select !== undefined ? select : (list[0]?.id ?? 'new');
@@ -115,6 +142,7 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
 
   useEffect(() => {
     void load();
+    void loadInventory();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -141,7 +169,7 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
     setDraft((d) => ({ ...d, items: d.items.map((item, i) => (i === index ? { ...item, ...patch } : item)) }));
 
   const save = async () => {
-    const found = validate(draft);
+    const found = validate(draft, inventoryByName);
     setErrors(found);
     setMessage(null);
     if (Object.keys(found).length > 0) {
@@ -154,6 +182,13 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
       const description = draft.description.trim();
       const base = draft.id == null ? await createSponsor(name, description) : await updateSponsor(draft.id, name, description);
       const id = base.id as number;
+      if (draft.id == null) {
+        // Created: remember the id so a retry (e.g. after adding a missing item in Inventory) doesn't add it twice.
+        setDraft((d) => ({ ...d, id }));
+        setSaved((d) => ({ ...d, id, name, description }));
+        setSelectedId(id);
+        setSponsors((list) => [...list, base]);
+      }
       const items: SponsorItemInput[] = draft.items.map((item) => ({
         name: item.name.trim(),
         category: item.category,
@@ -161,8 +196,8 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
         unit: item.unit.trim(),
       }));
       await replaceSponsorItems(id, items);
-      setMessage({ kind: 'ok', text: draft.id == null ? 'Sponsor added.' : 'Changes saved.' });
-      await load(id);
+      setMessage({ kind: 'ok', text: draft.id == null ? 'Sponsor added. Inventory was updated.' : 'Changes saved. Inventory was updated.' });
+      await Promise.all([load(id), loadInventory()]);
     } catch (error) {
       const { message: text, errors: fieldErrors } = serverErrors(error);
       setErrors(fieldErrors);
@@ -177,13 +212,18 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
       pick(sponsors[0]?.id ?? 'new');
       return;
     }
-    if (!window.confirm(`Remove ${draft.name || 'this sponsor'} and all of its donated items? This can't be undone.`)) return;
+    if (
+      !window.confirm(
+        `Remove ${draft.name || 'this sponsor'} and all of its donated items? Their quantities will also be taken out of Inventory. This can't be undone.`,
+      )
+    )
+      return;
     setBusy(true);
     setMessage(null);
     try {
       await deleteSponsor(draft.id);
-      setMessage({ kind: 'ok', text: 'Sponsor removed.' });
-      await load(null);
+      setMessage({ kind: 'ok', text: 'Sponsor removed. Inventory was updated.' });
+      await Promise.all([load(null), loadInventory()]);
     } catch (error) {
       setMessage({ kind: 'error', text: serverErrors(error).message });
     } finally {
@@ -261,7 +301,9 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
               <h2 id={TITLE_ID} className="font-display text-2xl font-bold">
                 Manage Sponsors
               </h2>
-              <p className="text-sm text-black/60">Changes appear on the Sponsors card, Donated Relief Items and View All Goods.</p>
+              <p className="text-sm text-black/60">
+                Changes appear on the Sponsors card, Donated Relief Items and View All Goods, and update Inventory &gt; Items.
+              </p>
             </div>
             <button
               type="button"
@@ -275,6 +317,14 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
 
           {loading && sponsors.length === 0 ? (
             <p className="p-8 text-center text-lg text-black/60">Loading sponsors…</p>
+          ) : outdatedBackend ? (
+            <div role="alert" className="p-8 text-center text-lg">
+              <p className="font-bold">The backend needs to be updated before sponsors can be edited.</p>
+              <p className="mt-2 text-base text-black/70">
+                It is still running an older version that doesn&apos;t send sponsor ids. Copy in the new backend files
+                (SponsorController and AdminSponsorController), restart the backend, then open Manage Sponsors again.
+              </p>
+            </div>
           ) : loadError ? (
             <p className="p-8 text-center text-lg">
               Couldn&apos;t load sponsors.{' '}
@@ -390,6 +440,23 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
                   <h3 className="text-lg font-bold">Donated items</h3>
                   <span className="text-sm text-black/60">{totalUnits.toLocaleString('en-US')} total units</span>
                 </div>
+                <p className="text-sm text-black/60">
+                  Items must already be in Inventory &gt; Items. Raising a quantity adds the difference to Inventory; lowering
+                  or removing it takes it out.
+                </p>
+                {inventoryFailed && (
+                  <p role="alert" className="text-sm text-aq-high-title">
+                    Couldn&apos;t load Inventory items.{' '}
+                    <button type="button" onClick={() => void loadInventory()} className="cursor-pointer font-bold underline">
+                      Try again
+                    </button>
+                  </p>
+                )}
+                <datalist id={INVENTORY_LIST_ID}>
+                  {inventory?.map((option) => (
+                    <option key={option.id} value={option.name} />
+                  ))}
+                </datalist>
                 {errorText('items')}
                 <div className="mt-2 flex flex-col gap-2">
                   {!mobile && draft.items.length > 0 && (
@@ -412,11 +479,28 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
                           type="text"
                           maxLength={80}
                           value={item.name}
-                          onChange={(e) => setItem(i, { name: e.target.value })}
-                          placeholder="e.g. Family Food Packs"
+                          list={INVENTORY_LIST_ID}
+                          onChange={(e) => {
+                            const match = inventoryByName?.get(inventoryKey(e.target.value));
+                            setItem(i, match ? { name: e.target.value, unit: match.unit } : { name: e.target.value });
+                          }}
+                          placeholder="Type to pick an Inventory item"
                           className={field(`items.${i}.name`)}
                         />
-                        {errorText(`items.${i}.name`)}
+                        {(() => {
+                          if (errors[`items.${i}.name`]) return errorText(`items.${i}.name`);
+                          if (!item.name.trim() || !inventoryByName) return null;
+                          const match = inventoryByName.get(inventoryKey(item.name));
+                          return match ? (
+                            <span className="text-xs text-black/55">
+                              In Inventory: {match.quantity.toLocaleString('en-US')} {match.unit}
+                            </span>
+                          ) : (
+                            <span role="alert" className="text-xs font-bold text-aq-high-title">
+                              Not in Inventory. Add &quot;{item.name.trim()}&quot; in Inventory &gt; Items first.
+                            </span>
+                          );
+                        })()}
                       </div>
                       <select
                         aria-label={`Item ${i + 1} category`}
@@ -447,10 +531,11 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
                           aria-label={`Item ${i + 1} unit`}
                           type="text"
                           maxLength={20}
-                          value={item.unit}
-                          onChange={(e) => setItem(i, { unit: e.target.value })}
-                          placeholder="packs"
-                          className={field(`items.${i}.unit`)}
+                          value={inventoryByName?.get(inventoryKey(item.name))?.unit ?? item.unit}
+                          readOnly
+                          title="The unit comes from Inventory > Items"
+                          placeholder="from Inventory"
+                          className={field(`items.${i}.unit`, 'cursor-default bg-surface text-black/70')}
                         />
                         {errorText(`items.${i}.unit`)}
                       </div>
