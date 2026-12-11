@@ -1,11 +1,9 @@
 import { Outlet } from 'react-router';
-import { InventoryTopNav } from './components/InventoryTopNav';
 
-/** Shared frame of every Inventory page: the admin top bar with its Inventory menu, then the page. */
+/** Shared frame of every Inventory page: a white canvas under the admin top bar. */
 export function InventoryLayout() {
   return (
-    <div className="flex min-h-full flex-col bg-white">
-      <InventoryTopNav />
+    <div className="min-h-full bg-white">
       <Outlet />
     </div>
   );

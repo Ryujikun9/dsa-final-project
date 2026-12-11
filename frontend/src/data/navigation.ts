@@ -50,12 +50,16 @@ export const INFO_CENTER_MENU: readonly TopNavLink[] = [
   ...GUIDE_MENU.map((guide) => ({ label: guide.label, to: infoGuidePath(guide.key) })),
 ];
 
-/** Admin top bar links (Figma 2370:7471): the public pages' admin versions. Incident Report has no menu here. */
+/**
+ * Admin top bar links (Figma 2370:7471): the public pages' admin versions. Incident Report has no menu here.
+ * Relief Distribution is not in the Figma bar; it keeps the admin queue reachable now the sidebar is gone.
+ */
 export const ADMIN_TOP_NAV_LINKS: readonly TopNavLink[] = [
   { label: 'Home', to: ADMIN_ROUTES.dashboard },
   { label: 'Evacuation Plans', to: ADMIN_ROUTES.evacuation },
   { label: 'Historical Records', to: ADMIN_ROUTES.records },
   { label: 'Incident Report', to: ADMIN_ROUTES.incidentReport },
+  { label: 'Relief Distribution', to: ADMIN_ROUTES.queue },
 ];
 
 /** "Information Center ⌄" in the admin top bar: the same pages, kept under /admin. */
