@@ -14,8 +14,8 @@ const TONES: Record<ImpactLevel, string> = {
 };
 
 const SIZES = {
-  sm: 'h-7.75 px-4.25 font-heading text-base',
-  lg: 'h-9.25 w-57 px-4.25 font-sans text-xl leading-7.5',
+  sm: 'h-7.75 px-4.25 font-heading text-body',
+  lg: 'h-9.25 w-57 px-4.25 font-sans text-body leading-7.5',
 } as const;
 
 /** Rounded impact chip (High / Moderate / Low). */

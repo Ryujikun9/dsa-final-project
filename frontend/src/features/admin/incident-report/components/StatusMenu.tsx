@@ -18,7 +18,7 @@ export function StatusMenu({ value, onSelect }: StatusMenuProps) {
           <button
             type="button"
             onClick={() => onSelect(status.value)}
-            className="flex cursor-pointer items-center gap-3 text-lg leading-normal font-semibold text-black hover:opacity-70"
+            className="flex cursor-pointer items-center gap-3 text-card-title leading-normal font-semibold text-black hover:opacity-70"
           >
             <span className={`size-4 shrink-0 rounded-full ${status.dot}`} />
             {status.label}

@@ -1,54 +1,101 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import pinIcon from '../../../assets/incident-report/pin.png';
-import calendarIcon from '../../../assets/incident-report/calendar.png';
-import timeIcon from '../../../assets/incident-report/time.png';
-import { TextField } from '../../../components/TextField';
-import { LocationDetailsCard } from '../components/LocationDetailsCard';
-import { SectionHeading } from '../components/SectionHeading';
-import { reportStepPath } from '../steps';
+import { PUROK_OPTIONS } from '../../../data/incidentTriage';
 import { useWithBase } from '../../../lib/routeBase';
+import { useIncidentReportForm } from '../IncidentReportLayout';
+import { AuthoritiesPrompt } from '../components/AuthoritiesPrompt';
+import { LocationDetailsCard } from '../components/LocationDetailsCard';
+import { ReportField } from '../components/ReportField';
+import { ReportInput } from '../components/ReportInput';
+import { ReportSelect } from '../components/ReportSelect';
+import { buildLocationText, toDateInputValue, toTimeInputValue } from '../reportFormat';
+import { reportStepPath } from '../steps';
 
-/** Step 03.2: Location, Date and Time (flow screen 10, Figma 1:13). */
+/** Step 03.2: Purok, landmark, date and time (Figma: Incident Report - 03.2, 1:13 and 2259:14161). */
 export function LocationStep() {
   const navigate = useNavigate();
   const withBase = useWithBase();
+  const { form, updateForm } = useIncidentReportForm();
+  const [error, setError] = useState<string | null>(null);
+
+  const updateLocation = (patch: { purok?: string; street?: string }) => {
+    setError(null);
+    const purok = patch.purok ?? form.purok;
+    const street = patch.street ?? form.street;
+    updateForm({ ...patch, locationText: buildLocationText(purok, street) });
+  };
+
+  const handleContinue = () => {
+    if (!form.purok) {
+      setError('Please choose the Purok / Zone.');
+      return;
+    }
+    if (!form.street.trim()) {
+      setError('Please enter the street or nearest landmark.');
+      return;
+    }
+    if (!toDateInputValue(form.dateObserved) || !toTimeInputValue(form.timeObserved)) {
+      setError('Please enter the date and time observed.');
+      return;
+    }
+    setError(null);
+    void navigate(withBase(reportStepPath('3-3')));
+  };
 
   return (
-    <LocationDetailsCard
-      onBack={() => void navigate(withBase(reportStepPath('3-1')))}
-      onContinue={() => void navigate(withBase(reportStepPath('3-3')))}
-    >
-      <SectionHeading title="Location" titleClass="text-base" className="mt-5.25" />
-      <TextField
-        className="mt-4.75"
-        variant="raised"
-        boxClass="h-18.75 gap-3.5 rounded-aid pl-4"
-        label="Purok / Street / Nearest Landmark"
-        required
-        icon={pinIcon}
-        iconClass="size-9.5"
-        placeholder="ex. Purok 5, Rizal Street, Red Gate"
-        placeholderClass="text-base"
-      />
-      <div className="mt-4.75 grid grid-cols-2 gap-6.75">
-        <TextField
-          variant="raised"
-          label="Date Observed"
-          icon={calendarIcon}
-          iconClass="size-6.75"
-          placeholder="ex. November 18, 2026"
-          placeholderClass="text-label"
-        />
-        <TextField
-          variant="raised"
-          label="Time Observed"
-          icon={timeIcon}
-          iconClass="size-6.75"
-          placeholder="ex. 8:59 PM"
-          placeholderClass="text-label"
+    <LocationDetailsCard onBack={() => void navigate(withBase(reportStepPath('3-1')))} onContinue={handleContinue}>
+      <div>
+        <AuthoritiesPrompt
+          notified={form.authoritiesNotified}
+          onChange={(authoritiesNotified) => updateForm({ authoritiesNotified })}
         />
       </div>
-      <hr className="mt-9 border-panel-grey" />
+      <div className="grid grid-cols-2 gap-x-form-col gap-y-form-row">
+        <ReportField label="Purok / Zone" htmlFor="report-purok" required>
+          <ReportSelect
+            id="report-purok"
+            value={form.purok || null}
+            options={PUROK_OPTIONS.map((value) => ({ value, label: value }))}
+            placeholder="Choose your Purok"
+            onChange={(purok) => updateLocation({ purok })}
+          />
+        </ReportField>
+        <ReportField label="Street / Nearest Landmark" htmlFor="report-street" required>
+          <ReportInput
+            id="report-street"
+            placeholder="ex. Rizal Street, near the barangay gate"
+            value={form.street}
+            onChange={(street) => updateLocation({ street })}
+          />
+        </ReportField>
+        <ReportField label="Date Observed" htmlFor="report-date" required>
+          <ReportInput
+            id="report-date"
+            type="date"
+            value={toDateInputValue(form.dateObserved)}
+            onChange={(dateObserved) => {
+              setError(null);
+              updateForm({ dateObserved });
+            }}
+          />
+        </ReportField>
+        <ReportField label="Time Observed" htmlFor="report-time" required>
+          <ReportInput
+            id="report-time"
+            type="time"
+            value={toTimeInputValue(form.timeObserved)}
+            onChange={(timeObserved) => {
+              setError(null);
+              updateForm({ timeObserved });
+            }}
+          />
+        </ReportField>
+      </div>
+      {error && (
+        <p role="alert" className="type-row-title text-exit">
+          {error}
+        </p>
+      )}
     </LocationDetailsCard>
   );
 }

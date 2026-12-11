@@ -1,21 +1,22 @@
 import { Card } from '../../../components/Card';
 import { HotlineRow } from '../../../components/HotlineRow';
-import { BARANGAY_HOTLINES } from '../../../data/dashboard';
+import { useHotlineRows } from '../../hotlines/useHotlines';
 import { DisasterHotlineTabs } from './DisasterHotlineTabs';
 
 export function HotlinesPanel() {
+  const barangayHotlines = useHotlineRows('barangay');
   return (
-    <Card title="Emergency Hotlines" className="h-panel" bodyClassName="flex flex-col px-6 pt-4">
-      <h3 className="text-lg leading-5.5 font-semibold text-ink">Barangay Hotlines</h3>
-      <ul className="mt-1 flex flex-col gap-1.25">
-        {BARANGAY_HOTLINES.map((hotline) => (
+    <Card title="Emergency Hotlines" className="h-panel" bodyClassName="flex flex-col gap-3 p-card">
+      <h3 className="type-row-title font-bold text-ink">Barangay Hotlines</h3>
+      <ul className="-mt-1.5 flex flex-col gap-row-gap">
+        {barangayHotlines.map((hotline) => (
           <li key={hotline.id}>
             <HotlineRow hotline={hotline} tone="navy" />
           </li>
         ))}
       </ul>
-      <h3 className="mt-2.5 text-lg leading-5.5 font-semibold text-ink">Disaster Hotlines</h3>
-      <div className="mt-1">
+      <h3 className="type-row-title font-bold text-ink">Disaster Hotlines</h3>
+      <div className="-mt-1.5">
         <DisasterHotlineTabs />
       </div>
     </Card>

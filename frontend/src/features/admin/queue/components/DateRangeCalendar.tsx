@@ -64,7 +64,7 @@ export function DateRangeCalendar({ range, onChange, initialMonth }: DateRangeCa
       aria-label="Select date range"
       className="relative h-95 w-80.75 border border-black bg-white shadow-raised"
     >
-      <p className="absolute top-4.75 left-5.25 flex items-center gap-0.75 text-base font-bold text-black" aria-live="polite">
+      <p className="absolute top-4.75 left-5.25 flex items-center gap-0.75 text-body font-bold text-black" aria-live="polite">
         {MONTHS[view.month]} {view.year}
         <img src={caretIcon} alt="" className="size-4.5" />
       </p>
@@ -87,7 +87,7 @@ export function DateRangeCalendar({ range, onChange, initialMonth }: DateRangeCa
 
       <div className="absolute top-18.5 left-3.5 grid grid-cols-[repeat(7,41.5px)]">
         {WEEKDAYS.map((day) => (
-          <span key={day} className="text-center text-base text-black">
+          <span key={day} className="text-center text-body text-black">
             {day}
           </span>
         ))}
@@ -106,7 +106,7 @@ export function DateRangeCalendar({ range, onChange, initialMonth }: DateRangeCa
               onClick={() => pick(key)}
               aria-pressed={isEdge || inRange}
               aria-label={date.toDateString()}
-              className={`flex cursor-pointer items-center justify-center text-base ${inRange ? 'bg-aq-calendar-link/15' : ''}`}
+              className={`flex cursor-pointer items-center justify-center text-body ${inRange ? 'bg-aq-calendar-link/15' : ''}`}
             >
               <span
                 className={`flex size-8 items-center justify-center rounded-full ${
@@ -125,14 +125,14 @@ export function DateRangeCalendar({ range, onChange, initialMonth }: DateRangeCa
       <button
         type="button"
         onClick={() => onChange({ start: null, end: null })}
-        className="absolute top-84.5 left-10 cursor-pointer text-base text-aq-calendar-link hover:underline"
+        className="absolute top-84.5 left-10 cursor-pointer text-body text-aq-calendar-link hover:underline"
       >
         Clear
       </button>
       <button
         type="button"
         onClick={pickToday}
-        className="absolute top-84.5 left-58.5 cursor-pointer text-base text-aq-calendar-link hover:underline"
+        className="absolute top-84.5 left-58.5 cursor-pointer text-body text-aq-calendar-link hover:underline"
       >
         Today
       </button>

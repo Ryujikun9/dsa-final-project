@@ -1,9 +1,10 @@
-import { POPULATION_GROUPS, TOTAL_RESIDENTS } from '../../../../data/demographics';
+import type { DemographicsData } from '../../../../data/demographics';
 import type { DemographicKey, PopulationGroup } from '../../../../types/dashboard';
 import { DEMOGRAPHIC_APPEARANCE } from '../../demographicAppearance';
 import { polar, ringSegment } from './donutGeometry';
 
 interface PopulationDonutProps {
+  data: DemographicsData;
   /** Group drawn in full color. 'population' (the overview) draws every group in full color. */
   focus: DemographicKey;
   centerLabel: string;
@@ -16,19 +17,30 @@ const OUTER = 140;
 const INNER = 78;
 const LABEL_RADIUS = 152;
 
-/** Slice angles, computed once from the mock data. */
-const SLICES = POPULATION_GROUPS.reduce<{ group: PopulationGroup; start: number; end: number; mid: number }[]>(
-  (list, group) => {
-    const start = list.at(-1)?.end ?? 0;
-    const end = start + (group.count / TOTAL_RESIDENTS) * 360;
-    return [...list, { group, start, end, mid: (start + end) / 2 }];
-  },
-  [],
-);
+interface Slice {
+  group: PopulationGroup;
+  start: number;
+  end: number;
+  mid: number;
+}
 
-/** Donut of the barangay population, drawn from POPULATION_GROUPS so slices match the numbers. */
-export function PopulationDonut({ focus, centerLabel }: PopulationDonutProps) {
+/** Slice angles for the groups that have anyone in them. */
+function slicesFor(data: DemographicsData): Slice[] {
+  if (data.totalResidents === 0) return [];
+  return data.groups
+    .filter((group) => group.count > 0)
+    .reduce<Slice[]>((list, group) => {
+      const start = list.at(-1)?.end ?? 0;
+      // A lone group would be a 360° arc, which SVG draws as nothing; stop just short.
+      const end = Math.min(start + (group.count / data.totalResidents) * 360, 359.99);
+      return [...list, { group, start, end, mid: (start + end) / 2 }];
+    }, []);
+}
+
+/** Donut of the barangay population, drawn from the same groups as the numbers. */
+export function PopulationDonut({ data, focus, centerLabel }: PopulationDonutProps) {
   const overview = focus === 'population';
+  const slices = slicesFor(data);
 
   const words = centerLabel.toUpperCase().split(' ');
   const lineHeight = 24;
@@ -36,7 +48,8 @@ export function PopulationDonut({ focus, centerLabel }: PopulationDonutProps) {
 
   return (
     <svg viewBox="0 0 520 340" className="h-93.5 w-143 shrink-0 overflow-visible" role="img" aria-label="Share of the barangay population">
-      {SLICES.map(({ group, start, end }) => (
+      {slices.length === 0 && <circle cx={CX} cy={CY} r={(OUTER + INNER) / 2} fill="none" stroke="#e2e8f0" strokeWidth={OUTER - INNER} />}
+      {slices.map(({ group, start, end }) => (
         <path
           key={group.key}
           d={ringSegment(CX, CY, OUTER, INNER, start, end)}
@@ -44,19 +57,19 @@ export function PopulationDonut({ focus, centerLabel }: PopulationDonutProps) {
         />
       ))}
       <circle cx={CX} cy={CY} r={INNER} className="fill-white" />
-      <text className="fill-black text-xl font-bold" textAnchor="middle" dominantBaseline="central">
+      <text className="fill-black text-card-title font-bold" textAnchor="middle" dominantBaseline="central">
         {words.map((word, index) => (
           <tspan key={word} x={CX} y={firstLineY + index * lineHeight}>
             {word}
           </tspan>
         ))}
       </text>
-      {SLICES.map(({ group, mid }) => {
+      {slices.map(({ group, mid }) => {
         const point = polar(CX, CY, LABEL_RADIUS, mid);
         const cos = Math.cos((mid * Math.PI) / 180);
         const anchor = cos > 0.2 ? 'start' : cos < -0.2 ? 'end' : 'middle';
         return (
-          <text key={group.key} x={point.x} y={point.y} textAnchor={anchor} dominantBaseline="central" className="fill-black text-xs font-bold">
+          <text key={group.key} x={point.x} y={point.y} textAnchor={anchor} dominantBaseline="central" className="fill-black text-caption font-bold">
             {group.chartLabel}
           </text>
         );

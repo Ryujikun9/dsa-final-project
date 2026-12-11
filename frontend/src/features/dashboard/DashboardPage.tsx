@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useMatch, useNavigate } from 'react-router';
-import { QUEUE_STATUS } from '../../data/queue';
+import { useQueueStatus } from '../queue/useQueue';
 import { ROUTES, dashboardOverlayPath } from '../../routes';
 import { BarangayMap } from './components/BarangayMap';
 import { BarangayMapModal } from './components/BarangayMapModal';
@@ -29,6 +29,7 @@ import { useDashboardBanner } from './useDashboardBanner';
 export function DashboardPage() {
   const navigate = useNavigate();
   const { base, banner } = useDashboardBanner(ROUTES);
+  const queue = useQueueStatus();
   const duringTyphoon = useMatch(ROUTES.dashboardDuringTyphoon) !== null;
   const barangayMapOpen = useMatch(dashboardOverlayPath(base, 'barangay-map')) !== null;
   const demographicsOpen = useMatch(dashboardOverlayPath(base, 'demographics')) !== null;
@@ -36,12 +37,12 @@ export function DashboardPage() {
 
   return (
     <>
-      <div className="isolate flex flex-col gap-4.5 px-page-x pt-6 pb-4.5">
+      <div className="isolate flex flex-col gap-section page-canvas">
         <DemographicCards base={base} />
         {banner === 'register' && <RegisterBanner />}
-        {banner === 'queue' && <QueueBanner status={QUEUE_STATUS} />}
+        {banner === 'queue' && <QueueBanner status={queue.status} loading={queue.loading} />}
         {banner === 'weather' && <WeatherCard />}
-        <div className="grid grid-cols-[400fr_290fr_504fr] grid-rows-[auto_auto] gap-x-5.5 gap-y-4.5">
+        <div className="grid grid-cols-[400fr_290fr_504fr] grid-rows-[auto_auto] gap-card-gap">
           <HotlinesPanel />
           <IncidentsPanel />
           <BarangayMap base={base} className="row-span-2" />

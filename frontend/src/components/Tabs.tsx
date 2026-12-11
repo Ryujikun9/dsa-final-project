@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export interface TabItem<K extends string> {
+interface TabItem<K extends string> {
   key: K;
   label: string;
 }
@@ -15,7 +15,7 @@ interface TabsProps<K extends string> {
 }
 
 const TAB_BASE =
-  'flex h-8.75 flex-1 cursor-pointer items-center justify-center rounded-card border border-black/4 text-label font-semibold shadow-inset';
+  'flex h-8.75 flex-1 cursor-pointer items-center justify-center rounded-card border border-black/4 type-button shadow-inset';
 
 /** Segmented pill tabs (Figma: Component 6 inside the hotline panel). */
 export function Tabs<K extends string>({ items, active, onChange, trailing, label }: TabsProps<K>) {

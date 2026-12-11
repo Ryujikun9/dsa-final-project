@@ -12,9 +12,10 @@ import { MobileQueuePage } from './features/queue/MobileQueuePage';
 import { MobileFirstAidRoute } from './features/info-center/MobileFirstAidRoute';
 import { MobileInfoCenterHome } from './features/info-center/MobileInfoCenterHome';
 import { MobileInfoCenterLayout } from './features/info-center/MobileInfoCenterLayout';
-import { MobilePlaceholderPage } from './pages/MobilePlaceholderPage';
+import { MobileDisasterGuideRoute } from './features/info-center/MobileDisasterGuidePage';
 import { MOBILE_ADMIN_NAV } from './data/mobileAdminNavigation';
 import { MobileAdminDashboardPage } from './admin/dashboard/MobileAdminDashboardPage';
+import { MobileAdminEvacuationPage } from './admin/evacuation/MobileAdminEvacuationPage';
 import { MobileAdminIncidentReportPage } from './admin/incident-report/MobileAdminIncidentReportPage';
 import { MobileAdminQueuePage } from './admin/queue/MobileAdminQueuePage';
 import { MobileInventoryLayout } from './admin/inventory/MobileInventoryLayout';
@@ -22,6 +23,9 @@ import { MobileInventoryDashboardPage } from './admin/inventory/MobileInventoryD
 import { MobileInventoryItemsPage } from './admin/inventory/MobileInventoryItemsPage';
 import { MobileInventoryBundlesPage } from './admin/inventory/MobileInventoryBundlesPage';
 import { MobileInventoryLogPage } from './admin/inventory/MobileInventoryLogPage';
+
+/** The Information Center's index route draws no panel over the dashboard (an element keeps React Router from warning). */
+const NO_PANEL = <></>;
 
 /**
  * Mobile routes use the same paths as the desktop view, so a link or a resize keeps the page.
@@ -36,7 +40,7 @@ export function createMobileRouter() {
       children: [
         { index: true, element: <Navigate to={ADMIN_ROUTES.dashboard} replace /> },
         { path: `${ADMIN_ROUTES.dashboard}/*`, element: <MobileAdminDashboardPage /> },
-        { path: ADMIN_ROUTES.evacuation, element: <MobileEvacuationPage /> },
+        { path: ADMIN_ROUTES.evacuation, element: <MobileAdminEvacuationPage /> },
         { path: ADMIN_ROUTES.records, element: <MobileRecordsPage /> },
         { path: ADMIN_ROUTES.hotlines, element: <Navigate to={`${ADMIN_ROUTES.hotlines}/police`} replace /> },
         { path: `${ADMIN_ROUTES.hotlines}/:agency`, element: <MobileHotlinesPage /> },
@@ -46,9 +50,9 @@ export function createMobileRouter() {
           children: [
             {
               element: <MobileInfoCenterHome />,
-              children: [{ index: true }, { path: 'first-aid/:aid', element: <MobileFirstAidRoute /> }],
+              children: [{ index: true, element: NO_PANEL }, { path: 'first-aid/:aid', element: <MobileFirstAidRoute /> }],
             },
-            { path: ':topic', element: <MobilePlaceholderPage title="Disaster Guide" /> },
+            { path: ':topic', element: <MobileDisasterGuideRoute /> },
           ],
         },
         { path: ADMIN_ROUTES.queue, element: <MobileAdminQueuePage /> },
@@ -94,10 +98,9 @@ export function createMobileRouter() {
             {
               // The home page stays rendered under each first-aid popup.
               element: <MobileInfoCenterHome />,
-              children: [{ index: true }, { path: 'first-aid/:aid', element: <MobileFirstAidRoute /> }],
+              children: [{ index: true, element: NO_PANEL }, { path: 'first-aid/:aid', element: <MobileFirstAidRoute /> }],
             },
-            // TODO(mobile): the disaster guides get their own mobile frames in a later phase.
-            { path: ':topic', element: <MobilePlaceholderPage title="Disaster Guide" /> },
+            { path: ':topic', element: <MobileDisasterGuideRoute /> },
           ],
         },
         { path: ROUTES.queue, element: <MobileQueuePage /> },

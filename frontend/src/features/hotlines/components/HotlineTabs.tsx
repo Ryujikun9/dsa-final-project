@@ -8,7 +8,7 @@ interface HotlineTabsProps {
   active: HotlineAgency;
 }
 
-const TAB = 'flex h-hotline-tab flex-1 items-center justify-center gap-3.5 rounded-pill text-2xl font-semibold shadow-card';
+const TAB = 'flex h-hotline-tab flex-1 items-center justify-center gap-3.5 rounded-pill type-button shadow-card';
 
 /** Police / Medical / Fire / Rescue / Barangay. Other tabs link to their route; the current tab has no action. */
 export function HotlineTabs({ active }: HotlineTabsProps) {

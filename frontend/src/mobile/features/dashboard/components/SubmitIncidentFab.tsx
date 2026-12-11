@@ -1,10 +1,12 @@
+import { useNavigate } from 'react-router';
 import incidentIcon from '../../../../assets/sidebar/incident-report.png';
+import { ROUTES } from '../../../../routes';
 
 /** Floating "Submit an Incident Report" button (Figma Extended FAB 1710:14924), with the sidebar icon. */
 export function SubmitIncidentFab() {
-  const handleClick = () => {
-    // TODO(unconnected): "Submit an Incident Report" has no prototype action. Use the menu's Incident Report.
-  };
+  const navigate = useNavigate();
+  // Opens the same report form as the menu's Incident Report item.
+  const handleClick = () => navigate(ROUTES.incidentReport);
 
   return (
     <button

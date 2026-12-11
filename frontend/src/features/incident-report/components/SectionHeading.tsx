@@ -12,11 +12,11 @@ interface SectionHeadingProps {
 }
 
 /** Bold section title inside a step card (Figma: "Location", "Incident Details & Hazards"). */
-export function SectionHeading({ title, note, aside, titleClass = 'text-lg', className = '' }: SectionHeadingProps) {
+export function SectionHeading({ title, note, aside, titleClass = '', className = '' }: SectionHeadingProps) {
   return (
     <div className={`flex items-baseline gap-1.5 ${className}`}>
-      <h2 className={`font-bold text-navy ${titleClass}`}>{title}</h2>
-      {note && <span className="text-sm text-placeholder">{note}</span>}
+      <h2 className={`type-card-title ${titleClass}`}>{title}</h2>
+      {note && <span className="type-caption text-placeholder">{note}</span>}
       {aside && <span className="ml-auto">{aside}</span>}
     </div>
   );

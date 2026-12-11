@@ -10,6 +10,8 @@ interface SearchInputProps {
   label: string;
   /** Leave out for a static box that only shows the placeholder (not clickable yet). */
   onSearch?: (query: string) => void;
+/** Pass the current text to control the field (so the page can clear it). Leave out for an uncontrolled field. */
+  value?: string;
   /** raised: Hotlines search box. compact: Track Status search. inset: Historical Records search well. wide: Queue search (takes focus, no search yet). pill: admin Inventory navy search bar. table: admin Queue table search. */
   variant?: SearchInputVariant;
 }
@@ -28,49 +30,49 @@ const VARIANTS: Record<
   }
 > = {
   raised: {
-    box: 'h-12.5 w-search gap-4 rounded-search bg-card px-4.75 shadow-raised',
-    icon: 'size-6.75',
+    box: 'h-control-compact w-search gap-4 rounded-search bg-card px-compact-x shadow-raised',
+    icon: 'size-5',
     iconSrc: raisedSearchIcon,
-    input: 'text-search placeholder:text-placeholder',
+    input: 'text-input placeholder:text-input-placeholder',
   },
   compact: {
-    box: 'h-11.75 w-72 gap-3 rounded-search bg-card px-4.25 shadow-raised',
-    icon: 'size-5.25',
+    box: 'h-control-compact w-92.25 gap-3 rounded-search border border-ticket-control-border bg-ticket-control px-compact-x',
+    icon: 'size-5',
     iconSrc: raisedSearchIcon,
-    input: 'text-search placeholder:text-placeholder',
+    input: 'text-input placeholder:text-input-placeholder',
   },
   wide: {
-    box: 'h-12.5 w-queue-search gap-2.5 rounded-search bg-card px-6.25 shadow-raised',
-    icon: 'size-6',
+    box: 'h-control-compact w-queue-search gap-2.5 rounded-search bg-card px-compact-x shadow-raised',
+    icon: 'size-5',
     iconSrc: raisedSearchIcon,
-    input: 'text-xl placeholder:text-search-placeholder',
+    input: 'text-input placeholder:text-input-placeholder',
     muted: 'text-search-placeholder',
     focusState: true,
   },
   inset: {
-    box: 'h-13 w-records-search grow gap-2.75 rounded-pill bg-surface px-4.25 shadow-inset-field',
-    icon: 'h-6.25 w-6',
+    box: 'h-control-compact w-records-search grow gap-2.75 rounded-pill bg-surface px-compact-x shadow-inset-field',
+    icon: 'size-5',
     iconSrc: insetSearchIcon,
-    input: 'text-xl placeholder:text-black/45',
+    input: 'text-input placeholder:text-input-placeholder',
   },
   table: {
-    box: 'h-12.5 w-81.5 gap-4 rounded-search bg-card px-6.75 shadow-raised',
-    icon: 'size-6.75',
+    box: 'h-control-compact w-81.5 gap-4 rounded-search bg-card px-compact-x shadow-raised',
+    icon: 'size-5',
     iconSrc: raisedSearchIcon,
-    input: 'text-search placeholder:text-placeholder',
+    input: 'text-input placeholder:text-input-placeholder',
   },
   pill: {
-    box: 'h-15 w-173.25 gap-4.5 rounded-full bg-navy pr-6 pl-6.25',
-    icon: 'h-8.5 w-7.5',
+    box: 'h-control-compact w-173.25 gap-4.5 rounded-full bg-navy px-compact-x',
+    icon: 'size-5',
     iconSrc: pillSearchIcon,
-    input: 'text-base placeholder:text-white/40',
+    input: 'text-input placeholder:text-white/40',
     ink: 'text-white',
     muted: 'text-white/40',
   },
 };
 
-/** Rounded search field with a magnifier. */
-export function SearchInput({ placeholder, label, onSearch, variant = 'raised' }: SearchInputProps) {
+/** Rounded search field with a magnifier: the standard 38px compact toolbar control. */
+export function SearchInput({ placeholder, label, onSearch, value, variant = 'raised' }: SearchInputProps) {
   const styles = VARIANTS[variant];
 
   if (!onSearch && styles.focusState) {
@@ -103,6 +105,7 @@ export function SearchInput({ placeholder, label, onSearch, variant = 'raised' }
         type="search"
         aria-label={label}
         placeholder={placeholder}
+        value={value}
         onChange={(event) => onSearch(event.target.value)}
         className={`min-w-0 flex-1 bg-transparent outline-none ${styles.ink ?? 'text-ink'} ${styles.input}`}
       />

@@ -20,7 +20,7 @@ export function TyphoonRecordItem({ record, selected, onSelect }: TyphoonRecordI
       <img src={record.image} alt="" className="size-37.5 shrink-0 rounded-pill object-cover" />
       <span className="flex min-w-0 flex-1 flex-col">
         <span
-          className={`font-heading text-record-title font-bold whitespace-nowrap transition-colors ${
+          className={`font-heading text-card-title font-bold transition-colors ${
             selected ? 'text-ink' : 'text-placeholder group-hover:text-ink'
           }`}
         >

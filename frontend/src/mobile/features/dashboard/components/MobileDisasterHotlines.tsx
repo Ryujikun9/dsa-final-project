@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { DISASTER_HOTLINES, HOTLINE_TABS } from '../../../../data/dashboard';
+import { HOTLINE_TABS } from '../../../../data/dashboard';
+import { useDisasterHotline } from '../../../../features/hotlines/useHotlines';
 import { hotlinesPath } from '../../../../routes';
 import type { HotlineCategory } from '../../../../types/dashboard';
 import { chipClass } from './chipStyles';
@@ -12,6 +13,7 @@ import { MobileHotlineItem } from './MobileHotlineItem';
  */
 export function MobileDisasterHotlines() {
   const [category, setCategory] = useState<HotlineCategory>('flood');
+  const hotline = useDisasterHotline(category);
 
   return (
     <>
@@ -32,7 +34,7 @@ export function MobileDisasterHotlines() {
         </Link>
       </div>
       <div className="mt-2">
-        <MobileHotlineItem hotline={DISASTER_HOTLINES[category]} tone="light" />
+        {hotline && <MobileHotlineItem hotline={hotline} tone="light" />}
       </div>
     </>
   );

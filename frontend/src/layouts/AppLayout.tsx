@@ -1,9 +1,9 @@
 import { Outlet } from 'react-router';
-import { Sidebar } from '../components/Sidebar';
+import { TopNav } from '../components/TopNav';
 import { useFitScale } from './useFitScale';
 
 /**
- * Shared shell: the global sidebar plus the routed screen.
+ * Shared shell: the global top navigation bar plus the routed screen.
  * The whole app is drawn at the Figma frame size and scaled with CSS zoom to fit the
  * window. The canvas is widened to the window's aspect ratio, so wide screens use the
  * extra width instead of showing empty bars.
@@ -14,12 +14,12 @@ export function AppLayout() {
   return (
     <div className="h-dvh w-dvw overflow-hidden bg-surface">
       <div
-        className="relative overflow-hidden"
+        className="relative flex flex-col overflow-hidden"
         style={{ zoom: scale, width: `calc(100dvw / ${scale})`, height: `calc(100dvh / ${scale})` }}
       >
-        <Sidebar />
-        {/* isolate keeps page layers (map panes, overlays) below the sidebar. */}
-        <main className="absolute inset-y-0 right-0 left-sidebar isolate overflow-auto">
+        <TopNav />
+        {/* isolate keeps page layers (map panes, overlays) below the nav bar. */}
+        <main className="relative isolate min-h-0 flex-1 overflow-auto">
           <Outlet />
         </main>
       </div>

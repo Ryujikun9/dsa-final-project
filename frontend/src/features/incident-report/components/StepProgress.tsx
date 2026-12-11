@@ -2,12 +2,12 @@ import { PROGRESS_STAGES } from '../../../data/incidentReport';
 import type { ProgressStage } from '../types';
 import { StepIndicator } from './StepIndicator';
 
-/** Three-part progress bar above the form card. */
+/** Three-part progress bar above the form card (Figma 643:1514). */
 export function StepProgress({ current }: { current: ProgressStage }) {
   return (
     <ol
       aria-label="Report progress"
-      className="mx-28 flex h-23.5 items-center justify-between rounded-sheet bg-card pr-17.5 pl-11.75"
+      className="flex items-center justify-between gap-form-col rounded-search bg-card px-stepper-x py-stepper-y shadow-soft"
     >
       {PROGRESS_STAGES.map(({ stage, title, subtitle }) => (
         <StepIndicator

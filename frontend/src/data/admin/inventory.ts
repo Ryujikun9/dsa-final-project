@@ -1,20 +1,13 @@
-import totalItemsIllustration from '../../assets/admin/dashboard/total-items.svg';
-import readyBundlesIllustration from '../../assets/admin/dashboard/ready-bundles.svg';
-import lowStockIllustration from '../../assets/admin/dashboard/low-stock.svg';
-import deployedIllustration from '../../assets/admin/dashboard/deployed.svg';
 import dashboardIcon from '../../assets/admin/inventory/tab-dashboard.svg';
 import itemsIcon from '../../assets/admin/inventory/tab-items.svg';
 import bundlesIcon from '../../assets/admin/inventory/tab-bundles.svg';
 import logIcon from '../../assets/admin/inventory/tab-log.svg';
-import foodPackIcon from '../../assets/admin/dashboard/food-pack.svg';
-import firstAidKitIcon from '../../assets/admin/dashboard/first-aid-kit.svg';
 import { ADMIN_ROUTES } from '../../routes';
-import type { StockActivity, StockCategory, StockCategoryKey } from './dashboard';
-import { LIVE_ACTIVITY, LOW_STOCK_ALERT } from './dashboard';
+import type { StockCategory, StockCategoryKey } from './dashboard';
 
 /** Mock data for the admin Inventory screens (Figma Desktop - Admin, Inventory frames). */
 
-export interface InventoryTab {
+interface InventoryTab {
   label: string;
   to: string;
   icon: string;
@@ -42,68 +35,20 @@ export interface OverviewStat {
   illustrationClass: string;
 }
 
-/** Inventory Dashboard overview cards (Figma 895:17680). */
-export const OVERVIEW_STATS: readonly OverviewStat[] = [
-  {
-    key: 'total',
-    label: 'Total Items',
-    value: 46,
-    note: '5% this month',
-    noteClass: 'text-trend-up',
-    trendUp: true,
-    illustration: totalItemsIllustration,
-    illustrationClass: 'h-21.75 w-25',
-  },
-  {
-    key: 'ready',
-    label: 'Ready Bundles',
-    value: 2,
-    note: 'For deployment',
-    noteClass: 'text-ready-ink',
-    illustration: readyBundlesIllustration,
-    illustrationClass: 'h-17.5 w-22',
-  },
-  {
-    key: 'low-stock',
-    label: 'Low Stock Alert',
-    value: 1,
-    note: 'Needs attention',
-    noteClass: 'text-attention-ink',
-    illustration: lowStockIllustration,
-    illustrationClass: 'h-15.5 w-20',
-  },
-  {
-    key: 'deployed',
-    label: 'Deployed',
-    value: 10,
-    note: 'Active locations',
-    noteClass: 'text-deployed-ink',
-    illustration: deployedIllustration,
-    illustrationClass: 'h-20.5 w-24.25',
-  },
-];
-
 export interface StockShare extends StockCategory {
   percent: number;
 }
 
-/** Stock levels by category, with the bar widths from the design (442 / 139 / 343 / 187 px). */
-export const INVENTORY_STOCK: readonly StockShare[] = [
-  { key: 'food', label: 'Food & Water', share: 442, percent: 40 },
-  { key: 'medical', label: 'Medical', share: 139, percent: 30 },
-  { key: 'rescue', label: 'Rescue Gear', share: 343, percent: 15 },
-  { key: 'other', label: 'Others', share: 187, percent: 15 },
-];
-
-export const INVENTORY_ALERT = LOW_STOCK_ALERT;
-
-export const INVENTORY_ACTIVITY: readonly StockActivity[] = LIVE_ACTIVITY;
+/** A Stock Distribution segment on the desktop Inventory overview, where Medicine is split out of Medical. */
+export interface DistributionShare extends Omit<StockShare, 'key'> {
+  key: StockCategoryKey | 'medicine';
+}
 
 /* ---------- Items tab (Figma 895:17836 All, 895:17983 Food & Water) ---------- */
 
 export type ItemCategoryFilter = 'all' | StockCategoryKey;
 
-export interface CategoryChip {
+interface CategoryChip {
   key: ItemCategoryFilter;
   label: string;
 }
@@ -115,6 +60,168 @@ export const ITEM_CATEGORY_CHIPS: readonly CategoryChip[] = [
   { key: 'medical', label: 'Medical' },
   { key: 'rescue', label: 'Rescue Gear' },
   { key: 'other', label: 'Others' },
+];
+
+/* ---------- Item categories (Figma 2370:6267 Items, 2370:6011 Edit Item, 2370:5952 Add new item) ---------- */
+
+/** The Category picked in the item form, and the desktop Items tab chips. */
+export type ItemGroupKey = 'food' | 'beverages' | 'medical' | 'rescue' | 'medicine' | 'others';
+
+export type BackendCategoryKey =
+  | 'FOOD_AND_WATER'
+  | 'MEDICAL'
+  | 'RESCUE_GEAR'
+  | 'CLOTHING'
+  | 'SHELTER_MATERIALS'
+  | 'EQUIPMENT';
+
+export interface ItemGroup {
+  key: ItemGroupKey;
+  label: string;
+  /** Stock group the backend files the item under. */
+  backend: BackendCategoryKey;
+  /** Subcategory suggestions; each maps to its subtype suggestions. */
+  subcategories: Readonly<Record<string, readonly string[]>>;
+}
+
+export const ITEM_GROUPS: readonly ItemGroup[] = [
+  {
+    key: 'food',
+    label: 'Food',
+    backend: 'FOOD_AND_WATER',
+    subcategories: {
+      'Canned Goods': ['Sardines', 'Corned Beef', 'Meat Loaf', 'Tuna'],
+      'Rice & Grains': ['Rice', 'Oats', 'Cereal'],
+      'Instant Food': ['Instant Noodles', 'Instant Soup', 'Ready-to-eat Meal'],
+      'Infant Food': ['Powdered Milk', 'Baby Formula', 'Baby Food'],
+      'Food Packs': ['Family Food Pack', 'Individual Food Pack'],
+    },
+  },
+  {
+    key: 'beverages',
+    label: 'Beverages',
+    backend: 'FOOD_AND_WATER',
+    subcategories: {
+      'Drinking Water': ['Bottled Water', 'Water Gallon', 'Water Sachet'],
+      'Hot Drinks': ['Coffee Pack', 'Tea', 'Chocolate Drink'],
+      'Juice & Electrolytes': ['Juice Drink', 'Oral Rehydration Salts', 'Electrolyte Drink'],
+    },
+  },
+  {
+    key: 'medical',
+    label: 'Medical',
+    backend: 'MEDICAL',
+    subcategories: {
+      'First Aid': ['Trauma Kit', 'First Aid Kit', 'Bandages', 'Gauze'],
+      'Protective Equipment': ['Face Masks', 'Gloves', 'Face Shields'],
+      'Medical Devices': ['Thermometer', 'Blood Pressure Monitor', 'Stretcher'],
+    },
+  },
+  {
+    key: 'rescue',
+    label: 'Rescue Gear',
+    backend: 'RESCUE_GEAR',
+    subcategories: {
+      'Water Rescue': ['Life Vest', 'Life Ring', 'Rescue Rope'],
+      'Lighting & Power': ['Flashlight', 'Headlamp', 'Batteries', 'Generator'],
+      'Tools': ['Shovel', 'Chainsaw', 'Bolt Cutter'],
+      'Communication': ['Two-way Radio', 'Megaphone', 'Whistle'],
+    },
+  },
+  {
+    key: 'medicine',
+    label: 'Medicine',
+    backend: 'MEDICAL',
+    subcategories: {
+      'Pain & Fever': ['Paracetamol', 'Ibuprofen', 'Mefenamic Acid'],
+      'Antibiotics': ['Amoxicillin', 'Doxycycline', 'Cotrimoxazole'],
+      'Vitamins': ['Multivitamins', 'Vitamin C', 'Pediatric Vitamins'],
+      'Maintenance': ['Antihypertensive', 'Antidiabetic', 'Antihistamine'],
+    },
+  },
+  {
+    key: 'others',
+    label: 'Others',
+    backend: 'EQUIPMENT',
+    subcategories: {
+      'Clothing': ['Shirts', 'Blankets', 'Slippers'],
+      'Shelter Materials': ['Tents', 'Tarpaulin', 'Sleeping Mats', 'Mosquito Nets'],
+      'Hygiene': ['Hygiene Kit', 'Soap', 'Sanitary Pads', 'Diapers'],
+      'Emergency Equipment': ['Water Container', 'Cooking Set', 'Fire Extinguisher'],
+    },
+  },
+];
+
+/** Items-tab filter: All, one category, or one of the backend groups under the Others menu. */
+export type ItemGroupFilter = 'all' | ItemGroupKey | 'clothing' | 'shelter' | 'equipment';
+
+/** Chips in design order (All, Food, Beverages, Medical, Rescue Gear, Medicine, Others ▾). */
+export const ITEM_GROUP_CHIPS: readonly { key: ItemGroupFilter; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'food', label: 'Food' },
+  { key: 'beverages', label: 'Beverages' },
+  { key: 'medical', label: 'Medical' },
+  { key: 'rescue', label: 'Rescue Gear' },
+  { key: 'medicine', label: 'Medicine' },
+];
+
+/** Entries of the Others ▾ chip menu: the backend groups that Others covers. */
+export const OTHERS_MENU: readonly { key: ItemGroupFilter; label: string; backend?: BackendCategoryKey }[] = [
+  { key: 'others', label: 'All others' },
+  { key: 'clothing', label: 'Clothing', backend: 'CLOTHING' },
+  { key: 'shelter', label: 'Shelter Materials', backend: 'SHELTER_MATERIALS' },
+  { key: 'equipment', label: 'Emergency Equipment', backend: 'EQUIPMENT' },
+];
+
+/** Brand suggestions in the item form (free text is allowed too). */
+export const BRAND_SUGGESTIONS: readonly string[] = [
+  'Government Issue',
+  'DSWD',
+  'Red Cross',
+  'Century',
+  'Ligo',
+  'Nissin',
+  'Lucky Me!',
+  'Nestlé',
+  'Wilkins',
+  'Unilab',
+  'Generic',
+];
+
+/** Units in the item form. */
+export const UNIT_OPTIONS: readonly string[] = [
+  'pcs', 'cans', 'bottles', 'boxes', 'box', 'packs', 'bags', 'kits', 'kg', 'liters', 'rolls', 'sets',
+];
+
+/** Supplier suggestions in the item form (free text is allowed too). */
+export const SUPPLIER_SUGGESTIONS: readonly string[] = ['Government', 'DSWD', 'DOH', 'Red Cross', 'Private donor', 'Procurement'];
+
+/** Where an item belongs: the saved form Category, or a best guess from the stock group for older items. */
+export function itemGroupOf(displayCategory: string | null | undefined, backend: BackendCategoryKey): ItemGroup {
+  const saved = ITEM_GROUPS.find((group) => group.label === displayCategory);
+  if (saved) return saved;
+  const key: ItemGroupKey =
+    backend === 'FOOD_AND_WATER' ? 'food' : backend === 'MEDICAL' ? 'medical' : backend === 'RESCUE_GEAR' ? 'rescue' : 'others';
+  return ITEM_GROUPS.find((group) => group.key === key)!;
+}
+
+/** Whether an item passes an Items-tab filter. */
+export function matchesItemGroup(filter: ItemGroupFilter, group: ItemGroupKey, backend: BackendCategoryKey): boolean {
+  if (filter === 'all') return true;
+  const other = OTHERS_MENU.find((entry) => entry.key === filter && entry.backend);
+  if (other) return group === 'others' && backend === other.backend;
+  return filter === group;
+}
+
+/* ---------- Bundle templates (Figma 2370:7236 Add bundle, 2370:7352 Edit bundle) ---------- */
+
+/** Bundle name ▾ and Description ▾ suggestions; picking a name fills its description. */
+export const BUNDLE_TEMPLATES: readonly { name: string; description: string }[] = [
+  { name: 'Family Relief Bundle', description: 'Food, water, and hygiene supplies' },
+  { name: 'Emergency Medical Bundle', description: 'First aid and trauma supplies' },
+  { name: 'Evacuation Center Bundle', description: 'Shelter and sanitation supplies' },
+  { name: 'Infant Care Bundle', description: 'Milk, diapers, and baby essentials' },
+  { name: 'Hygiene Bundle', description: 'Soap, toothpaste, and sanitary supplies' },
 ];
 
 export type ItemStatus = 'in-stock' | 'low-stock' | 'deployed' | 'no-stock' | 'expired';
@@ -131,18 +238,6 @@ export interface InventoryItem {
   expiration: string;
 }
 
-/**
- * Rows from the Figma Items frames, verbatim: All / Food & Water / Medical,
- * plus Ropes from Rescue Gear. Others is empty in the design.
- */
-export const INVENTORY_ITEMS: readonly InventoryItem[] = [
-  { id: 'cdg-0918', name: 'Canned Goods', sku: 'CDG - 2026 - 0918', category: 'food', quantity: 35, unit: 'cans', status: 'in-stock', expiration: '39 Dec 1976' },
-  { id: 'ffp-0971', name: 'Family Food Pack', sku: 'FFP - 0971', category: 'food', quantity: 1, unit: 'box', status: 'low-stock', expiration: '39 Dec 1976' },
-  { id: 'med-8123', name: 'Trauma First Aid Kit', sku: 'MED - 2026 - 8123', category: 'medical', quantity: 10, unit: 'box', status: 'deployed', expiration: '17 Nov 3050' },
-  { id: 'drw-8917', name: 'Drinking Water', sku: 'DRW - 8917', category: 'food', quantity: 0, unit: 'bottles', status: 'no-stock', expiration: 'xx - xxx - xxxx' },
-  { id: 'rrg-2212', name: 'Ropes', sku: 'RRG - 2026 - 2212', category: 'rescue', quantity: 16, unit: 'ropes', status: 'in-stock', expiration: 'xx - xxx - xxxx' },
-];
-
 export const ITEM_STATUS_LABEL: Record<ItemStatus, string> = {
   'in-stock': 'In Stock',
   'low-stock': 'Low Stock',
@@ -150,19 +245,6 @@ export const ITEM_STATUS_LABEL: Record<ItemStatus, string> = {
   'no-stock': 'No Stock',
   expired: 'Expired',
 };
-
-/** Values shown in the Add new item popup (Figma 895:17618). */
-export const NEW_ITEM_DRAFT = {
-  name: '',
-  sku: 'NEW-0019',
-  category: 'food',
-  quantity: '0',
-  unit: 'boxes',
-  expiration: '',
-  status: 'in-stock',
-} as const;
-
-export const ITEMS_UPDATED_LABEL = 'Updated 5 mins ago';
 
 /* ---------- Bundles tab (Figma 895:18429) ---------- */
 
@@ -176,59 +258,5 @@ export interface ReliefBundle {
   status: BundleStatus;
 }
 
-/** Shown as designed; the design's total does not equal the sum of the cards. */
-export const READY_BUNDLES_TOTAL = 100;
-
-export const BUNDLES: readonly ReliefBundle[] = [
-  { id: 'family-relief', name: 'Family Relief Bundle', count: 240, contents: 'Food, water, hygiene supplies', status: 'ready' },
-  { id: 'emergency-medical', name: 'Emergency Medical Bundle', count: 96, contents: 'First aid and trauma supplies', status: 'low-stock' },
-  { id: 'evacuation-center', name: 'Evacuation Center Bundle', count: 44, contents: 'Shelter and sanitation supplies', status: 'ready' },
-];
-
-/** Add bundle popup (Figma 895:19199): values shown on the left side. */
-export const NEW_BUNDLE_DRAFT = {
-  name: 'Family Relief Bundle',
-  description: 'Food, water, and hygiene supplies',
-  quantity: 1,
-  status: 'Ready',
-} as const;
-
-export interface CatalogEntry {
-  itemId: string;
-  /** Quantity of this item per bundle. */
-  perBundle: number;
-  checked: boolean;
-}
-
-/** Item catalog on the Add bundle popup. Items with No Stock show as unavailable. */
-export const BUNDLE_CATALOG: readonly CatalogEntry[] = [
-  { itemId: 'cdg-0918', perBundle: 4, checked: true },
-  { itemId: 'ffp-0971', perBundle: 1, checked: false },
-  { itemId: 'med-8123', perBundle: 1, checked: false },
-  { itemId: 'drw-8917', perBundle: 0, checked: false },
-];
-
 /* ---------- Log tab (Figma 895:18364) ---------- */
 
-export const INVENTORY_LOG: readonly StockActivity[] = [
-  LIVE_ACTIVITY[0],
-  LIVE_ACTIVITY[1],
-  {
-    id: 'log-3',
-    item: 'Drinking Water',
-    time: 'Yesterday, 4:04 PM',
-    detail: 'Prepositioned at Albay Astrodomoe',
-    change: '-120 bottles',
-    direction: 'out',
-    icon: foodPackIcon,
-  },
-  {
-    id: 'log-4',
-    item: 'Rescue Rope, 30m',
-    time: 'Today, 10:40 AM',
-    detail: 'Procurement delivery received',
-    change: '+20 pcs',
-    direction: 'in',
-    icon: firstAidKitIcon,
-  },
-];

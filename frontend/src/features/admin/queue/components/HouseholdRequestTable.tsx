@@ -4,13 +4,14 @@ import chevronIcon from '../../../../assets/admin/queue/chevron-down.svg';
 import checkGreenIcon from '../../../../assets/admin/queue/check-green.svg';
 import circleCheckIcon from '../../../../assets/admin/queue/circle-check.svg';
 import docsIcon from '../../../../assets/admin/queue/docs.svg';
-import filterIcon from '../../../../assets/admin/queue/filter.svg';
 import peopleRoofIcon from '../../../../assets/admin/queue/people-roof.svg';
 import timeIcon from '../../../../assets/admin/queue/time.svg';
 import viewChevronIcon from '../../../../assets/admin/queue/view-chevron.svg';
 import { SearchInput } from '../../../../components/SearchInput';
-import { HOUSEHOLD_REQUESTS, REQUEST_COUNTS, type ClaimStatus, type HouseholdRequest } from '../../../../data/admin/queue';
+import type { ClaimStatus, HouseholdRequest } from '../../../../data/admin/queue';
+import type { BatchSummaryDto } from '../../../../services/adminQueue';
 import { clockLabel, dateParts, matchesRequest, rangeLabel, type RequestTab } from '../requestFilters';
+import { BatchHistoryMenu } from './BatchHistoryMenu';
 import { DateRangeCalendar, type DateRange } from './DateRangeCalendar';
 import { PriorityPill } from './PriorityPill';
 
@@ -52,7 +53,7 @@ function submittedLines(at: string) {
 function ClaimPill({ status }: { status: ClaimStatus }) {
   return (
     <span
-      className={`flex h-11.25 w-26.25 items-center justify-center rounded-card font-display text-aq-cell ${
+      className={`flex h-11.25 w-26.25 items-center justify-center rounded-card font-display text-body ${
         status === 'claimed' ? 'bg-aq-claimed text-aq-claimed-ink' : 'bg-aq-unclaimed text-black'
       }`}
     >
@@ -67,15 +68,31 @@ function ClaimPill({ status }: { status: ClaimStatus }) {
  * View opens the Actions menu (Figma 1851:21623 / 1851:22050): Household Details or Mark as Claimed.
  */
 interface HouseholdRequestTableProps {
+  /** Every request from the backend (waiting ones first, in serving order). */
+  requests: readonly HouseholdRequest[];
   /** Claim status, including rows marked as claimed on this page. */
   statusOf: (request: HouseholdRequest) => ClaimStatus;
-  /** How many unclaimed rows were marked as claimed, to update the tab counts. */
-  newlyClaimed: number;
   onMarkClaimed: (id: number) => void;
   onOpenDetails: (id: number) => void;
+  /** Shown in the table body while loading or when the backend can't be reached. */
+  emptyMessage?: string;
+  /** Past and current batches for the history menu (filter icon). */
+  batches: readonly BatchSummaryDto[];
+  /** Batch whose history is shown, or null for the live queue. */
+  viewBatch: number | null;
+  onViewBatch: (batch: number | null) => void;
 }
 
-export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, onOpenDetails }: HouseholdRequestTableProps) {
+export function HouseholdRequestTable({
+  requests,
+  statusOf,
+  onMarkClaimed,
+  onOpenDetails,
+  emptyMessage,
+  batches,
+  viewBatch,
+  onViewBatch,
+}: HouseholdRequestTableProps) {
   const [tab, setTab] = useState<Tab>('all');
   const [query, setQuery] = useState('');
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
@@ -138,24 +155,22 @@ export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, o
     action(id);
   };
 
+  const claimedCount = requests.filter((request) => statusOf(request) === 'claimed').length;
   const counts: Record<Tab, number> = {
-    all: REQUEST_COUNTS.all,
-    unclaimed: REQUEST_COUNTS.unclaimed - newlyClaimed,
-    claimed: REQUEST_COUNTS.claimed + newlyClaimed,
+    all: requests.length,
+    unclaimed: requests.length - claimedCount,
+    claimed: claimedCount,
   };
-  const menuRow = menu ? HOUSEHOLD_REQUESTS.find((request) => request.id === menu.id) : undefined;
-  const handleFilter = () => {
-    // TODO(unconnected): the filter icon has no design or action yet.
-  };
+  const menuRow = menu ? requests.find((request) => request.id === menu.id) : undefined;
 
-  const rows = HOUSEHOLD_REQUESTS.map((request) => ({ ...request, status: statusOf(request) })).filter((request) =>
+  const rows = requests.map((request) => ({ ...request, status: statusOf(request) })).filter((request) =>
     matchesRequest(request, tab, query, range),
   );
 
   return (
     <section ref={tableRef} className="relative h-121.5 w-full border border-aq-table-border bg-white">
       <img src={peopleRoofIcon} alt="" className="absolute top-3 left-5.25 size-6.75" />
-      <h2 className="absolute top-3.75 left-14.25 font-display text-xl font-bold text-black">Household Request History</h2>
+      <h2 className="absolute top-3.75 left-14.25 type-card-title">Household Request History</h2>
 
       {/* Tabs stretch across the free width, at the search bar's height. */}
       <div className="absolute top-12.75 right-4 left-6.25 flex items-center gap-2.5">
@@ -169,7 +184,7 @@ export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, o
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(item.id)}
-                className={`flex h-12.5 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-tile font-display text-sm leading-tight transition ${
+                className={`flex h-12.5 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-tile font-display text-subtitle leading-tight transition ${
                   active ? 'bg-aq-tab-active text-white' : 'bg-aq-tab text-black hover:bg-aq-overview-border'
                 }`}
               >
@@ -183,7 +198,7 @@ export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, o
           })}
         </div>
 
-        <SearchInput variant="table" label="Search for Reference No." placeholder="Search for Reference No." onSearch={setQuery} />
+        <SearchInput variant="table" label="Search by reference no. or name" placeholder="Reference No. or Name" onSearch={setQuery} />
 
         <div ref={rangeRef} className="relative z-20 ml-3.5">
           <button
@@ -191,7 +206,7 @@ export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, o
             onClick={() => setCalendarOpen((open) => !open)}
             aria-expanded={calendarOpen}
             aria-haspopup="dialog"
-            className={`relative flex h-12.5 w-60 cursor-pointer items-center rounded-search bg-white pl-14.25 text-left text-aq-range text-black shadow-raised transition hover:bg-card ${
+            className={`relative flex h-12.5 w-60 cursor-pointer items-center rounded-search bg-white pl-14.25 text-left text-body text-black shadow-raised transition hover:bg-card ${
               calendarOpen ? 'ring-2 ring-aq-tab-active' : ''
             }`}
           >
@@ -201,19 +216,12 @@ export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, o
           </button>
           {calendarOpen && (
             <div className="absolute top-14.5 right-0">
-              <DateRangeCalendar range={range} onChange={setRange} initialMonth={range.start ?? '2026-12-01'} />
+              <DateRangeCalendar range={range} onChange={setRange} initialMonth={range.start ?? `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-01`} />
             </div>
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={handleFilter}
-          aria-label="Filter"
-          className="ml-1.5 flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-tile hover:bg-surface"
-        >
-          <img src={filterIcon} alt="" className="size-5.75" />
-        </button>
+        <BatchHistoryMenu batches={batches} selected={viewBatch} onSelect={onViewBatch} />
       </div>
 
       {/* Column lines, from the header to the bottom of the table. */}
@@ -229,27 +237,27 @@ export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, o
             <span
               key={index}
               role="columnheader"
-              className="flex items-center justify-center text-center font-display text-base leading-tight font-bold text-black"
+              className="flex items-center justify-center px-cell-x py-cell-y text-center type-label font-bold text-black"
             >
               {header}
             </span>
           ))}
         </div>
         <div role="rowgroup" onScroll={() => setMenu(null)} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto">
-          {rows.map((request) => {
+          {rows.map((request, index) => {
             const [day, time] = submittedLines(request.submittedAt);
             return (
               <div role="row" key={request.id} className={`grid h-17.5 shrink-0 border-b border-aq-grid text-black ${COLUMNS}`}>
-                <span role="cell" className="flex items-center justify-center text-xl">{request.id}</span>
-                <span role="cell" className="flex items-center justify-center font-display text-aq-heading">{request.referenceNo}</span>
-                <span role="cell" className="flex items-center justify-center font-display text-aq-heading">{request.representative}</span>
+                <span role="cell" className="flex items-center justify-center px-cell-x type-row-title tabular-nums">{index + 1}</span>
+                <span role="cell" className="flex items-center justify-center px-cell-x type-row-title tabular-nums">{request.referenceNo}</span>
+                <span role="cell" className="flex items-center justify-center px-cell-x type-row-title font-bold">{request.representative}</span>
                 <span role="cell" className="flex items-center justify-center"><PriorityPill priority={request.priority} /></span>
-                <span role="cell" className="flex items-center justify-center text-aq-cell">{request.queueNo}</span>
-                <span role="cell" className="flex flex-col items-center justify-center text-aq-cell leading-tight">
+                <span role="cell" className="flex items-center justify-center px-cell-x type-subtitle text-black tabular-nums">{request.queueNo}</span>
+                <span role="cell" className="flex flex-col items-center justify-center gap-0.5 px-cell-x type-caption tabular-nums">
                   <span>{day}</span>
                   <span>{time}</span>
                 </span>
-                <span role="cell" className="flex flex-col items-center justify-center text-aq-cell leading-tight">
+                <span role="cell" className="flex flex-col items-center justify-center gap-0.5 px-cell-x type-caption tabular-nums">
                   <span>{request.distributionDate}</span>
                   <span>{request.distributionSlot}</span>
                 </span>
@@ -262,7 +270,7 @@ export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, o
                     aria-label={`Actions for ${request.queueNo}`}
                     aria-haspopup="menu"
                     aria-expanded={menu?.id === request.id}
-                    className={`flex h-11.25 w-20.75 cursor-pointer items-center justify-center gap-1.5 rounded-card border bg-white font-display text-base font-bold text-aq-view transition ${
+                    className={`flex h-11.25 w-20.75 cursor-pointer items-center justify-center gap-1.5 rounded-card border bg-white font-display text-body font-bold text-aq-view transition ${
                       menu?.id === request.id ? 'border-aq-view drop-shadow-[0_4px_2px_rgb(0_0_0/0.25)]' : 'border-aq-view-idle hover:border-aq-view'
                     }`}
                   >
@@ -273,7 +281,11 @@ export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, o
               </div>
             );
           })}
-          {rows.length === 0 && <p className="py-6 text-center text-lg text-placeholder">No requests match.</p>}
+          {rows.length === 0 && (
+            <p className="py-6 text-center text-body text-placeholder">
+              {emptyMessage ?? (requests.length === 0 ? 'No requests yet.' : 'No requests match.')}
+            </p>
+          )}
         </div>
       </div>
 
@@ -283,7 +295,7 @@ export function HouseholdRequestTable({ statusOf, newlyClaimed, onMarkClaimed, o
           role="menu"
           aria-label={`Actions for ${menuRow.queueNo}`}
           style={{ top: menu.top, right: menu.right }}
-          className="absolute z-30 flex h-25.75 w-58.75 flex-col overflow-hidden rounded-md border border-black bg-white font-display text-xl whitespace-nowrap text-black"
+          className="absolute z-30 flex h-25.75 w-58.75 flex-col overflow-hidden rounded-md border border-black bg-white font-display text-body whitespace-nowrap text-black"
         >
           <button
             type="button"

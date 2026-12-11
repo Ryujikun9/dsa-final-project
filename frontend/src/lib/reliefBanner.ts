@@ -1,60 +1,65 @@
 import { useSyncExternalStore } from 'react';
+import { activateBatch, deactivateBatch } from '../services/adminQueue';
+import { fetchRegistrationStatus, type RegistrationStatus } from '../services/reliefRequests';
 
 /**
- * Relief goods banner state. There is no backend yet, so it lives in localStorage and every open tab follows it.
- * - active: the admin turned on the relief goods banner from the Queue page.
- * - requested: a resident has submitted Request Relief Goods since the banner was turned on.
- * TODO(backend): read and write this from the server instead.
+ * The admin's "Activate Relief Goods Banner" switch, now kept on the server (the current relief batch).
+ * On = registration is open for the current batch; off = closed. Every page and every computer
+ * follows the same switch. The status is fetched once, refreshed every 15 s while something
+ * is listening, and right after the admin flips the switch.
  */
-const ACTIVE_KEY = 'relief-banner-active';
-const REQUESTED_KEY = 'relief-requested';
-const CHANGE = 'relief-banner-change';
+const REFRESH_MS = 15_000;
 
-function readFlag(key: string) {
-  try {
-    return localStorage.getItem(key) === 'true';
-  } catch {
-    return false;
-  }
+let status: RegistrationStatus | null = null;
+const listeners = new Set<() => void>();
+let timer: number | undefined;
+let inFlight: Promise<void> | null = null;
+
+function emit() {
+  listeners.forEach((listener) => listener());
 }
 
-function writeFlag(key: string, value: boolean) {
-  try {
-    localStorage.setItem(key, String(value));
-  } catch {
-    // Storage can be unavailable (private mode); the value then only lasts for this page.
+/** Fetches the latest status from the server (requests made at the same time share one call). */
+export function refreshReliefStatus(): Promise<void> {
+  if (!inFlight) {
+    inFlight = fetchRegistrationStatus()
+      .then((next) => {
+        status = next;
+        emit();
+      })
+      .catch(() => {
+        // Keep the last known status if the server can't be reached.
+      })
+      .finally(() => {
+        inFlight = null;
+      });
   }
+  return inFlight;
 }
 
 function subscribe(onChange: () => void) {
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === ACTIVE_KEY || event.key === REQUESTED_KEY) onChange();
-  };
-  window.addEventListener('storage', onStorage);
-  window.addEventListener(CHANGE, onChange);
+  listeners.add(onChange);
+  if (listeners.size === 1) {
+    void refreshReliefStatus();
+    timer = window.setInterval(() => void refreshReliefStatus(), REFRESH_MS);
+  }
   return () => {
-    window.removeEventListener('storage', onStorage);
-    window.removeEventListener(CHANGE, onChange);
+    listeners.delete(onChange);
+    if (listeners.size === 0) window.clearInterval(timer);
   };
 }
 
-/** Turning the banner off ends the distribution, so the next one starts again with Register Now. */
-export function setReliefBannerActive(active: boolean) {
-  writeFlag(ACTIVE_KEY, active);
-  if (!active) writeFlag(REQUESTED_KEY, false);
-  window.dispatchEvent(new Event(CHANGE));
+/** Full registration status (batch number, capacity, how many registered), or null until loaded. */
+export function useReliefStatus(): RegistrationStatus | null {
+  return useSyncExternalStore(subscribe, () => status, () => null);
 }
 
-/** Called when a resident submits Request Relief Goods (desktop or mobile). */
-export function markReliefRequested() {
-  writeFlag(REQUESTED_KEY, true);
-  window.dispatchEvent(new Event(CHANGE));
-}
-
-export function useReliefBannerActive() {
-  return useSyncExternalStore(subscribe, () => readFlag(ACTIVE_KEY), () => false);
-}
-
-export function useReliefRequested() {
-  return useSyncExternalStore(subscribe, () => readFlag(REQUESTED_KEY), () => false);
+/**
+ * Admin switch. On opens registration (a new batch after a closed one); off closes it and
+ * clears claimed records from the admin list. Throws if the server refuses.
+ */
+export async function setReliefBannerActive(active: boolean): Promise<void> {
+  if (active) await activateBatch();
+  else await deactivateBatch();
+  await refreshReliefStatus();
 }

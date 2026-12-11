@@ -1,11 +1,25 @@
-import type { CategoryChoice } from '../../../data/incidentReport';
+interface CategoryOptionProps {
+  label: string;
+  icon: string;
+  selected: boolean;
+  onSelect: () => void;
+}
 
-/** Incident category tile, shown as in Figma (static for now). */
-export function CategoryOption({ choice }: { choice: CategoryChoice }) {
+/** Incident category button on step 02 (Figma: FIRE / CRIME / ... buttons in 2066:17641). */
+export function CategoryOption({ label, icon, selected, onSelect }: CategoryOptionProps) {
   return (
-    <div className="flex h-15.25 items-center justify-center gap-2.5 rounded-pill border border-field-border bg-white text-base font-bold text-navy shadow-chip">
-      <img src={choice.icon} alt="" className={choice.iconClass} />
-      {choice.label}
-    </div>
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={selected}
+      className={`flex h-14 cursor-pointer items-center justify-center gap-2.5 rounded-search border font-heading text-card-title transition ${
+        selected
+          ? 'border-primary bg-primary/10 text-primary ring-2 ring-primary/30'
+          : 'border-field-border bg-white text-navy hover:border-primary/60'
+      }`}
+    >
+      <img src={icon} alt="" />
+      {label}
+    </button>
   );
 }

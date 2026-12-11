@@ -3,18 +3,18 @@ import { NEAREST_EVACUATION } from '../../../data/dashboard';
 
 export function NearestEvacuation() {
   return (
-    <Card title="Nearest evacuation" className="h-evac-panel" bodyClassName="px-5 pt-3.5">
-      <ul className="grid grid-cols-2 gap-x-2.75 gap-y-1.25">
+    <Card title="Nearest evacuation" className="min-h-evac-panel" bodyClassName="p-card">
+      <ul className="grid grid-cols-2 gap-row-gap">
         {NEAREST_EVACUATION.map((center) => (
           <li
             key={center.id}
-            className="flex h-11 items-center justify-between rounded-tile border border-black/4 bg-surface pr-4.5 pl-2.5 shadow-inset-sm"
+            className="flex items-center justify-between gap-3 rounded-tile border border-black/4 bg-surface px-row-x py-2 shadow-inset-sm"
           >
-            <span className="flex flex-col">
-              <span className="text-sm leading-tight font-bold text-ink-soft">{center.name}</span>
-              <span className="text-sm leading-tight text-muted">{center.address}</span>
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="type-row-title font-bold text-ink-soft">{center.name}</span>
+              <span className="type-caption text-muted">{center.address}</span>
             </span>
-            <span className="shrink-0 text-lg font-bold text-primary">{center.distanceKm} km</span>
+            <span className="shrink-0 font-heading text-card-title text-primary tabular-nums">{center.distanceKm} km</span>
           </li>
         ))}
       </ul>

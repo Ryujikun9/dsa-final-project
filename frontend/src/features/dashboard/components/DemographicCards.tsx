@@ -1,5 +1,6 @@
-import { DEMOGRAPHICS } from '../../../data/demographics';
+import { demographicStats } from '../../../data/demographics';
 import { dashboardOverlayPath } from '../../../routes';
+import { useDemographics } from '../demographicsStore';
 import { DemographicCard } from './DemographicCard';
 
 interface DemographicCardsProps {
@@ -9,9 +10,10 @@ interface DemographicCardsProps {
 
 /** Row of four demographic cards. Each opens Main Dashboard - Demographics on its own tab. */
 export function DemographicCards({ base }: DemographicCardsProps) {
+  const { data } = useDemographics();
   return (
-    <div className="grid grid-cols-4 gap-5.5">
-      {DEMOGRAPHICS.map((stat) => (
+    <div className="grid grid-cols-4 gap-card-gap">
+      {demographicStats(data).map((stat) => (
         <DemographicCard key={stat.key} stat={stat} to={`${dashboardOverlayPath(base, 'demographics')}?view=${stat.key}`} />
       ))}
     </div>

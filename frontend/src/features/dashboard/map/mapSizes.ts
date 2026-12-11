@@ -55,7 +55,7 @@ export const MAP_SIZES: Record<MapSize, MapSizeClasses> = {
     buttonBox: 'h-9 px-3',
     layersRadius: 'rounded-card',
     layersRadiusOpen: 'rounded-t-card',
-    download: 'right-4 bottom-8.25 h-9 px-3 gap-2 text-sm rounded-card',
+    download: 'right-4 bottom-8.25 h-9 px-3 gap-2 text-subtitle rounded-card',
     downloadIcon: 'size-4.5',
   },
 };

@@ -1,46 +1,109 @@
-import type { EvacuationCenter, LatLng } from '../types/dashboard';
+import type { LatLng } from '../types/dashboard';
+import type { CenterPlan, EvacuationSite, PlanningZone } from '../types/evacuation';
 
-/** Mock data for Evacuation Plans (Figma 139:3), around the Bacacay town proper. */
+/**
+ * Evacuation Plans data for Barangay 1 (Poblacion), Bacacay, Albay.
+ * distanceKm here is only a straight-line fallback from USER_LOCATION: the pages replace it with the
+ * road distance worked out by Dijkstra (see features/evacuation/useEvacuationRouting.ts).
+ */
 
-export const EVACUATION_MAP_CENTER: LatLng = [13.2935, 123.7912];
-export const EVACUATION_MAP_ZOOM = 16;
+export const EVACUATION_MAP_CENTER: LatLng = [13.2933, 123.7936];
+export const EVACUATION_MAP_ZOOM = 15;
+/** Desktop Evacuation Plans view: close enough to frame both planning zones (Figma 832:5096). */
+export const PLANNING_MAP_CENTER: LatLng = [13.2926, 123.7933];
+export const PLANNING_MAP_ZOOM = 16;
 
-/** "Your location" (Figma: green dot at Bacacay Port). */
-export const USER_LOCATION: LatLng = [13.2966, 123.7909];
+/** Starting point until the user taps "Your location" or clicks the map. */
+export const USER_LOCATION: LatLng = [13.29648, 123.79367];
 
-export const EVACUATION_CENTERS: readonly EvacuationCenter[] = [
-  {
-    id: 'divine-mercy-chapel',
-    name: 'Divine Mercy Chapel',
-    address: 'Pier Rd, Bacacay',
-    distanceKm: 0.15,
-    position: [13.2956, 123.7918],
-    amenities: ['water', 'medical', 'restroom', 'bed'],
-  },
+export const EVACUATION_CENTERS: readonly EvacuationSite[] = [
   {
     id: 'barangay-hall',
     name: 'Barangay Hall',
     address: 'Brgy. Poblacion, Bacacay',
-    distanceKm: 0.35,
-    position: [13.2944, 123.7921],
+    distanceKm: 0.05,
+    position: [13.2967, 123.79408],
     amenities: ['water', 'medical', 'restroom', 'bed'],
+    roadNode: 'hall_center',
+    via: 'Barangay Road',
   },
   {
-    id: 'bacacay-east-central-school',
+    id: 'basketball-court',
+    name: 'Brgy. 1 Covered Basketball Court',
+    address: 'Pier Rd, Bacacay',
+    distanceKm: 0.14,
+    position: [13.29665, 123.79499],
+    amenities: ['water', 'medical', 'restroom', 'bed'],
+    roadNode: 'court_center',
+    via: 'Barangay Road',
+  },
+  {
+    id: 'east-central-school',
     name: 'Bacacay East Central School',
     address: 'Barrameda St, Bacacay',
-    distanceKm: 1.0,
-    position: [13.2892, 123.7899],
+    distanceKm: 0.75,
+    position: [13.28987, 123.7923],
     amenities: ['water', 'medical', 'restroom', 'bed'],
+    roadNode: 'school_center',
+    via: 'Municipal Road',
   },
 ];
 
-/** Dotted barangay boundary drawn around the coastal evacuation area. */
-export const BARANGAY_BOUNDARY: readonly LatLng[] = [
-  [13.2962, 123.7889],
-  [13.2961, 123.7938],
-  [13.2953, 123.7968],
-  [13.2938, 123.7952],
-  [13.2932, 123.7915],
-  [13.2939, 123.7896],
+/**
+ * Capacity and planning details per center, shown on the Evacuation Plans list (Figma 2245:10400, 2245:10399, 2245:10398).
+ * Static planning data from the barangay's evacuation plan; the backend only knows locations and routing.
+ */
+export const CENTER_PLANS: Readonly<Record<string, CenterPlan>> = {
+  'basketball-court': {
+    kind: 'court',
+    evacuees: 123,
+    capacity: 150,
+    families: 31,
+    coverage: 'Purok 1 & 2 (Primary Mass intake)',
+    planningArea: 'Coastal / Low-Lying - Reroutes to BECS in Severe Weather',
+  },
+  'barangay-hall': {
+    kind: 'hall',
+    evacuees: 60,
+    capacity: 60,
+    families: 10,
+    coverage: 'Purok 1 & 2 (Priority / Seniors & PWD)',
+    planningArea: 'Coastal / Low-Lying - Command Post',
+  },
+  'east-central-school': {
+    kind: 'school',
+    evacuees: 160,
+    capacity: 450,
+    families: 40,
+    coverage: 'Purok 3 - 7 & Coastal Overflow',
+    planningArea: 'Elevated Inland Hub',
+  },
+};
+
+/** Planning areas drawn on the Evacuation Plans map and listed in its legend (Figma 2245:10391, 2245:10392). Outlines are approximate. */
+export const PLANNING_ZONES: readonly PlanningZone[] = [
+  {
+    id: 'coastal',
+    name: 'Coastal & Low-Lying Zone ( Purok 1 & 2 )',
+    polygon: [
+      [13.2984, 123.7905],
+      [13.2979, 123.7952],
+      [13.2986, 123.7992],
+      [13.2958, 123.7998],
+      [13.2953, 123.7962],
+      [13.2949, 123.7924],
+      [13.2962, 123.7903],
+    ],
+  },
+  {
+    id: 'inland',
+    name: 'Elevated Inland Zone ( Purok 3-7 )',
+    polygon: [
+      [13.2942, 123.7893],
+      [13.2918, 123.7962],
+      [13.2872, 123.7951],
+      [13.2866, 123.7932],
+      [13.2884, 123.7868],
+    ],
+  },
 ];

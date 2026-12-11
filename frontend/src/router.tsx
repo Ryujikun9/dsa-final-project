@@ -13,7 +13,11 @@ import { InfoGuideRoute } from './features/info-center/InfoGuideRoute';
 import { FirstAidRoute } from './features/info-center/FirstAidRoute';
 import { QueuePage } from './features/queue/QueuePage';
 import { adminRoutes } from './features/admin/adminRoutes';
+import { AuthPage } from './features/auth/AuthPage';
 import { ROUTES, hotlinesPath } from './routes';
+
+/** The Information Center's index route draws no panel over the dashboard (an element keeps React Router from warning). */
+const NO_PANEL = <></>;
 
 export const router = createBrowserRouter([
   {
@@ -42,7 +46,7 @@ export const router = createBrowserRouter([
           {
             // The dashboard stays rendered under each first-aid panel.
             element: <InfoCenterDashboard />,
-            children: [{ index: true }, { path: 'first-aid/:aid', element: <FirstAidRoute /> }],
+            children: [{ index: true, element: NO_PANEL }, { path: 'first-aid/:aid', element: <FirstAidRoute /> }],
           },
           { path: ':topic', element: <InfoGuideRoute /> },
         ],
@@ -51,6 +55,9 @@ export const router = createBrowserRouter([
       { path: '*', element: <Navigate to={ROUTES.dashboard} replace /> },
     ],
   },
+  // Sign In and Registration: full screen, outside the top-nav layout.
+  { path: ROUTES.signIn, element: <AuthPage mode="sign-in" /> },
+  { path: ROUTES.register, element: <AuthPage mode="register" /> },
   // Admin view: separate layout and sidebar, every path under /admin.
   adminRoutes,
 ]);

@@ -86,7 +86,11 @@ export function Modal({
   useEffect(() => {
     dialogRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close();
+      if (event.key !== 'Escape') return;
+      // Stacked dialogs (Documents over Household Details): only the top one, last in the DOM, closes.
+      const dialogs = document.querySelectorAll('[role="dialog"]');
+      if (dialogs[dialogs.length - 1] !== dialogRef.current) return;
+      close();
     };
     window.addEventListener('keydown', onKeyDown);
 
@@ -149,7 +153,8 @@ export function Modal({
   return (
     <div
       ref={backdropRef}
-      className={`absolute inset-0 z-20 flex items-center justify-center overflow-auto ${backdrop}`}
+      // items-/justify-center-safe: a dialog taller than the screen starts at the top instead of being cut off above it.
+      className={`absolute inset-0 z-20 flex items-center-safe justify-center-safe overflow-auto ${backdrop}`}
       onClick={closeOnBackdrop ? (event) => event.target === event.currentTarget && close() : undefined}
     >
       <div

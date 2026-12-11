@@ -1,17 +1,21 @@
 import downloadIcon from '../../../assets/info-center/download.svg';
 import { Button } from '../../../components/Button';
+import type { DisasterGuide } from '../../../types/infoCenter';
+import { downloadGuidePdf } from '../guidePdf';
 
 interface DownloadPdfButtonProps {
-  guideTitle: string;
+  guide: DisasterGuide;
 }
 
-export function DownloadPdfButton({ guideTitle }: DownloadPdfButtonProps) {
-  const handleClick = () => {
-    // TODO(unconnected): Download PDF has no prototype action; no file is generated yet.
-  };
-
+/** Saves the whole guide (before, during and after) as a PDF. */
+export function DownloadPdfButton({ guide }: DownloadPdfButtonProps) {
   return (
-    <Button size="wide" onClick={handleClick} aria-label={`Download ${guideTitle} as PDF`}>
+    <Button
+      size="bare"
+      onClick={() => downloadGuidePdf(guide)}
+      aria-label={`Download ${guide.title} as PDF`}
+      className="h-14 w-full shrink-0 gap-3.5 rounded-info font-heading text-card-title font-bold shadow-raised"
+    >
       <img src={downloadIcon} alt="" className="size-8" />
       Download PDF
     </Button>

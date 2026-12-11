@@ -21,14 +21,14 @@ export function AwarenessFactSlide({ fact, onOpen }: AwarenessFactSlideProps) {
       type="button"
       {...clickHandlers}
       aria-haspopup="dialog"
-      aria-label={`${fact.title}. Open educational facts`}
+      aria-label={`${fact.title}. Open facts`}
       className="group relative flex size-full cursor-pointer items-center justify-center px-20"
     >
       <img src={fact.image} alt="" className="absolute inset-0 size-full object-cover" />
       <span
         className={`absolute inset-0 bg-linear-to-r from-23% to-hazard-to opacity-75 ${TINT_FROM[fact.tint]}`}
       />
-      <h3 className="relative text-xl font-bold text-white uppercase">{fact.title}</h3>
+      <h3 className="relative text-card-title font-bold text-white uppercase">{fact.title}</h3>
       {/* Dark blue hover / focus overlay showing the card opens a panel. */}
       <span className="pointer-events-none absolute inset-0 bg-navy/35 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100" />
     </button>
