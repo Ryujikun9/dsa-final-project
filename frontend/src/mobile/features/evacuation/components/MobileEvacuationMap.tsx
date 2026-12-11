@@ -2,7 +2,6 @@ import L from 'leaflet';
 import { useEffect } from 'react';
 import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import evacMarkerIcon from '../../../../assets/dashboard/evac-marker.png';
-import { HAZARD_RISK_META, HAZARD_TYPE_META } from '../../../../data/barangayMap';
 import { EVACUATION_MAP_CENTER, EVACUATION_MAP_ZOOM } from '../../../../data/evacuation';
 import { ZoneLayers } from '../../../../features/dashboard/map/ZoneLayers';
 import { FlyToCenter } from '../../../../features/evacuation/components/FlyToCenter';
@@ -71,15 +70,11 @@ export function MobileEvacuationMap({
       <ZoneLayers visible={ZONES_VISIBLE} />
 
       {activeHazards.map((zone) => {
-        const typeMeta = HAZARD_TYPE_META[zone.hazardType];
-        const riskMeta = HAZARD_RISK_META[zone.riskLevel];
         return (
-          <Polygon key={zone.id} positions={[...zone.polygon]} className={riskMeta.zoneClass}>
+          <Polygon key={zone.id} positions={[...zone.polygon]} className="map-zone map-zone--danger">
             <Tooltip sticky>
               <div className="max-w-48 space-y-0.5">
-                <div className="text-[11px] font-extrabold uppercase">
-                  {typeMeta.label} · {riskMeta.label}
-                </div>
+                <div className="text-[11px] font-extrabold uppercase">Danger Zone</div>
                 <div className="text-xs font-bold">{zone.name}</div>
                 {zone.description && <div className="text-[11px] leading-snug">{zone.description}</div>}
               </div>
