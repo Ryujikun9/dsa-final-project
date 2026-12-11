@@ -9,9 +9,14 @@ interface EvacuationCenterListProps {
 
 /** White panel listing the evacuation centers, nearest first (Figma 142:103). */
 export function EvacuationCenterList({ centers, selectedId, onSelect }: EvacuationCenterListProps) {
+  const fullCount = centers.filter((c) => c.isFull).length;
+
   return (
     <section className="flex min-h-0 flex-1 flex-col rounded-panel bg-white pt-4 pr-3 pl-6 shadow-soft">
-      <h2 className="ml-1 text-xl font-bold text-navy">Evacuation Centers</h2>
+      <div className="ml-1 flex items-center justify-between pr-2">
+        <h2 className="text-xl font-bold text-navy">Evacuation Centers</h2>
+        <span className="text-xs font-semibold text-danger">{fullCount} Full</span>
+      </div>
       <ul className="mt-5 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-2">
         {centers.map((center) => (
           <li key={center.id}>

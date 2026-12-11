@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import L from 'leaflet';
-import { CircleMarker, MapContainer, Marker, TileLayer, Tooltip } from 'react-leaflet';
+import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip } from 'react-leaflet';
 import evacMarkerIcon from '../../../assets/dashboard/evac-marker.png';
 import { EVACUATION_MAP_CENTER, EVACUATION_MAP_ZOOM } from '../../../data/evacuation';
 import { ZoneLayers } from '../../dashboard/map/ZoneLayers';
@@ -43,6 +43,25 @@ export function EvacuationMap({
       <MapContainer ref={setMap} center={EVACUATION_MAP_CENTER} zoom={EVACUATION_MAP_ZOOM} maxZoom={MAP_MAX_ZOOM} zoomControl={false} className="size-full">
         <TileLayer attribution={MAP_ATTRIBUTION} url={MAP_TILE_URL} maxZoom={MAP_MAX_ZOOM} maxNativeZoom={MAP_MAX_NATIVE_ZOOM} />
         <ZoneLayers visible={ZONES_VISIBLE} />
+        {centers.map((center) => {
+          if (center.coveragePolygon.length === 0) return null;
+          const isSelected = center.id === selectedId;
+          const color = center.isFull ? '#ff383c' : '#18794e';
+          return (
+            <Polygon
+              key={`${center.id}-coverage`}
+              positions={[...center.coveragePolygon]}
+              pathOptions={{
+                color,
+                weight: isSelected ? 2.5 : 1.5,
+                dashArray: isSelected ? undefined : '4 4',
+                fillColor: color,
+                fillOpacity: isSelected ? 0.24 : 0.1,
+              }}
+              eventHandlers={{ click: () => onSelect(center.id) }}
+            />
+          );
+        })}
         <CircleMarker center={userLocation} radius={7} className="map-user">
           <Tooltip>Your location. Click the map to move it.</Tooltip>
         </CircleMarker>

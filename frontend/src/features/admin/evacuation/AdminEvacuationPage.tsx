@@ -1,15 +1,14 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
-import { useEvacuationCenters } from '../../../lib/evacuationCenters';
 import { useWithBase } from '../../../lib/routeBase';
 import { hotlinesPath } from '../../../routes';
 import { EvacuationMap } from '../../evacuation/components/EvacuationMap';
+import { useEvacuationRouting } from '../../evacuation/useEvacuationRouting';
 import { AdminEvacuationCenterCard } from './components/AdminEvacuationCenterCard';
 
 /** Admin Evacuation Plans: same map with admin-only controls to update evacuees, capacity, and Full status. */
 export function AdminEvacuationPage() {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const centers = useEvacuationCenters();
+  const { centers, selectedId, select, userLocation, setUserLocation, locate, focus } =
+    useEvacuationRouting();
   const withBase = useWithBase();
 
   const fullCount = centers.filter((c) => c.isFull).length;
@@ -17,7 +16,15 @@ export function AdminEvacuationPage() {
 
   return (
     <div className="flex gap-6 pt-16 pr-16 pb-16 pl-16.25">
-      <EvacuationMap selectedId={selectedId} onSelect={setSelectedId} />
+      <EvacuationMap
+        centers={centers}
+        selectedId={selectedId}
+        onSelect={select}
+        userLocation={userLocation}
+        focus={focus}
+        onPickLocation={setUserLocation}
+        onLocate={locate}
+      />
       <div className="flex h-evac-h w-evac-side shrink-0 flex-col gap-5">
         <section className="flex min-h-0 flex-1 flex-col rounded-panel bg-white pt-4 pr-3 pb-4 pl-5 shadow-soft">
           <div className="flex items-center justify-between pr-2">
@@ -37,7 +44,7 @@ export function AdminEvacuationPage() {
                 <AdminEvacuationCenterCard
                   center={center}
                   selected={center.id === selectedId}
-                  onSelect={() => setSelectedId(center.id)}
+                  onSelect={() => select(center.id)}
                 />
               </li>
             ))}

@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import { useEffect } from 'react';
-import { CircleMarker, MapContainer, Marker, TileLayer, Tooltip, useMap } from 'react-leaflet';
+import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import evacMarkerIcon from '../../../../assets/dashboard/evac-marker.png';
 import { EVACUATION_MAP_CENTER, EVACUATION_MAP_ZOOM } from '../../../../data/evacuation';
 import { ZoneLayers } from '../../../../features/dashboard/map/ZoneLayers';
@@ -53,6 +53,24 @@ export function MobileEvacuationMap({
     >
       <TileLayer attribution={MAP_ATTRIBUTION} url={MAP_TILE_URL} />
       <ZoneLayers visible={ZONES_VISIBLE} />
+      {centers.map((center) => {
+        if (center.coveragePolygon.length === 0) return null;
+        const color = center.isFull ? '#ff383c' : '#18794e';
+        return (
+          <Polygon
+            key={`${center.id}-coverage`}
+            positions={[...center.coveragePolygon]}
+            pathOptions={{
+              color,
+              weight: 1.5,
+              dashArray: '4 4',
+              fillColor: color,
+              fillOpacity: 0.12,
+            }}
+            eventHandlers={{ click: () => onSelect(center.id) }}
+          />
+        );
+      })}
       <CircleMarker center={userLocation} radius={7} className="map-user">
         <Tooltip>Your location. Tap the map to move it.</Tooltip>
       </CircleMarker>
@@ -63,9 +81,9 @@ export function MobileEvacuationMap({
             <Tooltip
               direction="top"
               offset={[0, -30]}
-              className="evac-label evac-label--selected"
+              className={`evac-label evac-label--selected ${center.isFull ? 'evac-label--full' : ''}`}
             >
-              {center.name}
+              {center.name} {center.isFull ? '(FULL)' : `(${center.evacuees}/${center.capacity})`}
             </Tooltip>
           </Marker>
         );

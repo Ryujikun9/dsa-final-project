@@ -1,6 +1,7 @@
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { EVACUATION_CENTERS } from '../data/evacuation';
 import type { EvacuationCenter } from '../types/dashboard';
+import type { RoutedCenter } from '../types/evacuation';
 
 /**
  * Shared evacuation center records (capacity, evacuees, coverage area, and full/available status).
@@ -129,4 +130,36 @@ export function updateEvacuationCenter(
 
 export function useEvacuationCenters(): readonly EvacuationCenter[] {
   return useSyncExternalStore(subscribe, getSnapshot, () => EVACUATION_CENTERS);
+}
+
+/**
+ * Merges static coverage metadata and live admin capacity/full overrides onto backend-routed centers.
+ * Keeps Dijkstra distances/paths from Java while reflecting admin updates immediately.
+ */
+export function useWithEvacuationCenterRecords(routedCenters: readonly RoutedCenter[]): RoutedCenter[] {
+  const records = useEvacuationCenters();
+  return useMemo(() => {
+    const byId = new Map(records.map((record) => [record.id, record]));
+    return routedCenters.map((center) => {
+      const record = byId.get(center.id);
+      if (!record) {
+        return {
+          ...center,
+          coverageArea: center.coverageArea ?? center.address,
+          coveragePolygon: center.coveragePolygon ?? [],
+          capacity: center.capacity ?? 100,
+          evacuees: center.evacuees ?? 0,
+          isFull: center.isFull ?? false,
+        };
+      }
+      return {
+        ...center,
+        coverageArea: record.coverageArea,
+        coveragePolygon: record.coveragePolygon,
+        capacity: record.capacity,
+        evacuees: record.evacuees,
+        isFull: record.isFull,
+      };
+    });
+  }, [routedCenters, records]);
 }

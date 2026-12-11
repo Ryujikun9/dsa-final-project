@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { USER_LOCATION } from '../../data/evacuation';
+import { useWithEvacuationCenterRecords } from '../../lib/evacuationCenters';
 import { fetchEvacuationCenters } from '../../services/drrmApi';
 import type { LatLng } from '../../types/dashboard';
 import type { RoutedCenter } from '../../types/evacuation';
@@ -7,11 +8,13 @@ import type { RoutedCenter } from '../../types/evacuation';
 /** State shared by the desktop and mobile Evacuation Plans pages: user location and the selected center. */
 export function useEvacuationRouting() {
   const [userLocation, setUserLocation] = useState<LatLng>(USER_LOCATION);
-  const [centers, setCenters] = useState<RoutedCenter[]>([]);
+  const [rawCenters, setRawCenters] = useState<RoutedCenter[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /** Where the map should fly to next (a tapped center or the user's new location). */
   const [focus, setFocus] = useState<LatLng | null>(null);
+
+  const centers = useWithEvacuationCenterRecords(rawCenters);
 
   // Ask the Java backend (Dijkstra) for the centers ranked from the user's location.
   useEffect(() => {
@@ -19,7 +22,7 @@ export function useEvacuationRouting() {
     fetchEvacuationCenters(userLocation[0], userLocation[1])
       .then((data) => {
         if (cancelled) return;
-        setCenters(data);
+        setRawCenters(data);
         setError(null);
       })
       .catch((e: unknown) => {

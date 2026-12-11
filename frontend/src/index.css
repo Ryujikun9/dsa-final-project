@@ -873,3 +873,31 @@ html {
   -webkit-text-size-adjust: none;
   text-size-adjust: none;
 }
+
+/*
+ * Information Center: every text is 4px smaller than the design.
+ * Added to the desktop and mobile Information Center layouts, so the rest of the system keeps
+ * its sizes. Text with no size class inherits 1em - 4px; each size class used inside the
+ * Information Center (including shared components such as Card, Button and Checkbox) gets its
+ * token lowered by 4px. Line heights are unchanged.
+ */
+@utility info-center-text {
+  font-size: calc(1em - 4px);
+  /* Tailwind defaults */
+  --text-xs: calc(0.75rem - 4px);
+  --text-sm: calc(0.875rem - 4px);
+  --text-base: calc(1rem - 4px);
+  --text-lg: calc(1.125rem - 4px);
+  --text-xl: calc(1.25rem - 4px);
+  --text-2xl: calc(1.5rem - 4px);
+  /* Project tokens from @theme above */
+  --text-nav: calc(20px - 4px);
+  --text-button: calc(19px - 4px);
+  --text-reference: calc(22px - 4px);
+  --text-advice: calc(15px - 4px);
+  --text-slide-title: calc(32px - 4px);
+  --text-slide-headline: calc(20px - 4px);
+  --text-mobile-info-tab: calc(11px - 4px);
+  --text-mobile-news-label: calc(20px - 4px);
+  --text-mobile-care-step: calc(14px - 4px);
+}
