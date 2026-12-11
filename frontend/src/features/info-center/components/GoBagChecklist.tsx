@@ -31,7 +31,8 @@ export function GoBagChecklist({ className = '' }: GoBagChecklistProps) {
           Emergency Go-Bag Checklist
         </h2>
       </header>
-      <div className="relative flex h-50.5 items-center rounded-info bg-white pl-7 shadow-raised">
+      {/* Columns and ring keep the Figma spacing and stay together, centered on wide cards. */}
+      <div className="relative flex h-50.5 items-center justify-center rounded-info bg-white shadow-raised">
         <div className="flex self-start pt-6 font-heading">
           {GO_BAG_COLUMNS.map((column) => (
             <ul key={column[0].id} className="flex w-44.25 flex-col">
@@ -50,7 +51,7 @@ export function GoBagChecklist({ className = '' }: GoBagChecklistProps) {
             </ul>
           ))}
         </div>
-        <div className="ml-auto pr-11">
+        <div className="ml-8">
           <ReadinessRing value={goBagReadiness(checked.size, TOTAL_ITEMS)} />
         </div>
       </div>
