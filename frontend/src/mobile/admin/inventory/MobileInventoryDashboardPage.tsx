@@ -85,9 +85,9 @@ export function MobileInventoryDashboardPage() {
     },
     {
       key: 'deployed',
-      label: 'Total Stock Units',
+      label: 'Deployed',
       value: 0,
-      note: 'Across categories',
+      note: 'Active locations',
       noteClass: 'text-inv-link',
       illustration: deployedIllustration,
       illustrationClass: 'h-7.5 w-8.5',
@@ -138,7 +138,7 @@ export function MobileInventoryDashboardPage() {
           });
         }
 
-        setActivities(transactions.slice(0, 4).map(toStockActivity));
+        setActivities(transactions.slice(0, 4).map((tx) => toStockActivity(tx)));
         setError(null);
       } catch (err) {
         if (!active) return;

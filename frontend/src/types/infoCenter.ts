@@ -15,6 +15,8 @@ export interface WeatherUpdateSlide {
   label: string;
   headline: string;
   image: string;
+  /** Agency the update comes from (PAGASA, PHIVOLCS), shown as "Source: …" on desktop. */
+  source: string;
   /** Source page of a scraped update (PAGASA / PHIVOLCS); the headline links to it. */
   url?: string;
 }
@@ -25,24 +27,19 @@ export interface AwarenessFact {
   title: string;
   /** Full-bleed card photo. */
   image: string;
-  /** Photo in the Educational Facts pop-up panel. */
+  /** Photo in the facts pop-up. */
   panelImage: string;
+  /** Pop-up title, e.g. "Typhoon Facts". */
+  panelTitle: string;
+  /** Key facts: a bold lead phrase, then the detail. */
+  facts: readonly CareItem[];
+  /** Further reading links under the photo. */
+  links: readonly FactLink[];
   /** Start colour of the dark overlay; Figma alternates two navy shades. */
   tint: 'navy' | 'blue';
-  /** Text in the fact's Educational Facts pop-up panel. */
-  care: EducationalFactCare;
 }
 
-/** Text in an Educational Facts pop-up panel. */
-export interface EducationalFactCare {
-  /** Key Facts about the hazard. */
-  facts: readonly CareItem[];
-  /** Linked sources for the hazard's educational facts. */
-  sources: readonly FactSource[];
-}
-
-/** A linked source shown in an Educational Facts panel. */
-export interface FactSource {
+export interface FactLink {
   title: string;
   url: string;
 }
@@ -76,6 +73,8 @@ export interface FirstAidContent {
   id: FirstAidId;
   title: string;
   steps: readonly CareItem[];
+  /** One illustration per step, shown above it in the pop-up. */
+  stepImages: readonly string[];
   dos: readonly CareItem[];
   donts: readonly CareItem[];
 }
@@ -96,11 +95,7 @@ export interface GuidePhaseContent {
 export interface DisasterGuide {
   topic: InfoTopic;
   title: string;
+  /** Top and bottom photos beside the text, per phase. */
+  images: Record<GuidePhase, readonly [top: string, bottom: string]>;
   phases: Record<GuidePhase, GuidePhaseContent>;
-}
-
-/** Icon for a first-aid button, looked up by the procedure's slug. */
-export interface FirstAidIcon {
-  icon: string;
-  iconClass: string;
 }

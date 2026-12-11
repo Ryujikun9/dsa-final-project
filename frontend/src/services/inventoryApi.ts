@@ -1,10 +1,12 @@
 import foodPackIcon from '../assets/admin/dashboard/food-pack.svg';
 import firstAidKitIcon from '../assets/admin/dashboard/first-aid-kit.svg';
 import type { StockActivity, StockCategoryKey } from '../data/admin/dashboard';
-import type {
-  InventoryItem as UiInventoryItem,
-  ItemStatus as UiItemStatus,
-  ReliefBundle as UiReliefBundle,
+import {
+  itemGroupOf,
+  type InventoryItem as UiInventoryItem,
+  type ItemGroupKey,
+  type ItemStatus as UiItemStatus,
+  type ReliefBundle as UiReliefBundle,
 } from '../data/admin/inventory';
 import { apiFetch, apiUrl } from './api';
 
@@ -34,12 +36,16 @@ export interface BackendInventoryItem {
   lowStockThreshold: number;
   expirationDate: string | null;
   supplier: string | null;
+  displayCategory?: string | null;
+  subcategory?: string | null;
+  subtype?: string | null;
+  brand?: string | null;
   status: BackendItemStatus;
   createdAt?: string;
   updatedAt?: string;
 }
 
-interface ItemCreatePayload {
+export interface ItemCreatePayload {
   sku: string;
   name: string;
   category: BackendItemCategory;
@@ -48,6 +54,10 @@ interface ItemCreatePayload {
   lowStockThreshold?: number;
   expirationDate?: string | null;
   supplier?: string | null;
+  displayCategory?: string | null;
+  subcategory?: string | null;
+  subtype?: string | null;
+  brand?: string | null;
 }
 
 interface ItemUpdatePayload {
@@ -57,6 +67,10 @@ interface ItemUpdatePayload {
   lowStockThreshold?: number;
   expirationDate?: string | null;
   supplier?: string | null;
+  displayCategory?: string | null;
+  subcategory?: string | null;
+  subtype?: string | null;
+  brand?: string | null;
 }
 
 interface StockAdjustmentPayload {
@@ -64,13 +78,13 @@ interface StockAdjustmentPayload {
   remarks?: string;
 }
 
-interface BackendBundleItem {
+export interface BackendBundleItem {
   id: number;
   item: BackendInventoryItem;
   quantityRequired: number;
 }
 
-interface BackendBundleWithCalc {
+export interface BackendBundleWithCalc {
   id: number;
   bundleCode: string;
   name: string;
@@ -87,7 +101,7 @@ interface BackendBundleWithCalc {
   recipeItems: BackendBundleItem[];
 }
 
-interface BundleCreatePayload {
+export interface BundleCreatePayload {
   bundleCode: string;
   name: string;
   description?: string;
@@ -168,13 +182,33 @@ function formatExpirationDate(dateStr: string | null): string {
   });
 }
 
+/** "12:34am, 11/12/26" as in the Items rows and the archive lists. */
+export function formatRecordTime(iso: string | undefined): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const time = date
+    .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
+    .replace(' ', '')
+    .toLowerCase();
+  const day = date.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' });
+  return `${time}, ${day}`;
+}
+
 export function toUiInventoryItem(item: BackendInventoryItem): UiInventoryItem & {
   backendId: number;
   rawExpiration: string;
   lowStockThreshold: number;
   supplier: string;
   backendCategory: BackendItemCategory;
+  group: ItemGroupKey;
+  groupLabel: string;
+  subcategory: string;
+  subtype: string;
+  brand: string;
+  addedAt: string;
 } {
+  const group = itemGroupOf(item.displayCategory, item.category);
   return {
     id: String(item.id),
     backendId: item.id,
@@ -189,6 +223,12 @@ export function toUiInventoryItem(item: BackendInventoryItem): UiInventoryItem &
     rawExpiration: item.expirationDate ?? '',
     lowStockThreshold: item.lowStockThreshold,
     supplier: item.supplier ?? '',
+    group: group.key,
+    groupLabel: group.label,
+    subcategory: item.subcategory ?? '',
+    subtype: item.subtype ?? '',
+    brand: item.brand ?? '',
+    addedAt: formatRecordTime(item.createdAt),
   };
 }
 
@@ -220,28 +260,42 @@ export function toUiBundle(bundle: BackendBundleWithCalc): UiReliefBundle & {
   };
 }
 
-export function toStockActivity(tx: BackendStockTransaction): StockActivity {
-  const isOut = tx.quantityChanged < 0;
-  const formattedTime = tx.timestamp
-    ? new Date(tx.timestamp).toLocaleString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-      })
-    : 'Just now';
+/** "Today, 10:40 AM", "Yesterday, 4:04 PM" or "Dec 9, 4:04 PM", as on the Live Activity and Log cards. */
+function formatActivityTime(iso: string | undefined): string {
+  if (!iso) return 'Just now';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'Just now';
+  const time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((startOfDay(new Date()) - startOfDay(date)) / 86_400_000);
+  if (days === 0) return `Today, ${time}`;
+  if (days === 1) return `Yesterday, ${time}`;
+  return `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${time}`;
+}
 
+/**
+ * One stock transaction as a Live Activity / Log card.
+ * Pass the item units (by item id) to show the change as "-50 boxes" like the design.
+ */
+export function toStockActivity(tx: BackendStockTransaction, unitByItemId?: ReadonlyMap<number, string>): StockActivity {
+  const isOut = tx.quantityChanged < 0;
   const isMedical = (tx.itemName ?? '').toLowerCase().includes('aid') || (tx.itemName ?? '').toLowerCase().includes('med');
+  const unit = tx.itemId !== null ? unitByItemId?.get(tx.itemId) : undefined;
 
   return {
     id: String(tx.id),
     item: tx.bundleName ? `${tx.bundleName} (${tx.itemName ?? ''})` : tx.itemName ?? tx.itemSku ?? 'Inventory Item',
-    time: formattedTime,
+    time: formatActivityTime(tx.timestamp),
     detail: tx.remarks || tx.transactionType,
-    change: `${tx.quantityChanged > 0 ? '+' : ''}${tx.quantityChanged}`,
+    change: `${tx.quantityChanged > 0 ? '+' : ''}${tx.quantityChanged}${unit ? ` ${unit}` : ''}`,
     direction: isOut ? 'out' : 'in',
     icon: isMedical ? firstAidKitIcon : foodPackIcon,
   };
+}
+
+/** Item id to unit, for {@link toStockActivity}. */
+export function unitsById(items: readonly BackendInventoryItem[]): Map<number, string> {
+  return new Map(items.map((item) => [item.id, item.unit]));
 }
 
 /* ---------- REST API Calls ---------- */
@@ -268,6 +322,10 @@ export async function createInventoryItem(payload: ItemCreatePayload): Promise<B
     method: 'POST',
     body: JSON.stringify(payload),
   });
+}
+
+export async function fetchInventoryItem(id: number): Promise<BackendInventoryItem> {
+  return apiFetch<BackendInventoryItem>(`/v1/inventory/items/${id}`);
 }
 
 export async function updateInventoryItem(id: number, payload: ItemUpdatePayload): Promise<BackendInventoryItem> {
@@ -341,13 +399,13 @@ export function downloadInventoryExcel(): void {
 
 export type InventoryStatKey = 'total' | 'ready' | 'low-stock' | 'deployed';
 
-/** The four inventory summary card numbers, shared by the Inventory Dashboard and both Admin Dashboards so they always agree. */
+/** The four inventory summary card numbers (Total Items, Ready Bundles, Low Stock Alert, Deployed), shared by the Inventory Dashboard and both Admin Dashboards so they always agree. */
 export async function fetchInventoryStatValues(): Promise<Record<InventoryStatKey, number>> {
   const summary = await fetchDashboardSummary();
   return {
     total: summary.totalItems,
     ready: summary.readyBundlesCount ?? 0,
     'low-stock': summary.lowStockCount + summary.restockNeededCount + summary.outOfStockCount,
-    deployed: summary.totalStockQuantity,
+    deployed: summary.deployedCount ?? 0,
   };
 }

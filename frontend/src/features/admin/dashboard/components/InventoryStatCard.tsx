@@ -11,8 +11,8 @@ export function InventoryStatCard({ stat }: InventoryStatCardProps) {
       <img src={stat.illustration} alt="" className="size-17.5 shrink-0" />
       <div className="flex min-w-0 flex-col gap-1">
         {/* max-w-30 wraps "Ready Bundles" and "Low Stock Alert" onto two lines, as in the design. */}
-        <span className="max-w-30 text-stat-label leading-4.5 font-bold">{stat.label}</span>
-        <span className="text-stat-value leading-stat font-bold tabular-nums">{stat.value}</span>
+        <span className="max-w-30 text-kpi-label leading-4.5 font-bold">{stat.label}</span>
+        <span className="text-kpi-value leading-stat font-bold tabular-nums">{stat.value}</span>
       </div>
     </div>
   );

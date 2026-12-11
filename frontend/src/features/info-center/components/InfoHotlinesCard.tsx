@@ -21,7 +21,7 @@ export function InfoHotlinesCard({ className = '' }: InfoHotlinesCardProps) {
       className={className}
       bodyClassName="px-3.25 pt-3.25 pb-3.75"
     >
-      <ul className="grid grid-cols-2 gap-x-5.75 gap-y-0.75">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-2.25">
         {INFO_HOTLINES.map((hotline) => (
           <li key={hotline.id}>
             <HotlineNumberPill number={hotline.number} name={hotline.name} />
@@ -30,7 +30,7 @@ export function InfoHotlinesCard({ className = '' }: InfoHotlinesCardProps) {
       </ul>
       <Link
         to={withBase(hotlinesPath('police'))}
-        className="mt-2.25 flex h-12 items-center justify-center rounded-full bg-ink text-sm font-bold text-white shadow-raised hover:bg-navy"
+        className="mt-3.5 flex h-12 items-center justify-center rounded-full bg-ink text-subtitle font-bold text-white shadow-raised hover:bg-navy"
       >
         See More Hotlines →
       </Link>

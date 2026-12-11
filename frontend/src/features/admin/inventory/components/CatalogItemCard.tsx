@@ -5,46 +5,53 @@ interface CatalogItemCardProps {
   item: InventoryItem;
   perBundle: number;
   maxPerBundle?: number;
+  /** In the bundle. */
   checked: boolean;
   onToggle?: () => void;
+  /** Setting a quantity also adds the item to the bundle. */
   onChangeQty?: (next: number) => void;
 }
 
-/** One item in the Add bundle "Item catalog": checkbox, item details and per-bundle quantity. */
+/**
+ * One card of the bundle popups' Item catalog (Figma 2370:7409): name, SKU and stock group, stock and status,
+ * and the per-bundle quantity. Clicking the card adds or removes the item; included cards get a navy outline.
+ */
 export function CatalogItemCard({ item, perBundle, maxPerBundle, checked, onToggle, onChangeQty }: CatalogItemCardProps) {
   const unavailable = item.status === 'no-stock' || item.status === 'expired';
   const category = ITEM_CATEGORY_CHIPS.find((chip) => chip.key === item.category)?.label ?? item.category;
 
   return (
-    <article className="relative flex h-30.25 rounded-field border border-catalog-border bg-field-fill pt-2.5 pr-4 pl-14">
+    <article
+      className={`relative flex h-43 flex-col rounded-field border bg-field-fill px-2.75 pt-4 pb-2.5 text-catalog-ink ${checked ? 'border-navy ring-1 ring-navy' : 'border-catalog-border'}`}
+    >
       <button
         type="button"
-        role="checkbox"
-        aria-checked={checked}
-        aria-label={item.name}
+        aria-pressed={checked}
         disabled={unavailable && !checked}
         onClick={onToggle}
-        className={`absolute top-3 left-3 flex size-8 cursor-pointer items-center justify-center rounded-control border-[1.5px] bg-white text-2xl leading-none font-bold text-navy disabled:cursor-not-allowed ${checked || !unavailable ? 'border-navy' : 'border-catalog-border'}`}
+        className="absolute inset-0 cursor-pointer rounded-field disabled:cursor-default"
       >
-        {checked && '✓'}
+        <span className="sr-only">
+          {checked ? 'Remove' : 'Add'} {item.name} {checked ? 'from' : 'to'} the bundle
+        </span>
       </button>
-      <div className="flex flex-1 flex-col">
-        <p className={`text-base leading-tight font-bold ${unavailable ? 'text-catalog-ink' : 'text-navy'}`}>{item.name}</p>
-        <p className="mt-1 text-layer leading-tight whitespace-pre text-catalog-ink">
-          {item.sku}  ·  {category}
+      <p className={`pointer-events-none relative text-subtitle font-bold ${unavailable ? '' : 'text-navy'}`}>{item.name}</p>
+      <p className="pointer-events-none relative mt-2 text-caption leading-tight whitespace-pre-wrap">
+        {item.sku}  ·  {category}
+      </p>
+      <p className="pointer-events-none relative mt-2 text-caption">
+        {item.quantity} {item.unit}  ·  {ITEM_STATUS_LABEL[item.status]}
+      </p>
+      {unavailable && !checked ? (
+        <p className="pointer-events-none relative mt-1 text-caption">
+          {item.status === 'expired' ? 'Expired · cannot be bundled' : 'Unavailable until restocked'}
         </p>
-        <p className="mt-1 text-xs leading-tight text-catalog-ink">
-          {item.quantity} {item.unit} · {ITEM_STATUS_LABEL[item.status]}
-        </p>
-        {unavailable && !checked ? (
-          <p className="mt-4 text-xs text-catalog-ink">
-            {item.status === 'expired' ? 'Expired · cannot be bundled' : 'Unavailable until restocked'}
+      ) : (
+        <>
+          <p className="pointer-events-none relative mt-1 text-caption">
+            {unavailable ? 'Out of stock · click to remove' : 'Qty per bundle'}
           </p>
-        ) : (
-          <div className="mt-1.5 flex items-center justify-between">
-            <span className="text-xs text-catalog-ink">
-              {unavailable ? 'Out of stock · uncheck to remove' : 'Qty per bundle'}
-            </span>
+          <div className="relative mt-auto self-center">
             <QuantityStepper
               value={perBundle}
               unit={item.unit}
@@ -54,8 +61,8 @@ export function CatalogItemCard({ item, perBundle, maxPerBundle, checked, onTogg
               onChange={onChangeQty}
             />
           </div>
-        )}
-      </div>
+        </>
+      )}
     </article>
   );
 }

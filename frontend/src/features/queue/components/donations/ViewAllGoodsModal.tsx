@@ -19,10 +19,10 @@ export function ViewAllGoodsModal({ onClose, onOpenSponsor, sponsors }: ViewAllG
         <header className="relative flex h-36.75 shrink-0 items-start gap-4.75 px-15.25 pt-9.75">
           <img src={donationBoxIcon} alt="" className="size-14.5" />
           <div className="mt-1">
-            <h2 id="view-all-goods-title" className="text-view-goods-title leading-tight font-bold text-black">
+            <h2 id="view-all-goods-title" className="text-black font-heading text-display">
               Sponsor Donations &amp; Relief Inventory
             </h2>
-            <p className="mt-1.5 text-incident text-donation-muted">
+            <p className="mt-1.5 text-body text-donation-muted">
               Complete breakdown of donated relief goods by partner sponsors
             </p>
           </div>
@@ -45,10 +45,10 @@ export function ViewAllGoodsModal({ onClose, onOpenSponsor, sponsors }: ViewAllG
 
         <footer className="relative flex h-26.75 shrink-0 items-center justify-between pt-3 pr-11 pl-14">
           <span aria-hidden className="absolute top-5 right-10.25 left-10.25 border-t border-panel-grey" />
-          <p className="text-incident font-bold text-donation-total">
+          <p className="text-body font-bold text-donation-total">
             Total Sponsor Relief Supplies: {allSponsorsTotal(sponsors).toLocaleString('en-US')} Units
           </p>
-          <Button variant="darken" size="bare" onClick={onClose} className="h-12.75 w-35.75 rounded-aid text-xl font-bold">
+          <Button variant="darken" size="bare" onClick={onClose} className="h-12.75 w-35.75 rounded-aid text-card-title font-bold">
             Close
           </Button>
         </footer>

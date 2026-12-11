@@ -136,13 +136,8 @@ export interface EvacuationCenter {
   id: string;
   name: string;
   address: string;
-  coverageArea: string;
-  coveragePolygon: readonly LatLng[];
   distanceKm: number;
   position: LatLng;
-  capacity: number;
-  evacuees: number;
-  isFull: boolean;
   amenities: readonly Amenity[];
 }
 
@@ -203,6 +198,8 @@ export interface IncidentTicket {
   dispatchUpdate: string;
   reportedAt: string;
   reportedBy: string;
+  /** Responder name and number under the unit, e.g. "Rico N. Mendoza • 0918-442-8810" (no backend field yet). */
+  responder?: string;
   queueingNumber?: string;
   slaTarget?: string;
   timeline?: TicketTimelineItem[];

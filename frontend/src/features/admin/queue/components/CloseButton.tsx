@@ -7,7 +7,7 @@ export function PopupCloseButton({ onClick, className = 'w-22.5' }: { onClick: (
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-9.75 ${className} cursor-pointer items-center justify-center rounded-lg border border-aq-close-border bg-aq-close text-lg text-aq-close-ink transition hover:bg-aq-menu-hover`}
+      className={`flex h-9.75 ${className} cursor-pointer items-center justify-center rounded-lg border border-aq-close-border bg-aq-close text-body text-aq-close-ink transition hover:bg-aq-menu-hover`}
     >
       Close
     </button>

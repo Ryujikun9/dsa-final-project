@@ -31,7 +31,7 @@ export function RecordsPage() {
   const selected = filteredRecords.find((record) => record.id === selectedId) ?? filteredRecords[0];
 
   return (
-    <div className="flex gap-4.5 pt-17.25 pr-22.25 pb-17 pl-25.5">
+    <div className="flex gap-card-gap page-canvas">
       <section
         aria-label="Typhoon records"
         className="flex h-records-h shrink-0 grow-650 basis-records-list flex-col rounded-sheet bg-card px-8.25 pt-8.25 shadow-raised"
@@ -56,12 +56,12 @@ export function RecordsPage() {
             </li>
           ))}
           {filteredRecords.length === 0 && (
-            <li className="py-12 text-center text-lg font-semibold text-placeholder">No matching historical records</li>
+            <li className="py-12 text-center text-card-title font-semibold text-placeholder">No matching historical records</li>
           )}
         </ul>
       </section>
       {selected ? <TyphoonDetailPanel record={selected} /> : (
-        <section className="flex h-records-h shrink-0 grow-470 basis-records-detail items-center justify-center rounded-sheet bg-white text-lg font-semibold text-placeholder shadow-raised">
+        <section className="flex h-records-h shrink-0 grow-470 basis-records-detail items-center justify-center rounded-sheet bg-white text-card-title font-semibold text-placeholder shadow-raised">
           Select a record
         </section>
       )}

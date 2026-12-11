@@ -12,7 +12,7 @@ interface AwarenessCarouselProps {
 
 /**
  * Disaster Awareness carousel (Rectangle 84): a title slide, then one slide per fact.
- * Clicking fact slide N opens Educational Facts panel N; only one panel is open at a time.
+ * Clicking a fact slide opens that hazard's facts pop-up; only one is open at a time.
  */
 export function AwarenessCarousel({ className = '' }: AwarenessCarouselProps) {
   const { index, previous, next } = useCarousel(AWARENESS_FACTS.length + 1);
@@ -29,7 +29,7 @@ export function AwarenessCarousel({ className = '' }: AwarenessCarouselProps) {
         {fact ? <AwarenessFactSlide fact={fact} onOpen={() => setActivePanel(index)} /> : <AwarenessTitleSlide />}
       </SlideFrame>
       {panelFact && activePanel !== null && (
-        <FactPanelModal fact={panelFact} number={activePanel} onClose={closePanel} />
+        <FactPanelModal fact={panelFact} onClose={closePanel} />
       )}
     </>
   );

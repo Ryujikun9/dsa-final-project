@@ -22,7 +22,7 @@ export function TyphoonDetailPanel({ record }: TyphoonDetailPanelProps) {
       aria-labelledby="typhoon-detail-title"
       className="flex h-records-h shrink-0 grow-470 basis-records-detail flex-col items-center rounded-sheet bg-white pt-11.25 pb-13.75 shadow-raised"
     >
-      <h2 id="typhoon-detail-title" className="px-5 text-center text-map-title leading-10 font-bold text-navy">
+      <h2 id="typhoon-detail-title" className="px-5 text-center text-navy font-heading text-display">
         {record.name}
       </h2>
       <div className="mt-3">
@@ -48,12 +48,12 @@ export function TyphoonDetailPanel({ record }: TyphoonDetailPanelProps) {
         className="mt-7.25 h-81.25 w-records-photo rounded-feature object-cover"
       />
       {record.description && (
-        <p className="mt-6.5 w-full max-w-140 px-10 text-center text-base leading-7 text-navy">{record.description}</p>
+        <p className="mt-6.5 w-full max-w-140 px-10 text-center text-body leading-7 text-navy">{record.description}</p>
       )}
       <button
         type="button"
         onClick={handleViewAreas}
-        className="mt-auto flex h-10.75 w-62.75 cursor-pointer items-center justify-center gap-1 rounded-tab bg-primary text-base font-bold text-white shadow-raised hover:brightness-110"
+        className="mt-auto flex h-10.75 w-62.75 cursor-pointer items-center justify-center gap-1 rounded-tab bg-primary text-body font-bold text-white shadow-raised hover:brightness-110"
       >
         <img src={locationWhiteIcon} alt="" className="h-7 w-7.25" />
         View affected areas

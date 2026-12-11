@@ -64,12 +64,12 @@ export function AdminIncidentCard({ incident, mode, onToggle, onHover, onUpdated
       >
         <span className="flex w-full items-center justify-between">
           <IncidentChip type={incident.type} />
-          <span className="text-sm leading-4.5">{incident.timeAgo}</span>
+          <span className="text-subtitle leading-4.5">{incident.timeAgo}</span>
         </span>
         <span className="mt-1.25 flex w-full min-w-0 flex-col pl-1.75">
-          <span className="text-base leading-4.5 font-bold">{incident.reporter}</span>
-          <span className="text-sm leading-4.5 font-medium">{incident.location}</span>
-          <span className="mt-1.25 truncate text-sm leading-4.5 font-medium">{incident.preview}</span>
+          <span className="text-body leading-4.5 font-bold">{incident.reporter}</span>
+          <span className="text-subtitle leading-4.5 font-medium">{incident.location}</span>
+          <span className="mt-1.25 truncate text-subtitle leading-4.5 font-medium">{incident.preview}</span>
         </span>
       </button>
     );
@@ -93,22 +93,22 @@ export function AdminIncidentCard({ incident, mode, onToggle, onHover, onUpdated
     >
       <button type="button" onClick={onToggle} aria-expanded={true} className="flex w-full cursor-pointer items-center justify-between text-left">
         <IncidentChip type={incident.type} />
-        <span className="text-xs font-bold text-primary">{incident.referenceNumber} • {incident.priority}</span>
-        <span className="text-sm leading-4.5">{incident.timeAgo}</span>
+        <span className="text-caption font-bold text-primary">{incident.referenceNumber} • {incident.priority}</span>
+        <span className="text-subtitle leading-4.5">{incident.timeAgo}</span>
       </button>
       <div className="mt-1.25 flex min-h-0 w-full min-w-0 flex-1 flex-col pl-1.75">
-        <span className="text-base leading-4.5 font-bold">{incident.reporter}</span>
-        <span className="text-sm leading-4.5 font-medium">{incident.location}</span>
-        <span className="text-sm leading-4.5 font-medium">{incident.contact}</span>
+        <span className="text-body leading-4.5 font-bold">{incident.reporter}</span>
+        <span className="text-subtitle leading-4.5 font-medium">{incident.location}</span>
+        <span className="text-subtitle leading-4.5 font-medium">{incident.contact}</span>
         <span className="mx-1.5 mt-1 h-px bg-ink/50" />
-        <span className="mt-2.5 text-base leading-4.5 font-bold">Details From Reporter</span>
-        <span className="mt-1 line-clamp-4 flex-1 text-sm leading-4.5 font-medium whitespace-pre-line">{incident.details}</span>
+        <span className="mt-2.5 text-body leading-4.5 font-bold">Details From Reporter</span>
+        <span className="mt-1 line-clamp-4 flex-1 text-subtitle leading-4.5 font-medium whitespace-pre-line">{incident.details}</span>
         <div className="mt-2 flex items-center gap-2 border-t border-ink/15 pt-2">
           <select
             aria-label={`Status for ${incident.referenceNumber}`}
             value={status}
             onChange={(event) => setStatus(event.target.value)}
-            className="h-7 min-w-0 flex-1 rounded-card border border-outline bg-white px-2 text-xs font-bold text-navy"
+            className="h-7 min-w-0 flex-1 rounded-card border border-outline bg-white px-2 text-caption font-bold text-navy"
           >
             {TRIAGE_STATUSES.map((opt) => (
               <option key={opt} value={opt}>
@@ -120,13 +120,13 @@ export function AdminIncidentCard({ incident, mode, onToggle, onHover, onUpdated
             type="button"
             onClick={() => void handleSaveStatus()}
             disabled={saving}
-            className="h-7 cursor-pointer rounded-card bg-primary px-3 text-xs font-bold text-white hover:brightness-110 disabled:opacity-50"
+            className="h-7 cursor-pointer rounded-card bg-primary px-3 text-caption font-bold text-white hover:brightness-110 disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save'}
           </button>
           <Link
             to={adminReportPath(incident.referenceNumber)}
-            className="flex h-7 w-24 shrink-0 items-center justify-center rounded-tile bg-ink text-xs font-bold text-white shadow-chip-sm hover:bg-navy"
+            className="flex h-7 w-24 shrink-0 items-center justify-center rounded-tile bg-ink text-caption font-bold text-white shadow-chip-sm hover:bg-navy"
           >
             View Report
           </Link>

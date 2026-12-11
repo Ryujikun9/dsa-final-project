@@ -1,10 +1,10 @@
 import homeIcon from '../../../../assets/evacuation/home.svg';
 import { AmenityIcons } from '../../../../features/evacuation/components/AmenityIcons';
 import { CapacityMeter, EvacuationStatusBadge } from '../../../../features/evacuation/components/EvacuationStatusBadge';
-import type { EvacuationCenter } from '../../../../types/dashboard';
+import type { ManagedCenter } from '../../../../lib/evacuationCenters';
 
 interface MobileEvacuationCenterItemProps {
-  center: EvacuationCenter;
+  center: ManagedCenter;
   selected: boolean;
   onSelect: () => void;
 }

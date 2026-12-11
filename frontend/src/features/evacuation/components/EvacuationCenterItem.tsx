@@ -1,7 +1,14 @@
+import courtIcon from '../../../assets/evacuation/court.svg';
 import homeIcon from '../../../assets/evacuation/home.svg';
+import schoolIcon from '../../../assets/evacuation/school.svg';
+import { useCenterPlans } from '../../../lib/evacuationCenters';
 import type { EvacuationCenter } from '../../../types/dashboard';
+import type { CenterKind } from '../../../types/evacuation';
+import { CAPACITY_STYLES, capacityStatus } from '../capacityStatus';
 import { AmenityIcons } from './AmenityIcons';
-import { CapacityMeter, EvacuationStatusBadge } from './EvacuationStatusBadge';
+import { CapacityBar } from './CapacityBar';
+
+const KIND_ICONS: Record<CenterKind, string> = { court: courtIcon, hall: homeIcon, school: schoolIcon };
 
 interface EvacuationCenterItemProps {
   center: EvacuationCenter;
@@ -9,37 +16,46 @@ interface EvacuationCenterItemProps {
   onSelect: () => void;
 }
 
-/** Selectable evacuation center row (read-only for public users). */
+/** Selectable evacuation center row with capacity and planning details (Figma 2245:10400). */
 export function EvacuationCenterItem({ center, selected, onSelect }: EvacuationCenterItemProps) {
+  const plan = useCenterPlans()[center.id];
+  const status = plan ? capacityStatus(plan) : null;
   return (
     <button
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={`flex w-full cursor-pointer gap-3.5 rounded-xl border px-3 py-2.5 text-left text-ink-soft transition-colors ${
-        selected
-          ? 'border-primary/40 bg-primary/10'
-          : center.isFull
-            ? 'border-danger/25 bg-danger/5 hover:bg-danger/10'
-            : 'border-transparent hover:bg-surface'
+      className={`flex w-full cursor-pointer flex-col gap-2 rounded-xl px-row-x py-row-y text-left text-ink-soft transition-colors ${
+        selected ? 'bg-primary/10' : 'hover:bg-surface'
       }`}
     >
-      <img src={homeIcon} alt="" className="mt-0.5 size-8 shrink-0" />
-      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span className="flex items-start justify-between gap-2">
-          <span className="text-base leading-snug font-bold text-ink">{center.name}</span>
-          <EvacuationStatusBadge isFull={center.isFull} compact />
+      <span className="flex gap-4">
+        <span className="flex size-8 shrink-0 items-start justify-center pt-0.5">
+          <img src={KIND_ICONS[plan?.kind ?? 'hall']} alt="" className="max-h-8 max-w-8" />
         </span>
-        <span className="text-label leading-tight">
-          {center.address} · {center.distanceKm.toFixed(center.distanceKm < 1 ? 2 : 1)} km
+        <span className="flex min-w-0 flex-col gap-1.5">
+          <span className="type-row-title font-bold">{center.name}</span>
+          <span className="type-caption tabular-nums">
+            {center.address} · {center.distanceKm.toFixed(center.distanceKm < 1 ? 2 : 1)} km
+          </span>
+          {status && (
+            <span
+              className={`mt-0.5 w-fit rounded-pill px-2 py-0.5 type-caption font-medium ${CAPACITY_STYLES[status.level].pill} ${CAPACITY_STYLES[status.level].ink}`}
+            >
+              {status.label}
+            </span>
+          )}
         </span>
-        <span className="text-xs font-medium text-navy">
-          Coverage: <span className="font-normal text-ink-soft">{center.coverageArea}</span>
-        </span>
-        <span className="mt-0.5 w-full">
-          <CapacityMeter evacuees={center.evacuees} capacity={center.capacity} isFull={center.isFull} />
-        </span>
-        <span className="mt-1">
+      </span>
+      <span className="flex flex-col gap-2 pl-6">
+        {plan && (
+          <>
+            <CapacityBar plan={plan} />
+            <span className="type-caption">Coverage: {plan.coverage}</span>
+            <span className="type-caption">Planning Area: {plan.planningArea}</span>
+          </>
+        )}
+        <span className="mt-0.5">
           <AmenityIcons amenities={center.amenities} />
         </span>
       </span>

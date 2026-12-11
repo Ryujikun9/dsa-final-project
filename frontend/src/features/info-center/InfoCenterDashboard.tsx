@@ -12,7 +12,7 @@ import { WeatherUpdateCarousel } from './components/WeatherUpdateCarousel';
 export function InfoCenterDashboard() {
   return (
     <>
-      <div className="flex gap-10.75 pt-9.75 pr-13 pb-10 pl-10.5">
+      <div className="flex gap-section page-canvas">
         <div className="flex shrink-0 grow-690 basis-info-main flex-col">
           <WeatherUpdateCarousel />
           <AwarenessCarousel className="mt-9.75" />

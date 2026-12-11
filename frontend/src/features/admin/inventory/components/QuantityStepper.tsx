@@ -12,12 +12,12 @@ interface QuantityStepperProps {
 const LOOK = {
   field: {
     box: 'h-13 rounded-field border-[0.5px] border-black/17 bg-field-fill px-1.5 shadow-raised',
-    button: 'h-10 w-10.5 rounded-nav border border-stepper-border bg-field-fill text-2xl',
-    value: 'text-base',
+    button: 'h-10 w-10.5 rounded-nav border border-stepper-border bg-field-fill text-page-title',
+    value: 'text-body',
   },
   compact: {
     box: 'h-8 w-40.5 rounded-tile border border-catalog-border bg-white',
-    button: 'h-full w-9 text-2xl',
+    button: 'h-full w-9 text-page-title',
     value: 'text-label',
   },
 } as const;
@@ -47,7 +47,7 @@ export function QuantityStepper({ value, unit, size = 'field', min = 1, max, onC
       </button>
       <span className="flex flex-1 items-baseline justify-center gap-3">
         <span className={`font-bold text-legend-ink ${look.value} ${unit ? 'text-navy' : ''}`}>{value}</span>
-        {unit && <span className="w-9.5 text-layer text-catalog-ink">{unit}</span>}
+        {unit && <span className="w-9.5 text-caption text-catalog-ink">{unit}</span>}
       </span>
       <button
         type="button"

@@ -11,7 +11,7 @@ function Preview({ document, className }: { document: UploadedDocument; classNam
         rel="noreferrer"
         className={`flex flex-col items-center justify-center gap-1 bg-dropzone text-primary hover:underline ${className}`}
       >
-        <span className="text-2xl font-bold">PDF</span>
+        <span className="text-page-title font-bold">PDF</span>
         <span className="text-caption">Open file</span>
       </a>
     );
@@ -39,11 +39,11 @@ export function DocumentCard({ document, size }: { document: UploadedDocument; s
         <Preview document={document} className="absolute inset-0 size-full" />
         <figcaption className="absolute inset-x-0 bottom-0 h-13.5 rounded-b-xl border-t border-aq-caption-border bg-white">
           <span className="absolute top-2.25 left-3.5 text-caption text-black">{document.name}</span>
-          <span className="absolute top-6.75 left-4 flex items-center gap-0.75 text-2xs leading-none text-aq-verified">
+          <span className="absolute top-6.75 left-4 flex items-center gap-0.75 text-caption leading-none text-aq-verified">
             {!document.live && <img src={verifiedIcon} alt="" className="size-3" />}
             {status}
           </span>
-          <span className="absolute top-7.5 right-1.5 text-aq-tiny text-aq-file-size">{document.size}</span>
+          <span className="absolute top-7.5 right-1.5 text-caption text-aq-file-size">{document.size}</span>
         </figcaption>
       </figure>
     );
@@ -53,11 +53,11 @@ export function DocumentCard({ document, size }: { document: UploadedDocument; s
       <Preview document={document} className="block h-53.5 w-74 overflow-hidden rounded-t-xl border border-b-0 border-aq-doc-border" />
       <figcaption className="relative -mt-1 h-13.5 rounded-b-xl border border-aq-caption-border bg-white">
         <span className="absolute top-2 left-4.75 text-caption text-black">{document.name}</span>
-        <span className="absolute top-6.5 left-5.5 flex items-center gap-1 text-2xs leading-none text-aq-verified">
+        <span className="absolute top-6.5 left-5.5 flex items-center gap-1 text-caption leading-none text-aq-verified">
           {!document.live && <img src={verifiedIcon} alt="" className="h-3.5 w-3.25" />}
           {status}
         </span>
-        <span className="absolute top-7.5 right-1.5 text-aq-tiny text-aq-file-size">{document.size}</span>
+        <span className="absolute top-7.5 right-1.5 text-caption text-aq-file-size">{document.size}</span>
       </figcaption>
     </figure>
   );

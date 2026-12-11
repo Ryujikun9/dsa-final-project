@@ -12,8 +12,8 @@ export function LabeledDetail({ icon, label, value, valueClass, className = '' }
     <div className={`flex items-start gap-2 ${className}`}>
       <img src={icon} alt="" className="mt-1.5 size-11.25 shrink-0" />
       <div className="flex flex-col gap-1.5 leading-normal">
-        <span className="text-base font-bold text-review-caption uppercase">{label}</span>
-        <span className={`text-2xl font-semibold ${valueClass}`}>{value}</span>
+        <span className="text-body font-bold text-review-caption uppercase">{label}</span>
+        <span className={`type-row-title font-bold ${valueClass}`}>{value}</span>
       </div>
     </div>
   );

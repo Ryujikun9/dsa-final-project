@@ -47,12 +47,12 @@ export function ReliefBannerToggle({ onChanged }: ReliefBannerToggleProps) {
         disabled={busy || !status}
         // Turning it off asks first (in the page); turning it on happens straight away.
         onClick={() => (active ? setConfirming((open) => !open) : void change())}
-        className="relative flex h-13.5 w-93.25 shrink-0 cursor-pointer items-center justify-center rounded-[20px] bg-ink pl-7 text-aq-toggle whitespace-nowrap font-bold text-white transition hover:brightness-125 disabled:cursor-wait disabled:opacity-70"
+        className="relative flex h-13.5 w-93.25 shrink-0 cursor-pointer items-center justify-center rounded-[20px] bg-ink pl-7 text-card-title whitespace-nowrap font-bold text-white transition hover:brightness-125 disabled:cursor-wait disabled:opacity-70"
       >
         <span aria-hidden className={`absolute top-4 left-3.5 size-5.25 rounded-full transition-colors ${active ? 'bg-success' : 'bg-danger'}`} />
         <span>Activate Relief Goods Banner</span>
       </button>
-      <span className="mt-1 pr-2 text-sm text-black/70">{batchLabel}</span>
+      <span className="mt-1 pr-2 text-subtitle text-black/70">{batchLabel}</span>
       {confirming && status && (
         <CloseRegistrationConfirm
           batchLabel={`Batch ${String(status.batchNumber).padStart(2, '0')}`}
@@ -61,7 +61,7 @@ export function ReliefBannerToggle({ onChanged }: ReliefBannerToggleProps) {
         />
       )}
       {error && (
-        <span role="alert" className="pr-2 text-sm text-aq-high-title">
+        <span role="alert" className="pr-2 text-subtitle text-aq-high-title">
           {error}
         </span>
       )}

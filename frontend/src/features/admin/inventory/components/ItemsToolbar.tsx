@@ -1,4 +1,5 @@
 import addIcon from '../../../../assets/admin/inventory/add.svg';
+import archiveIcon from '../../../../assets/admin/inventory/archive.svg';
 import exportIcon from '../../../../assets/admin/inventory/export.svg';
 import filterIcon from '../../../../assets/admin/inventory/filter.svg';
 import { SearchInput } from '../../../../components/SearchInput';
@@ -18,6 +19,8 @@ const SORT_LABELS: Record<ItemSortMode, string> = {
 interface ItemsToolbarProps {
   /** Opens the Add new item popup. */
   onAdd: () => void;
+  /** Opens the Item Archive popup. */
+  onArchive: () => void;
   /** Live search query callback (Trie prefix search). */
   onSearch: (query: string) => void;
   /** Cycles sort mode. */
@@ -25,8 +28,8 @@ interface ItemsToolbarProps {
   onCycleSort: () => void;
 }
 
-/** Search bar plus Filter & Sort, Export CSV and Add. */
-export function ItemsToolbar({ onAdd, onSearch, sortMode, onCycleSort }: ItemsToolbarProps) {
+/** Search bar plus Filter & Sort, Archive, Export Excel and Add (Figma 2370:6267). */
+export function ItemsToolbar({ onAdd, onArchive, onSearch, sortMode, onCycleSort }: ItemsToolbarProps) {
   return (
     <div className="flex items-center justify-between">
       <SearchInput
@@ -42,6 +45,7 @@ export function ItemsToolbar({ onAdd, onSearch, sortMode, onCycleSort }: ItemsTo
           iconClass="h-5 w-6.25"
           onClick={onCycleSort}
         />
+        <ToolbarButton label="Archive" icon={archiveIcon} iconClass="size-6" onClick={onArchive} />
         <ToolbarButton
           label="Export Excel"
           icon={exportIcon}
@@ -49,7 +53,7 @@ export function ItemsToolbar({ onAdd, onSearch, sortMode, onCycleSort }: ItemsTo
           onClick={downloadInventoryExcel}
           className="pl-3"
         />
-        <ToolbarButton label="Add" icon={addIcon} iconClass="h-5.5 w-4.75" onClick={onAdd} className="text-lg" />
+        <ToolbarButton label="Add" icon={addIcon} iconClass="h-5.5 w-4.75" onClick={onAdd} className="text-body" />
       </div>
     </div>
   );
