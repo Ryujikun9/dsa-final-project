@@ -1,4 +1,4 @@
-export type DemographicKey = 'population' | 'senior' | 'pwd' | 'pregnant';
+export type DemographicKey = 'population' | 'senior' | 'pwd' | 'pregnant' | 'children';
 
 export interface DemographicStat {
   key: DemographicKey;

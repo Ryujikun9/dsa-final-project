@@ -8,11 +8,11 @@ interface DemographicCardsProps {
   base: string;
 }
 
-/** Row of four demographic cards. Each opens Main Dashboard - Demographics on its own tab. */
+/** Row of five demographic cards. Each opens Main Dashboard - Demographics on its own tab. */
 export function DemographicCards({ base }: DemographicCardsProps) {
   const { data } = useDemographics();
   return (
-    <div className="grid grid-cols-4 gap-card-gap">
+    <div className="grid grid-cols-5 gap-card-gap">
       {demographicStats(data).map((stat) => (
         <DemographicCard key={stat.key} stat={stat} to={`${dashboardOverlayPath(base, 'demographics')}?view=${stat.key}`} />
       ))}

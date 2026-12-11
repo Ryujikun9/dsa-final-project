@@ -8,6 +8,7 @@ const ICON_SIZE: Record<DemographicKey, string> = {
   senior: 'size-16',
   pwd: 'size-13',
   pregnant: 'size-16',
+  children: 'size-16',
 };
 
 interface DemographicCardProps {
