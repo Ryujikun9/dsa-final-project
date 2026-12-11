@@ -149,7 +149,7 @@ const VOLCANIC_FACTS: readonly CareItem[] = [
 
 const VOLCANIC_LINKS: readonly FactLink[] = [
   { title: 'Introduction to Volcanoes', url: 'https://www.phivolcs.dost.gov.ph/introduction-to-volcanoes' },
-  { title: 'Volcanic eruptions', url: 'https://www.ifrc.org/our-work/what-disaster/volcanic-eruptions' },
+  { title: 'Volcanoes - British Geological Survey', url: 'https://www.bgs.ac.uk/discovering-geology/earth-hazards/volcanoes/' },
 ];
 
 const LANDSLIDE_FACTS: readonly CareItem[] = [
@@ -213,7 +213,7 @@ const FLOOD_FACTS: readonly CareItem[] = [
 
 const FLOOD_LINKS: readonly FactLink[] = [
   { title: 'Floods', url: 'https://pagasa.dost.gov.ph/learning-tools/floods' },
-  { title: 'Severe Weather 101: Flood Basics', url: 'https://www.nssl.noaa.gov/education/svrwx101/floods' },
+  { title: 'Flood Safety Tips and Resources', url: 'https://www.weather.gov/safety/flood' },
 ];
 
 const EARTHQUAKE_FACTS: readonly CareItem[] = [
@@ -279,7 +279,7 @@ const FIRE_FACTS: readonly CareItem[] = [
 ];
 
 const FIRE_LINKS: readonly FactLink[] = [
-  { title: 'Dangers of Fire - Fire Department', url: 'https://www.purdue.edu/ehps/fire/dangers-of-fire' },
+  { title: 'Home Fires | Ready.gov', url: 'https://www.ready.gov/home-fires' },
   { title: 'Fire Hazards - an overview', url: 'https://www.sciencedirect.com/topics/engineering/fire-hazards' },
 ];
 
@@ -396,9 +396,16 @@ export const GO_BAG_COLUMNS: readonly (readonly GoBagItem[])[] = [
     { id: 'lighter', label: 'Lighter/Matches' },
     { id: 'goggles', label: 'Safety Goggles' },
   ],
+  [
+    { id: 'whistle', label: 'Emergency Whistle' },
+    { id: 'batteries', label: 'Extra Batteries' },
+    { id: 'blanket', label: 'Blanket' },
+    { id: 'multi-tool', label: 'Multi-Tool' },
+    { id: 'contact-list', label: 'Contact List' },
+  ],
 ];
 /** Number of columns in the Go-Bag checklist. */
-export const GO_BAG_COLUMN_COUNT = 3;
+export const GO_BAG_COLUMN_COUNT = 4;
 
 /** Readiness shown in the Go-Bag ring: the share of checklist items ticked, e.g. "13%". */
 export function goBagReadiness(checkedCount: number, totalItems: number): string {

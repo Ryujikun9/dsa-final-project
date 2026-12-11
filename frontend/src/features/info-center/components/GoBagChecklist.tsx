@@ -31,11 +31,11 @@ export function GoBagChecklist({ className = '' }: GoBagChecklistProps) {
           Emergency Go-Bag Checklist
         </h2>
       </header>
-      {/* Columns and ring keep the Figma spacing and stay together, centered on wide cards. */}
-      <div className="relative flex h-50.5 items-center justify-center rounded-info bg-white shadow-raised">
-        <div className="flex self-start pt-6 font-heading">
+      {/* Distribute the checklist columns and ring evenly while keeping balanced side margins. */}
+      <div className="relative flex h-50.5 items-center rounded-info bg-white px-6 min-[1400px]:px-8 shadow-raised">
+        <div className="mx-auto flex h-full w-full max-w-215 items-center justify-between gap-2">
           {GO_BAG_COLUMNS.map((column) => (
-            <ul key={column[0].id} className="flex w-44.25 flex-col">
+            <ul key={column[0].id} className="flex min-w-0 flex-col self-start pt-6 font-heading">
               {column.map((item) => (
                 <li key={item.id} className="flex h-7.5 items-center">
                   <Checkbox
@@ -50,12 +50,12 @@ export function GoBagChecklist({ className = '' }: GoBagChecklistProps) {
               ))}
             </ul>
           ))}
-        </div>
-        <div className="ml-8">
-          <ReadinessRing
-            value={goBagReadiness(checked.size, TOTAL_ITEMS)}
-            progress={TOTAL_ITEMS === 0 ? 0 : (checked.size / TOTAL_ITEMS) * 100}
-          />
+          <div className="shrink-0">
+            <ReadinessRing
+              value={goBagReadiness(checked.size, TOTAL_ITEMS)}
+              progress={TOTAL_ITEMS === 0 ? 0 : (checked.size / TOTAL_ITEMS) * 100}
+            />
+          </div>
         </div>
       </div>
     </section>
