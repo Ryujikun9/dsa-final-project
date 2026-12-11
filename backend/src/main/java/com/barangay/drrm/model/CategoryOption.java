@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "inventory_category_options", uniqueConstraints = @UniqueConstraint(
-        name = "uk_inventory_category_option", columnNames = {"category", "depth", "parent_value", "value"}))
+        name = "uk_inventory_category_option", columnNames = {"category", "depth", "parent_value", "option_value"}))
 public class CategoryOption {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -14,7 +14,7 @@ public class CategoryOption {
     private Integer depth;
     @Column(name = "parent_value", nullable = false, length = 255)
     private String parentValue = "";
-    @Column(nullable = false, length = 255)
+    @Column(name = "option_value", nullable = false, length = 255)
     private String value;
     public CategoryOption() { }
     public CategoryOption(ItemCategory category, Integer depth, String parentValue, String value) {
