@@ -20,7 +20,7 @@ export function UnderlineTab({ label, active, onClick, tone }: UnderlineTabProps
       role="tab"
       aria-selected={active}
       onClick={onClick}
-      className={`flex cursor-pointer flex-col items-stretch text-sm ${tone === 'dark' ? 'gap-2.5' : 'gap-1.25'} ${active ? `font-semibold ${colors.active}` : colors.inactive}`}
+      className={`flex cursor-pointer flex-col items-stretch text-subtitle ${tone === 'dark' ? 'gap-2.5' : 'gap-1.25'} ${active ? `font-semibold ${colors.active}` : colors.inactive}`}
     >
       <span className="whitespace-nowrap">{label}</span>
       <span className={`h-0.5 ${active ? colors.rule : 'bg-transparent'}`} />

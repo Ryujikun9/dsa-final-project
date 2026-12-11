@@ -25,7 +25,7 @@ export function DemographicsPanel({ view }: DemographicsPanelProps) {
 
   return (
     <div role="tabpanel" className="flex flex-1 flex-col px-6 pt-2.5 pb-4">
-      <p className={`text-xs ${source === 'sample' ? 'font-semibold text-danger' : ''}`}>{status}</p>
+      <p className={`text-caption ${source === 'sample' ? 'font-semibold text-danger' : ''}`}>{status}</p>
 
       <div className="flex flex-1 items-center justify-evenly">
         <PopulationDonut data={data} focus={view.key} centerLabel={view.centerLabel} />
@@ -46,7 +46,7 @@ export function DemographicsPanel({ view }: DemographicsPanelProps) {
         </div>
       </div>
 
-      <p className="border-t border-black pt-3 text-center text-xs">{view.description}</p>
+      <p className="border-t border-black pt-3 text-center text-caption">{view.description}</p>
     </div>
   );
 }

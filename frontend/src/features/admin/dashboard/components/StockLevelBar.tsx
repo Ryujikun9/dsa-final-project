@@ -27,7 +27,7 @@ export function StockLevelBar({ categories }: StockLevelBarProps) {
         {categories.map((category) => (
           <li
             key={category.key}
-            className="flex min-w-0 items-center gap-1.5 pl-1.5 text-base font-medium whitespace-nowrap text-legend-ink"
+            className="flex min-w-0 items-center gap-1.5 pl-1.5 text-body font-medium whitespace-nowrap text-legend-ink"
             style={{ flexGrow: category.share, flexBasis: 0 }}
           >
             <span className={`size-2.75 shrink-0 ${STOCK_COLOR[category.key]}`} />

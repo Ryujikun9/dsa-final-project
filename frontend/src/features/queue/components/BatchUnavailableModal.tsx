@@ -25,11 +25,11 @@ export function BatchUnavailableModal({ reason, batchNumber, onClose }: BatchUna
         <span aria-hidden className="flex size-24 items-center justify-center rounded-full bg-warning/30 text-6xl font-bold text-navy">
           !
         </span>
-        <h2 id={TITLE_ID} className="mt-6 text-display leading-tight font-bold text-black">
+        <h2 id={TITLE_ID} className="mt-6 text-black font-heading text-display">
           {title}
         </h2>
-        <p className="mt-3 text-xl leading-snug text-popup-muted">{body}</p>
-        <Button variant="darken" size="bare" onClick={onClose} className="mt-8 h-15 w-60 rounded-aid text-2xl font-bold">
+        <p className="mt-3 text-body leading-snug text-popup-muted">{body}</p>
+        <Button variant="darken" size="bare" onClick={onClose} className="mt-8 h-15 w-60 rounded-aid type-button">
           OK
         </Button>
       </div>

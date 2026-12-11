@@ -62,14 +62,14 @@ export function QueuePage() {
   const openSponsor = sponsors.find((sponsor) => sponsor.id === sponsorId);
 
   return (
-    <div className="flex min-h-full flex-col bg-white pt-10.75 pr-14.75 pl-14.75 font-display">
+    <div className="flex min-h-full flex-col gap-section bg-white page-canvas">
       <QueueHeader onSearch={setSearchedName} />
-      <div className="mt-13 mr-4.25 ml-4.25 flex gap-9.5">
-        <div className="flex min-w-0 grow basis-queue-list flex-col gap-7.75">
+      <div className="flex gap-card-gap">
+        <div className="flex min-w-0 grow basis-queue-list flex-col gap-card-gap">
           <QueueList entries={queue.entries} state={queue.state} onRetry={queue.reload} />
           <RequestReliefButton onClick={() => void openRequestForm()} />
         </div>
-        <div className="flex grow basis-queue-serving flex-col gap-15.25">
+        <div className="flex grow basis-queue-serving flex-col gap-card-gap">
           <NowServingCard status={toQueueStatus(queue.entries)} loading={queue.state === 'loading'} />
           <SponsorsCard sponsors={sponsors} onViewAll={() => setPopup('goods')} onOpenSponsor={openSponsorPopup} />
         </div>

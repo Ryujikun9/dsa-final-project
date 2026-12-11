@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Outlet } from 'react-router';
+import { PageHeader } from '../../components/PageHeader';
 import { getIncidentSummary, subscribeToIncidentChanges } from '../../services/api';
-import { ReportTabs } from './components/ReportTabs';
 import type { IncidentFormState } from './types';
 
 function currentDateString(): string {
@@ -57,13 +57,21 @@ export function clearIncidentDraft(): void {
 
 function createInitialFormState(): IncidentFormState {
   return {
+    firstName: '',
+    middleName: '',
+    lastName: '',
+    suffix: 'None',
     reporterName: '',
     reporterAffiliation: '',
     reporterContact: '',
     keepConfidential: false,
     category: null,
+    subCategory: null,
+    customIssue: '',
     priority: null,
     authoritiesNotified: false,
+    purok: '',
+    street: '',
     locationText: '',
     dateObserved: currentDateString(),
     timeObserved: currentTimeString(),
@@ -220,16 +228,15 @@ export function IncidentReportProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Shared frame for the report form and Track Status: header tabs + shared form state. */
+/** Shared frame for the report form and Track Status: page header and shared form state. */
 export function IncidentReportLayout() {
   return (
     <IncidentReportProvider>
-      <div className="pt-19.5 pb-13.25">
-        <ReportTabs />
-        <div className="mt-10.75">
-          <Outlet />
-        </div>
-      </div>
+      <PageHeader
+        title="INCIDENT REPORT"
+        subtitle="Official community reporting portal for hazards, emergencies, and rapid barangay response — Barangay 1, Bacacay BDRRMC."
+      />
+      <Outlet />
     </IncidentReportProvider>
   );
 }

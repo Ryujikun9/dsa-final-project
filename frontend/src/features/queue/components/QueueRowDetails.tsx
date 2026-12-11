@@ -12,7 +12,7 @@ interface QueueRowDetailsProps {
 export function QueueRowDetails({ entry, tinted }: QueueRowDetailsProps) {
   return (
     <div
-      className={`mr-4.5 ml-5.5 flex min-h-35.5 justify-between gap-6 rounded-tile py-6 pr-7.25 pl-4 text-xl text-black ${
+      className={`mr-4.5 ml-5.5 flex min-h-35.5 justify-between gap-6 rounded-tile py-6 pr-7.25 pl-4 text-body text-black ${
         tinted ? 'bg-white' : 'bg-status-dispatched/45'
       }`}
     >
@@ -39,8 +39,8 @@ export function QueueRowDetails({ entry, tinted }: QueueRowDetailsProps) {
         <dd className="ml-1.5 leading-snug">{entry.site}</dd>
       </dl>
       <div className="flex shrink-0 flex-col items-center gap-3">
-        <span className="text-xl leading-none font-bold">Queue No.</span>
-        <span className="flex h-11 w-39.75 items-center justify-center rounded-field border border-black bg-white text-2xl">
+        <span className="text-card-title leading-none font-bold">Queue No.</span>
+        <span className="flex h-11 w-39.75 items-center justify-center rounded-field border border-black bg-white type-row-title tabular-nums">
           {entry.queueNumber}
         </span>
       </div>

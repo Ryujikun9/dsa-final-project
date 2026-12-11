@@ -3,7 +3,7 @@ export function AuthoritiesPill({ label }: { label: string | null }) {
   const notified = label !== null;
   return (
     <span
-      className={`flex h-9.25 w-fit min-w-50.25 items-center gap-3.75 rounded-pill px-5.25 text-base font-black shadow-raised ${
+      className={`flex h-9.25 w-fit min-w-50.25 items-center gap-3.75 rounded-pill px-5.25 text-body font-bold shadow-raised ${
         notified ? 'bg-status-resolved text-notified-ink' : 'bg-review-meta text-review-pill-ink'
       }`}
     >

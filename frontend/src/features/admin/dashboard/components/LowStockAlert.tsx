@@ -6,24 +6,24 @@ const SIZE = {
     box: 'h-15.75 gap-3.5 border-black/10 px-2.75 shadow-chip-sm',
     icon: 'size-11.75',
     glyph: 'h-6.5 w-1.25',
-    title: 'text-xl',
-    detail: 'text-base',
+    title: 'text-card-title',
+    detail: 'text-body',
   },
   /** Full-width banner on the Inventory overview. */
   inventory: {
     box: 'h-17.75 gap-3.5 border-black/22 pl-6 shadow-control',
     icon: 'size-13',
     glyph: 'h-7.25 w-1.5',
-    title: 'text-lg',
-    detail: 'text-sm',
+    title: 'text-card-title',
+    detail: 'text-subtitle',
   },
   /** Full-width banner on the Inventory Logs tab (Kedebideri type). */
   log: {
     box: 'h-20.75 gap-3.75 border-black/22 pl-5 font-tab shadow-control',
     icon: 'size-13.25',
     glyph: 'h-9 w-1.75',
-    title: 'text-reference',
-    detail: 'text-base',
+    title: 'text-card-title',
+    detail: 'text-body',
   },
 } as const;
 

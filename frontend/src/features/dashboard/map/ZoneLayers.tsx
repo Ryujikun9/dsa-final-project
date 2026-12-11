@@ -22,13 +22,19 @@ export function ZoneLayers({ visible }: ZoneLayersProps) {
       {visible.safe &&
         SAFE_ZONES.map((zone) => (
           <Polygon key={zone.id} positions={zone.polygon} className={SAFE_CLASS}>
-            <Tooltip>{zone.name}</Tooltip>
+            <Tooltip>
+              <span className="font-semibold">{zone.name}</span>
+              {zone.description && <span className="block text-xs">{zone.description}</span>}
+            </Tooltip>
           </Polygon>
         ))}
       {visible.danger &&
         DANGER_ZONES.map((zone) => (
           <Polygon key={zone.id} positions={zone.polygon} className={DANGER_CLASS}>
-            <Tooltip>{zone.name}</Tooltip>
+            <Tooltip>
+              <span className="font-semibold">{zone.name}</span>
+              {zone.description && <span className="block text-xs">{zone.description}</span>}
+            </Tooltip>
           </Polygon>
         ))}
       {visible.evacuation &&

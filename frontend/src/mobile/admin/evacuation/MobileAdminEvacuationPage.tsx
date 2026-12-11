@@ -1,24 +1,31 @@
 import { useId, useState } from 'react';
+import { useEvacuationRouting } from '../../../features/evacuation/useEvacuationRouting';
 import { Link } from 'react-router';
 import arrowDownIcon from '../../../assets/records/arrow-down.svg';
 import { AdminEvacuationCenterCard } from '../../../features/admin/evacuation/components/AdminEvacuationCenterCard';
-import { useEvacuationCenters } from '../../../lib/evacuationCenters';
+import { useCenterPlans, withPlans } from '../../../lib/evacuationCenters';
 import { useWithBase } from '../../../lib/routeBase';
 import { hotlinesPath } from '../../../routes';
 import { MobileEvacuationMap } from '../../features/evacuation/components/MobileEvacuationMap';
 
 /** Mobile Admin Evacuation Plans: map with collapsible sheet containing admin-only Full toggles and capacity controls. */
 export function MobileAdminEvacuationPage() {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { centers: routed, selectedId, select, userLocation, setUserLocation, focus } = useEvacuationRouting();
   const [open, setOpen] = useState(true);
   const listId = useId();
-  const centers = useEvacuationCenters();
+  const centers = withPlans(routed, useCenterPlans());
   const withBase = useWithBase();
   const fullCount = centers.filter((c) => c.isFull).length;
 
   return (
     <section aria-label="Admin evacuation map" className="relative flex-1 overflow-hidden">
-      <MobileEvacuationMap selectedId={selectedId} onSelect={setSelectedId} />
+      <MobileEvacuationMap
+        centers={routed}
+        onSelect={select}
+        userLocation={userLocation}
+        focus={focus}
+        onPickLocation={setUserLocation}
+      />
       <div className="pointer-events-none absolute inset-x-0 bottom-7 z-500 flex flex-col gap-3.25 pr-7 pl-8.5">
         <div className="pointer-events-auto flex justify-between">
           <p className="flex h-10 w-mobile-evac-pill items-center gap-3.5 rounded-xl border border-ink-soft/50 bg-card pl-3.5 text-sm font-bold text-ink-soft">
@@ -56,7 +63,7 @@ export function MobileAdminEvacuationPage() {
                     <AdminEvacuationCenterCard
                       center={center}
                       selected={center.id === selectedId}
-                      onSelect={() => setSelectedId(center.id)}
+                      onSelect={() => select(center.id)}
                     />
                   </li>
                 ))}

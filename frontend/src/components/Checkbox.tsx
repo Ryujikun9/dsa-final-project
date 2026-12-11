@@ -16,21 +16,21 @@ const SIZE = {
     slot: 'size-8.75',
     box: 'size-full rounded-control border border-field-border checked:border-primary checked:bg-primary',
     tick: 'inset-1.5 stroke-3',
-    text: 'text-xl text-placeholder',
+    text: 'text-body text-placeholder',
   },
   sm: {
     label: 'gap-0',
     slot: 'size-6 items-center justify-center',
     box: 'size-3.5 rounded-xs border-2 border-ink checked:bg-ink',
     tick: 'inset-1.25 stroke-4',
-    text: 'text-xs leading-4.5 text-ink',
+    text: 'text-caption leading-4.5 text-ink',
   },
   fill: {
     label: 'gap-2.75',
     slot: 'h-6.5 w-7.5',
     box: 'size-full rounded-control border border-field-border checked:border-primary checked:bg-primary',
     tick: '',
-    text: 'text-lg text-black',
+    text: 'text-body text-black',
   },
 } as const;
 

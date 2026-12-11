@@ -25,7 +25,7 @@ export function RecordsPage() {
   const selected = filteredRecords.find((record) => record.id === selectedId) ?? filteredRecords[0];
 
   return (
-    <div className="flex gap-4.5 pt-17.25 pr-22.25 pb-17 pl-25.5">
+    <div className="flex gap-card-gap page-canvas">
       <section
         aria-label="Historical disaster records"
         className="flex h-records-h shrink-0 grow-650 basis-records-list flex-col rounded-sheet bg-card px-8.25 pt-8.25 shadow-raised"

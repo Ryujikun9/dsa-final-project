@@ -12,7 +12,7 @@ interface DemographicCardsProps {
 export function DemographicCards({ base }: DemographicCardsProps) {
   const { data } = useDemographics();
   return (
-    <div className="grid grid-cols-4 gap-5.5">
+    <div className="grid grid-cols-4 gap-card-gap">
       {demographicStats(data).map((stat) => (
         <DemographicCard key={stat.key} stat={stat} to={`${dashboardOverlayPath(base, 'demographics')}?view=${stat.key}`} />
       ))}

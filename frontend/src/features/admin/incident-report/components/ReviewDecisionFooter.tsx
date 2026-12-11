@@ -45,7 +45,7 @@ export function ReviewDecisionFooter({
 
   return (
     <div className="pt-2.25 pr-10.25 pb-8.25 pl-8.25">
-      <div className="flex gap-2.75 text-base leading-normal font-extrabold text-decision-label">
+      <div className="flex gap-2.75 text-body leading-normal font-bold text-decision-label">
         <p className="w-134.5">ADMIN DECISION / STATUS</p>
         <label htmlFor="review-response-unit">ASSIGNED RESPONSE UNIT</label>
       </div>
@@ -60,11 +60,11 @@ export function ReviewDecisionFooter({
           onChange={(event) => setUnitText(event.target.value)}
           disabled={saving}
           placeholder="Enter assigned response unit (e.g. BDRRMC Rescue Team Alpha)"
-          className={`flex-1 px-4.5 text-lg font-semibold text-black outline-none placeholder:font-normal placeholder:text-placeholder focus:ring-2 focus:ring-primary/40 disabled:opacity-60 ${BOX}`}
+          className={`flex-1 px-4.5 text-card-title font-semibold text-black outline-none placeholder:font-normal placeholder:text-input-placeholder focus:ring-2 focus:ring-primary/40 disabled:opacity-60 ${BOX}`}
         />
       </div>
       <div className="mt-4.5 flex items-center">
-        <label htmlFor="review-admin-remarks" className="w-55 text-base font-bold text-review-caption">
+        <label htmlFor="review-admin-remarks" className="w-55 text-body font-bold text-review-caption">
           Dispatch / Admin Remarks:
         </label>
         <input
@@ -74,11 +74,11 @@ export function ReviewDecisionFooter({
           onChange={(event) => setRemarksText(event.target.value)}
           disabled={saving}
           placeholder="Enter dispatch update / remarks shown to reporter (e.g. 4 mins away)"
-          className="h-12 flex-1 rounded-search border border-remarks-border bg-white px-4.5 text-base font-semibold text-navy shadow-raised outline-none placeholder:font-normal placeholder:text-placeholder focus:border-primary disabled:opacity-60"
+          className="h-12 flex-1 rounded-search border border-remarks-border bg-white px-4.5 text-body font-semibold text-navy shadow-raised outline-none placeholder:font-normal placeholder:text-input-placeholder focus:border-primary disabled:opacity-60"
         />
       </div>
       {error && (
-        <p role="alert" className="mt-3 text-sm font-semibold text-exit">
+        <p role="alert" className="mt-3 text-subtitle font-semibold text-exit">
           {error}
         </p>
       )}
@@ -87,7 +87,7 @@ export function ReviewDecisionFooter({
           type="button"
           onClick={onClose}
           disabled={saving}
-          className="h-14 w-134.5 cursor-pointer rounded-search border border-cancel-border bg-white text-xl font-bold text-review-caption hover:bg-notes disabled:opacity-60"
+          className="h-14 w-134.5 cursor-pointer rounded-search border border-cancel-border bg-white text-card-title font-bold text-review-caption hover:bg-notes disabled:opacity-60"
         >
           Cancel
         </button>
@@ -95,7 +95,7 @@ export function ReviewDecisionFooter({
           type="button"
           onClick={handleFinish}
           disabled={saving}
-          className="h-14 flex-1 cursor-pointer rounded-search bg-finish text-xl font-bold text-white hover:brightness-125 disabled:opacity-60"
+          className="h-14 flex-1 cursor-pointer rounded-search bg-finish text-card-title font-bold text-white hover:brightness-125 disabled:opacity-60"
         >
           {saving ? 'Saving...' : 'Finish'}
         </button>

@@ -41,13 +41,13 @@ export function RequestReliefModal({ onCancel, onSubmit, onUnavailable }: Reques
         onSubmit={handleSubmit}
         className="my-6 flex w-request flex-col rounded-feature bg-white pt-6.5 pr-11 pb-6.5 pl-11.5 font-display shadow-modal backdrop-blur-2xl"
       >
-        <span className="-ml-2.75 flex h-9.75 w-57.75 shrink-0 items-center justify-center rounded-chip bg-status-dispatched/27 text-lg font-bold text-request-chip-ink">
+        <span className="-ml-2.75 flex h-9.75 w-57.75 shrink-0 items-center justify-center rounded-chip bg-status-dispatched/27 text-card-title font-bold text-request-chip-ink">
           RESIDENT VERIFICATION
         </span>
-        <h2 id="request-relief-title" className="mt-2.25 -ml-1.5 text-4xl leading-tight font-bold text-black">
+        <h2 id="request-relief-title" className="mt-2.25 -ml-1.5 text-black font-heading text-display">
           Request Relief Goods/ Queue Number
         </h2>
-        <p className="-ml-0.5 text-lg text-request-muted">
+        <p className="-ml-0.5 text-body text-request-muted">
           Please fill out your details to request relief goods and receive queue number.
         </p>
         <p className="mt-3 flex min-h-11.5 items-center rounded-field bg-request-note px-5.25 py-2 text-label text-request-note-ink">
@@ -96,7 +96,7 @@ export function RequestReliefModal({ onCancel, onSubmit, onUnavailable }: Reques
           />
         </div>
         {errors.name && (
-          <p role="alert" className="mt-1.5 ml-2.5 text-sm leading-tight text-priority-high-border">
+          <p role="alert" className="mt-1.5 ml-2.5 text-subtitle leading-tight text-priority-high-border">
             {errors.name}
           </p>
         )}
@@ -140,11 +140,11 @@ export function RequestReliefModal({ onCancel, onSubmit, onUnavailable }: Reques
           />
         </div>
 
-        <p className="mt-4.75 flex items-baseline justify-between text-lg text-black">
+        <p className="mt-4.75 flex items-baseline justify-between text-body text-black">
           <span>
             Household Vulnerabilities <span className="text-request-optional">(Optional)</span>
           </span>
-          <span className="text-sm text-request-muted">
+          <span className="text-subtitle text-request-muted">
             Priority: <b className="text-black">{priorityPreview}</b>
           </span>
         </p>
@@ -169,13 +169,13 @@ export function RequestReliefModal({ onCancel, onSubmit, onUnavailable }: Reques
         </div>
 
         {formError && (
-          <p role="alert" className="mt-4 rounded-field border border-priority-high-border bg-priority-high/40 px-4 py-2 text-base text-navy">
+          <p role="alert" className="mt-4 rounded-field border border-priority-high-border bg-priority-high/40 px-4 py-2 text-body text-navy">
             {formError}
           </p>
         )}
 
         <div className="mt-7 flex shrink-0 items-center justify-end gap-5.25 border-t border-panel-grey pt-7 pr-3">
-          <Button variant="plain" size="bare" onClick={onCancel} className="h-12 w-46.25 rounded-card border border-panel-grey text-lg font-bold text-black">
+          <Button variant="plain" size="bare" onClick={onCancel} className="h-12 w-46.25 rounded-card border border-panel-grey text-card-title font-bold text-black">
             Cancel
           </Button>
           <Button
@@ -183,7 +183,7 @@ export function RequestReliefModal({ onCancel, onSubmit, onUnavailable }: Reques
             variant="darken"
             size="bare"
             disabled={submitting}
-            className="h-12 w-46.25 rounded-card text-lg font-bold"
+            className="h-12 w-46.25 rounded-card text-card-title font-bold"
           >
             {submitting ? 'Submitting…' : 'Submit Request'}
           </Button>

@@ -93,6 +93,9 @@ public class InventoryService {
                 request.getSupplier().trim()
         );
 
+        applyClassification(item, request.getDisplayCategory(), request.getSubcategory(),
+                request.getSubtype(), request.getBrand());
+
         InventoryItem saved = itemRepository.save(item);
 
         // Record initial stock transaction
@@ -205,6 +208,8 @@ public class InventoryService {
         }
         item.setExpirationDate(request.getExpirationDate());
         item.setSupplier(request.getSupplier().trim());
+        applyClassification(item, request.getDisplayCategory(), request.getSubcategory(),
+                request.getSubtype(), request.getBrand());
 
         item.recalculateStatus();
         InventoryItem saved = itemRepository.save(item);
@@ -442,5 +447,18 @@ public class InventoryService {
             return "\"" + value.replace("\"", "\"\"") + "\"";
         }
         return value;
+    }
+
+    /** Stores the admin form's Category, Subcategory, Subtype and Brand; blank values are saved as null. */
+    private static void applyClassification(InventoryItem item, String displayCategory, String subcategory,
+                                            String subtype, String brand) {
+        item.setDisplayCategory(blankToNull(displayCategory));
+        item.setSubcategory(blankToNull(subcategory));
+        item.setSubtype(blankToNull(subtype));
+        item.setBrand(blankToNull(brand));
+    }
+
+    private static String blankToNull(String value) {
+        return (value == null || value.isBlank()) ? null : value.trim();
     }
 }

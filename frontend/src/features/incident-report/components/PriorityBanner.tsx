@@ -13,7 +13,7 @@ const TONES: Record<IncidentPriority, string> = {
 export function PriorityBanner({ priority }: { priority: IncidentPriority }) {
   const { text, icon } = SUBMITTED_BANNERS[priority];
   return (
-    <p className={`flex h-12.25 w-full items-center gap-1.75 rounded-pill border pl-10 text-caption font-bold shadow-chip-sm ${TONES[priority]}`}>
+    <p className={`flex min-h-control w-full items-center gap-2 rounded-pill border px-row-x type-row-title font-bold shadow-chip-sm ${TONES[priority]}`}>
       <img src={icon} alt="" className="size-6" />
       {text}
     </p>

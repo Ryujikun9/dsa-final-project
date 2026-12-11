@@ -81,6 +81,10 @@ public class Incident {
     @Column(name = "location_text", columnDefinition = "TEXT")
     private String locationText;
 
+    /** Specific incident picked under the category, e.g. "Trapped Individuals" or the reporter's custom issue. */
+    @Column(name = "sub_category")
+    private String subCategory;
+
     @Column(name = "observed_at")
     private OffsetDateTime observedAt;
 
@@ -343,6 +347,14 @@ public class Incident {
 
     public void setLocationText(String locationText) {
         this.locationText = locationText;
+    }
+
+    public String getSubCategory() {
+        return subCategory;
+    }
+
+    public void setSubCategory(String subCategory) {
+        this.subCategory = subCategory;
     }
 
     public OffsetDateTime getObservedAt() {

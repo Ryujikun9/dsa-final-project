@@ -32,7 +32,7 @@ export function DownloadMapButton({ size, mapViewRef }: DownloadMapButtonProps) 
   return (
     <div className={`absolute z-500 ${classes.download.split(' ').filter((value) => value.startsWith('right-') || value.startsWith('bottom-')).join(' ')}`}>
       {menuOpen && (
-        <div role="menu" aria-label="Download map format" className="absolute right-0 bottom-full mb-2 min-w-40 overflow-hidden rounded-card bg-card py-1 text-left text-sm font-semibold text-ink shadow-raised">
+        <div role="menu" aria-label="Download map format" className="absolute right-0 bottom-full mb-2 min-w-40 overflow-hidden rounded-card bg-card py-1 text-left text-subtitle font-semibold text-ink shadow-raised">
           <button type="button" role="menuitem" disabled={downloading} onClick={() => void downloadMap('png')} className="block h-10 w-full cursor-pointer px-4 text-left hover:bg-surface disabled:opacity-50">
             Download as PNG
           </button>
@@ -48,7 +48,7 @@ export function DownloadMapButton({ size, mapViewRef }: DownloadMapButtonProps) 
         aria-expanded={menuOpen}
         aria-haspopup="menu"
         aria-label={downloading ? 'Downloading map' : 'Choose map download format'}
-        className={`flex cursor-pointer items-center bg-primary font-extrabold text-white shadow-raised hover:brightness-110 disabled:cursor-wait disabled:opacity-70 ${classes.download.replace(/(?:right-\S+|bottom-\S+)/g, '')}`}
+        className={`flex cursor-pointer items-center bg-primary font-bold text-white shadow-raised hover:brightness-110 disabled:cursor-wait disabled:opacity-70 ${classes.download.replace(/(?:right-\S+|bottom-\S+)/g, '')}`}
       >
         <img src={downloadIcon} alt="" className={classes.downloadIcon} />
         {downloading ? 'Preparing Map…' : 'Download Map'}

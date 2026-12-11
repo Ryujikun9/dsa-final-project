@@ -34,11 +34,11 @@ export function AdminQueuePage() {
   const viewedReleased = viewed ? releasedLabel(viewed.openedAt) : null;
 
   return (
-    <div className="min-h-full bg-white pt-6.25 pr-6.25 pb-10.75 pl-8.25">
+    <div className="min-h-full bg-white page-canvas">
       <div className="flex items-start justify-between gap-6">
         <div>
-          <h1 className="text-aq-title leading-12 font-bold text-black">Relief Goods Distribution</h1>
-          <p className="mt-0.5 pl-0.5 text-xl text-black">Monitor and manage relief distribution activities.</p>
+          <h1 className="type-page-title">Relief Goods Distribution</h1>
+          <p className="mt-0.5 pl-0.5 text-body text-black">Monitor and manage relief distribution activities.</p>
         </div>
         <div className="mt-2.25">
           <ReliefBannerToggle onChanged={reload} />
@@ -46,7 +46,7 @@ export function AdminQueuePage() {
       </div>
 
       {(state === 'error' || claimError) && (
-        <p role="alert" className="mt-3 ml-1.25 rounded-md border border-aq-high-border bg-aq-high/40 px-4 py-2 text-base text-black">
+        <p role="alert" className="mt-3 ml-1.25 rounded-md border border-aq-high-border bg-aq-high/40 px-4 py-2 text-body text-black">
           {claimError ?? "Couldn't reach the server, so the numbers below may be out of date."}{' '}
           <button type="button" onClick={reload} className="cursor-pointer font-bold text-primary hover:underline">
             Try again
@@ -66,7 +66,7 @@ export function AdminQueuePage() {
       </div>
 
       {viewBatch != null && (
-        <p className="mt-3.75 flex items-center justify-between rounded-md border border-aq-overview-border bg-aq-tab px-4 py-2.5 text-lg text-black">
+        <p className="mt-3.75 flex items-center justify-between rounded-md border border-aq-overview-border bg-aq-tab px-4 py-2.5 text-body text-black">
           <span>
             Viewing history: <b>{batchLabel(viewBatch)}</b>
             {viewedReleased ? `, released ${viewedReleased}` : ''}

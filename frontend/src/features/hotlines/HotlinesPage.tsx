@@ -25,20 +25,20 @@ const hotlines = results ? results.map((match) => match.hotline) : tabHotlines;
   const heading = results ? `Search results (${results.length})` : `${label} Hotlines`;
 
   return (
-    <div className="flex flex-col px-17.75 pt-16 pb-12">
+    <div className="flex flex-col gap-section page-canvas">
       <HotlinesHeader query={query} onSearch={setQuery} />
-      <div className="mt-13.75">
+      <div>
         <HotlineTabs active={agency} />
       </div>
-      <div className="mt-12.5">
+      <div>
         <SectionHeading>{heading}</SectionHeading>
       </div>
       {results && results.length === 0 && (
-        <p role="status" className="mt-5 px-5 text-xl text-muted">
+        <p role="status" className="type-body text-muted">
           No hotlines match “{query.trim()}”.
         </p>
       )}
-      <div className="mt-5 grid grid-cols-2 gap-x-5.75 gap-y-6 px-5">
+      <div className="grid grid-cols-2 gap-card-gap">
         {hotlines.map((hotline) => (
           <HotlineCard key={hotline.id} hotline={hotline} />
         ))}
