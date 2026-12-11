@@ -10,7 +10,8 @@ interface DisasterGuidePageProps {
 
 /**
  * One page for all six disaster guides (Figma Typhoon, Volcanic, ... guide components).
- * The text sits in an inset box on the left; the phase's two photos and Download PDF on the right.
+ * The text sits in an inset box on the left; the phase's photo column (Figma 2338:5933-6262)
+ * and Download PDF on the right.
  * A single phase state drives the tabs, the text and the photos, so they always match.
  */
 export function DisasterGuidePage({ guide }: DisasterGuidePageProps) {
@@ -32,13 +33,14 @@ export function DisasterGuidePage({ guide }: DisasterGuidePageProps) {
           <div className="relative flex min-w-0 flex-1 flex-col rounded-sheet bg-panel-grey/25 py-3.25 shadow-field">
             <GuideContent phase={phase} content={guide.phases[phase]} />
           </div>
-          <div className="flex w-guide-side shrink-0 flex-col gap-3">
+          {/* The two photos are cut from the Figma column with their rounded corners, inset
+              shadow and spacing baked in, so they stack edge to edge above the button. */}
+          <div className="flex w-guide-side shrink-0 flex-col">
             <img src={topImage} alt="" className="block h-auto w-full shrink-0" />
-            <div className="relative min-h-0 flex-1 overflow-hidden rounded-sheet">
-              <img src={bottomImage} alt="" className="size-full object-cover" />
-              <div className="absolute inset-0 rounded-sheet shadow-field" />
+            <img src={bottomImage} alt="" className="block h-auto w-full shrink-0" />
+            <div className="mt-auto pt-3">
+              <DownloadPdfButton guide={guide} />
             </div>
-            <DownloadPdfButton guide={guide} />
           </div>
         </div>
       </article>
