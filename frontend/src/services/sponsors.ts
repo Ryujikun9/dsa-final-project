@@ -1,4 +1,4 @@
-import { sponsorStyle, type DonatedItem, type DonationCategory, type Sponsor } from '../data/queue';
+import { sponsorStyle, toDonationCategory, type DonatedItem, type Sponsor } from '../data/queue';
 import { apiFetch, apiUrl } from './api';
 
 /** One item as GET /api/sponsors returns it. */
@@ -26,7 +26,6 @@ export interface SponsorDto {
   items: DonationItemDto[];
 }
 
-const CATEGORIES: readonly DonationCategory[] = ['FOOD', 'HYGIENE', 'SHELTER', 'WATER', 'MEDICAL'];
 
 /** Code for a sponsor that has none: "Philippine Red Cross" -> "philippineredcross", with the known ones mapped. */
 const KNOWN_NAMES: Record<string, string> = {
@@ -41,10 +40,9 @@ const codeFromName = (name: string) => {
 };
 
 const toItem = (dto: DonationItemDto): DonatedItem => {
-  const category = dto.category?.toUpperCase() as DonationCategory;
   return {
     name: dto.name,
-    category: CATEGORIES.includes(category) ? category : 'FOOD',
+    category: toDonationCategory(dto.category),
     quantity: Number(dto.quantity) || 0,
     unit: dto.unit ?? '',
   };

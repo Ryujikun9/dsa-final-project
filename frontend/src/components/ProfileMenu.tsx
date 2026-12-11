@@ -21,6 +21,9 @@ export function ProfileMenu({ routes }: { routes: AccountRoutes }) {
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // True while the menu is open only because the mouse is over it. A click then keeps it open instead of
+  // toggling it shut (hover opens it a moment before the click, so a plain toggle closed it again).
+  const openedByHover = useRef(false);
   const menuId = useId();
 
   const cancelClose = () => {
@@ -37,6 +40,7 @@ export function ProfileMenu({ routes }: { routes: AccountRoutes }) {
   };
   const close = (refocus = false) => {
     cancelClose();
+    openedByHover.current = false;
     setOpen(false);
     if (refocus) button.current?.focus();
   };
@@ -99,7 +103,11 @@ export function ProfileMenu({ routes }: { routes: AccountRoutes }) {
     <div
       ref={root}
       className="relative"
-      onPointerEnter={(event) => event.pointerType === 'mouse' && openNow()}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== 'mouse') return;
+        if (!open) openedByHover.current = true;
+        openNow();
+      }}
       onPointerLeave={(event) => event.pointerType === 'mouse' && closeSoon()}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close();
@@ -112,7 +120,11 @@ export function ProfileMenu({ routes }: { routes: AccountRoutes }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        onClick={() => (open ? close() : openNow())}
+        onClick={() => {
+          if (open && !openedByHover.current) close();
+          else openNow();
+          openedByHover.current = false;
+        }}
         onKeyDown={onButtonKey}
         className={`flex cursor-pointer rounded-full transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${open ? 'opacity-80' : ''}`}
       >

@@ -1,8 +1,8 @@
+import { DONATION_CATEGORY_LABELS, toDonationCategory } from '../../../data/queue';
 import { useEffect, useMemo, useState } from 'react';
 import { Modal } from '../../../components/Modal';
 import { ApiError } from '../../../services/api';
 import {
-  SPONSOR_CATEGORIES,
   createSponsor,
   deleteSponsor,
   fetchSponsorInventoryItems,
@@ -51,7 +51,7 @@ const toDraft = (dto: SponsorDto): Draft => ({
   items: (dto.items ?? []).map((item) => ({
     key: newKey(),
     name: item.name,
-    category: (item.category ?? 'FOOD').toUpperCase(),
+    category: toDonationCategory(item.category),
     quantity: String(item.quantity ?? 0),
     unit: item.unit ?? '',
     unlinked: item.inventoryItemId == null,
@@ -487,7 +487,7 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
                           list={INVENTORY_LIST_ID}
                           onChange={(e) => {
                             const match = inventoryByName?.get(inventoryKey(e.target.value));
-                            setItem(i, match ? { name: e.target.value, unit: match.unit } : { name: e.target.value });
+                            setItem(i, match ? { name: e.target.value, unit: match.unit, category: toDonationCategory(match.category) } : { name: e.target.value });
                           }}
                           placeholder="Type to pick an Inventory item"
                           className={field(`items.${i}.name`)}
@@ -514,18 +514,16 @@ export function ManageSponsorsModal({ onClose, mobile = false }: ManageSponsorsM
                           );
                         })()}
                       </div>
-                      <select
+                      <input
                         aria-label={`Item ${i + 1} category`}
-                        value={item.category}
-                        onChange={(e) => setItem(i, { category: e.target.value })}
-                        className={field(`items.${i}.category`)}
-                      >
-                        {SPONSOR_CATEGORIES.map((c) => (
-                          <option key={c} value={c}>
-                            {c.charAt(0) + c.slice(1).toLowerCase()}
-                          </option>
-                        ))}
-                      </select>
+                        readOnly
+                        title="The category comes from Inventory > Items"
+                        value={(() => {
+                          const match = inventoryByName?.get(inventoryKey(item.name));
+                          return DONATION_CATEGORY_LABELS[toDonationCategory(match ? match.category : item.category)];
+                        })()}
+                        className={field(`items.${i}.category`, 'cursor-default bg-surface text-black/70')}
+                      />
                       <div className="flex flex-col">
                         <input
                           aria-label={`Item ${i + 1} quantity`}
