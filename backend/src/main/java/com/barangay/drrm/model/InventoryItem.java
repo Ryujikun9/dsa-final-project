@@ -3,8 +3,6 @@ package com.barangay.drrm.model;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -60,7 +58,7 @@ public class InventoryItem {
     @Column(name = "brand", length = 128)
     private String brand;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = ItemStatus.JpaConverter.class)
     @Column(name = "status", nullable = false, length = 32)
     private ItemStatus status = ItemStatus.AVAILABLE;
 
@@ -101,7 +99,7 @@ public class InventoryItem {
 
     public void recalculateStatus() {
         LocalDate today = LocalDate.now();
-        if (this.status == ItemStatus.DEPLOYED) {
+        if (this.status == ItemStatus.DEPLOYED || this.status == ItemStatus.ARCHIVED) {
             return;
         }
         if (expirationDate != null && (expirationDate.isBefore(today) || expirationDate.isEqual(today))) {
