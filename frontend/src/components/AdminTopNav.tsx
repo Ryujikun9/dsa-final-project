@@ -3,7 +3,7 @@ import logo from '../assets/sidebar/logo.png';
 import chevron from '../assets/admin/nav-chevron.svg';
 import userCircle from '../assets/admin/user-circle.svg';
 import { NAV_LINK_CLASS, NavMenu } from '../components/TopNav';
-import { ADMIN_INFO_CENTER_MENU, ADMIN_TOP_NAV_LINKS, INVENTORY_MENU } from '../data/navigation';
+import { ADMIN_TOP_NAV_LINKS, INVENTORY_MENU } from '../data/navigation';
 import { ADMIN_ROUTES, ROUTES } from '../routes';
 
 /** Figma's 13x8 chevron is the 8x13 arrow turned to point down; it flips up while the menu is open. */
@@ -11,7 +11,8 @@ const CHEVRON = { src: chevron, className: 'mx-1 rotate-90', openClassName: 'mx-
 
 /**
  * Admin top bar on every admin page (Figma 2370:7471 / 2370:7488, with the "Inventory"
- * label 2370:7487 / 2370:7504 and the chevrons 2370:7483, 7485, 7500, 7502).
+ * label 2370:7487 / 2370:7504 and its chevron 2370:7485 / 2370:7502). Evacuation Plans and
+ * Information Center are not shown in the admin view.
  */
 export function AdminTopNav() {
   return (
@@ -33,17 +34,6 @@ export function AdminTopNav() {
               </NavLink>
             </li>
           ))}
-          <li>
-            <NavMenu
-              label="Information Center"
-              chevron={CHEVRON}
-              items={ADMIN_INFO_CENTER_MENU}
-              activePath={ADMIN_ROUTES.infoCenter}
-              isItemActive={(item, pathname) =>
-                item.to === ADMIN_ROUTES.infoCenter ? pathname === item.to : pathname.startsWith(item.to)
-              }
-            />
-          </li>
           <li>
             <NavMenu label="Inventory" chevron={CHEVRON} items={INVENTORY_MENU} activePath={ADMIN_ROUTES.inventory} />
           </li>
