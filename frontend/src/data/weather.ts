@@ -61,6 +61,7 @@ export function currentConditionsFrom(report: WeatherReport): CurrentConditions 
     windKph: round(current.windKph),
     humidityPct: current.humidityPercent,
     rainChancePct: today.rainChancePercent,
+    rainfallMm: current.rainfallMm,
     uvIndex: uvLabel(today.uvIndex),
     updatedAt: format(current.observedAtEpoch, offset, { hour: 'numeric', minute: '2-digit' }),
   };

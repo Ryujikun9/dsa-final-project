@@ -95,7 +95,9 @@ export async function submitReliefRequest(form: ReliefRequestForm): Promise<Subm
 
 /** One row as GET /api/relief-requests/public-queue returns it (already in serving order). */
 export interface QueueEntryDto {
-  /** Household name, e.g. "Juan D. Dela Cruz". Reference numbers are only on the admin page. */
+  /** e.g. "01-55695-2026", shown in the public Queue list. */
+  referenceNumber?: string;
+  /** Household name, e.g. "Juan D. Dela Cruz" (dashboard Now Serving banners). */
   name: string;
   priorityLevel: string;
   queueNumber: number | null;

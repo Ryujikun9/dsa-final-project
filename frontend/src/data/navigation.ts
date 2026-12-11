@@ -4,7 +4,7 @@ import recordsIcon from '../assets/sidebar/records.png';
 import incidentReportIcon from '../assets/sidebar/incident-report.png';
 import infoCenterIcon from '../assets/sidebar/info-center.png';
 import adminIcon from '../assets/sidebar/admin.svg';
-import { ADMIN_ROUTES, ROUTES, infoGuidePath } from '../routes';
+import { ADMIN_ROUTES, MAYOR_ROUTES, ROUTES, infoGuidePath } from '../routes';
 import { GUIDE_MENU } from './informationCenter';
 
 export interface NavItem {
@@ -53,20 +53,16 @@ export const INFO_CENTER_MENU: readonly TopNavLink[] = [
 /**
  * Admin top bar links (Figma 2370:7471): the public pages' admin versions. Incident Report has no menu here.
  * Relief Distribution is not in the Figma bar; it keeps the admin queue reachable now the sidebar is gone.
+ * Evacuation Plans and Information Center are left out of the admin bar (Kath, 11 Dec); residents use the public ones.
  */
 export const ADMIN_TOP_NAV_LINKS: readonly TopNavLink[] = [
   { label: 'Home', to: ADMIN_ROUTES.dashboard },
-  { label: 'Evacuation Plans', to: ADMIN_ROUTES.evacuation },
   { label: 'Historical Records', to: ADMIN_ROUTES.records },
   { label: 'Incident Report', to: ADMIN_ROUTES.incidentReport },
   { label: 'Relief Distribution', to: ADMIN_ROUTES.queue },
+  // Way into the Mayor's Command Center (/mayor) until sign-in picks a role.
+  { label: 'Mayor Dashboard', to: MAYOR_ROUTES.dashboard },
 ];
-
-/** "Information Center ⌄" in the admin top bar: the same pages, kept under /admin. */
-export const ADMIN_INFO_CENTER_MENU: readonly TopNavLink[] = INFO_CENTER_MENU.map((item) => ({
-  label: item.label,
-  to: `${ADMIN_ROUTES.root}${item.to}`,
-}));
 
 /** "Inventory ⌄" in the admin top bar, named after the four Inventory frames' titles. */
 export const INVENTORY_MENU: readonly TopNavLink[] = [
@@ -74,4 +70,18 @@ export const INVENTORY_MENU: readonly TopNavLink[] = [
   { label: 'Inventory Items', to: ADMIN_ROUTES.inventoryItems },
   { label: 'Bundles', to: ADMIN_ROUTES.inventoryBundles },
   { label: 'Stock Movement', to: ADMIN_ROUTES.inventoryLog },
+];
+
+/**
+ * Mayor top bar links in Figma order (282:2838). The Mayor sees the staff (admin) version of each
+ * page; Mayor Dashboard is the Mayor's own area under /mayor.
+ */
+export const MAYOR_TOP_NAV_LINKS: readonly TopNavLink[] = [
+  { label: 'Home', to: ADMIN_ROUTES.dashboard },
+  { label: 'Evacuation Plans', to: ADMIN_ROUTES.evacuation },
+  { label: 'Historical Records', to: ADMIN_ROUTES.records },
+  { label: 'Incident Report', to: ADMIN_ROUTES.incidentReport },
+  { label: 'Information Center', to: ADMIN_ROUTES.infoCenter },
+  { label: 'Inventory', to: ADMIN_ROUTES.inventoryDashboard },
+  { label: 'Mayor Dashboard', to: MAYOR_ROUTES.dashboard },
 ];

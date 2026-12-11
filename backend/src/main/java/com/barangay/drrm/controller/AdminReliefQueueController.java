@@ -118,6 +118,10 @@ public class AdminReliefQueueController {
             Long id,
             String referenceNumber,
             String representativeName,
+            String firstName,
+            String middleInitial,
+            String lastName,
+            Integer batchNumber,
             String priorityLevel,
             Integer queueNumber,          // current place in line; null once claimed
             OffsetDateTime submittedAt,
@@ -385,6 +389,8 @@ public class AdminReliefQueueController {
 
         return new RequestRow(
                 r.getId(), r.getReferenceNumber(), ReliefBatchService.toNameCase(r.getRepresentativeName()),
+                ReliefBatchService.toNameCase(r.getFirstName()), r.getMiddleInitial(),
+                ReliefBatchService.toNameCase(r.getLastName()), r.batchOrFirst(),
                 r.getPriorityLevel(), queueNumber,
                 r.getSubmittedAt(), schedule.date(), schedule.time(), schedule.site(), r.getClaimStatus(),
                 r.getContactNumber(), r.getAge(), r.getHouseholdSize(), vulnerabilities, documents);

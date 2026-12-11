@@ -1,22 +1,21 @@
+import type { ReactNode } from 'react';
+
 interface ReporterFieldProps {
-  icon: string;
-  /** Icon size from Figma. */
-  iconClass: string;
   label: string;
   value: string;
+  /** Icon before the caption (Figma 2263:14416 / 14417 / mobile). */
+  icon?: ReactNode;
   className?: string;
 }
 
-/** Icon in a light-blue circle with a caption and value (Full name, Affiliation/Role, Mobile number). */
-export function ReporterField({ icon, iconClass, label, value, className = '' }: ReporterFieldProps) {
+/** Small grey caption over a bold value, in the reporter and location sections of View Report. */
+export function ReporterField({ label, value, icon, className = '' }: ReporterFieldProps) {
   return (
-    <div className={`flex items-start gap-3.5 ${className}`}>
-      <span className="flex size-13.75 shrink-0 items-center justify-center rounded-full bg-review-icon-bg">
-        <img src={icon} alt="" className={iconClass} />
-      </span>
-      <div className="flex flex-col gap-0.75 leading-normal font-bold">
-        <span className="text-body text-review-label uppercase">{label}</span>
-        <span className="text-body text-ticket-ink">{value}</span>
+    <div className={`flex items-center gap-2 ${className}`}>
+      {icon}
+      <div className="flex min-w-0 flex-col">
+        <span className="text-label font-bold text-review-heading uppercase">{label}</span>
+        <span className="text-body font-bold text-ticket-reporter">{value || '—'}</span>
       </div>
     </div>
   );

@@ -38,7 +38,7 @@ export function DemographicsModal({ onExit, editable = false }: DemographicsModa
           <h2 id={titleId} className="sr-only">
             Demographics
           </h2>
-          <div role="tablist" aria-label="Demographic group" className="flex gap-3.75">
+          <div role="tablist" aria-label="Demographic group" className="flex gap-3">
             {DEMOGRAPHIC_VIEWS.map((item) => (
               <DemographicTab key={item.key} view={item} active={!managing && item.key === activeKey} onSelect={() => select(item.key)} />
             ))}

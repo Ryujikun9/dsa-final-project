@@ -10,6 +10,17 @@ export interface HouseholdRequest {
   id: number;
   referenceNo: string;
   representative: string;
+  /** Name parts from the request form (Household Distribution Details). Older rows may lack them. */
+  firstName?: string;
+  middleInitial?: string;
+  lastName?: string;
+  /** Relief batch the request belongs to. */
+  batchNumber?: number;
+  /** Raw distribution date ("2026-12-10") for short labels; null when not set. */
+  scheduleIso?: string | null;
+  age?: number | null;
+  /** People in the household, the head included. */
+  householdSize?: number | null;
   priority: QueuePriority;
   queueNo: string;
   /** Submission date and time (local), ISO without zone. */
@@ -45,3 +56,12 @@ export const VULNERABILITY_DOCUMENTS: Partial<Record<Vulnerability, UploadedDocu
   pwd: { name: 'PWD ID', image: pwdIdImage, size: '490 KB' },
 };
 
+
+/**
+ * Relief pack every household receives (Figma 2221:16988 "Relief Goods Received" and the
+ * Household Distribution Details package box). The backend does not assign packages per household yet.
+ */
+export const STANDARD_RELIEF_PACKAGE = {
+  name: 'DSWD Food Pack + Hygiene Kit',
+  contents: '6kg Rice, 6 Canned Goods, Coffee/Cereal & Hygiene Kit',
+} as const;
