@@ -258,6 +258,14 @@
   --color-aq-claimed-ink: #2f6518;
   --color-aq-view: #1d5ca8;
   --color-aq-calendar-link: #0095ff;
+
+  /* Sign In / Registration (Figma 259:2352, 259:2408) */
+  --color-auth-tabs: #f1f5f9;
+  --color-auth-line: #e2e8f0;
+  --color-auth-input: #cbd5e1;
+  --color-auth-placeholder: #94a3b8;
+  --color-auth-muted: #64748b;
+  --color-auth-fade: #08172b;
   --color-aq-calendar-muted: #737373;
   --color-aq-view-idle: #a6a6a6;
   --color-aq-menu-hover: #dbdbdb;

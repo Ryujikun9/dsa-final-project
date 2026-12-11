@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, matchPath, useLocation } from 'react-router';
 import logo from '../assets/sidebar/logo.png';
 import chevronDown from '../mobile/assets/chevron-down.svg';
-import userCircle from '../assets/topnav/user-circle.svg';
 import { INCIDENT_REPORT_MENU, INFO_CENTER_MENU, TOP_NAV_LINKS, type TopNavLink } from '../data/navigation';
-import { ADMIN_ROUTES, ROUTES } from '../routes';
+import { ROUTES } from '../routes';
 
 const LINK =
   'rounded-sm text-label leading-5 font-medium whitespace-nowrap text-white transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
@@ -146,9 +145,11 @@ export function TopNav() {
           </li>
         </ul>
       </nav>
-      {/* Not in Figma as a link: the account icon is the way into the admin view (it still asks for the admin sign-in). */}
-      <Link to={ADMIN_ROUTES.dashboard} aria-label="Admin" className="rounded-full hover:opacity-80">
-        <img src={userCircle} alt="" className="size-8" />
+      <Link
+        to={ROUTES.signIn}
+        className="rounded-nav border border-white/70 px-4 py-1.5 text-label leading-5 font-medium whitespace-nowrap text-white transition-colors hover:bg-nav-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        Log in
       </Link>
     </header>
   );

@@ -1,0 +1,84 @@
+import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router';
+import { ADMIN_ROUTES, ROUTES } from '../../routes';
+import { AuthCheckbox, PasswordInput, PrimaryButton, TextInput } from './components/AuthFields';
+import { AuthHeading, SwitchLink } from './components/AuthChrome';
+import { isEmail } from './validation';
+
+interface SignInErrors {
+  email?: string;
+  password?: string;
+}
+
+/**
+ * SINAG / Sign In form (Figma 259:2352).
+ * The backend has no resident accounts yet, so a filled-in form opens the admin view,
+ * which the old account icon in the top nav linked to.
+ */
+export function SignInForm({ notice }: { notice?: string }) {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(false);
+  const [showReset, setShowReset] = useState(false);
+  const [errors, setErrors] = useState<SignInErrors>({});
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const next: SignInErrors = {};
+    if (!email.trim()) next.email = 'Enter your email.';
+    else if (!isEmail(email)) next.email = 'Enter a valid email address.';
+    if (!password) next.password = 'Enter your password.';
+    setErrors(next);
+    if (Object.keys(next).length === 0) void navigate(ADMIN_ROUTES.dashboard);
+  };
+
+  return (
+    <form noValidate onSubmit={submit} className="flex w-full flex-col gap-4.5">
+      <AuthHeading title="Sign in to SINAG" subtitle="Enter your official DRRMO credentials to continue" />
+      {notice && (
+        <p role="status" className="rounded-lg border border-success/30 bg-success/10 px-3.5 py-2.5 font-heading text-[13px] text-success-deep">
+          {notice}
+        </p>
+      )}
+      <TextInput
+        label="Email"
+        type="email"
+        autoComplete="email"
+        placeholder="j.delacruz@tabaco.gov.ph"
+        value={email}
+        onChange={setEmail}
+        error={errors.email}
+      />
+      <PasswordInput
+        label="Password"
+        autoComplete="current-password"
+        placeholder="Enter your password"
+        value={password}
+        onChange={setPassword}
+        error={errors.password}
+      />
+      <div className="flex items-center justify-between">
+        <AuthCheckbox checked={remember} onChange={setRemember} size="md" className="items-center" textClassName="text-sm">
+          Remember me
+        </AuthCheckbox>
+        <button
+          type="button"
+          aria-expanded={showReset}
+          onClick={() => setShowReset((prev) => !prev)}
+          className="cursor-pointer font-heading text-sm font-semibold text-ink underline decoration-from-font underline-offset-2 hover:opacity-80"
+        >
+          Forgot password?
+        </button>
+      </div>
+      {/* No password reset flow on the backend yet. */}
+      {showReset && (
+        <p className="-mt-2 font-heading text-[13px] text-auth-muted">
+          Contact your barangay DRRM office to reset your password.
+        </p>
+      )}
+      <PrimaryButton>Sign In</PrimaryButton>
+      <SwitchLink prompt="Don't have an account?" label="Register" to={ROUTES.register} />
+    </form>
+  );
+}
