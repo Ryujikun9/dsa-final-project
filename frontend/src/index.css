@@ -310,7 +310,7 @@
   /* Centered form / wizard canvas */
   --spacing-form-top: 28px;
   --spacing-form-bottom: 48px;
-  --spacing-form-max: 840px;
+  --spacing-form-max: 1180px; /* widened from the spec's 840px on request */
   /* Cards and panels */
   --spacing-card: 20px;
   --spacing-card-mobile: 16px;
