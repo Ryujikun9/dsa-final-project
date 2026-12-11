@@ -22,6 +22,7 @@ import com.barangay.drrm.repository.StockTransactionRepository;
 import com.barangay.drrm.util.ExcelExportUtil;
 import com.barangay.drrm.util.NameFormatter;
 import jakarta.annotation.PostConstruct;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,10 +43,15 @@ public class InventoryService {
     private final ItemSearchTrie searchTrie = new ItemSearchTrie();
     private final AuditCircularQueue recentTransactionsQueue = new AuditCircularQueue(50);
 
+    // Tells other features (Manage Sponsors) when stock is edited here, without them depending on each other.
+    private final ApplicationEventPublisher events;
+
     public InventoryService(InventoryItemRepository itemRepository,
                             StockTransactionRepository transactionRepository,
                             BundleRepository bundleRepository,
-                            BundleItemRepository bundleItemRepository) {
+                            BundleItemRepository bundleItemRepository,
+                            ApplicationEventPublisher events) {
+        this.events = events;
         this.itemRepository = itemRepository;
         this.transactionRepository = transactionRepository;
         this.bundleRepository = bundleRepository;
@@ -272,6 +278,8 @@ public class InventoryService {
         searchTrie.insert(saved.getName(), saved);
         searchTrie.insert(saved.getSku(), saved);
 
+        // Manage Sponsors follows this change (sponsor quantities go up or down with it).
+        events.publishEvent(new InventoryStockEvents.Adjusted(saved.getId(), adjustment));
         return saved;
     }
 
@@ -298,6 +306,7 @@ public class InventoryService {
         searchTrie.removeById(id);
         bundleItemRepository.deleteByItemId(id);
         itemRepository.delete(item);
+        events.publishEvent(new InventoryStockEvents.Deleted(id));
     }
 
     /**

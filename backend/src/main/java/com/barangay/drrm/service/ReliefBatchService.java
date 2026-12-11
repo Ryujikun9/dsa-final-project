@@ -99,7 +99,7 @@ public class ReliefBatchService {
 
     /**
      * Banner ON. Opens the current batch if it was never opened (the very first batch);
-     * otherwise starts the next batch, copying the previous date, time, site and capacity.
+     * otherwise starts the next batch, copying the previous date, time, site, capacity and bundle.
      */
     @Transactional
     public synchronized ReliefBatch activate() {
@@ -114,6 +114,7 @@ public class ReliefBatchService {
             next.setScheduleTime(batch.getScheduleTime());
             next.setLocation(batch.getLocation());
             next.setCapacity(batch.getCapacity());
+            next.setBundleId(batch.getBundleId());
             batch = next;
         }
         batch.setActive(true);
@@ -146,8 +147,10 @@ public class ReliefBatchService {
 
     /** Saves the Distribution Configuration of the current batch. Values are validated by the caller. */
     @Transactional
-    public synchronized ReliefBatch updateConfig(LocalDate date, LocalTime time, String location, Integer capacity) {
+    public synchronized ReliefBatch updateConfig(LocalDate date, LocalTime time, String location, Integer capacity,
+                                                 Long bundleId) {
         ReliefBatch batch = current();
+        batch.setBundleId(bundleId);
         batch.setDistributionDate(date);
         batch.setScheduleTime(time);
         batch.setLocation(location);
