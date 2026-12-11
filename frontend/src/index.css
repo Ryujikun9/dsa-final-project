@@ -816,6 +816,9 @@ body {
 .leaflet-tooltip.evac-label--selected {
   color: var(--color-primary);
 }
+.leaflet-tooltip.evac-label--full {
+  color: var(--color-danger);
+}
 .map-user {
   stroke: white;
   stroke-width: 2;

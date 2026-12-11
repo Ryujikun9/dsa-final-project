@@ -54,9 +54,11 @@ export function EvacuationMap({
               permanent
               direction="right"
               offset={[14, -10]}
-              className={`evac-label ${center.id === selectedId ? 'evac-label--selected' : ''}`}
+              className={`evac-label ${center.id === selectedId ? 'evac-label--selected' : ''} ${
+                center.isFull ? 'evac-label--full' : ''
+              }`}
             >
-              {center.name}
+              {center.name} {center.isFull ? '(FULL)' : `(${center.evacuees}/${center.capacity})`}
             </Tooltip>
           </Marker>
         ))}
