@@ -55,7 +55,7 @@ public class BundleService {
             throw new IllegalArgumentException("Bundle name cannot be empty");
         }
         String normalizedName = NameFormatter.toUniformTitleCase(request.getName());
-        if (bundleRepository.existsByNameIgnoreCase(normalizedName)) {
+        if (bundleRepository.existsByNameIgnoreCaseAndArchivedAtIsNull(normalizedName)) {
             throw new IllegalArgumentException("Bundle name already exists");
         }
         // No code given: generate the next free one (BND-0001, BND-0002, ...).
@@ -104,7 +104,7 @@ public class BundleService {
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> getAllBundlesWithCalculations() {
-        List<Bundle> bundles = bundleRepository.findAll();
+        List<Bundle> bundles = bundleRepository.findAllByArchivedAtIsNull();
         List<Map<String, Object>> results = new ArrayList<>();
 
         // Unexpired stock per product pool, computed once for all bundles.
@@ -211,7 +211,7 @@ public class BundleService {
 
         if (request.getName() != null && !request.getName().isBlank()) {
             String normalizedName = NameFormatter.toUniformTitleCase(request.getName());
-            if (bundleRepository.existsByNameIgnoreCaseAndIdNot(normalizedName, id)) {
+            if (bundleRepository.existsByNameIgnoreCaseAndIdNotAndArchivedAtIsNull(normalizedName, id)) {
                 throw new IllegalArgumentException("Bundle name already exists");
             }
             bundle.setName(normalizedName);
@@ -308,13 +308,44 @@ public class BundleService {
         int assembledCount = bundle.getAssembledCount();
         if (assembledCount > 0) {
             for (BundleItem bi : bundle.getItems()) {
-                returnUnits(bundle, bi.getItem(), required(bi, assembledCount), "BUNDLE_DELETE",
-                        "Restored components from deleted ready bundle: " + bundle.getName() + " (" + assembledCount + " bundle(s))");
+                returnUnits(bundle, bi.getItem(), required(bi, assembledCount), "BUNDLE_ARCHIVE",
+                        "Returned to stock from archived ready bundle: " + bundle.getName() + " (" + assembledCount + " bundle(s))");
             }
         }
 
         consumptionRepository.deleteByBundleId(bundle.getId());
-        bundleRepository.delete(bundle);
+        bundle.setAssembledCount(0);
+        bundle.setArchivedAt(java.time.OffsetDateTime.now());
+        bundleRepository.save(bundle);
+    }
+
+    /** Archived bundles with their recipes, most recently archived first. */
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getArchivedBundles() {
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (Bundle bundle : bundleRepository.findAllByArchivedAtIsNotNullOrderByArchivedAtDesc()) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", bundle.getId());
+            map.put("bundleCode", bundle.getBundleCode());
+            map.put("name", bundle.getName());
+            map.put("description", bundle.getDescription());
+            map.put("archivedAt", bundle.getArchivedAt());
+            map.put("itemCount", bundle.getItems().size());
+            results.add(map);
+        }
+        return results;
+    }
+
+    /** Recovers an archived bundle with its recipe (0 ready kits; assemble again to make more). */
+    public Bundle restoreBundle(Long id) {
+        Bundle bundle = bundleRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Bundle not found with ID: " + id));
+        if (!bundle.isArchived()) return bundle;
+        if (bundleRepository.existsByNameIgnoreCaseAndIdNotAndArchivedAtIsNull(bundle.getName(), id)) {
+            throw new IllegalArgumentException("An active bundle is already named \"" + bundle.getName() + "\"; rename it first");
+        }
+        bundle.setArchivedAt(null);
+        return bundleRepository.save(bundle);
     }
 
     private static int required(BundleItem line, int kits) {

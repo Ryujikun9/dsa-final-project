@@ -1,20 +1,18 @@
+import { apiFetch } from './api';
 import {
-  createBundle,
   deleteBundle,
   deleteInventoryItem,
   fetchArchivedItems,
   formatRecordTime,
+  restoreBundle,
   restoreInventoryItem,
-  type BackendBundleItem,
   type BackendInventoryItem,
-  type BundleCreatePayload,
 } from './inventoryApi';
 
 /**
  * Item Archive and Bundle Archive (Figma 2370:6072, 2370:6099).
  * Items are archived on the server: the row keeps its stock and history, stops counting toward stock,
- * and Recover restores it. Bundles have no server archive, so their recipe is kept in this browser and
- * Recover creates the bundle again from it.
+ * and Recover restores it. Bundles are archived on the server too: their recipe is kept and Recover brings it back.
  */
 
 export interface ArchivedEntry<T> {
@@ -26,35 +24,6 @@ export interface ArchivedEntry<T> {
   record: T;
 }
 
-const BUNDLE_KEY = 'sinag.inventory.archive.bundles';
-
-function read<T>(key: string): ArchivedEntry<T>[] {
-  try {
-    const raw = localStorage.getItem(key);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? (parsed as ArchivedEntry<T>[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function write<T>(key: string, entries: ArchivedEntry<T>[]): void {
-  localStorage.setItem(key, JSON.stringify(entries));
-}
-
-function push<T>(key: string, name: string, record: T): void {
-  const entry: ArchivedEntry<T> = {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    name,
-    deletedAt: formatRecordTime(new Date().toISOString()),
-    record,
-  };
-  write(key, [entry, ...read<T>(key)]);
-}
-
-function remove(key: string, id: string): void {
-  write(key, read(key).filter((entry) => entry.id !== id));
-}
 
 /* ---------- Items ---------- */
 
@@ -83,32 +52,33 @@ export async function recoverItem(entry: ArchivedEntry<BackendInventoryItem>): P
 
 /* ---------- Bundles ---------- */
 
-export function listArchivedBundles(): ArchivedEntry<BundleCreatePayload>[] {
-  return read<BundleCreatePayload>(BUNDLE_KEY);
-}
-
-/** Archives a bundle: saves its recipe, then deletes it on the server. */
-export async function archiveBundle(bundle: {
-  backendId: number;
+/** An archived bundle as the server lists it (its recipe stays on the server for Recover). */
+export interface ArchivedBundle {
+  id: number;
   bundleCode: string;
   name: string;
-  description: string;
-  recipeItems: BackendBundleItem[];
-}): Promise<void> {
-  await deleteBundle(bundle.backendId);
-  push<BundleCreatePayload>(BUNDLE_KEY, bundle.name, {
-    bundleCode: bundle.bundleCode,
-    name: bundle.name,
-    description: bundle.description || undefined,
-    items: bundle.recipeItems
-      .filter((ri) => ri.item)
-      .map((ri) => ({ itemId: ri.item.id, quantityRequired: ri.quantityRequired })),
-    quantity: 0,
-  });
+  description: string | null;
+  archivedAt: string;
+  itemCount: number;
 }
 
-/** Recovers an archived bundle with its recipe. Assembled kits are not restored; assemble them again. */
-export async function recoverBundle(entry: ArchivedEntry<BundleCreatePayload>): Promise<void> {
-  await createBundle(entry.record);
-  remove(BUNDLE_KEY, entry.id);
+/** Archived bundles from the server, most recently archived first (same for every admin and browser). */
+export async function listArchivedBundles(): Promise<ArchivedEntry<ArchivedBundle>[]> {
+  const bundles = await apiFetch<ArchivedBundle[]>('/v1/inventory/bundles/archived');
+  return bundles.map((bundle) => ({
+    id: String(bundle.id),
+    name: bundle.name,
+    deletedAt: formatRecordTime(bundle.archivedAt),
+    record: bundle,
+  }));
+}
+
+/** Archives a bundle on the server: ready kits go back to stock, and the recipe is kept for Recover. */
+export async function archiveBundle(bundle: { backendId: number }): Promise<void> {
+  await deleteBundle(bundle.backendId);
+}
+
+/** Recovers an archived bundle with its recipe. Ready kits are not restored; assemble them again. */
+export async function recoverBundle(entry: ArchivedEntry<ArchivedBundle>): Promise<void> {
+  await restoreBundle(entry.record.id);
 }

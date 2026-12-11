@@ -33,7 +33,7 @@ export function StockLevelBar({ categories }: StockLevelBarProps) {
             className="flex items-center gap-1.5 text-body font-medium whitespace-nowrap text-legend-ink"
           >
             <span className={`size-2.75 shrink-0 ${STOCK_COLOR[category.key]}`} />
-            {category.label}
+            {category.label} <span className="text-legend-ink/60">{category.percent}%</span>
           </li>
         ))}
       </ul>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { describeApiError } from '../../../../services/api';
 import deletedItemIcon from '../../../../assets/admin/inventory/deleted-item.svg';
 import { ExitTab } from '../../../../components/ExitTab';
 import { Modal } from '../../../../components/Modal';
@@ -10,6 +11,10 @@ interface ArchiveDialogProps<T> {
   /** Plural noun for the count line, e.g. ["item", "items"]. */
   noun: readonly [string, string];
   entries: ArchivedEntry<T>[];
+  /** True while the archive is still loading (shows "Loading..." in place of "Nothing archived yet"). */
+  loading?: boolean;
+  /** Set when the archive could not be loaded. */
+  loadError?: string | null;
   onRecover: (entry: ArchivedEntry<T>) => Promise<void>;
   onClose: () => void;
 }
@@ -20,7 +25,7 @@ const TITLE_ID = 'archive-dialog-title';
  * Layout of the Item Archive and Bundle Archive popups: header, the archived records with Recover, and Done.
  * Each archive passes its own title, records and recover action.
  */
-export function ArchiveDialog<T>({ title, noun, entries, onRecover, onClose }: ArchiveDialogProps<T>) {
+export function ArchiveDialog<T>({ title, noun, entries, loading = false, loadError = null, onRecover, onClose }: ArchiveDialogProps<T>) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +35,7 @@ export function ArchiveDialog<T>({ title, noun, entries, onRecover, onClose }: A
     try {
       await onRecover(entry);
     } catch (err) {
-      setError(err instanceof Error ? err.message : `Could not recover ${entry.name}`);
+      setError(describeApiError(err));
     } finally {
       setBusyId(null);
     }
@@ -38,8 +43,8 @@ export function ArchiveDialog<T>({ title, noun, entries, onRecover, onClose }: A
 
   return (
     <Modal onClose={onClose} labelledBy={TITLE_ID} tinted contained>
-      <div className="relative flex w-177.5 flex-col gap-6 rounded-dialog bg-white px-9 py-8 shadow-[0_16px_48px_0_rgb(5_26_48/0.18)]">
-        <ExitTab onExit={onClose} className="absolute top-12.75 left-full" />
+      <div className="relative flex w-177.5 max-w-[calc(100vw-1rem)] flex-col gap-6 rounded-dialog bg-white px-5 py-6 sm:px-9 sm:py-8 shadow-[0_16px_48px_0_rgb(5_26_48/0.18)]">
+        <ExitTab onExit={onClose} className="absolute top-12.75 left-full max-sm:hidden" />
         <header className="flex flex-col gap-1">
           <p className="text-eyebrow text-archive-muted">INVENTORY RECORDS</p>
           <h2 id={TITLE_ID} className="font-heading text-display text-navy">
@@ -54,15 +59,19 @@ export function ArchiveDialog<T>({ title, noun, entries, onRecover, onClose }: A
               Archived {noun[1]}
             </h3>
             <p className="text-subtitle text-archive-muted">
-              {entries.length} {entries.length === 1 ? noun[0] : noun[1]}
+              {loading ? '' : `${entries.length} ${entries.length === 1 ? noun[0] : noun[1]}`}
             </p>
           </div>
-          {error && (
+          {(error ?? loadError) && (
             <p role="alert" className="rounded-info border border-red-300 bg-red-50 px-3 py-2 text-subtitle font-medium text-red-700">
-              {error}
+              {error ?? loadError}
             </p>
           )}
-          {entries.length === 0 ? (
+          {loading ? (
+            <p className="rounded-panel border border-archive-row-border bg-field-fill p-4 text-subtitle text-archive-muted">
+              Loading archived {noun[1]}...
+            </p>
+          ) : entries.length === 0 ? (
             <p className="rounded-panel border border-archive-row-border bg-field-fill p-4 text-subtitle text-archive-muted">
               Nothing archived yet. Archived {noun[1]} show up here.
             </p>

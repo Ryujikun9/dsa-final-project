@@ -1,7 +1,7 @@
 import { Children, isValidElement, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 const BOX =
-  'h-control w-full appearance-none rounded-field border-[0.5px] border-black/17 bg-field-fill py-control-y px-control-x type-input font-bold text-legend-ink/80 shadow-raised outline-none placeholder:text-legend-ink/80 focus:border-navy disabled:opacity-60';
+  'h-control w-full appearance-none rounded-field border-[0.5px] border-black/17 bg-field-fill py-control-y px-control-x type-input font-bold text-legend-ink/80 shadow-raised outline-none placeholder:font-normal placeholder:text-input-placeholder focus:border-navy disabled:opacity-60';
 
 interface Option {
   value: string;
@@ -101,7 +101,7 @@ export function SelectPicker({ value, onChange, children, disabled }: SelectPick
         onClick={() => setOpen((prev) => !prev)}
         className={`${BOX} cursor-pointer truncate text-left`}
       >
-        {current ? current.label : placeholder}
+        {current ? current.label : <span className="font-normal text-input-placeholder">{placeholder}</span>}
       </button>
       {open && (
         <OptionList

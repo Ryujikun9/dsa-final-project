@@ -6,19 +6,21 @@ import {
   assembleBundle,
   createBundle,
   fetchBundlePools,
+  restoreBundle,
   toUiCategory,
   updateBundle,
   type BundlePool,
   type toUiBundle,
 } from '../../../../services/inventoryApi';
 import searchIcon from '../../../../assets/admin/inventory/catalog-search.svg';
-import { BUNDLE_TEMPLATES, type InventoryItem } from '../../../../data/admin/inventory';
+import type { InventoryItem } from '../../../../data/admin/inventory';
+import { describeApiError } from '../../../../services/api';
 import { archiveBundle } from '../../../../services/inventoryArchive';
+import { useToast } from '../toast/toastContext';
 import { formatUniformName } from '../../../../utils/formatName';
 import { BundleContentRow } from './BundleContentRow';
 import { CatalogItemCard } from './CatalogItemCard';
 import { FormField } from './FormField';
-import { ComboPicker } from './PickerField';
 import { QuantityStepper } from './QuantityStepper';
 
 /**
@@ -63,14 +65,14 @@ const INPUT_BOX =
 
 /**
  * Add bundle (Figma 2370:7236) / Edit bundle (Figma 2370:7352) popup over the Bundles tab.
- * Left: bundle template, code, description, batch size and the chosen contents. Right: the item catalog.
+ * Left: bundle name, code, description, batch size and the chosen contents. Right: the item catalog.
  */
 export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps) {
   const [catalog, setCatalog] = useState<LoadedUiItem[]>([]);
   const [selected, setSelected] = useState<Record<number, { checked: boolean; qty: number }>>({});
-  // A new bundle starts from the first template; pick another or type a custom one.
-  const [name, setName] = useState(bundle?.name ?? BUNDLE_TEMPLATES[0].name);
-  const [description, setDescription] = useState(bundle ? bundle.description : BUNDLE_TEMPLATES[0].description);
+  // Name and description are typed freely; a new bundle starts empty.
+  const [name, setName] = useState(bundle?.name ?? '');
+  const [description, setDescription] = useState(bundle?.description ?? '');
   // Add: number of bundles to assemble now. Edit: additional bundles to assemble on save.
   const [quantity, setQuantity] = useState(bundle ? 0 : 1);
   const [saving, setSaving] = useState<'save' | 'archive' | null>(null);
@@ -78,6 +80,18 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
   const [error, setError] = useState<string | null>(null);
   // Per-bundle quantity each product had before the edit (by catalog entry), for the stock it gives back.
   const [originalQty, setOriginalQty] = useState<Record<number, number>>({});
+  // Contents as loaded, so closing with unsaved changes can ask first.
+  const [loadedSelection, setLoadedSelection] = useState<string | null>(null);
+  const toast = useToast();
+  const isDirty =
+    name !== (bundle?.name ?? '') ||
+    description !== (bundle?.description ?? '') ||
+    quantity !== (bundle ? 0 : 1) ||
+    (loadedSelection !== null && JSON.stringify(selected) !== loadedSelection);
+  const confirmDiscard = () => !isDirty || window.confirm('Discard your changes to this bundle?');
+  const requestClose = () => {
+    if (confirmDiscard()) onClose();
+  };
 
   useEffect(() => {
     let active = true;
@@ -104,10 +118,11 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
           before[entry.backendId] = line.qty;
         }
         setSelected(initial);
+        setLoadedSelection(JSON.stringify(initial));
         setOriginalQty(before);
       } catch (err) {
         if (!active) return;
-        setError(err instanceof Error ? err.message : 'Unable to load inventory catalog');
+        setError(describeApiError(err));
       }
     }
     void loadCatalog();
@@ -236,10 +251,11 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
       } else {
         await createBundle({ ...payload, quantity });
       }
+      toast(bundle ? `Changes to ${formattedName} saved` : `${formattedName} created`);
       onSaved();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save bundle');
+      setError(describeApiError(err));
     } finally {
       setSaving(null);
     }
@@ -251,21 +267,23 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
     setError(null);
     try {
       await archiveBundle(bundle);
+      const id = bundle.backendId;
+      toast(`${bundle.name} archived; ready bundles went back to stock`, {
+        action: {
+          label: 'Undo',
+          onClick: async () => {
+            await restoreBundle(id);
+            onSaved();
+          },
+        },
+      });
       onSaved();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to archive bundle');
+      setError(describeApiError(err));
     } finally {
       setSaving(null);
     }
-  };
-
-  /** Picking a template name fills its description, unless a custom description was typed. */
-  const changeName = (next: string) => {
-    setName(next);
-    const template = BUNDLE_TEMPLATES.find((t) => t.name === next);
-    const isTemplateDescription = !description || BUNDLE_TEMPLATES.some((t) => t.description === description);
-    if (template && isTemplateDescription) setDescription(template.description);
   };
 
   const query = search.trim().toLowerCase();
@@ -279,9 +297,9 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
     : catalog;
 
   return (
-    <Modal onClose={onClose} labelledBy={TITLE_ID} tinted contained>
+    <Modal onClose={onClose} canClose={confirmDiscard} labelledBy={TITLE_ID} tinted contained>
       <div className="relative flex h-197.5 w-302.5 rounded-form bg-white pt-10 pr-9 pb-7.5 pl-8.75">
-        <ExitTab onExit={onClose} className="absolute top-18 left-full" />
+        <ExitTab onExit={requestClose} className="absolute top-18 left-full" />
 
         <section className="flex w-160 flex-col">
           <p className="text-body leading-tight font-bold text-legend-ink/57">BUNDLE RECORDS</p>
@@ -297,12 +315,13 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
 
           <div className="mt-5 grid grid-cols-2 gap-x-8 gap-y-3.5">
             <FormField label="Bundle name">
-              <ComboPicker
+              <input
+                type="text"
                 value={name}
-                onChange={changeName}
+                onChange={(e) => setName(e.target.value)}
                 onBlur={() => setName((prev) => formatUniformName(prev))}
-                options={BUNDLE_TEMPLATES.map((t) => t.name)}
-                placeholder="Select a bundle template"
+                placeholder="Enter bundle name"
+                className={INPUT_BOX}
               />
             </FormField>
             <FormField label="Bundle code">
@@ -355,7 +374,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
             )}
           </ul>
 
-          <p className="mt-4 text-label text-hint-ink">Choose a bundle template; use − / + to set the batch size.</p>
+          <p className="mt-4 text-label text-hint-ink">Name the bundle, pick its contents, then use − / + to set the batch size.</p>
           <div className="mt-6 flex gap-3.75">
             {bundle && (
               <Button

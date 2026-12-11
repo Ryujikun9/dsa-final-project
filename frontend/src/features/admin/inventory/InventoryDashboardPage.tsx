@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { describeApiError } from '../../../services/api';
 import deployedIllustration from '../../../assets/admin/dashboard/deployed.svg';
 import lowStockIllustration from '../../../assets/admin/dashboard/low-stock.svg';
 import readyBundlesIllustration from '../../../assets/admin/dashboard/ready-bundles.svg';
@@ -27,17 +28,16 @@ export function InventoryDashboardPage() {
     {
       key: 'total',
       label: 'Total Items',
-      value: 0,
+      value: null,
       note: 'In catalog',
       noteClass: 'text-trend-up',
-      trendUp: true,
       illustration: totalItemsIllustration,
       illustrationClass: 'h-21.75 w-25',
     },
     {
       key: 'ready',
       label: 'Ready Bundles',
-      value: 0,
+      value: null,
       note: 'For deployment',
       noteClass: 'text-ready-ink',
       illustration: readyBundlesIllustration,
@@ -46,7 +46,7 @@ export function InventoryDashboardPage() {
     {
       key: 'low-stock',
       label: 'Low Stock Alert',
-      value: 0,
+      value: null,
       note: 'Needs attention',
       noteClass: 'text-attention-ink',
       illustration: lowStockIllustration,
@@ -55,7 +55,7 @@ export function InventoryDashboardPage() {
     {
       key: 'stock-units',
       label: 'Total Stock Units',
-      value: 0,
+      value: null,
       note: 'Units on hand',
       noteClass: 'text-deployed-ink',
       illustration: deployedIllustration,
@@ -69,6 +69,7 @@ export function InventoryDashboardPage() {
   });
   const [activities, setActivities] = useState<StockActivity[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -82,20 +83,7 @@ export function InventoryDashboardPage() {
         ]);
         if (!active) return;
 
-        // Total Items note (design: "↑ 5% this month"): share of today's catalog added this calendar month.
-        const now = new Date();
-        const addedThisMonth = items.filter((i) => {
-          const created = i.createdAt ? new Date(i.createdAt) : null;
-          return created && created.getFullYear() === now.getFullYear() && created.getMonth() === now.getMonth();
-        }).length;
-        const growth = items.length > 0 ? Math.round((addedThisMonth / items.length) * 100) : 0;
-        setStats((prev) =>
-          prev.map((card) => ({
-            ...card,
-            value: values[card.key],
-            ...(card.key === 'total' ? { note: `${growth}% this month` } : {}),
-          })),
-        );
+        setStats((prev) => prev.map((card) => ({ ...card, value: values[card.key] })));
 
         setStockShares(computeStockDistribution(items));
 
@@ -108,7 +96,9 @@ export function InventoryDashboardPage() {
         setError(null);
       } catch (err) {
         if (!active) return;
-        setError(err instanceof Error ? err.message : 'Unable to connect to inventory backend');
+        setError(describeApiError(err));
+      } finally {
+        if (active) setLoading(false);
       }
     }
     void load();
@@ -123,7 +113,7 @@ export function InventoryDashboardPage() {
 
       {error && (
         <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
-          Backend offline or unreachable: {error}
+          Could not load the latest numbers: {error}
         </div>
       )}
 
@@ -144,7 +134,7 @@ export function InventoryDashboardPage() {
           <LowStockAlert title={alert.title} detail={alert.detail} size="inventory" />
         </div>
         {activities.length === 0 ? (
-          <p className="mt-6 text-subtitle font-medium text-legend-ink/60">No stock transactions recorded yet.</p>
+          <p className="mt-6 text-subtitle font-medium text-legend-ink/60">{loading ? 'Loading recent stock movement...' : 'No stock transactions recorded yet.'}</p>
         ) : (
           <div className="mt-8.5 grid grid-cols-[581fr_572fr] gap-4.5 pb-6">
             {activities.map((activity) => (

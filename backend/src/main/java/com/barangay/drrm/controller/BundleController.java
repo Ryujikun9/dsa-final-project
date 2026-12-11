@@ -69,9 +69,22 @@ public class BundleController {
         return ResponseEntity.ok(bundleService.updateBundle(id, request));
     }
 
+    /** Archives the bundle (kits go back to stock; the recipe is kept for Recover). */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBundle(@PathVariable Long id) {
         bundleService.deleteBundle(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/archived")
+    public ResponseEntity<List<Map<String, Object>>> getArchivedBundles() {
+        return ResponseEntity.ok(bundleService.getArchivedBundles());
+    }
+
+    /** Recovers an archived bundle. No body: the bundle's items are lazy and the client reloads the list anyway. */
+    @PostMapping("/{id}/restore")
+    public ResponseEntity<Void> restoreBundle(@PathVariable Long id) {
+        bundleService.restoreBundle(id);
         return ResponseEntity.noContent().build();
     }
 }

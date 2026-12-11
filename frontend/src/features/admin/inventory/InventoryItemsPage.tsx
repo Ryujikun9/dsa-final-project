@@ -7,6 +7,7 @@ import {
   matchesItemGroup,
   type ItemGroupFilter,
 } from '../../../data/admin/inventory';
+import { describeApiError } from '../../../services/api';
 import { fetchInventoryItems, toUiInventoryItem, type ItemSort } from '../../../services/inventoryApi';
 import { CategoryChips } from './components/CategoryChips';
 import { ItemArchiveModal } from './components/ItemArchiveModal';
@@ -21,8 +22,6 @@ type LoadedUiItem = ReturnType<typeof toUiInventoryItem>;
 function readCategory(value: string | null): ItemGroupFilter {
   return [...ITEM_GROUP_CHIPS, ...OTHERS_MENU].find((chip) => chip.key === value)?.key ?? 'all';
 }
-
-const SORT_ORDER: ItemSortMode[] = ['default', 'name', 'qty-asc', 'qty-desc', 'exp-asc'];
 
 /** Backend sort for each mode. Rows stay grouped by status (Expired, Out, Low, In) and are sorted within each group. */
 const BACKEND_SORT: Record<ItemSortMode, { sort: ItemSort; dir: 'asc' | 'desc' }> = {
@@ -47,6 +46,8 @@ export function InventoryItemsPage() {
   const [form, setForm] = useState<'add' | EditableItem | null>(null);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // True until the first load finishes, so an empty list is not shown as "no items" while loading.
+  const [loading, setLoading] = useState(true);
 
   const loadItems = useCallback(async (query: string, mode: ItemSortMode) => {
     try {
@@ -54,7 +55,9 @@ export function InventoryItemsPage() {
       setItems(raw.map(toUiInventoryItem));
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to fetch inventory items');
+      setError(describeApiError(err));
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -71,10 +74,6 @@ export function InventoryItemsPage() {
     [items, category],
   );
 
-  const handleCycleSort = () => {
-    setSortMode((prev) => SORT_ORDER[(SORT_ORDER.indexOf(prev) + 1) % SORT_ORDER.length]);
-  };
-
   const reload = () => void loadItems(searchQuery, sortMode);
 
   return (
@@ -84,9 +83,10 @@ export function InventoryItemsPage() {
         <ItemsToolbar
           onAdd={() => setForm('add')}
           onArchive={() => setArchiveOpen(true)}
+          searchQuery={searchQuery}
           onSearch={setSearchQuery}
           sortMode={sortMode}
-          onCycleSort={handleCycleSort}
+          onSortChange={setSortMode}
         />
       </div>
       <div className="mt-6.25">
@@ -102,9 +102,24 @@ export function InventoryItemsPage() {
       <div className="mt-6">
         <ItemsTableHeader />
       </div>
-      {visibleItems.length === 0 ? (
+      {loading ? (
+        <p role="status" className="mt-6 text-subtitle font-medium text-legend-ink/60">
+          Loading items...
+        </p>
+      ) : visibleItems.length === 0 ? (
         <p className="mt-6 text-subtitle font-medium text-legend-ink/60">
-          No items found. Click &ldquo;+ Add&rdquo; to register relief supplies.
+          {searchQuery.trim() ? (
+            <>
+              No items match &ldquo;{searchQuery.trim()}&rdquo;{category === 'all' ? '' : ' in this category'}.{' '}
+              <button type="button" onClick={() => setSearchQuery('')} className="cursor-pointer font-semibold text-navy underline underline-offset-2">
+                Clear search
+              </button>
+            </>
+          ) : items.length > 0 ? (
+            'No items in this category yet.'
+          ) : (
+            <>No items yet. Click &ldquo;+ Add&rdquo; to register relief supplies.</>
+          )}
         </p>
       ) : (
         <ul className="flex flex-col gap-5.75">

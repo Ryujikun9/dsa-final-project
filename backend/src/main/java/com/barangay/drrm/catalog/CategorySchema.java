@@ -89,6 +89,8 @@ public final class CategorySchema {
     private static final List<String> VOLUME = List.of("ml", "L");
     private static final List<String> STRENGTH = List.of("mg", "mcg", "g");
     private static final List<String> BOX_OR_CASE = List.of("box", "case");
+    // Food also arrives in sacks (e.g. packs of noodles or canned goods packed in a sack).
+    private static final List<String> FOOD_CONTAINERS = List.of("box", "case", "sack");
 
     private static BaseUnitRule rule(String unit, List<PackagingField> requires, String contentLabel,
                                      List<String> contentUnits, List<String> containers) {
@@ -105,11 +107,11 @@ public final class CategorySchema {
                         new Level(2, LevelField.PRODUCT_TYPE, "Product", 1),
                         new Level(3, LevelField.VARIANT, "Variant", 2),
                         new Level(4, LevelField.BRAND, "Brand", 2)),
-                List.of(rule("can", CONTAINER_AND_CONTENT, "Net weight per can", WEIGHT, BOX_OR_CASE),
-                        rule("pack", CONTAINER_AND_CONTENT, "Net weight per pack", WEIGHT, BOX_OR_CASE),
-                        rule("sachet", CONTAINER_AND_CONTENT, "Net weight per sachet", WEIGHT, BOX_OR_CASE),
-                        rule("bottle", CONTAINER_AND_CONTENT, "Volume per bottle", VOLUME, BOX_OR_CASE),
-                        rule("piece", CONTAINER_AND_CONTENT, "Net weight per piece", WEIGHT, BOX_OR_CASE),
+                List.of(rule("can", CONTAINER_AND_CONTENT, "Net weight per can", WEIGHT, FOOD_CONTAINERS),
+                        rule("pack", CONTAINER_AND_CONTENT, "Net weight per pack", WEIGHT, FOOD_CONTAINERS),
+                        rule("sachet", CONTAINER_AND_CONTENT, "Net weight per sachet", WEIGHT, FOOD_CONTAINERS),
+                        rule("bottle", CONTAINER_AND_CONTENT, "Volume per bottle", VOLUME, FOOD_CONTAINERS),
+                        rule("piece", CONTAINER_AND_CONTENT, "Net weight per piece", WEIGHT, FOOD_CONTAINERS),
                         // A sack is its own container: no box level.
                         rule("sack", List.of(PackagingField.CONTENT), "Weight per sack", List.of("kg"), List.of())));
 

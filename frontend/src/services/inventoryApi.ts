@@ -190,7 +190,7 @@ export interface RestockAlert {
   item: BackendInventoryItem;
 }
 
-interface BackendStockTransaction {
+export interface BackendStockTransaction {
   id: number;
   itemId: number | null;
   itemSku: string | null;
@@ -434,7 +434,11 @@ export function toStockActivity(tx: BackendStockTransaction, unitByItemId?: Read
     id: String(tx.id),
     item: tx.bundleName ? `${tx.bundleName} (${tx.itemName ?? ''})` : tx.itemName ?? tx.itemSku ?? 'Inventory Item',
     time: formatActivityTime(tx.timestamp),
-    detail: tx.remarks || tx.transactionType,
+    // Bundles are archived, not deleted; older log rows still carry the old wording.
+    detail: (tx.remarks || tx.transactionType).replace(
+      /Restored components from deleted ready bundle:/i,
+      'Returned to stock from archived ready bundle:',
+    ),
     change: `${tx.quantityChanged > 0 ? '+' : ''}${tx.quantityChanged}${unit ? ` ${unit}` : ''}`,
     direction: isOut ? 'out' : 'in',
     icon: isMedical ? firstAidKitIcon : foodPackIcon,
@@ -551,10 +555,16 @@ export async function updateBundle(id: number, payload: BundleCreatePayload): Pr
   });
 }
 
+/** Archives a bundle: ready kits go back to stock and the recipe is kept for Recover. */
 export async function deleteBundle(id: number): Promise<void> {
   await apiFetch<unknown>(`/v1/inventory/bundles/${id}`, {
     method: 'DELETE',
   });
+}
+
+/** Recovers an archived bundle with its recipe (0 ready kits). */
+export async function restoreBundle(id: number): Promise<void> {
+  await apiFetch<unknown>(`/v1/inventory/bundles/${id}/restore`, { method: 'POST' });
 }
 
 export async function fetchDashboardSummary(): Promise<BackendDashboardSummary> {
@@ -574,8 +584,22 @@ export async function fetchAllTransactions(): Promise<BackendStockTransaction[]>
   return apiFetch<BackendStockTransaction[]>('/v1/inventory/transactions');
 }
 
-export function downloadInventoryExcel(): void {
-  window.open(apiUrl('/v1/inventory/export/excel'), '_blank', 'noopener');
+/**
+ * Downloads the inventory Excel file. Throws when the server fails, so the caller can say so
+ * (the old new-tab download failed silently).
+ */
+export async function downloadInventoryExcel(): Promise<void> {
+  const response = await fetch(apiUrl('/v1/inventory/export/excel'));
+  if (!response.ok) throw new Error(`The Excel export failed (server error ${response.status}). Please try again.`);
+  const blob = await response.blob();
+  const named = /filename="?([^";]+)"?/i.exec(response.headers.get('Content-Disposition') ?? '')?.[1];
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = named ?? `inventory-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 /** Low Stock Alert text from the restock queue, shared by the Dashboard and Log tabs. */

@@ -9,6 +9,7 @@ import {
   adjustInventoryStock,
   createInventoryItem,
   fetchCategoryOptions,
+  restoreInventoryItem,
   updateInventoryItem,
   type BackendItemCategory,
   type CategoryOptions,
@@ -17,7 +18,9 @@ import {
   type PackagingField,
   type toUiInventoryItem,
 } from '../../../../services/inventoryApi';
+import { describeApiError } from '../../../../services/api';
 import { archiveItem } from '../../../../services/inventoryArchive';
+import { useToast } from '../toast/toastContext';
 import { formatUniformName } from '../../../../utils/formatName';
 import { FormField } from './FormField';
 import { ComboPicker, SelectPicker } from './PickerField';
@@ -54,6 +57,16 @@ const text = (value: string | null | undefined) => value ?? '';
 const numberText = (value: number | null | undefined) => (value == null ? '' : String(value));
 const parseNumber = (value: string) => (value.trim() === '' ? null : Number(value));
 
+/** Today as yyyy-mm-dd in local time, to compare with the date input. */
+function todayIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+/** Reasons offered when stock is changed in Edit Item; any other reason can be typed. */
+const ADD_REASONS = ['Supply received', 'Returned to stock', 'Count correction'];
+const REMOVE_REASONS = ['Given out', 'Damaged', 'Expired', 'Lost', 'Count correction'];
+
 /**
  * Add new item / Edit Item popup over the Items tab.
  * The fields follow the backend's category schema (GET /category-options): each category has its own
@@ -87,10 +100,31 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
   const [size, setSize] = useState(text(raw?.itemSize));
   const [widthMeters, setWidthMeters] = useState(numberText(raw?.widthMeters));
   const [lengthMeters, setLengthMeters] = useState(numberText(raw?.lengthMeters));
-  const [quantity, setQuantity] = useState(String(item?.quantity ?? 0));
+  // A new item starts empty (placeholder 0) so nothing has to be deleted before typing.
+  const [quantity, setQuantity] = useState(item ? String(item.quantity) : '');
+  const [looseUnits, setLooseUnits] = useState('');
   const [lowStockThreshold, setLowStockThreshold] = useState(String(item?.lowStockThreshold ?? 10));
   const [supplier, setSupplier] = useState(item?.supplier ?? '');
+  // Edit Item changes stock by adding or removing an amount, with a reason for the Stock Log.
+  const [stockAction, setStockAction] = useState<'add' | 'remove'>('add');
+  const [stockAmount, setStockAmount] = useState('');
+  const [stockReason, setStockReason] = useState('');
+  const [today] = useState(todayIso);
   const [saving, setSaving] = useState<'save' | 'archive' | null>(null);
+  const toast = useToast();
+
+  // Closing with unsaved changes asks first (Escape, Exit and Cancel).
+  const snapshot = JSON.stringify([
+    category, levels, name, expirationDate, unitChoice, containerType, unitsPerContainer, packageSize,
+    packageSizeUnit, piecesPerUnit, size, widthMeters, lengthMeters, quantity, looseUnits, lowStockThreshold,
+    supplier, stockAmount, stockReason,
+  ]);
+  const initialSnapshot = useRef(snapshot);
+  const confirmDiscard = () =>
+    snapshot === initialSnapshot.current || window.confirm('Discard your changes to this item?');
+  const requestClose = () => {
+    if (confirmDiscard()) onClose();
+  };
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -100,7 +134,7 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
         if (active) setSchema(loaded);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to load item categories');
+        if (active) setError(describeApiError(err));
       });
     return () => {
       active = false;
@@ -155,6 +189,7 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
     setUnit(schema?.categories.find((c) => c.value === next)?.baseUnits[0]?.baseUnit ?? '');
     setContainerType('');
     setUnitsPerContainer('');
+    setLooseUnits('');
     setPackageSize('');
     setPackageSizeUnit('');
     setPiecesPerUnit('');
@@ -166,12 +201,29 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
   const handleSubmit = async () => {
     const trimmedName = formatUniformName(name);
     const trimmedSupplier = supplier.trim();
-    const parsedQty = Number.parseInt(quantity, 10);
+    // Container stock is sent as its total in single units (full containers × units each + loose units).
+    const parsedQty = countByContainer ? totalUnits : Number.parseInt(quantity || '0', 10);
     const parsedThreshold = Number.parseInt(lowStockThreshold, 10);
 
     if (!trimmedName) return setError('Item name is required.');
     setName(trimmedName);
-    if (Number.isNaN(parsedQty) || parsedQty < 0) return setError('Stock quantity must be 0 or greater.');
+    if (countByContainer && fullContainers > 0 && perContainer <= 0) {
+      return setError(`Enter how many ${unitLabel} are in one ${containerName}.`);
+    }
+    if (!item && (Number.isNaN(parsedQty) || parsedQty <= 0)) {
+      return setError('Enter the stock being added; it must be more than 0.');
+    }
+    // Edit Item: the amount added or removed, signed for the Stock Log.
+    const changeAmount = Number.parseInt(stockAmount || '0', 10);
+    if (item) {
+      if (Number.isNaN(changeAmount) || changeAmount < 0) return setError('The stock amount must be 0 or more.');
+      if (stockAction === 'remove' && changeAmount > item.quantity) {
+        return setError(`Only ${item.quantity} ${unitLabel} are in stock; you can remove up to that.`);
+      }
+      if (changeAmount > 0 && !stockReason.trim()) {
+        return setError(`Pick or type why stock is being ${stockAction === 'add' ? 'added' : 'removed'}.`);
+      }
+    }
     if (Number.isNaN(parsedThreshold) || parsedThreshold < 0) {
       return setError('Low stock threshold must be 0 or greater.');
     }
@@ -180,6 +232,15 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
     }
     if (!trimmedSupplier) return setError('Supplier is required.');
     if (needs('CONTAINER') && !containerType) return setError('Pick a container, or No container if it came loose.');
+    // An expired supply is allowed (it is counted as expired), but only on purpose.
+    if (
+      expirationDate &&
+      expirationDate < today &&
+      expirationDate !== item?.rawExpiration &&
+      !window.confirm('This expiration date has already passed, so the supply will count as expired. Save anyway?')
+    ) {
+      return;
+    }
 
     // Only the levels and packaging this category and unit use are sent.
     const spec: ItemSpecPayload = {};
@@ -213,11 +274,10 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
           expirationDate: expirationDate || null,
           supplier: trimmedSupplier,
         });
-        const delta = parsedQty - item.quantity;
-        if (delta !== 0) {
+        if (changeAmount > 0) {
           await adjustInventoryStock(item.backendId, {
-            adjustmentQuantity: delta,
-            remarks: 'Stock corrected in Edit Item',
+            adjustmentQuantity: stockAction === 'add' ? changeAmount : -changeAmount,
+            remarks: stockReason.trim(),
           });
         }
       } else {
@@ -226,18 +286,18 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
           category,
           name: trimmedName,
           quantity: parsedQty,
-          // With a container, stock is entered as an amount of containers.
-          quantityUnit: inContainers ? 'CONTAINER' : 'BASE_UNIT',
+          quantityUnit: 'BASE_UNIT',
           unit,
           lowStockThreshold: parsedThreshold,
           expirationDate: expirationDate || null,
           supplier: trimmedSupplier,
         });
       }
+      toast(item ? `Changes to ${trimmedName} saved` : `${trimmedName} added (${parsedQty.toLocaleString()} ${unitLabel})`);
       onSaved();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save item');
+      setError(describeApiError(err));
     } finally {
       setSaving(null);
     }
@@ -249,10 +309,20 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
     setError(null);
     try {
       await archiveItem(item.backendId);
+      const id = item.backendId;
+      toast(`${item.name} archived`, {
+        action: {
+          label: 'Undo',
+          onClick: async () => {
+            await restoreInventoryItem(id);
+            onSaved();
+          },
+        },
+      });
       onSaved();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to archive item');
+      setError(describeApiError(err));
     } finally {
       setSaving(null);
     }
@@ -260,32 +330,95 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
 
   const containerName = inContainers ? containerType : 'container';
 
-  /** Stock quantity: on add, counted in containers (default) or single units when the item has a container. */
-  const stockQuantityField = (
-    <FormField
-      label={
-        !item && inContainers ? `Amount of ${containerName}` : `Stock quantity (${unit || 'units'})`
-      }
-    >
-      <input type="number" min={0} value={quantity} onChange={(e) => setQuantity(e.target.value)} className={INPUT_BOX} />
-    </FormField>
+  const unitLabel = unit || 'units';
+
+  /**
+   * Number box with its unit written inside on the right (e.g. "24 | cans"). Whole numbers only unless step is
+   * "any"; the numeric keypad opens on phones, and the text is selected on focus so it can be typed over.
+   */
+  const numberInput = (
+    value: string,
+    onChange: (next: string) => void,
+    placeholder: string,
+    step = '1',
+    suffix?: string,
+  ) => (
+    <span className="relative block">
+      <input
+        type="number"
+        min={0}
+        step={step}
+        inputMode={step === '1' ? 'numeric' : 'decimal'}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onFocus={(e) => e.target.select()}
+        // Letters and signs (e, +, -) are never valid here; whole-number boxes also refuse a decimal point.
+        onKeyDown={(e) => {
+          if (['e', 'E', '+', '-'].includes(e.key) || (step === '1' && e.key === '.')) e.preventDefault();
+        }}
+        placeholder={placeholder}
+        className={`${INPUT_BOX} ${suffix ? 'pr-20' : ''} [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
+      />
+      {suffix && (
+        <span className="pointer-events-none absolute top-1/2 right-4 max-w-16 -translate-y-1/2 truncate text-subtitle font-medium text-legend-ink/55">
+          {suffix}
+        </span>
+      )}
+    </span>
   );
-  const numberInput = (value: string, onChange: (next: string) => void, placeholder: string, step = '1') => (
-    <input
-      type="number"
-      min={0}
-      step={step}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      className={INPUT_BOX}
-    />
+
+  // Adding stock that comes in containers: full containers plus any loose units, shown as one total.
+  const countByContainer = !item && inContainers;
+  const fullContainers = parseNumber(quantity) ?? 0;
+  const perContainer = parseNumber(unitsPerContainer) ?? 0;
+  const looseCount = parseNumber(looseUnits) ?? 0;
+  const totalUnits = countByContainer ? fullContainers * perContainer + looseCount : (parseNumber(quantity) ?? 0);
+
+  /** Stock quantity: number of containers when adding container stock, otherwise single units. */
+  const stockQuantityField = item ? (
+    // Edit Item: stock is added or removed with a reason, so the Stock Log says why it changed.
+    <>
+      <FormField label="Current stock" control={false}>
+        <output className={`${INPUT_BOX} flex items-center justify-between bg-navy/5 font-bold text-legend-ink`}>
+          <span>{item.quantity.toLocaleString()}</span>
+          <span className="text-subtitle font-medium text-legend-ink/55">{unitLabel}</span>
+        </output>
+      </FormField>
+      <FormField label="Change stock">
+        <SelectPicker value={stockAction} onChange={(v) => setStockAction(v as 'add' | 'remove')}>
+          <option value="add">Add stock</option>
+          <option value="remove">Remove stock</option>
+        </SelectPicker>
+      </FormField>
+      <FormField label={stockAction === 'add' ? 'Amount to add' : 'Amount to remove'}>
+        {numberInput(stockAmount, setStockAmount, '0', '1', unitLabel)}
+      </FormField>
+      <FormField label="Reason" required={Number(stockAmount) > 0}>
+        <ComboPicker
+          value={stockReason}
+          onChange={setStockReason}
+          options={stockAction === 'add' ? ADD_REASONS : REMOVE_REASONS}
+          placeholder="Select or type a reason"
+        />
+      </FormField>
+      {Number(stockAmount) > 0 && (
+        <p className="sm:col-span-2 -mt-2 text-caption text-legend-ink/60">
+          New stock: {item.quantity.toLocaleString()} {stockAction === 'add' ? '+' : '−'} {Number(stockAmount).toLocaleString()} ={' '}
+          {Math.max(0, item.quantity + (stockAction === 'add' ? 1 : -1) * Number(stockAmount)).toLocaleString()} {unitLabel}
+        </p>
+      )}
+    </>
+  ) : (
+    <FormField label={countByContainer ? `Number of ${containerName}` : 'Stock quantity'} required>
+      {numberInput(quantity, setQuantity, '0', '1', countByContainer ? containerName : unitLabel)}
+    </FormField>
   );
 
   return (
-    <Modal onClose={onClose} labelledBy={TITLE_ID} tinted contained>
-      <div className="relative flex max-h-[94vh] w-177.5 flex-col rounded-form bg-white px-8.75 pt-11.5 pb-7.5">
-        <ExitTab onExit={onClose} className="absolute top-21.5 left-full" />
+    <Modal onClose={onClose} canClose={confirmDiscard} labelledBy={TITLE_ID} tinted contained>
+      {/* Full width on phones (the mobile Inventory pages use this form too); the design size from sm up. */}
+      <div className="relative flex max-h-[94vh] w-177.5 max-w-[calc(100vw-1rem)] flex-col rounded-form bg-white px-4 pt-6 pb-5 sm:px-8.75 sm:pt-11.5 sm:pb-7.5">
+        <ExitTab onExit={requestClose} className="absolute top-21.5 left-full max-sm:hidden" />
         <p className="text-body leading-tight font-bold text-legend-ink/57">INVENTORY RECORDS</p>
         <h2 id={TITLE_ID} className="font-heading text-display text-legend-ink">
           {item ? 'Edit Item' : 'Add new item'}
@@ -297,8 +430,8 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
           </div>
         )}
 
-        <div className="mt-6 grid min-h-0 grid-cols-2 gap-x-7.5 gap-y-5 overflow-y-auto px-1 pb-1">
-          <FormField label="Category">
+        <div className="mt-6 grid min-h-0 grid-cols-1 gap-x-7.5 gap-y-5 sm:grid-cols-2 overflow-y-auto px-1 pb-1">
+          <FormField label="Category" required>
             <SelectPicker value={category} onChange={(v) => changeCategory(v as BackendItemCategory)}>
               {ITEM_GROUPS.map((g) => (
                 <option key={g.backend} value={g.backend}>
@@ -318,8 +451,8 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
             </FormField>
           ))}
 
-          <div className="col-span-2">
-            <FormField label="Item name">
+          <div className="sm:col-span-2">
+            <FormField label="Item name" required>
               <input
                 type="text"
                 value={name}
@@ -334,7 +467,7 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
           <FormField label="SKU Code">
             <input type="text" value={item?.sku ?? ''} disabled placeholder="Generated when saved" className={INPUT_BOX} />
           </FormField>
-          <FormField label={needsExpiration ? 'Expiration Date' : 'Expiration Date (optional)'}>
+          <FormField label={needsExpiration ? 'Expiration Date' : 'Expiration Date (optional)'} required={needsExpiration}>
             <span className="relative block">
               <input
                 ref={dateRef}
@@ -360,11 +493,16 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
                 <img src={calendarIcon} alt="" className="size-4.5" />
               </button>
             </span>
+            {expirationDate && expirationDate < today && (
+              <span role="status" className="text-caption font-semibold text-red-700">
+                This date has passed; the supply will count as expired.
+              </span>
+            )}
           </FormField>
 
           {/* Container comes first: stock usually arrives as boxes or packs, then the unit inside them. */}
           {needs('CONTAINER') && (
-            <FormField label="Container">
+            <FormField label="Container" required>
               <SelectPicker value={containerType} onChange={setContainerType}>
                 <option value="">Select a container</option>
                 <option value={PER_PIECE}>No container</option>
@@ -378,7 +516,7 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
           )}
           {/* With a container, the amount of stock sits beside it. */}
           {needs('CONTAINER') && stockQuantityField}
-          <FormField label="Unit">
+          <FormField label="Unit" required>
             <SelectPicker value={unit} onChange={setUnit}>
               {unitChoices.map((u) => (
                 <option key={u} value={u}>
@@ -387,6 +525,32 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
               ))}
             </SelectPicker>
           </FormField>
+          {inContainers && (
+            <FormField label={`${unitLabel} per ${containerName}`} required={countByContainer}>
+              {numberInput(unitsPerContainer, setUnitsPerContainer, 'e.g. 24', '1', unitLabel)}
+            </FormField>
+          )}
+          {countByContainer && (
+            <>
+              <FormField label={`Loose ${unitLabel} (optional)`}>
+                {numberInput(looseUnits, setLooseUnits, '0', '1', unitLabel)}
+              </FormField>
+              {/* Read-only result of the boxes above, so the stock being added is never a guess. */}
+              <FormField label="Total stock">
+                <output
+                  aria-live="polite"
+                  className={`${INPUT_BOX} flex items-center justify-between bg-navy/5 font-bold text-legend-ink`}
+                >
+                  <span>{totalUnits.toLocaleString()}</span>
+                  <span className="text-subtitle font-medium text-legend-ink/55">{unitLabel}</span>
+                </output>
+              </FormField>
+              <p className="sm:col-span-2 -mt-2 text-caption text-legend-ink/60">
+                {fullContainers} {containerName} × {perContainer} {unitLabel}
+                {looseCount > 0 ? ` + ${looseCount} loose` : ''} = {totalUnits.toLocaleString()} {unitLabel}
+              </p>
+            </>
+          )}
           {needs('CONTENT') && (
             <FormField label={rule?.contentLabel ?? 'Content per unit'}>
               <span className="flex gap-2">
@@ -402,11 +566,6 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
                   </SelectPicker>
                 </span>
               </span>
-            </FormField>
-          )}
-          {inContainers && (
-            <FormField label={`${unit || 'Units'} per ${containerName}`}>
-              {numberInput(unitsPerContainer, setUnitsPerContainer, 'e.g. 24')}
             </FormField>
           )}
           {needs('PIECES_PER_UNIT') && (
@@ -432,35 +591,33 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
           )}
 
           {!needs('CONTAINER') && stockQuantityField}
-          <FormField label={`Low stock threshold (${unit || 'units'})`}>
-            <input
-              type="number"
-              min={0}
-              value={lowStockThreshold}
-              onChange={(e) => setLowStockThreshold(e.target.value)}
-              className={INPUT_BOX}
-            />
+          <FormField label="Low stock threshold" required>
+            {numberInput(lowStockThreshold, setLowStockThreshold, '10', '1', unitLabel)}
           </FormField>
 
-          <div className="col-span-2">
-            <FormField label="Supplier">
-              <ComboPicker value={supplier} onChange={setSupplier} options={SUPPLIER_SUGGESTIONS} placeholder="Government" />
+          <div className="sm:col-span-2">
+            <FormField label="Supplier" required>
+              <ComboPicker value={supplier} onChange={setSupplier} options={SUPPLIER_SUGGESTIONS} placeholder="Select or type a supplier" />
             </FormField>
           </div>
-          <p className="col-span-2 -mt-2 text-caption text-legend-ink/60">
-            The threshold applies to the whole product (all its supplies and brands). Adding the same product from
+          <p className="sm:col-span-2 -mt-2 text-caption text-legend-ink/60">
+            <span className="text-red-600">*</span> Required.             The threshold applies to the whole product (all its supplies and brands). Adding the same product from
             the same supplier with the same expiration date adds to its existing row.
           </p>
         </div>
 
-        <div className="mt-7 flex gap-4.25">
+        <div className="mt-7 flex gap-3 sm:gap-4.25">
+          {/* Phones have no side Exit tab, so they get a Cancel button. */}
+          <Button variant="plain" size="form" onClick={requestClose} className="min-w-0 flex-1 rounded-field border border-black/17 bg-white shadow-raised sm:hidden">
+            Cancel
+          </Button>
           {item && (
             <Button
               variant="plain"
               size="form"
               disabled={saving !== null}
               onClick={handleArchive}
-              className="w-66.5 shrink-0 rounded-field border-[1.5px]! border-archive-border! bg-white text-archive-ink! shadow-raised hover:bg-red-50"
+              className="min-w-0 flex-1 rounded-field sm:w-66.5 sm:flex-none sm:shrink-0 border-[1.5px]! border-archive-border! bg-white text-archive-ink! shadow-raised hover:bg-red-50"
             >
               {saving === 'archive' ? 'Archiving...' : 'Archive'}
             </Button>

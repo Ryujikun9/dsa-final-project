@@ -24,7 +24,8 @@ export const INVENTORY_TABS: readonly InventoryTab[] = [
 export interface OverviewStat {
   key: 'total' | 'ready' | 'low-stock' | 'stock-units';
   label: string;
-  value: number;
+  /** null while the numbers are loading (shown as "…" so it is never mistaken for 0). */
+  value: number | null;
   note: string;
   /** Text color class of the note under the number. */
   noteClass: string;

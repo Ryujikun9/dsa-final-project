@@ -24,6 +24,11 @@ interface ModalProps {
    * to the element that opened it, and fade + scale in and out.
    */
   contained?: boolean;
+  /**
+   * Asked before Escape or close() closes the dialog; return false to keep it open
+   * (e.g. a form asks "Discard changes?").
+   */
+  canClose?: () => boolean;
   /** Panel content. A function gets a close() that plays the closing animation first. */
   children: ReactNode | ((close: () => void) => ReactNode);
 }
@@ -46,13 +51,22 @@ export function Modal({
   passThrough = false,
   closeOnBackdrop = false,
   contained = false,
+  canClose,
   children,
 }: ModalProps) {
   const backdropRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState(false);
 
+  // Latest canClose in a ref: a new function each render must not re-run the focus effect below
+  // (that pulled focus out of the field after every keystroke).
+  const canCloseRef = useRef(canClose);
+  useEffect(() => {
+    canCloseRef.current = canClose;
+  });
+
   const close = useCallback(() => {
+    if (canCloseRef.current && !canCloseRef.current()) return;
     if (!contained) {
       onClose();
       return;
@@ -83,8 +97,13 @@ export function Modal({
     };
   }, [contained]);
 
+  // Focus the dialog once, when it opens. Re-focusing on later renders pulled focus out of the field
+  // being typed in.
   useEffect(() => {
     dialogRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       // Stacked dialogs (Documents over Household Details): only the top one, last in the DOM, closes.
