@@ -14,6 +14,7 @@ import com.barangay.drrm.service.IncidentService;
 import com.barangay.drrm.service.IncidentService.IncidentResponse;
 import com.barangay.drrm.service.QueueOrderService;
 import com.barangay.drrm.service.ReliefBatchService;
+import com.barangay.drrm.service.ReliefEnrolmentService;
 import com.barangay.drrm.service.UserProfileService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,17 +46,20 @@ public class ProfileController {
     private final QueueOrderService queueOrderService;
     private final ReliefBatchService reliefBatchService;
     private final IncidentService incidentService;
+    private final ReliefEnrolmentService enrolment;
 
     public ProfileController(UserProfileService userProfileService,
                              ReliefRequestRepository reliefRequestRepository,
                              QueueOrderService queueOrderService,
                              ReliefBatchService reliefBatchService,
-                             IncidentService incidentService) {
+                             IncidentService incidentService,
+                             ReliefEnrolmentService enrolment) {
         this.userProfileService = userProfileService;
         this.reliefRequestRepository = reliefRequestRepository;
         this.queueOrderService = queueOrderService;
         this.reliefBatchService = reliefBatchService;
         this.incidentService = incidentService;
+        this.enrolment = enrolment;
     }
 
     public record MyReliefRequestView(
@@ -85,7 +89,9 @@ public class ProfileController {
     @PutMapping
     public ResponseEntity<UserProfileResponse> updateProfile(@RequestBody ProfileUpdateRequest request) {
         AuthenticatedUser current = SecurityUtils.requireCurrentUser();
-        return ResponseEntity.ok(userProfileService.updateProfile(current.userId(), request));
+        UserProfileResponse saved = userProfileService.updateProfile(current.userId(), request);
+        enrolment.sync();
+        return ResponseEntity.ok(saved);
     }
 
     @PutMapping("/password")
@@ -98,21 +104,25 @@ public class ProfileController {
     @PostMapping("/family")
     public ResponseEntity<FamilyMemberResponse> addFamilyMember(@RequestBody FamilyMemberRequest request) {
         AuthenticatedUser current = SecurityUtils.requireCurrentUser();
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(userProfileService.addFamilyMember(current.userId(), request));
+        FamilyMemberResponse added = userProfileService.addFamilyMember(current.userId(), request);
+        enrolment.sync();
+        return ResponseEntity.status(HttpStatus.CREATED).body(added);
     }
 
     @PutMapping("/family/{id}")
     public ResponseEntity<FamilyMemberResponse> updateFamilyMember(@PathVariable UUID id,
                                                                    @RequestBody FamilyMemberRequest request) {
         AuthenticatedUser current = SecurityUtils.requireCurrentUser();
-        return ResponseEntity.ok(userProfileService.updateFamilyMember(current.userId(), id, request));
+        FamilyMemberResponse saved = userProfileService.updateFamilyMember(current.userId(), id, request);
+        enrolment.sync();
+        return ResponseEntity.ok(saved);
     }
 
     @DeleteMapping("/family/{id}")
     public ResponseEntity<Void> deleteFamilyMember(@PathVariable UUID id) {
         AuthenticatedUser current = SecurityUtils.requireCurrentUser();
         userProfileService.deleteFamilyMember(current.userId(), id);
+        enrolment.sync();
         return ResponseEntity.noContent().build();
     }
 
@@ -142,7 +152,7 @@ public class ProfileController {
 
             views.add(new MyReliefRequestView(
                     req.getId(),
-                    req.getReferenceNumber(),
+                    req.getDisplayReference(),
                     ReliefBatchService.toNameCase(req.getRepresentativeName()),
                     req.getAddress(),
                     req.getContactNumber(),

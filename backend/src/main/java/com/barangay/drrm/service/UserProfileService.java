@@ -185,6 +185,7 @@ public class UserProfileService {
         user.setAddress(address);
         user.setContactNumber(contact);
         user.setPrimaryCategory(request.primaryCategory() != null ? request.primaryCategory() : VulnerabilityCategory.REGULAR);
+        user.setCategories(request.categories());
         // Public registration always creates a CITIZEN account; never trust client-supplied role.
         user.setRole(UserRole.CITIZEN);
         user.setUrn(generateUniqueUrn(resolvePurokCode(request.purok(), address)));
@@ -267,6 +268,7 @@ public class UserProfileService {
         user.setContactNumber(normalizeAndValidatePhone(request.contactNumber()));
         if (request.primaryCategory() != null) {
             user.setPrimaryCategory(request.primaryCategory());
+            user.setCategories(request.categories());
         }
         // Citizens cannot elevate or modify their role via profile update.
 
@@ -439,6 +441,7 @@ public class UserProfileService {
         member.setBirthday(request.birthday());
         member.setAge(age);
         member.setCategory(request.category());
+        member.setCategories(request.categories());
     }
 
     private record NameParts(String firstName, String middleName, String middleInitial, String lastName, String fullName) {

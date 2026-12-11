@@ -190,7 +190,6 @@ export function EvacuationMap({
           {interactionHint}
         </div>
       )}
-
       <PlanningZonesLegend />
       <MapZoomButtons map={map} />
     </section>

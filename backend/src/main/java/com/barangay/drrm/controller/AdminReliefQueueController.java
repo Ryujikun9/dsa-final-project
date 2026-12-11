@@ -5,6 +5,7 @@ import com.barangay.drrm.model.ReliefRequest;
 import com.barangay.drrm.repository.ReliefRequestRepository;
 import com.barangay.drrm.service.ReliefBundleService;
 import com.barangay.drrm.service.IdUploadStorage;
+import com.barangay.drrm.service.ReliefEnrolmentService;
 import com.barangay.drrm.service.QueueOrderService;
 import com.barangay.drrm.service.ReliefBatchService;
 import com.barangay.drrm.service.ReliefBundleService;
@@ -68,17 +69,20 @@ public class AdminReliefQueueController {
     private final ReliefBatchService batches;
     private final IdUploadStorage storage;
     private final ReliefBundleService bundles;
+    private final ReliefEnrolmentService enrolment;
 
     public AdminReliefQueueController(ReliefRequestRepository reliefRequestRepository,
                                       QueueOrderService queueOrder,
                                       ReliefBatchService batches,
                                       IdUploadStorage storage,
-                                      ReliefBundleService bundles) {
+                                      ReliefBundleService bundles,
+                                      ReliefEnrolmentService enrolment) {
         this.reliefRequestRepository = reliefRequestRepository;
         this.queueOrder = queueOrder;
         this.batches = batches;
         this.storage = storage;
         this.bundles = bundles;
+        this.enrolment = enrolment;
     }
 
     // ---------------------------------------------------------------- response shapes
@@ -137,7 +141,9 @@ public class AdminReliefQueueController {
             Integer age,
             Integer householdSize,
             List<String> vulnerabilities, // pwd, senior, single-parent, pregnant, children
-            List<DocumentView> documents) {
+            List<DocumentView> documents,
+            String packageName,          // the inventory bundle of the household's batch
+            String packageContents) {
     }
 
     // ---------------------------------------------------------------- endpoints
@@ -191,15 +197,16 @@ public class AdminReliefQueueController {
         }
         List<ReliefRequest> line = queueOrder.servingOrder();
         Map<Integer, ReliefBatch> batchMap = batches.batchesByNumber();
+        Map<Long, ReliefBundleService.PackageView> packs = new HashMap<>();
         List<RequestRow> rows = new ArrayList<>();
         for (int i = 0; i < line.size(); i++) {
-            rows.add(toRow(line.get(i), i + 1, batchMap));
+            rows.add(toRow(line.get(i), i + 1, batchMap, packs));
         }
         reliefRequestRepository.findAll().stream()
                 .filter(r -> !r.isArchived() && !QueueOrderService.isWaiting(r))
                 .sorted(Comparator.comparing(ReliefRequest::getSubmittedAt,
                         Comparator.nullsLast(Comparator.<OffsetDateTime>naturalOrder())).reversed())
-                .forEach(r -> rows.add(toRow(r, null, batchMap)));
+                .forEach(r -> rows.add(toRow(r, null, batchMap, packs)));
         return rows;
     }
 
@@ -270,6 +277,7 @@ public class AdminReliefQueueController {
             return ResponseEntity.badRequest().body(Map.of("message", "Please fix the highlighted fields.", "errors", errors));
         }
         batches.updateConfig(date, time, location, capacity, body.bundleId());
+        enrolment.sync(); // a larger capacity lists more households
         return ResponseEntity.ok(batchView());
     }
 
@@ -283,6 +291,7 @@ public class AdminReliefQueueController {
     @PreAuthorize("hasRole('ADMIN')")
     public DistributionView activate() {
         batches.activate();
+        enrolment.sync();
         return batchView();
     }
 
@@ -301,6 +310,7 @@ public class AdminReliefQueueController {
         for (int i = 0; i < line.size(); i++) {
             placeInLine.put(line.get(i).getId(), i + 1);
         }
+        Map<Long, ReliefBundleService.PackageView> packs = new HashMap<>();
         List<RequestRow> rows = new ArrayList<>();
         reliefRequestRepository.findAll().stream()
                 .filter(r -> r.batchOrFirst() == batchNumber)
@@ -308,7 +318,7 @@ public class AdminReliefQueueController {
                         .comparing((ReliefRequest r) -> placeInLine.getOrDefault(r.getId(), Integer.MAX_VALUE))
                         .thenComparing(ReliefRequest::getSubmittedAt,
                                 Comparator.nullsLast(Comparator.<OffsetDateTime>naturalOrder())))
-                .forEach(r -> rows.add(toRow(r, placeInLine.get(r.getId()), batchMap)));
+                .forEach(r -> rows.add(toRow(r, placeInLine.get(r.getId()), batchMap, packs)));
         return rows;
     }
 
@@ -370,7 +380,7 @@ public class AdminReliefQueueController {
     }
 
     private static ServingSlot slot(ReliefRequest r, int queueNumber) {
-        return new ServingSlot(queueNumber, r.getReferenceNumber(), r.getPriorityLevel());
+        return new ServingSlot(queueNumber, r.getDisplayReference(), r.getPriorityLevel());
     }
 
     private static String storedNameFor(ReliefRequest r, String kind) {
@@ -384,7 +394,8 @@ public class AdminReliefQueueController {
         };
     }
 
-    private RequestRow toRow(ReliefRequest r, Integer queueNumber, Map<Integer, ReliefBatch> batchMap) {
+    private RequestRow toRow(ReliefRequest r, Integer queueNumber, Map<Integer, ReliefBatch> batchMap,
+                             Map<Long, ReliefBundleService.PackageView> packs) {
         ReliefBatchService.Schedule schedule = ReliefBatchService.scheduleFor(r, batchMap);
         List<String> vulnerabilities = new ArrayList<>();
         if (r.isPwd()) vulnerabilities.add("pwd");
@@ -400,13 +411,19 @@ public class AdminReliefQueueController {
         addDocument(documents, r, "pregnancyRecord", "Medical Record", r.getPregnancyRecordFile());
         addDocument(documents, r, "validId", "Valid ID", r.getValidIdFile());
 
+        ReliefBatch batch = batchMap.get(r.batchOrFirst());
+        // Looked up once per bundle, not once per household.
+        ReliefBundleService.PackageView pack = batch == null || batch.getBundleId() == null
+                ? null : packs.computeIfAbsent(batch.getBundleId(), bundles::describe);
+
         return new RequestRow(
-                r.getId(), r.getReferenceNumber(), ReliefBatchService.toNameCase(r.getRepresentativeName()),
+                r.getId(), r.getDisplayReference(), ReliefBatchService.toNameCase(r.getRepresentativeName()),
                 ReliefBatchService.toNameCase(r.getFirstName()), r.getMiddleInitial(),
                 ReliefBatchService.toNameCase(r.getLastName()), r.batchOrFirst(),
                 r.getPriorityLevel(), queueNumber,
                 r.getSubmittedAt(), schedule.date(), schedule.time(), schedule.site(), r.getClaimStatus(),
-                r.getContactNumber(), r.getAddress(), r.getAge(), r.getHouseholdSize(), vulnerabilities, documents);
+                r.getContactNumber(), r.getAddress(), r.getAge(), r.getHouseholdSize(), vulnerabilities, documents,
+                pack == null ? null : pack.name(), pack == null ? null : pack.contents());
     }
 
     private void addDocument(List<DocumentView> out, ReliefRequest r, String kind, String label, String storedName) {

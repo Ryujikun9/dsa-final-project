@@ -64,7 +64,7 @@ public class ReliefQueueController {
             ReliefRequest request = ordered.get(i);
             ReliefBatchService.Schedule schedule = ReliefBatchService.scheduleFor(request, batchMap);
             rows.add(new QueueEntryView(
-                    request.getReferenceNumber(),
+                    request.getDisplayReference(),
                     ReliefBatchService.toNameCase(request.getRepresentativeName()),
                     request.getPriorityLevel(),
                     i + 1, // current place in line

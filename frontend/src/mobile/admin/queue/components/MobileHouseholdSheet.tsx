@@ -38,6 +38,7 @@ const VULNERABILITY_CHIP: Record<Vulnerability, { label: string; icon: string; c
   pwd: { label: 'Person with Disability (PWD)', icon: wheelchairIcon, className: 'border-aq-pwd-border bg-aq-pwd text-primary', iconClass: 'size-4' },
   'single-parent': { label: 'Single Parent', icon: familyIcon, className: 'border-aq-senior-border bg-aq-senior text-aq-senior-ink', iconClass: 'size-4.75' },
   pregnant: { label: 'Pregnant / Lactating', icon: heartIcon, className: 'border-aq-pwd-border bg-aq-pwd text-primary', iconClass: 'size-4' },
+  children: { label: 'Children', icon: familyIcon, className: 'border-aq-senior-border bg-aq-senior text-aq-senior-ink', iconClass: 'size-4.75' },
 };
 
 /** "Dec 9, 2026 | 08:15 AM" from 2026-12-09T08:15. */

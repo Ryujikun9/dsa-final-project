@@ -64,7 +64,8 @@ class ReliefGrantInventoryTest {
                 mock(QueueOrderService.class),
                 mock(ReliefBatchService.class),
                 mock(IdUploadStorage.class),
-                mock(ReliefBundleService.class)
+                mock(ReliefBundleService.class),
+                mock(ReliefEnrolmentService.class)
         );
 
         var response = controller.markClaimed(1L);

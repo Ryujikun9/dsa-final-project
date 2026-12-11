@@ -6,6 +6,7 @@ import com.barangay.drrm.dto.AuthDtos.RegisterRequest;
 import com.barangay.drrm.dto.AuthDtos.UserProfileResponse;
 import com.barangay.drrm.security.AuthenticatedUser;
 import com.barangay.drrm.security.SecurityUtils;
+import com.barangay.drrm.service.ReliefEnrolmentService;
 import com.barangay.drrm.service.UserProfileService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,13 +23,18 @@ public class AuthController {
 
     private final UserProfileService userProfileService;
 
-    public AuthController(UserProfileService userProfileService) {
+    private final ReliefEnrolmentService enrolment;
+
+    public AuthController(UserProfileService userProfileService, ReliefEnrolmentService enrolment) {
         this.userProfileService = userProfileService;
+        this.enrolment = enrolment;
     }
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(userProfileService.register(request));
+        AuthResponse created = userProfileService.register(request);
+        enrolment.sync(); // joins the open relief batch, if there is one
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PostMapping("/login")

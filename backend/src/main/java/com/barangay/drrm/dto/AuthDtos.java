@@ -23,7 +23,8 @@ public final class AuthDtos {
             String relationship,
             LocalDate birthday,
             Integer age,
-            VulnerabilityCategory category) {
+            VulnerabilityCategory category,
+            List<VulnerabilityCategory> categories) {
     }
 
     public record RegisterRequest(
@@ -42,7 +43,8 @@ public final class AuthDtos {
             String contactNumber,
             VulnerabilityCategory primaryCategory,
             String recoveryCode,
-            List<FamilyMemberRequest> familyMembers) {
+            List<FamilyMemberRequest> familyMembers,
+            List<VulnerabilityCategory> categories) {
     }
 
     public record LoginRequest(
@@ -70,7 +72,8 @@ public final class AuthDtos {
             String address,
             String purok,
             String contactNumber,
-            VulnerabilityCategory primaryCategory) {
+            VulnerabilityCategory primaryCategory,
+            List<VulnerabilityCategory> categories) {
     }
 
     public record ChangePasswordRequest(
@@ -88,6 +91,7 @@ public final class AuthDtos {
             LocalDate birthday,
             Integer age,
             VulnerabilityCategory category,
+            List<VulnerabilityCategory> categories,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt) {
 
@@ -102,6 +106,7 @@ public final class AuthDtos {
                     member.getBirthday(),
                     member.getAge(),
                     member.getCategory(),
+                    member.getCategories(),
                     member.getCreatedAt(),
                     member.getUpdatedAt()
             );
@@ -166,6 +171,7 @@ public final class AuthDtos {
             String address,
             String contactNumber,
             VulnerabilityCategory primaryCategory,
+            List<VulnerabilityCategory> categories,
             UserRole role,
             List<FamilyMemberResponse> familyMembers,
             HouseholdSummaryDto householdSummary,
@@ -191,6 +197,7 @@ public final class AuthDtos {
                     user.getAddress(),
                     user.getContactNumber(),
                     user.getPrimaryCategory(),
+                    user.getCategories(),
                     user.getRole(),
                     members,
                     HouseholdSummaryDto.from(user),

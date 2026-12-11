@@ -81,6 +81,19 @@ function toVulnerabilityCategory(sectors: readonly VulnerableSector[]): Vulnerab
   return 'REGULAR';
 }
 
+const SECTOR_CATEGORY: Record<VulnerableSector, VulnerabilityCategory> = {
+  pwd: 'PWD',
+  senior: 'SENIOR',
+  pregnant: 'PREGNANT',
+  child: 'CHILDREN',
+};
+
+const toCategories = (sectors: readonly VulnerableSector[]) => sectors.map((sector) => SECTOR_CATEGORY[sector]);
+
+/** The server's list when it has one; accounts saved before it kept only a single category. */
+const sectorsFrom = (categories: readonly VulnerabilityCategory[] | undefined, single: VulnerabilityCategory) =>
+  categories?.length ? categories.flatMap(fromVulnerabilityCategory) : fromVulnerabilityCategory(single);
+
 function fromVulnerabilityCategory(category: VulnerabilityCategory): VulnerableSector[] {
   switch (category) {
     case 'PWD':
@@ -103,11 +116,12 @@ function toFamilyMemberInput(member: SavedMember): FamilyMemberInput {
     relationship: member.relationship,
     birthday: member.birthday || null,
     category: toVulnerabilityCategory(member.sectors),
+    categories: toCategories(member.sectors),
   };
 }
 
 function dtoMemberToSaved(dto: FamilyMemberDto, prev?: SavedMember): SavedMember {
-  const sectors = prev?.sectors.length ? prev.sectors : fromVulnerabilityCategory(dto.category);
+  const sectors = dto.categories?.length || !prev?.sectors.length ? sectorsFrom(dto.categories, dto.category) : prev.sectors;
   const member: SavedMember = {
     id: dto.id,
     firstName: dto.firstName ?? dto.fullName.split(/\s+/)[0] ?? '',
@@ -133,7 +147,7 @@ function dtoToProfile(dto: UserProfileDto, cached?: Profile): Profile {
     birthday: dto.birthday ?? '',
     contact: dto.contactNumber ?? '',
     address: dto.address ?? '',
-    sectors: cached?.sectors.length ? cached.sectors : fromVulnerabilityCategory(dto.primaryCategory),
+    sectors: dto.categories?.length || !cached?.sectors.length ? sectorsFrom(dto.categories, dto.primaryCategory) : cached.sectors,
     household: dto.familyMembers.map((member, index) => {
       const prev = cachedMembers.find((m) => m.id && m.id === member.id) ?? cachedMembers[index];
       return dtoMemberToSaved(member, prev);
@@ -250,6 +264,7 @@ export async function registerUser(profile: Profile, password: string): Promise<
     purok: splitAddress(profile.address).purok || undefined,
     contactNumber: profile.contact.trim(),
     primaryCategory: toVulnerabilityCategory(profile.sectors),
+    categories: toCategories(profile.sectors),
     familyMembers: profile.household.map(toFamilyMemberInput),
   });
   const synced = dtoToProfile(res.user, profile);
@@ -298,6 +313,7 @@ export async function saveProfile(profile: Profile): Promise<void> {
     purok: splitAddress(profile.address).purok || undefined,
     contactNumber: profile.contact.trim(),
     primaryCategory: toVulnerabilityCategory(profile.sectors),
+    categories: toCategories(profile.sectors),
   });
 
   const nextIds = new Set(profile.household.map((m) => m.id).filter((id): id is string => Boolean(id)));

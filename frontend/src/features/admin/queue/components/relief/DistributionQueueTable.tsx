@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import searchIcon from '../../../../../assets/admin/queue/relief/search.png';
-import { STANDARD_RELIEF_PACKAGE, type ClaimStatus, type HouseholdRequest } from '../../../../../data/admin/queue';
+import { type ClaimStatus, type HouseholdRequest } from '../../../../../data/admin/queue';
 import type { BatchSummaryDto } from '../../../../../services/adminQueue';
 import { BatchFilter } from './BatchFilter';
 import { ClaimStatusBadge, PriorityBadge } from './ReliefBadges';
@@ -115,8 +115,8 @@ export function DistributionQueueTable({ requests, batches, viewBatch, onViewBat
                   </div>
                 </div>
                 <div role="cell" className="min-w-0 pl-3.5">
-                  <p className="truncate font-body text-body font-bold text-black">{STANDARD_RELIEF_PACKAGE.name}</p>
-                  <p className="truncate font-heading text-caption text-hint-ink">{STANDARD_RELIEF_PACKAGE.contents}</p>
+                  <p className="truncate font-body text-body font-bold text-black">{r.packageName ?? 'No bundle chosen yet'}</p>
+                  <p className="truncate font-heading text-caption text-hint-ink">{r.packageContents}</p>
                 </div>
                 <div role="cell" className="flex justify-center">
                   <PriorityBadge priority={r.priority} />

@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -271,5 +272,79 @@ class AuthAndSecurityIntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn();
         return objectMapper.readTree(res.getResponse().getContentAsString()).get("token").asText();
+    }
+
+    @Test
+    void incidentsAreVisibleOnlyToTheirReporterAndStaff() throws Exception {
+        String owner = register();
+        String other = register();
+        String report = "{\"category\":\"RESCUE\",\"priority\":\"HIGH\",\"description\":\"mine only\","
+                + "\"reporterName\":\"Ana Cruz\",\"reporterContact\":\"09171234567\",\"locationText\":\"Purok 1\"}";
+        String body = mockMvc.perform(post("/api/incidents").header("Authorization", "Bearer " + owner)
+                        .contentType(MediaType.APPLICATION_JSON).content(report))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String ticket = com.jayway.jsonpath.JsonPath.read(body, "$.referenceNumber");
+
+        mockMvc.perform(get("/api/incidents").header("Authorization", "Bearer " + owner))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(ticket)));
+        mockMvc.perform(get("/api/incidents").header("Authorization", "Bearer " + other))
+                .andExpect(content().json("[]"));
+        mockMvc.perform(get("/api/incidents")).andExpect(content().json("[]"));
+        mockMvc.perform(get("/api/incidents/" + ticket).header("Authorization", "Bearer " + owner))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/incidents/" + ticket).header("Authorization", "Bearer " + other))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/incidents/" + ticket)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void onlyAdminsSaveEvacuationDataAndEveryoneReadsIt() throws Exception {
+        String url = "/api/shared/hazard-zones-v1";
+        var admin = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                .user("staff").roles("ADMIN");
+        mockMvc.perform(put(url).contentType(MediaType.APPLICATION_JSON).content("[]"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(put(url).header("Authorization", "Bearer " + register())
+                        .contentType(MediaType.APPLICATION_JSON).content("[]"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put(url).with(admin).contentType(MediaType.APPLICATION_JSON).content("[{\"id\":\"a\"}]"))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get(url)).andExpect(content().json("{\"saved\":true,\"value\":[{\"id\":\"a\"}]}"));
+        mockMvc.perform(put(url).with(admin).contentType(MediaType.APPLICATION_JSON).content("null"))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get(url)).andExpect(content().json("{\"saved\":true,\"value\":null}"));
+        mockMvc.perform(get("/api/shared/anything-else")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void openingABatchListsHouseholdsUnderTheirAccountNumberByVulnerability() throws Exception {
+        var admin = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                .user("staff").roles("ADMIN");
+        String id = UUID.randomUUID().toString().substring(0, 8);
+        String body = mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"v-" + id + "@barangay.ph\",\"password\":\"Password123!\","
+                                + "\"firstName\":\"Vina\",\"lastName\":\"Relief\",\"age\":65,"
+                                + "\"contactNumber\":\"09181234567\",\"address\":\"" + id + " Luna St, Purok 1\","
+                                + "\"primaryCategory\":\"PWD\",\"categories\":[\"PWD\",\"SENIOR\"]}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String urn = com.jayway.jsonpath.JsonPath.read(body, "$.user.urn");
+
+        mockMvc.perform(post("/api/admin/relief-queue/batch/activate").with(admin)).andExpect(status().isOk());
+        mockMvc.perform(post("/api/admin/relief-queue/batch/activate").with(admin)).andExpect(status().isOk());
+
+        String queue = mockMvc.perform(get("/api/relief-requests/public-queue"))
+                .andReturn().getResponse().getContentAsString();
+        java.util.List<String> mine = com.jayway.jsonpath.JsonPath.read(queue,
+                "$[?(@.referenceNumber == '" + urn + "')].priorityLevel");
+        org.assertj.core.api.Assertions.assertThat(mine).containsExactly("HIGH");
+        mockMvc.perform(post("/api/admin/relief-queue/batch/deactivate").with(admin)).andExpect(status().isOk());
+    }
+
+    private String register() throws Exception {
+        String body = mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"r-" + UUID.randomUUID() + "@barangay.ph\",\"password\":\"Password123!\","
+                                + "\"firstName\":\"Ana\",\"lastName\":\"Cruz\",\"contactNumber\":\"09171234567\",\"address\":\"Purok 1\",\"age\":30}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return com.jayway.jsonpath.JsonPath.read(body, "$.token");
     }
 }

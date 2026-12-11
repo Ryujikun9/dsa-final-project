@@ -16,6 +16,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.Period;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -159,6 +160,18 @@ public class FamilyMember {
 
     public void setAge(Integer age) {
         this.age = age;
+    }
+
+    /** Every category ticked, when more than one; the single column above keeps the first. */
+    @Column(name = "categories", length = 64)
+    private String categories;
+
+    public List<VulnerabilityCategory> getCategories() {
+        return VulnerabilityCategory.split(categories);
+    }
+
+    public void setCategories(List<VulnerabilityCategory> categories) {
+        this.categories = VulnerabilityCategory.join(categories);
     }
 
     public VulnerabilityCategory getCategory() {

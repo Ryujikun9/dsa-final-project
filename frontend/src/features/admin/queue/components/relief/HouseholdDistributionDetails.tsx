@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Modal } from '../../../../../components/Modal';
-import { STANDARD_RELIEF_PACKAGE, VULNERABILITY_DOCUMENTS, type HouseholdRequest, type Vulnerability } from '../../../../../data/admin/queue';
+import { VULNERABILITY_DOCUMENTS, type HouseholdRequest, type Vulnerability } from '../../../../../data/admin/queue';
 import { shortDate } from '../../../../../services/adminQueue';
 import { DocumentsPopup } from '../DocumentsPopup';
 import { ModalHeader } from './ModalHeader';
@@ -13,6 +13,7 @@ const VULNERABILITY: Record<Vulnerability, { label: string; className: string }>
   pwd: { label: 'PWD', className: 'border-rq-pwd-border bg-rq-high text-rq-high-ink' },
   'single-parent': { label: 'Solo Parent', className: 'border-rq-low-border bg-rq-low text-rq-low-ink' },
   pregnant: { label: 'Pregnant / Lactating', className: 'border-rq-claimed-border bg-rq-claimed text-rq-claimed-ink' },
+  children: { label: 'Children', className: 'border-rq-senior-border bg-rq-mid text-rq-mid-ink' },
 };
 
 interface HouseholdDistributionDetailsProps {
@@ -150,8 +151,8 @@ export function HouseholdDistributionDetails({ request: r, busy, onMarkClaimed, 
               <div className={`flex items-center justify-between bg-rq-panel py-4 pr-7.5 pl-5.25 ${box}`}>
                 <div>
                   <p className="font-heading text-caption font-medium text-rq-package-label">Assigned Relief Package</p>
-                  <p className="font-heading text-button font-bold text-black">{STANDARD_RELIEF_PACKAGE.name}</p>
-                  <p className="mt-1 font-heading text-caption text-rq-package-note">Includes: {STANDARD_RELIEF_PACKAGE.contents}</p>
+                  <p className="font-heading text-button font-bold text-black">{r.packageName ?? 'No bundle chosen yet'}</p>
+                  {r.packageContents && <p className="mt-1 font-heading text-caption text-rq-package-note">Includes: {r.packageContents}</p>}
                 </div>
                 <div className="flex flex-col items-center gap-1">
                   <p className="font-heading text-caption font-medium text-rq-package-label">Priority Level</p>

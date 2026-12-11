@@ -4,13 +4,8 @@ package com.barangay.drrm.model;
 import jakarta.persistence.*;
 
 @Entity
-@Table(
-    name = "inventory_category_options",
-    uniqueConstraints = @UniqueConstraint(
-        name = "uk_inventory_category_option",
-        columnNames = {"category", "depth", "parent_value", "value"}
-    )
-)
+@Table(name = "inventory_category_options", uniqueConstraints = @UniqueConstraint(
+        name = "uk_inventory_category_option", columnNames = {"category", "depth", "parent_value", "`value`"}))
 public class CategoryOption {
 
     @Id
@@ -26,9 +21,8 @@ public class CategoryOption {
 
     @Column(name = "parent_value", nullable = false, length = 255)
     private String parentValue = "";
-
-    // Maps to the existing PostgreSQL column named "value".
-    @Column(name = "value", nullable = false, length = 255)
+    // Existing databases call this column "value"; quoted because H2 reserves the word.
+    @Column(name = "`value`", nullable = false, length = 255)
     private String value;
 
     public CategoryOption() {

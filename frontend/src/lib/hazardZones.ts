@@ -1,14 +1,16 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_HAZARD_ZONES } from '../data/barangayMap';
 import type { DisasterHazardType, HazardLandZone, HazardRiskLevel, LatLng } from '../types/dashboard';
+import { sharedStore } from './sharedStore';
 
 /**
  * Shared store for Barangay disaster hazard land zones (Flood, Lahar, Storm Surge, etc.).
- * Seeded with default Barangay 1 zones from the official maps and persisted in localStorage so
- * admin edits reflect live across admin, public dashboard, evacuation, and mobile maps.
+ * Seeded with default Barangay 1 zones from the official maps. Admin edits are saved on the server
+ * (localStorage keeps an offline copy) and show on admin, public dashboard, evacuation, and mobile maps.
  */
 const STORAGE_KEY = 'hazard-zones-v1';
 const CHANGE_EVENT = 'hazard-zones-change';
+const shared = sharedStore(STORAGE_KEY, CHANGE_EVENT);
 
 let cachedRaw: string | null | undefined;
 let cachedSnapshot: readonly HazardLandZone[] = DEFAULT_HAZARD_ZONES;
@@ -43,6 +45,7 @@ function writeZones(zones: readonly HazardLandZone[]) {
   } catch {
     // Storage can be unavailable.
   }
+  shared.push(zones);
   cachedRaw = undefined;
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
@@ -56,7 +59,9 @@ function subscribe(onChange: () => void) {
   };
   window.addEventListener('storage', onStorage);
   window.addEventListener(CHANGE_EVENT, onChange);
+  const unwatch = shared.watch();
   return () => {
+    unwatch();
     window.removeEventListener('storage', onStorage);
     window.removeEventListener(CHANGE_EVENT, onChange);
   };
@@ -110,6 +115,7 @@ export function resetDefaultHazardZones() {
   } catch {
     // Ignore storage error.
   }
+  shared.push(null);
   cachedRaw = undefined;
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }

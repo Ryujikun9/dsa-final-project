@@ -3,6 +3,7 @@ import { useLocation, useSearchParams } from 'react-router';
 import { FilterDropdown, type FilterOption } from '../../components/FilterDropdown';
 import { SearchInput } from '../../components/SearchInput';
 import { listIncidents, subscribeToIncidentChanges } from '../../services/api';
+import { useSession } from '../auth/session';
 import type { IncidentTicket, TicketPriority, TicketStatus } from '../../types/dashboard';
 import { useOptionalIncidentReportForm } from './IncidentReportLayout';
 import type { IncidentResponseDto } from './types';
@@ -72,6 +73,7 @@ function mapDtoToTicket(dto: IncidentResponseDto): IncidentTicket {
 /** Incident Report - Track Status (flow screen 13). Supports live /api/incidents and admin renderAction prop. */
 export function TrackStatusPage({ renderAction, tickets: providedTickets }: TrackStatusPageProps = {}) {
   const location = useLocation();
+  const session = useSession();
   const [searchParams, setSearchParams] = useSearchParams();
   const isAdmin = location.pathname.startsWith('/admin');
   const formCtx = useOptionalIncidentReportForm();
@@ -192,7 +194,9 @@ export function TrackStatusPage({ renderAction, tickets: providedTickets }: Trac
           </p>
         ) : visibleTickets.length === 0 ? (
           <p className="rounded-sheet bg-card p-card type-body font-medium text-placeholder shadow-raised">
-            No incident tickets found matching your filter.
+            {session || providedTickets
+              ? 'No incident tickets found matching your filter.'
+              : 'Sign in to see the reports you filed.'}
           </p>
         ) : (
           visibleTickets.map((ticket) => (

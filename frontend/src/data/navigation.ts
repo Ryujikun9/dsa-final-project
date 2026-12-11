@@ -70,11 +70,18 @@ export const INVENTORY_MENU: readonly TopNavLink[] = [
 
 /**
  * Mayor top bar links, Kath's list of 11 Dec. Every link stays under /mayor: Home is the Mayor
- * dashboard, and Incident Report and Inventory open the Mayor's own copies in features/mayor.
+ * dashboard, Incident Report and the Inventory menu (drawn by MayorTopNav) open the Mayor's own copies in features/mayor.
  * (They used to point at /admin, which swapped the Mayor bar for the admin bar.)
  */
 export const MAYOR_TOP_NAV_LINKS: readonly TopNavLink[] = [
   { label: 'Home', to: MAYOR_ROUTES.dashboard },
   { label: 'Incident Report', to: MAYOR_ROUTES.incidentReport },
-  { label: 'Inventory', to: MAYOR_ROUTES.inventory },
+];
+
+/** "Inventory ⌄" in the Mayor top bar: the same four pages as the admin menu, under /mayor. */
+export const MAYOR_INVENTORY_MENU: readonly TopNavLink[] = [
+  { label: 'Overview', to: MAYOR_ROUTES.inventoryDashboard },
+  { label: 'Inventory Items', to: MAYOR_ROUTES.inventoryItems },
+  { label: 'Bundles', to: MAYOR_ROUTES.inventoryBundles },
+  { label: 'Stock Movement', to: MAYOR_ROUTES.inventoryLog },
 ];

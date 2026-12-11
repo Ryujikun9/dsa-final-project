@@ -87,6 +87,8 @@ public class UserProfile {
 
     @OneToMany(mappedBy = "userProfile", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("createdAt ASC")
+    // The relief list reads every household's family at once: load them in groups, not one query each.
+    @org.hibernate.annotations.BatchSize(size = 200)
     private List<FamilyMember> familyMembers = new ArrayList<>();
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -121,15 +123,27 @@ public class UserProfile {
         this.updatedAt = OffsetDateTime.now();
     }
 
+    /** Every category ticked, when more than one; the single column above keeps the first. */
+    @Column(name = "categories", length = 64)
+    private String categories;
+
+    public List<VulnerabilityCategory> getCategories() {
+        return VulnerabilityCategory.split(categories);
+    }
+
+    public void setCategories(List<VulnerabilityCategory> categories) {
+        this.categories = VulnerabilityCategory.join(categories);
+    }
+
     public int getTotalFamilySize() {
         return 1 + (familyMembers == null ? 0 : familyMembers.size());
     }
 
     public int countCategory(VulnerabilityCategory category) {
-        int count = primaryCategory == category ? 1 : 0;
+        int count = primaryCategory == category || getCategories().contains(category) ? 1 : 0;
         if (familyMembers != null) {
             for (FamilyMember member : familyMembers) {
-                if (member.getCategory() == category) {
+                if (member.getCategory() == category || member.getCategories().contains(category)) {
                     count++;
                 }
             }

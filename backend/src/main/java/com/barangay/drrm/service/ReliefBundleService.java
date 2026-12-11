@@ -1,5 +1,6 @@
 package com.barangay.drrm.service;
 
+import com.barangay.drrm.catalog.ProductPool;
 import com.barangay.drrm.model.Bundle;
 import com.barangay.drrm.model.ReliefBatch;
 import com.barangay.drrm.model.ReliefRequest;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Connects the relief queue to Inventory > Bundles.
@@ -50,7 +52,8 @@ public class ReliefBundleService {
 
     @Transactional(readOnly = true)
     public List<BundleOption> options() {
-        return bundleRepository.findAll().stream()
+        // Inventory archives bundles instead of deleting them; an archived one can't be given out.
+        return bundleRepository.findAllByArchivedAtIsNull().stream()
                 .sorted(Comparator.comparing(Bundle::getName, String.CASE_INSENSITIVE_ORDER))
                 .map(b -> new BundleOption(b.getId(), b.getName(), b.getAssembledCount()))
                 .toList();
@@ -58,7 +61,20 @@ public class ReliefBundleService {
 
     @Transactional(readOnly = true)
     public Bundle find(Long id) {
-        return id == null ? null : bundleRepository.findById(id).orElse(null);
+        return id == null ? null : bundleRepository.findById(id).filter(b -> !b.isArchived()).orElse(null);
+    }
+
+    /** What a batch's bundle holds, archived ones included so past batches still read correctly. */
+    public record PackageView(String name, String contents) {
+    }
+
+    @Transactional(readOnly = true)
+    public PackageView describe(Long bundleId) {
+        return bundleId == null ? null : bundleRepository.findById(bundleId)
+                .map(b -> new PackageView(b.getName(), b.getItems().stream()
+                        .map(line -> line.getQuantityRequired() + " × " + ProductPool.labelOf(line.getItem()))
+                        .collect(Collectors.joining(", "))))
+                .orElse(null);
     }
 
     /**
@@ -79,10 +95,10 @@ public class ReliefBundleService {
             throw new ClaimBlockedException(
                     "Choose which relief bundle this batch gives out (Distribution Configuration > Edit) before marking requests as claimed.");
         }
-        Bundle bundle = bundleRepository.findById(bundleId).orElse(null);
+        Bundle bundle = find(bundleId);
         if (bundle == null) {
             throw new ClaimBlockedException(
-                    "The bundle chosen for this batch was deleted in Inventory. Choose another one in Distribution Configuration.");
+                    "The bundle chosen for this batch was archived in Inventory. Choose another one in Distribution Configuration.");
         }
         if (stockRepository.takeOne(bundleId) == 0) {
             throw new ClaimBlockedException("No ready \"" + bundle.getName()
@@ -104,7 +120,7 @@ public class ReliefBundleService {
                 now + 1,
                 now,
                 "RELIEF_QUEUE",
-                "Claimed by " + nameOf(request) + " (" + request.getReferenceNumber() + "), " + batchLabel
+                "Claimed by " + nameOf(request) + " (" + request.getDisplayReference() + "), " + batchLabel
         );
         inventoryService.enqueueTransaction(transactionRepository.save(tx));
     }

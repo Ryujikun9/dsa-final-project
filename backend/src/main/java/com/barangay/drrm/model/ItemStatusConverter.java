@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory;
 import java.util.Locale;
 
 /**
- * Maps legacy or external database status strings (such as "ARCHIVED") onto
+ * Maps legacy or external database status strings (such as "IN_STOCK") onto
  * {@link ItemStatus} while persisting canonical enum names.
  */
 @Converter
@@ -34,7 +34,7 @@ public class ItemStatusConverter implements AttributeConverter<ItemStatus, Strin
             case "IN_STOCK", "ACTIVE" -> ItemStatus.AVAILABLE;
             case "LOW" -> ItemStatus.LOW_STOCK;
             case "RESTOCK" -> ItemStatus.RESTOCK_NEEDED;
-            case "NO_STOCK", "ARCHIVED", "INACTIVE", "DISPOSED", "DELETED" -> ItemStatus.OUT_OF_STOCK;
+            case "NO_STOCK", "INACTIVE", "DISPOSED", "DELETED" -> ItemStatus.OUT_OF_STOCK;
             default -> {
                 try {
                     yield ItemStatus.valueOf(normalized);

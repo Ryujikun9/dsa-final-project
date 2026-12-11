@@ -182,11 +182,14 @@ public class IncidentService {
         }
         try (Connection conn = dataSource.getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute("ALTER TABLE incidents DROP CONSTRAINT IF EXISTS incidents_category_check");
-            stmt.execute(
-                    "ALTER TABLE incidents ADD CONSTRAINT incidents_category_check CHECK (category IN ('FIRE','CRIME','MEDICAL','RESCUE','UTILITY','OTHER','FLOODING','LANDSLIDE','ROAD_BLOCKAGE'))");
             stmt.execute("ALTER TABLE incidents DROP CONSTRAINT IF EXISTS incidents_status_check");
-            stmt.execute(
-                    "ALTER TABLE incidents ADD CONSTRAINT incidents_status_check CHECK (status IN ('PENDING','VERIFIED','DISPATCHED','IN_PROGRESS','RESOLVED','CLOSED','DUPLICATE','REJECTED'))");
+            // PostgreSQL only: H2 rejects every insert once the connection that added a CHECK is closed.
+            if ("PostgreSQL".equalsIgnoreCase(conn.getMetaData().getDatabaseProductName())) {
+                stmt.execute(
+                        "ALTER TABLE incidents ADD CONSTRAINT incidents_category_check CHECK (category IN ('FIRE','CRIME','MEDICAL','RESCUE','UTILITY','OTHER','FLOODING','LANDSLIDE','ROAD_BLOCKAGE'))");
+                stmt.execute(
+                        "ALTER TABLE incidents ADD CONSTRAINT incidents_status_check CHECK (status IN ('PENDING','VERIFIED','DISPATCHED','IN_PROGRESS','RESOLVED','CLOSED','DUPLICATE','REJECTED'))");
+            }
             for (String legacyCol : List.of("original_name", "size_bytes", "stored_name")) {
                 try {
                     stmt.execute("ALTER TABLE incident_evidence ALTER COLUMN " + legacyCol + " DROP NOT NULL");
@@ -409,9 +412,20 @@ public class IncidentService {
     @Transactional(readOnly = true)
     public List<IncidentResponse> getIncidents(String scope, String status, String category, String priority,
             String query, String view) {
+        return getIncidents(scope, status, category, priority, query, view, null);
+    }
+
+    /** ownerId limits the list to one resident's reports; null lists everyone's. */
+    @Transactional(readOnly = true)
+    public List<IncidentResponse> getIncidents(String scope, String status, String category, String priority,
+            String query, String view, UUID ownerId) {
         boolean includePrivate = "admin".equalsIgnoreCase(view);
 
         Specification<Incident> spec = Specification.where((root, q, cb) -> cb.conjunction());
+
+        if (ownerId != null) {
+            spec = spec.and((root, q, cb) -> cb.equal(root.get("user").get("id"), ownerId));
+        }
 
         if (status != null && !status.isBlank()) {
             String normalizedStatus = normalizeStatus(status);
@@ -486,15 +500,18 @@ public class IncidentService {
 
     @Transactional(readOnly = true)
     public IncidentResponse getIncident(String identifier, String view) {
-        return getIncident(identifier, view, null, "admin".equalsIgnoreCase(view));
+        return toResponse(findByIdentifier(identifier), "admin".equalsIgnoreCase(view));
     }
 
     @Transactional(readOnly = true)
     public IncidentResponse getIncident(String identifier, String view, UUID requesterId, boolean isAdmin) {
         Incident incident = findByIdentifier(identifier);
         boolean isOwner = requesterId != null && incident.getUser() != null && requesterId.equals(incident.getUser().getId());
-        boolean includePrivate = isAdmin || isOwner;
-        return toResponse(incident, includePrivate);
+        // Ticket numbers are sequential, so anyone else gets "not found" instead of another resident's report.
+        if (!isAdmin && !isOwner) {
+            throw new IncidentNotFoundException("Incident not found: " + identifier);
+        }
+        return toResponse(incident, true);
     }
 
     @Transactional(readOnly = true)

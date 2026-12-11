@@ -3,6 +3,7 @@ package com.barangay.drrm.controller;
 import com.barangay.drrm.model.ReliefDistribution;
 import com.barangay.drrm.model.ReliefRequest;
 import com.barangay.drrm.model.UserProfile;
+import com.barangay.drrm.model.UserRole;
 import com.barangay.drrm.repository.ReliefRequestRepository;
 import com.barangay.drrm.repository.UserProfileRepository;
 import com.barangay.drrm.security.AuthenticatedUser;
@@ -154,6 +155,19 @@ public class ReliefRequestSubmitController {
         ResponseEntity<?> blocked = unavailable(batches.status());
         if (blocked != null) {
             return blocked;
+        }
+
+        // Relief needs an account, and residents' households are listed from their accounts
+        // (ReliefEnrolmentService), so this form must not give a household a second slot.
+        if (currentProfile == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                    "message", "Create an account or sign in to be listed for relief goods."));
+        }
+        if (currentProfile.getRole() == UserRole.CITIZEN) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                    "code", "DUPLICATE",
+                    "message", "Your household is listed automatically from your account. Your reference number is "
+                            + currentProfile.getUrn() + "."));
         }
 
         Map<String, String> errors = new LinkedHashMap<>();
