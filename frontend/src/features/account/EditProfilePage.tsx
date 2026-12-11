@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { AuthHeading } from '../auth/components/AuthChrome';
-import { DateInput, FormSection, PrimaryButton, SelectInput, TextInput, VulnerableSectors } from '../auth/components/AuthFields';
+import { DateInput, FormSection, NumberInput, PrimaryButton, TextInput, VulnerableSectors } from '../auth/components/AuthFields';
 import { HouseholdMemberCard } from '../auth/components/HouseholdMemberCard';
 import { emptyMember, memberErrors, type HouseholdMember, type MemberErrors } from '../auth/household';
 import { saveProfile, toSavedMember, useSession, type Profile, type SavedMember } from '../auth/session';
@@ -9,12 +9,8 @@ import { AccountShell, Notice, SecondaryButton } from './AccountShell';
 
 type ProfileErrors = Partial<Record<keyof Profile, string>>;
 
-/** Members besides the account holder, as on the Registration form. */
-const MAX_MEMBERS = 10;
-const HOUSEHOLD_SIZES = Array.from({ length: MAX_MEMBERS + 1 }, (_, count) => ({
-  value: String(count),
-  label: count === 0 ? '0 (just me)' : String(count),
-}));
+/** Members besides the account holder, the same limit as the Registration form. */
+const MAX_MEMBERS = 20;
 
 /** Saved members back into form members: a fresh React key and no picked file yet. */
 const toFormMembers = (saved: readonly SavedMember[]): HouseholdMember[] =>
@@ -151,11 +147,12 @@ function EditProfileForm({ saved }: { saved: Profile }) {
         <VulnerableSectors value={profile.sectors} onChange={set('sectors')} />
 
         <FormSection title="Household" note="Tell us who lives with you so responders can plan for everyone during an evacuation." />
-        <SelectInput
+        <NumberInput
           label="Number of household members"
-          options={HOUSEHOLD_SIZES}
-          value={String(members.length)}
-          onChange={(value) => resize(Number(value))}
+          min={0}
+          max={MAX_MEMBERS}
+          value={members.length}
+          onChange={resize}
         />
         <p className="type-caption text-auth-muted">
           Lowering the number removes members from the end of the list. Nothing changes until you save.
