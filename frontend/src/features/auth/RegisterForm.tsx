@@ -7,6 +7,7 @@ import {
   DateInput,
   FormSection,
   IdUpload,
+  NumberInput,
   PasswordInput,
   PrimaryButton,
   SelectInput,
@@ -33,11 +34,7 @@ const ID_TYPES = [
 ].map((label) => ({ value: label, label }));
 
 /** Members besides the person registering. */
-const MAX_MEMBERS = 10;
-const HOUSEHOLD_SIZES = Array.from({ length: MAX_MEMBERS + 1 }, (_, count) => ({
-  value: String(count),
-  label: count === 0 ? '0 (just me)' : String(count),
-}));
+const MAX_MEMBERS = 20;
 
 interface Account {
   firstName: string;
@@ -177,11 +174,12 @@ export function RegisterForm() {
       </div>
 
       <FormSection title="Household" note="Tell us who lives with you so responders can plan for everyone during an evacuation." />
-      <SelectInput
+      <NumberInput
         label="Number of household members"
-        options={HOUSEHOLD_SIZES}
-        value={String(members.length)}
-        onChange={(value) => resize(Number(value))}
+        min={0}
+        max={MAX_MEMBERS}
+        value={members.length}
+        onChange={resize}
       />
       <p className="type-caption text-auth-muted">A form appears below for each member you add, not counting yourself.</p>
       {members.map((member, index) => (
