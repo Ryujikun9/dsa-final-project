@@ -1,4 +1,5 @@
 import chevronIcon from '../../../assets/records/chevron.svg';
+import { DISASTER_TYPE_LABELS } from '../../../data/records';
 import type { TyphoonRecord } from '../../../types/dashboard';
 import { ImpactBadge } from './ImpactBadge';
 
@@ -27,11 +28,11 @@ export function TyphoonRecordItem({ record, selected, onSelect }: TyphoonRecordI
           {record.name}
         </span>
         <span className="truncate font-display text-label leading-7.25 text-black/50">
-          {record.date} • Affected: {record.affectedAreas}
+          {record.date} • {DISASTER_TYPE_LABELS[record.disasterType]} • Affected: {record.affectedAreas}
         </span>
-        <span>
+        {record.impact && <span>
           <ImpactBadge impact={record.impact} />
-        </span>
+        </span>}
       </span>
       <img src={chevronIcon} alt="" className={`size-5 shrink-0 ${selected ? '' : 'opacity-70'}`} />
     </button>

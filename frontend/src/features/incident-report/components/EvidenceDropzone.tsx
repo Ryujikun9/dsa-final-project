@@ -67,9 +67,8 @@ export function EvidenceDropzone({ files, onAddFiles, onRemoveFile }: EvidenceDr
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        className={`flex h-64 cursor-pointer flex-col items-center justify-center rounded-slide border-2 border-dashed transition ${
-          dragging ? 'border-primary bg-primary/5' : 'border-[#9aa9bb] bg-white hover:border-primary/70'
-        }`}
+        className={`flex h-64 cursor-pointer flex-col items-center justify-center rounded-slide border-2 border-dashed transition ${dragging ? 'border-primary bg-primary/5' : 'border-[#9aa9bb] bg-white hover:border-primary/70'
+          }`}
       >
         <input
           ref={inputRef}
@@ -115,11 +114,9 @@ export function EvidenceDropzone({ files, onAddFiles, onRemoveFile }: EvidenceDr
               <button
                 type="button"
                 onClick={() => onRemoveFile(idx)}
-                aria-label={`Remove ${file.name}`}
-                title="Remove file"
-                className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-exit text-body leading-none font-bold text-white hover:bg-exit/85"
+                className="cursor-pointer font-bold text-exit hover:underline"
               >
-                <span aria-hidden="true">×</span>
+                Remove
               </button>
             </li>
           ))}

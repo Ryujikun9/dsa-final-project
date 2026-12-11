@@ -7,7 +7,7 @@ interface MobilePopulationTabProps {
   onSelect: () => void;
 }
 
-/** One of the four colored group buttons (Figma Done Button in Component 80). Desktop icons, unchanged. */
+/** One of the five colored group buttons (Figma Done Button in Component 80). Desktop icons, unchanged. */
 export function MobilePopulationTab({ view, active, onSelect }: MobilePopulationTabProps) {
   const look = DEMOGRAPHIC_APPEARANCE[view.key];
   return (

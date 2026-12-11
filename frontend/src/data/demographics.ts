@@ -19,10 +19,13 @@ interface DemographicTotals {
   seniorCitizens: number;
   pwdCount: number;
   pregnantWomen: number;
+  /** Children, stored by the backend as infantsToddlers. */
+  infantsToddlers: number;
 }
 
 const CHART_LABELS: Record<DemographicKey, string> = {
   pregnant: 'Pregnant Women',
+  children: 'Children',
   pwd: 'Person With Disabilities',
   senior: 'Senior Citizens',
   population: 'General Population',
@@ -41,15 +44,16 @@ export function formatAsOf(iso: string | null): string | null {
  * in a priority sector; it can't go below zero even if sectors overlap (e.g. a senior with a disability).
  */
 export function buildDemographicsData(totals: DemographicTotals, asOfLabel: string | null): DemographicsData {
-  const priority = totals.seniorCitizens + totals.pwdCount + totals.pregnantWomen;
+  const priority = totals.seniorCitizens + totals.pwdCount + totals.pregnantWomen + totals.infantsToddlers;
   const general = Math.max(0, totals.totalPopulation - priority);
   const counts: Record<DemographicKey, number> = {
     pregnant: totals.pregnantWomen,
+    children: totals.infantsToddlers,
     pwd: totals.pwdCount,
     senior: totals.seniorCitizens,
     population: general,
   };
-  const groups = (['pregnant', 'pwd', 'senior', 'population'] as const).map((key) => ({
+  const groups = (['children', 'pregnant', 'pwd', 'senior', 'population'] as const).map((key) => ({
     key,
     chartLabel: CHART_LABELS[key],
     count: counts[key],
@@ -64,7 +68,7 @@ export function buildDemographicsData(totals: DemographicTotals, asOfLabel: stri
 
 /** Shown when the backend can't be reached, so the dashboard still renders. */
 export const SAMPLE_DEMOGRAPHICS: DemographicsData = buildDemographicsData(
-  { totalPopulation: 10324, seniorCitizens: 3473, pwdCount: 3185, pregnantWomen: 569 },
+  { totalPopulation: 10324, seniorCitizens: 3473, pwdCount: 3185, pregnantWomen: 569, infantsToddlers: 2140 },
   'December 4, 2026',
 );
 
@@ -102,9 +106,15 @@ export const DEMOGRAPHIC_VIEWS: readonly DemographicView[] = [
     centerLabel: 'Pregnant women',
     description: 'Expectant mothers requiring maternal health monitoring and accessible services.',
   },
+  {
+    key: 'children',
+    tabLabel: 'Children',
+    centerLabel: 'Children',
+    description: 'Young children who depend on adults for evacuation, feeding and health care during emergencies.',
+  },
 ];
 
-/** The four cards at the top of the dashboard. Population shows every resident. */
+/** The five cards at the top of the dashboard. Population shows every resident. */
 export function demographicStats(data: DemographicsData): DemographicStat[] {
   return DEMOGRAPHIC_VIEWS.map((view) => ({
     key: view.key,

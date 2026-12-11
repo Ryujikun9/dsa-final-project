@@ -5,18 +5,16 @@ interface ReviewSectionProps {
   title: string;
   /** Shown at the right of the title row. */
   aside?: ReactNode;
-  /** Space above the title row (differs per section in Figma). */
-  headerClass?: string;
   className?: string;
   children: ReactNode;
 }
 
-/** Numbered card inside the View report panel, such as "1. Reporter information ...". */
-export function ReviewSection({ number, title, aside, headerClass = 'pt-6.25', className = '', children }: ReviewSectionProps) {
+/** Numbered white card with a grey outline inside View Report, such as "1. Reporter information ..." (Figma 2263:14422). */
+export function ReviewSection({ number, title, aside, className = '', children }: ReviewSectionProps) {
   return (
-    <section className={`w-276 rounded-sheet bg-card shadow-raised ${className}`}>
-      <header className={`flex items-start justify-between pr-8.5 pl-6.5 ${headerClass}`}>
-        <h3 className="text-button leading-normal font-bold text-review-section uppercase">
+    <section className={`flex flex-col gap-5 rounded-sheet border border-ticket-control-border bg-white px-6.5 pt-5 pb-6 ${className}`}>
+      <header className="flex min-h-7.75 items-center justify-between gap-4">
+        <h3 className="font-heading text-body font-bold text-review-heading uppercase">
           {number}. {title}
         </h3>
         {aside}

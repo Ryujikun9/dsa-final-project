@@ -52,20 +52,28 @@ export function Modal({
   const dialogRef = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState(false);
 
+  // Keep the latest onClose in a ref so `close` never changes. Callers often pass a new arrow function on every
+  // render; if `close` changed with it, the focus effect below would re-run and pull focus out of text boxes
+  // after every keystroke (and on every background refresh of the page).
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
   const close = useCallback(() => {
     if (!contained) {
-      onClose();
+      onCloseRef.current();
       return;
     }
     setLeaving(true);
-  }, [contained, onClose]);
+  }, [contained]);
 
   // Finish closing once the exit animation has played.
   useEffect(() => {
     if (!leaving) return;
-    const timer = window.setTimeout(onClose, ANIMATION_MS);
+    const timer = window.setTimeout(() => onCloseRef.current(), ANIMATION_MS);
     return () => window.clearTimeout(timer);
-  }, [leaving, onClose]);
+  }, [leaving]);
 
   // Lock scrolling and return focus to the opener when the dialog goes away.
   // Runs before the focus effect below, so the opener is still the active element.

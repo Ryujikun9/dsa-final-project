@@ -1,12 +1,17 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Modal } from '../../../../components/Modal';
 import { ApiError } from '../../../../services/api';
-import { saveBatchConfig, type DistributionDto } from '../../../../services/adminQueue';
+import {
+  fetchReliefBundleOptions,
+  saveBatchConfig,
+  type DistributionDto,
+  type ReliefBundleOptionDto,
+} from '../../../../services/adminQueue';
 import { PopupCloseButton } from './CloseButton';
 
 const TITLE_ID = 'admin-queue-config-title';
 
-type Field = 'date' | 'time' | 'location' | 'capacity';
+type Field = 'date' | 'time' | 'location' | 'capacity' | 'bundleId';
 
 interface DistributionConfigModalProps {
   distribution: DistributionDto;
@@ -22,7 +27,9 @@ const todayIso = () => {
 };
 
 /**
- * Edit Distribution Configuration: pickup date and time, site and capacity of the current batch.
+ * Edit Distribution Configuration: pickup date and time, site, relief bundle and capacity of the current batch.
+ * The bundle comes from Inventory > Bundles: each claimed request takes one ready bundle,
+ * so capacity can't be more than the bundles that are ready.
  * Date, time and site are what households see as Schedule and Site in the public queue.
  * Checked here and again on the server.
  */
@@ -33,7 +40,29 @@ export function DistributionConfigModal({ distribution, onSaved, onClose, mobile
   const [time, setTime] = useState(distribution.time ? distribution.time.slice(0, 5) : '');
   const [location, setLocation] = useState(distribution.location ?? '');
   const [capacity, setCapacity] = useState(distribution.capacity != null ? String(distribution.capacity) : '');
+  const [bundleId, setBundleId] = useState(distribution.bundleId != null ? String(distribution.bundleId) : '');
+  const [bundles, setBundles] = useState<ReliefBundleOptionDto[] | null>(null);
+  const [bundlesFailed, setBundlesFailed] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchReliefBundleOptions(controller.signal)
+      .then((list) => {
+        setBundles(list);
+        // Nothing chosen yet: suggest the bundle with the most ready kits.
+        setBundleId((current) => {
+          if (current || list.length === 0) return current;
+          return String(list.reduce((best, b) => (b.ready > best.ready ? b : best)).id);
+        });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setBundlesFailed(true);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const chosenBundle = bundles?.find((b) => String(b.id) === bundleId) ?? null;
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -50,6 +79,7 @@ export function DistributionConfigModal({ distribution, onSaved, onClose, mobile
     else if (!/^\d+$/.test(capacity.trim()) || value < 1 || value > 100_000) found.capacity = 'Capacity must be a whole number from 1 to 100,000.';
     else if (value < registered)
       found.capacity = `${registered} households are already registered in this batch, so capacity can't be lower.`;
+    if (!bundleId) found.bundleId = 'Choose which relief bundle this batch gives out.';
     return found;
   };
 
@@ -61,7 +91,7 @@ export function DistributionConfigModal({ distribution, onSaved, onClose, mobile
     if (Object.keys(found).length > 0) return;
     setSaving(true);
     try {
-      await saveBatchConfig({ date, time, location: location.trim(), capacity: Number(capacity) });
+      await saveBatchConfig({ date, time, location: location.trim(), capacity: Number(capacity), bundleId: Number(bundleId) });
       onSaved();
       onClose();
     } catch (error) {
@@ -127,6 +157,28 @@ export function DistributionConfigModal({ distribution, onSaved, onClose, mobile
               />
               {message('location')}
             </label>
+            <label className={`flex flex-col text-body text-black ${mobile ? '' : 'col-span-2'}`}>
+              Relief bundle given out
+              <select
+                value={bundleId}
+                onChange={(e) => setBundleId(e.target.value)}
+                disabled={bundles === null}
+                className={`${input('bundleId')} cursor-pointer disabled:cursor-wait`}
+              >
+                {bundles === null && <option value="">{bundlesFailed ? "Couldn't load bundles" : 'Loading bundles…'}</option>}
+                {bundles !== null && <option value="">{bundles.length === 0 ? 'No bundles in Inventory yet' : 'Choose a bundle'}</option>}
+                {bundles?.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name} · {b.ready.toLocaleString('en-US')} ready
+                  </option>
+                ))}
+              </select>
+              {message('bundleId') ?? (
+                <span className="mt-1 text-subtitle text-black/60">
+                  Each request marked as claimed takes one ready bundle from Inventory &gt; Bundles.
+                </span>
+              )}
+            </label>
             <label className="flex flex-col text-body text-black">
               Capacity (households / relief packs)
               <input
@@ -137,7 +189,12 @@ export function DistributionConfigModal({ distribution, onSaved, onClose, mobile
                 onChange={(e) => setCapacity(e.target.value.replace(/\D/g, ''))}
                 className={input('capacity')}
               />
-              {message('capacity')}
+              {message('capacity') ??
+                (chosenBundle && (
+                  <span className="mt-1 text-sm text-black/60">
+                    {chosenBundle.ready.toLocaleString('en-US')} ready bundles available.
+                  </span>
+                ))}
             </label>
           </div>
 

@@ -1,4 +1,4 @@
-export type DemographicKey = 'population' | 'senior' | 'pwd' | 'pregnant';
+export type DemographicKey = 'population' | 'senior' | 'pwd' | 'pregnant' | 'children';
 
 export interface DemographicStat {
   key: DemographicKey;
@@ -76,6 +76,8 @@ export interface CurrentConditions {
   windKph: number;
   humidityPct: number;
   rainChancePct: number;
+  /** Rain over the last hour, in mm (OpenWeather rain.1h). */
+  rainfallMm: number;
   /** Daily max; null when the UV source had no value. */
   uvIndex: number | null;
   updatedAt: string;
@@ -129,6 +131,29 @@ export interface HotlineEntry {
   logo?: string;
 }
 
+export type DisasterHazardType =
+  | 'lahar'
+  | 'flood'
+  | 'storm-surge'
+  | 'landslide'
+  | 'typhoon'
+  | 'earthquake'
+  | 'fire';
+
+export type HazardRiskLevel = 'very-high' | 'high' | 'moderate' | 'low';
+
+/** Admin-managed or default disaster hazard land zone displayed on Barangay & Evacuation maps. */
+export interface HazardLandZone {
+  id: string;
+  name: string;
+  hazardType: DisasterHazardType;
+  riskLevel: HazardRiskLevel;
+  description: string;
+  polygon: readonly LatLng[];
+  active: boolean;
+  isDefault?: boolean;
+}
+
 export type Amenity = 'water' | 'medical' | 'restroom' | 'bed';
 
 /** Evacuation center on the Evacuation Plans screen. */
@@ -136,25 +161,40 @@ export interface EvacuationCenter {
   id: string;
   name: string;
   address: string;
+  coverageArea: string;
+  coveragePolygon: readonly LatLng[];
   distanceKm: number;
   position: LatLng;
+  capacity: number;
+  evacuees: number;
+  isFull: boolean;
   amenities: readonly Amenity[];
+  isCustom?: boolean;
 }
 
 export type ImpactLevel = 'high' | 'moderate' | 'low';
+export type DisasterType =
+  | 'typhoon'
+  | 'volcanic-eruption'
+  | 'flood'
+  | 'earthquake'
+  | 'fire'
+  | 'landslide';
 
-/** One typhoon on the Historical Records screen. There is no detail screen (flow doc, screen 6). */
+/** One sourced disaster event shown on the Historical Records screen. */
 export interface TyphoonRecord {
   id: string;
   name: string;
+  disasterType: DisasterType;
   /** Date as Figma prints it, e.g. "Nov 9, 2025". */
   date: string;
   affectedAreas: string;
-  impact: ImpactLevel;
+  impact?: ImpactLevel;
   image: string;
-  /** Shown in the detail panel; Figma only provides these for Super Typhoon Uwan. */
   hazards?: string;
   description?: string;
+  sourceLabel: string;
+  sourceUrl: string;
 }
 
 export type TicketPriority = 'critical' | 'high' | 'medium' | 'low';
@@ -168,7 +208,7 @@ export type TicketStatus =
   | 'duplicate'
   | 'rejected';
 
-interface TicketTimelineItem {
+export interface TicketTimelineItem {
   status: string;
   eventType: string;
   note: string;
@@ -176,7 +216,7 @@ interface TicketTimelineItem {
   createdAt: string;
 }
 
-interface TicketEvidenceItem {
+export interface TicketEvidenceItem {
   attachmentId: string;
   fileName: string;
   contentType: string;

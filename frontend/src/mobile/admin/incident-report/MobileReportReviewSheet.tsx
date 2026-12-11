@@ -94,6 +94,9 @@ export function MobileReportReviewSheet({
           void onFinish({
             decision: status,
             responseUnit,
+            // Mobile has no responder fields; keep what desktop saved.
+            responderName: detail.responderName,
+            responderContact: detail.responderContact,
             remarks,
           });
         };

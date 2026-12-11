@@ -2,6 +2,7 @@ import calendarIcon from '../../../assets/records/calendar.svg';
 import locationIcon from '../../../assets/records/location.svg';
 import hazardIcon from '../../../assets/records/hazard.svg';
 import locationWhiteIcon from '../../../assets/records/location-white.svg';
+import { DISASTER_TYPE_LABELS } from '../../../data/records';
 import type { TyphoonRecord } from '../../../types/dashboard';
 import { ImpactBadge } from './ImpactBadge';
 import { RecordMeta } from './RecordMeta';
@@ -25,9 +26,12 @@ export function TyphoonDetailPanel({ record }: TyphoonDetailPanelProps) {
       <h2 id="typhoon-detail-title" className="px-5 text-center text-navy font-heading text-display">
         {record.name}
       </h2>
-      <div className="mt-3">
-        <ImpactBadge impact={record.impact} size="lg" />
-      </div>
+      <p className="mt-1 text-caption font-semibold text-primary">{DISASTER_TYPE_LABELS[record.disasterType]}</p>
+      {record.impact && (
+        <div className="mt-3">
+          <ImpactBadge impact={record.impact} size="lg" />
+        </div>
+      )}
       <div className="mt-4.75 flex w-full justify-center gap-4.5 px-5">
         <RecordMeta icon={calendarIcon} iconClass="h-5.75 w-6.25">
           {record.date}
@@ -50,6 +54,9 @@ export function TyphoonDetailPanel({ record }: TyphoonDetailPanelProps) {
       {record.description && (
         <p className="mt-6.5 w-full max-w-140 px-10 text-center text-body leading-7 text-navy">{record.description}</p>
       )}
+      <a href={record.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-3 text-caption font-semibold text-primary underline">
+        {record.sourceLabel}
+      </a>
       <button
         type="button"
         onClick={handleViewAreas}

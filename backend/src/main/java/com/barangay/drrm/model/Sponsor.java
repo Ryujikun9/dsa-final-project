@@ -24,7 +24,12 @@ public class Sponsor {
     private String description;   // "Philippine Red Cross - Camarines Sur Chapter"
 
     @OneToMany(mappedBy = "sponsor", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
     private List<DonationItem> items = new ArrayList<>();
+
+    // Set when an admin uploads a logo (time in ms); the logo itself is in sponsor_logos.
+    // Used in the logo URL so browsers fetch the new picture after a change. Null = no uploaded logo.
+    private Long logoVersion;
 
     public Sponsor() {
     }
@@ -66,6 +71,14 @@ public class Sponsor {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Long getLogoVersion() {
+        return logoVersion;
+    }
+
+    public void setLogoVersion(Long logoVersion) {
+        this.logoVersion = logoVersion;
     }
 
     public List<DonationItem> getItems() {

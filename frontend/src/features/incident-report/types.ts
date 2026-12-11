@@ -10,7 +10,7 @@ export type ReportStepId = '1' | '2' | '3-1' | '3-2' | '3-3' | '3-4';
 /** Position in the three-part progress bar (03.1 to 03.4 all sit under part 3). */
 export type ProgressStage = 1 | 2 | 3;
 
-interface IncidentEvidenceDto {
+export interface IncidentEvidenceDto {
   attachmentId: string;
   fileName: string;
   contentType: string;
@@ -19,7 +19,7 @@ interface IncidentEvidenceDto {
   uploadedAt: string;
 }
 
-interface IncidentTimelineDto {
+export interface IncidentTimelineDto {
   status: string;
   eventType: string;
   note: string;
@@ -27,14 +27,14 @@ interface IncidentTimelineDto {
   createdAt: string;
 }
 
-interface SuggestedHotlineDto {
+export interface SuggestedHotlineDto {
   id: string;
   name: string;
   numbers: string;
   appliesTo: string;
 }
 
-interface EmergencyGuidanceDto {
+export interface EmergencyGuidanceDto {
   requiresEmergencyRedirect: boolean;
   emergencyAction: string;
   safewayRedirectPath: string | null;

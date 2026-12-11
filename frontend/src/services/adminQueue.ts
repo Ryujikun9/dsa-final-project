@@ -18,15 +18,31 @@ export interface DistributionDto {
   /** Registration open (banner on). */
   active: boolean;
   full: boolean;
+  /** Inventory bundle this batch gives out (each claim takes one). Missing on older backends. */
+  bundleId?: number | null;
+  bundleName?: string | null;
+  /** Ready bundles left in Inventory > Bundles. */
+  bundleReady?: number | null;
 }
 
-interface BatchConfigInput {
+/** An inventory bundle the admin can choose for a batch. */
+export interface ReliefBundleOptionDto {
+  id: number;
+  name: string;
+  ready: number;
+}
+
+export const fetchReliefBundleOptions = (signal?: AbortSignal) =>
+  apiFetch<ReliefBundleOptionDto[]>('/admin/relief-queue/bundles', { method: 'GET', signal });
+
+export interface BatchConfigInput {
   /** "2026-12-15" */
   date: string;
   /** "09:30", or "" for not set */
   time: string;
   location: string;
   capacity: number | null;
+  bundleId: number | null;
 }
 
 export interface ServingSlotDto {
@@ -56,6 +72,10 @@ interface AdminRequestDto {
   id: number;
   referenceNumber: string;
   representativeName: string;
+  firstName?: string | null;
+  middleInitial?: string | null;
+  lastName?: string | null;
+  batchNumber?: number | null;
   priorityLevel: string;
   /** Current place in line; null once claimed. */
   queueNumber: number | null;
@@ -202,6 +222,13 @@ export function toHouseholdRequest(dto: AdminRequestDto): HouseholdRequest {
     id: dto.id,
     referenceNo: dto.referenceNumber,
     representative: dto.representativeName,
+    firstName: dto.firstName ?? undefined,
+    middleInitial: dto.middleInitial ?? undefined,
+    lastName: dto.lastName ?? undefined,
+    batchNumber: dto.batchNumber ?? undefined,
+    scheduleIso: dto.scheduleDate,
+    age: dto.age,
+    householdSize: dto.householdSize,
     priority: toQueuePriority(dto.priorityLevel),
     queueNo: status === 'claimed' ? '—' : queueLabel(dto.queueNumber),
     submittedAt: localStamp(dto.submittedAt),

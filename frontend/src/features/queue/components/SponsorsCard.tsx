@@ -26,7 +26,7 @@ export function SponsorsCard({ onViewAll, onOpenSponsor, sponsors }: SponsorsCar
     <section
       aria-labelledby="sponsors-title"
       aria-roledescription="carousel"
-      className="relative flex h-sponsors-h w-full flex-col items-center rounded-queue bg-white pt-7 pb-6 shadow-queue"
+      className="relative flex h-sponsors-h w-full flex-col items-center rounded-pill border border-aq-table-border bg-white pt-7 pb-6"
     >
       <h2 id="sponsors-title" className="text-black type-card-title">
         SPONSORS

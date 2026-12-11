@@ -10,7 +10,7 @@ interface TicketCardProps {
   ticket: IncidentTicket;
   isAdmin?: boolean;
   onUpdated?: () => void;
-  /** Button at the bottom right (admin: View Report, Figma 1503:9189). */
+  /** Button at the bottom right, under a rule (admin: View Report, Figma 2263:14302). */
   action?: ReactNode;
 }
 
@@ -86,7 +86,7 @@ export function TicketCard({ ticket, isAdmin = false, onUpdated, action }: Ticke
   return (
     <article
       aria-labelledby={`ticket-${ticket.id}`}
-      className={`flex w-full flex-col rounded-sheet bg-card pt-6.5 pr-8 pb-6 pl-8.5 shadow-raised ${action ? 'min-h-admin-ticket-h' : 'min-h-73.75'}`}
+      className={`flex w-full flex-col rounded-sheet bg-card pt-6.5 pr-8 pb-6 pl-8.5 shadow-raised ${action ? 'min-h-91' : 'min-h-73.75'}`}
     >
       <div className="flex items-center gap-4">
         <h2 id={`ticket-${ticket.id}`} className="font-heading text-card-title text-ink-soft tabular-nums">
@@ -142,7 +142,7 @@ export function TicketCard({ ticket, isAdmin = false, onUpdated, action }: Ticke
               href="tel:09205550102"
               className="rounded-pill border border-primary/40 bg-white px-4 py-1.5 text-subtitle font-bold text-primary hover:bg-primary/5"
             >
-              Call Desk (0917-516-0037)
+              Call Desk (0920-555-0102)
             </a>
             {evidence.length > 0 && (
               <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -250,7 +250,12 @@ export function TicketCard({ ticket, isAdmin = false, onUpdated, action }: Ticke
           </div>
         )}
       </div>
-      {action && <div className="mt-auto pt-4 flex justify-end">{action}</div>}
+      {action && (
+        <div className="mt-auto flex flex-col gap-3.5 pt-4">
+          <hr className="border-ticket-rule" />
+          <div className="flex justify-end">{action}</div>
+        </div>
+      )}
     </article>
   );
 }

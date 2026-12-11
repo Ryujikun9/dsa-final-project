@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router';
 import { PUROK_OPTIONS } from '../../../data/incidentTriage';
 import { useWithBase } from '../../../lib/routeBase';
 import { useIncidentReportForm } from '../IncidentReportLayout';
-import { AuthoritiesPrompt } from '../components/AuthoritiesPrompt';
 import { LocationDetailsCard } from '../components/LocationDetailsCard';
 import { ReportField } from '../components/ReportField';
 import { ReportInput } from '../components/ReportInput';
@@ -15,8 +14,15 @@ import { reportStepPath } from '../steps';
 export function LocationStep() {
   const navigate = useNavigate();
   const withBase = useWithBase();
-  const { form, updateForm } = useIncidentReportForm();
+  const { form, updateForm, gpsStatus, gpsError, repinGps } = useIncidentReportForm();
   const [error, setError] = useState<string | null>(null);
+
+  const gpsSummary =
+    form.latitude !== null && form.longitude !== null
+      ? `GPS: ${form.latitude.toFixed(5)}, ${form.longitude.toFixed(5)}${form.gpsAccuracyMeters !== null ? ` (±${form.gpsAccuracyMeters}m)` : ''}`
+      : gpsStatus === 'locating'
+        ? 'Acquiring GPS coordinates...'
+        : gpsError || 'GPS not pinned';
 
   const updateLocation = (patch: { purok?: string; street?: string }) => {
     setError(null);
@@ -44,11 +50,15 @@ export function LocationStep() {
 
   return (
     <LocationDetailsCard onBack={() => void navigate(withBase(reportStepPath('3-1')))} onContinue={handleContinue}>
-      <div>
-        <AuthoritiesPrompt
-          notified={form.authoritiesNotified}
-          onChange={(authoritiesNotified) => updateForm({ authoritiesNotified })}
-        />
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <span className="text-xs font-semibold text-placeholder">{gpsSummary}</span>
+        <button
+          type="button"
+          onClick={repinGps}
+          className="cursor-pointer rounded-pill border border-primary/40 bg-white px-3 py-0.5 text-xs font-bold text-primary hover:bg-primary/5"
+        >
+          {gpsStatus === 'locating' ? 'Pinning...' : 'Re-pin GPS'}
+        </button>
       </div>
       <div className="grid grid-cols-2 gap-x-form-col gap-y-form-row">
         <ReportField label="Purok / Zone" htmlFor="report-purok" required>

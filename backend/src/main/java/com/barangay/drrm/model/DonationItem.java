@@ -21,6 +21,10 @@ public class DonationItem {
 
     private String unit;        // "gallons", "kits", "packs"
 
+    /** The Inventory item (inventory_items.id) this donation is counted in. Null = not linked yet. */
+    @Column(name = "inventory_item_id")
+    private Long inventoryItemId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sponsor_id")
     private Sponsor sponsor;
@@ -69,6 +73,14 @@ public class DonationItem {
 
     public void setUnit(String unit) {
         this.unit = unit;
+    }
+
+    public Long getInventoryItemId() {
+        return inventoryItemId;
+    }
+
+    public void setInventoryItemId(Long inventoryItemId) {
+        this.inventoryItemId = inventoryItemId;
     }
 
     public Sponsor getSponsor() {

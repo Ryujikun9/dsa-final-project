@@ -1,26 +1,20 @@
-import type { PriorityChoice } from '../../../../data/incidentReport';
-import type { IncidentPriority } from '../../../incident-report/types';
+import type { TicketPriority } from '../../../../types/dashboard';
 
-/** Critical text colour is from Figma; the others follow the priority colours used elsewhere. */
-const TEXT: Record<IncidentPriority, string> = {
-  critical: 'text-priority-critical',
-  high: 'text-warning',
-  medium: 'text-primary',
-  low: 'text-success',
+const TONES: Record<TicketPriority, { label: string; text: string; border: string }> = {
+  critical: { label: 'CRITICAL (Priority 1)', text: 'text-priority-critical', border: 'border-priority-critical' },
+  high: { label: 'HIGH (Priority 2)', text: 'text-warning', border: 'border-warning' },
+  medium: { label: 'MEDIUM (Priority 3)', text: 'text-ticket-medium', border: 'border-ticket-medium' },
+  low: { label: 'LOW (Priority 4)', text: 'text-ticket-low', border: 'border-ticket-low' },
 };
 
-/** "Urgency / priority level" box: warning icon, priority and its meaning (Figma 1516:11875). */
-export function PriorityBox({ priority }: { priority: PriorityChoice }) {
+/** "Auto-assigned priority level" box in View Report section 2 (Figma 2263:14422). */
+export function PriorityBox({ priority, sla }: { priority: TicketPriority; sla: string }) {
+  const tone = TONES[priority] ?? TONES.medium;
   return (
-    <div className="flex h-33 w-review-box flex-col rounded-search border border-review-box-border bg-review-box pt-4.5 pl-26.25">
-      <span className="ml-12.25 text-body leading-normal font-bold text-review-label">URGENCY / PRIORITY LEVEL</span>
-      <div className="mt-4 flex items-start gap-2.25">
-        <img src={priority.icon} alt="" className="mt-1.75 size-10" />
-        <div className="flex flex-col leading-normal">
-          <span className={`font-heading text-card-title ${TEXT[priority.value]}`}>{priority.label}</span>
-          <span className="text-body text-placeholder">{priority.description}</span>
-        </div>
-      </div>
+    <div className={`flex h-37 flex-col items-center justify-center gap-2 rounded-pill border bg-ticket-badge px-4 text-center ${tone.border}`}>
+      <span className="text-body font-bold text-ink-soft">AUTO-ASSIGNED PRIORITY LEVEL</span>
+      <span className={`font-heading text-display ${tone.text}`}>{tone.label}</span>
+      <span className="text-body text-ink-soft">{sla}</span>
     </div>
   );
 }

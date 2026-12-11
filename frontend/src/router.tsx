@@ -13,6 +13,7 @@ import { InfoGuideRoute } from './features/info-center/InfoGuideRoute';
 import { FirstAidRoute } from './features/info-center/FirstAidRoute';
 import { QueuePage } from './features/queue/QueuePage';
 import { adminRoutes } from './features/admin/adminRoutes';
+import { mayorRoutes } from './features/mayor/mayorRoutes';
 import { AuthPage } from './features/auth/AuthPage';
 import { ROUTES, hotlinesPath } from './routes';
 
@@ -60,4 +61,6 @@ export const router = createBrowserRouter([
   { path: ROUTES.register, element: <AuthPage mode="register" /> },
   // Admin view: separate layout and sidebar, every path under /admin.
   adminRoutes,
+  // Mayor's Command Center: its own top bar and layout, every path under /mayor.
+  mayorRoutes,
 ]);

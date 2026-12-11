@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
 import arrowDownIcon from '../../../../assets/records/arrow-down.svg';
-import { useCenterPlans, withPlans } from '../../../../lib/evacuationCenters';
 import type { RoutedCenter } from '../../../../types/evacuation';
 import { MobileEvacuationCenterItem } from './MobileEvacuationCenterItem';
 
@@ -14,7 +13,7 @@ interface MobileEvacuationCentersProps {
 export function MobileEvacuationCenters({ centers: routed, selectedId, onSelect }: MobileEvacuationCentersProps) {
   const [open, setOpen] = useState(true);
   const listId = useId();
-  const centers = withPlans(routed, useCenterPlans());
+  const centers = routed;
   const fullCount = centers.filter((c) => c.isFull).length;
 
   return (
@@ -35,7 +34,7 @@ export function MobileEvacuationCenters({ centers: routed, selectedId, onSelect 
         </button>
       </h2>
       {open && (
-        <ul id={listId} className="flex max-h-48 flex-col gap-3 overflow-y-auto pr-3 pb-4 pl-3.5">
+        <ul id={listId} className="flex max-h-mobile-evac-list flex-col gap-3 overflow-y-auto pr-3 pb-4 pl-3.5">
           {centers.map((center) => (
             <li key={center.id}>
               <MobileEvacuationCenterItem

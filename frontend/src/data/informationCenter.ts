@@ -25,6 +25,7 @@ import aidBurns from '../assets/info-center/aid-burns.svg';
 import aidBone from '../assets/info-center/aid-bone.svg';
 import aidCpr from '../assets/info-center/aid-cpr.svg';
 import aidChoking from '../assets/info-center/aid-choking.svg';
+import type { FirstAidId } from '../routes';
 import { HOTLINES } from './hotlines';
 import type {
   AwarenessFact,
@@ -358,6 +359,15 @@ export const FIRST_AID_PROCEDURES: readonly FirstAidProcedure[] = [
   { id: 'choking', label: 'Choking', icon: aidChoking, iconClass: 'h-10 w-9.75' },
 ];
 
+/** First aid button icons, keyed by the procedure slug from the API. */
+export const FIRST_AID_ICONS: Readonly<Record<FirstAidId, { icon: string; iconClass: string }>> = {
+  'wounded-bleeding': { icon: aidWounded, iconClass: 'h-11.25 w-11' },
+  'thermal-burns': { icon: aidBurns, iconClass: 'h-9.75 w-13' },
+  'bone-fracture-sprains': { icon: aidBone, iconClass: 'h-10.75 w-11.25' },
+  'hands-only-cpr': { icon: aidCpr, iconClass: 'h-11 w-11.75' },
+  'choking': { icon: aidChoking, iconClass: 'h-10 w-9.75' },
+};
+
 /** Emergency Go-Bag checklist, one array per column (Component 23). */
 export const GO_BAG_COLUMNS: readonly (readonly GoBagItem[])[] = [
   [
@@ -374,6 +384,11 @@ export const GO_BAG_COLUMNS: readonly (readonly GoBagItem[])[] = [
     { id: 'cash', label: 'Emergency Cash' },
     { id: 'clothes', label: 'Extra Clothes' },
   ],
+
+  
+
+
+
   [
     { id: 'rope', label: 'Multi-Purpose Rope' },
     { id: 'documents', label: 'Personal Documents' },
@@ -382,6 +397,8 @@ export const GO_BAG_COLUMNS: readonly (readonly GoBagItem[])[] = [
     { id: 'goggles', label: 'Safety Goggles' },
   ],
 ];
+/** Number of columns in the Go-Bag checklist. */
+export const GO_BAG_COLUMN_COUNT = 3;
 
 /** Readiness shown in the Go-Bag ring: the share of checklist items ticked, e.g. "13%". */
 export function goBagReadiness(checkedCount: number, totalItems: number): string {

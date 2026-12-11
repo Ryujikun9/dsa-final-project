@@ -13,7 +13,7 @@ interface FilterSelectProps<T extends string> {
   alignEnd?: boolean;
 }
 
-/** One filter dropdown in the admin Incident Report filter bar (Figma 1503:9189, menus 1874:10848 etc.). */
+/** One filter dropdown in the admin Incident Report filter bar (Figma 2263:14302, menus 2263:14389 / 14390 / 14391). */
 export function FilterSelect<T extends string>({ label, options, value, onChange, alignEnd = false }: FilterSelectProps<T>) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -37,7 +37,7 @@ export function FilterSelect<T extends string>({ label, options, value, onChange
         <ul
           role="listbox"
           aria-label={label}
-          className={`absolute top-full z-10 mt-2 ${alignEnd ? 'right-0' : 'left-0'} flex min-w-full flex-col gap-1 rounded-search bg-white py-3 whitespace-nowrap shadow-raised`}
+          className={`absolute top-full z-10 mt-2 ${alignEnd ? 'right-0' : 'left-0'} flex min-w-full flex-col rounded-search bg-white py-3 whitespace-nowrap shadow-raised`}
         >
           {options.map((option) => (
             <li key={option.value} role="option" aria-selected={option.value === value}>
@@ -47,7 +47,7 @@ export function FilterSelect<T extends string>({ label, options, value, onChange
                   onChange(option.value);
                   setOpen(false);
                 }}
-                className={`w-full cursor-pointer px-5.75 py-1 text-left text-card-title leading-normal font-semibold text-black hover:bg-decision ${option.value === value ? 'bg-decision' : ''}`}
+                className={`w-full cursor-pointer px-6.25 py-2 text-left text-card-title font-normal text-black hover:bg-notes ${option.value === value ? 'bg-notes' : ''}`}
               >
                 {option.label}
               </button>

@@ -42,7 +42,7 @@ export function YearFilter({ years, selectedYear, onChange }: YearFilterProps) {
         <div
           role="listbox"
           aria-label="Filter by year"
-          className="absolute top-full right-0 z-50 mt-1.5 w-records-filter overflow-hidden rounded-card border border-outline bg-card py-1 shadow-raised"
+          className="absolute top-full right-0 z-50 mt-1.5 max-h-72 w-records-filter overflow-y-auto rounded-card border border-outline bg-card py-1 shadow-raised"
         >
           <button
             type="button"

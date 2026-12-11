@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import magnifierIcon from '../../../../assets/admin/incident-report/magnifier-plus.svg';
+import inspectIcon from '../../../../assets/admin/incident-report/inspect.svg';
 import { Modal } from '../../../../components/Modal';
 import type { ReportEvidence } from '../../../../data/admin/incidentReports';
 
@@ -8,14 +8,14 @@ function isVideoEvidence(evidence: ReportEvidence): boolean {
   return /\.(mp4|mov|webm)$/i.test(evidence.fileName);
 }
 
-/** Attached photo/video with an "Inspect Full Size" preview modal over its corner (Figma 1532:11959). */
+/** Attached photo/video with an "Inspect Full Size" preview modal over its corner (Figma 2263:14422). */
 export function EvidencePhoto({ evidence }: { evidence: ReportEvidence }) {
   const [fullOpen, setFullOpen] = useState(false);
   const isVideo = isVideoEvidence(evidence);
 
   return (
     <>
-      <div className="relative h-evidence w-259.25 overflow-hidden rounded-sheet bg-black/5">
+      <div className="relative h-95.25 w-full overflow-hidden rounded-sheet bg-black/5">
         {isVideo ? (
           <video src={evidence.image} controls className="size-full object-contain bg-black" />
         ) : (
@@ -24,9 +24,9 @@ export function EvidencePhoto({ evidence }: { evidence: ReportEvidence }) {
         <button
           type="button"
           onClick={() => setFullOpen(true)}
-          className="absolute right-3.75 bottom-2.75 flex h-11.5 w-62.75 cursor-pointer items-center gap-1.75 rounded-search border border-inspect-border bg-ink/60 pl-7.75 text-card-title font-bold text-white shadow-raised hover:bg-ink/80"
+          className="absolute right-3.75 bottom-3 flex h-13 w-70.25 cursor-pointer items-center gap-2.75 rounded-search border border-inspect-border bg-card/20 pl-9.25 text-card-title font-bold text-white shadow-raised backdrop-blur-sm hover:bg-card/30"
         >
-          <img src={magnifierIcon} alt="" className="-mt-1 h-7.25 w-6.25" />
+          <img src={inspectIcon} alt="" className="size-5.75" />
           Inspect Full Size
         </button>
       </div>

@@ -18,6 +18,8 @@
   --color-primary: #1f5fa8;
   --color-success: #1b8a72;
   --color-danger: #ff4141;
+  /* Children card, tab and donut slice */
+  --color-children: #7445b8;
   /* Bright enough to read as the legend dot once drawn semi-transparent over the map. */
   --color-zone-safe: #16a34a;
   --color-zone-danger: #ff383c;
@@ -200,6 +202,47 @@
   --color-status-none-ink: #720909;
   --color-status-none-dot: #b3211c;
 
+  /* Mayor Dashboard (Figma 282:2832) and its pop-ups (297:3582). */
+  --color-mayor-title: #3c3c3c;
+  --color-mayor-subtitle: #5b5b5b;
+  --color-mayor-meta: #3c4a5c;
+  --color-mayor-field-border: #c7d4e0;
+  --color-mayor-tile: #f4f6f8;
+  --color-mayor-track: #dce3ea;
+  --color-mayor-close: #eef2f7;
+  --color-mayor-chip: #1e2a3b;
+  --color-mayor-critical: #c62828;
+  --color-mayor-warning: #d99720;
+  --color-mayor-covered: #2e9e62;
+  --color-mayor-trend: #2e8b3e;
+  --color-mayor-dispatch-ink: #7899b1;
+  --color-mayor-served: #2a8576;
+  --color-mayor-pending: #8a94a6;
+  --color-mayor-ink: #1b1717;
+  --color-mayor-in: #b8f2d2;
+  --color-mayor-in-ink: #1e6b45;
+  --color-mayor-low: #f6ee96;
+  --color-mayor-low-ink: #7a5a00;
+  --color-mayor-low-dot: #b4532a;
+  --color-mayor-none: #f8b9b9;
+  --color-mayor-none-ink: #8b1a1a;
+  --color-mayor-transit: #d6e6f5;
+  --color-mayor-packed: #e3e8ee;
+  --color-mayor-deployed: #eceafa;
+  --color-mayor-deployed-ink: #5b4fb0;
+  --color-mayor-alert: rgb(253 221 162 / 0.52);
+  --color-mayor-alert-icon: #f3ce97;
+  --color-mayor-alert-ink: #b6630b;
+  --color-mayor-alert-detail: #ae8073;
+  --color-mayor-out: #fff3de;
+  --color-mayor-out-ink: #b26a1d;
+  --color-mayor-in-flow: #e8f6ef;
+  --color-mayor-in-flow-ink: #62914e;
+  --color-mayor-bundle-muted: #a9b8c9;
+  --color-mayor-note: #fdf0d5;
+  --color-mayor-note-ink: #8a5a0b;
+  --color-mayor-danger-note: #fde7e7;
+
   /* Admin Incident Report: View report panel (Figma 1571:11723) and status menu (1532:12110) */
   --color-review-label: #ababab;
   --color-review-section: #a3a3a3;
@@ -211,6 +254,26 @@
   --color-review-box: #e8fffc;
   --color-review-box-border: #e6e6e6;
   --color-review-caption: #828282;
+  /* Admin View Report refresh (Figma 2263:14422). */
+  --color-review-heading: #6a6a6a;
+  --color-review-text-box: #cdc9c9;
+  --color-notified: #d0ffc9;
+  --color-notified-line: #005f23;
+  --color-timeline-ring: #ced1ff;
+  --color-timeline-core: #0400ff;
+  /* Weather-linked dispatch safety assessment (Figma 2263:14423). */
+  --color-safety-green: #00840f;
+  --color-safety-green-bg: #a7ffa7;
+  --color-safety-green-ink: #024510;
+  --color-safety-green-tag: #11a500;
+  --color-safety-red: #ff0000;
+  --color-safety-red-bg: #fbf7f7;
+  --color-safety-red-ink: #9b0000;
+  --color-safety-red-tag: #d00000;
+  --color-safety-orange: #ff9028;
+  --color-safety-orange-bg: #ffecd7;
+  --color-safety-orange-ink: #985916;
+  --color-safety-orange-tag: #ff8400;
   --color-priority-critical: #ff0004;
   --color-notified-dot: #009000;
   --color-notified-ink: #096700;
@@ -298,6 +361,92 @@
   --color-aq-close-ink: #686868;
   --color-aq-claim: #00c407;
   --color-aq-claim-pressed: #007c04;
+
+  /* Relief Goods Distribution (admin queue), Figma 2221:16988 and its popups. */
+  --color-rq-card-border: #ced2d7;
+  --color-rq-label: #616161;
+  --color-rq-tile: #f8f8f8;
+  --color-rq-tile-border: #dfdfdf;
+  --color-rq-icon-border: #d7d7d7;
+  --color-rq-meta: #8d8d8d;
+  --color-rq-up-next: #414040;
+  --color-rq-hover: #133d68;
+  --color-rq-banner: #1a486b;
+  --color-rq-banner-on: #37bb81;
+  --color-rq-banner-on-hover: #28855d;
+  --color-rq-outline: #d5d5d5;
+  --color-rq-outline-hover: #cccccc;
+  --color-rq-skip: #f6f6f6;
+  --color-rq-skip-hover: #d6d6d6;
+  --color-rq-skip-ink: #727272;
+  --color-rq-skip-ink-hover: #5d5d5d;
+  --color-rq-view: #fbfbfb;
+  --color-rq-view-border: #d0d0d0;
+  --color-rq-view-ink: #4a4a4a;
+  --color-rq-view-hover: #d8d8d8;
+  --color-rq-header-ink: rgb(0 0 0 / 0.71);
+  --color-rq-tab-ink: rgb(0 0 0 / 0.5);
+  --color-rq-menu-active: #1778e7;
+  --color-rq-high: #fff1f2;
+  --color-rq-high-border: rgb(207 74 79 / 0.22);
+  --color-rq-high-ink: #cf4a4f;
+  --color-rq-mid: #fffbeb;
+  --color-rq-mid-border: rgb(202 118 9 / 0.24);
+  --color-rq-mid-ink: #ca7609;
+  --color-rq-low: #f0f9ff;
+  --color-rq-low-border: #bce7fd;
+  --color-rq-low-ink: #0369b6;
+  --color-rq-claimed: #ecfdf5;
+  --color-rq-claimed-border: rgb(4 120 87 / 0.18);
+  --color-rq-claimed-ink: #047857;
+  --color-rq-unclaimed: #fff9e7;
+  --color-rq-unclaimed-border: rgb(175 85 20 / 0.11);
+  --color-rq-unclaimed-ink: #a9591d;
+  --color-rq-panel: #f6f6f6;
+  --color-rq-rule: #e2e2e2;
+  --color-rq-member-border: #e1e1e1;
+  --color-rq-faint: #a9a9a9;
+  --color-rq-member-ink: rgb(11 42 74 / 0.71);
+  --color-rq-member-muted: rgb(104 104 104 / 0.71);
+  --color-rq-senior-border: #f5e3c2;
+  --color-rq-pwd-border: #f4ccce;
+  --color-rq-package-label: #7e7e7e;
+  --color-rq-package-note: #484848;
+  --color-rq-field: #f3f3f3;
+  --color-rq-field-border: #939393;
+  --color-rq-cancel: #f9f9f9;
+  --color-rq-cancel-ink: #808080;
+  --color-rq-cancel-ink-hover: #5e5e5e;
+  --color-rq-sponsor-navy: #0b2647;
+  --color-rq-sponsor-badge: #304965;
+  --color-rq-sponsor-chip: #edf2f8;
+  --color-rq-sponsor-ink: #344259;
+  --color-rq-sponsor-muted: #8e8e8e;
+  --color-rq-sponsor-border: #eaeaea;
+  --color-rq-sponsor-sub: #cdd9e8;
+  --color-rq-sponsor-logo-ink: #6b809d;
+  --color-rq-sponsor-field: #6b6b6b;
+  --color-rq-sponsor-row: #dadada;
+  --color-rq-sponsor-frame: #e3eaf3;
+  --color-rq-danger: #e11d48;
+  --color-rq-danger-soft: #fff1f2;
+  --color-rq-danger-border: #fecdd3;
+
+  /* Public Queue (Figma 2117:10924): alternate row fill and priority pills. */
+  --color-pq-row-alt: #f0f2f6;
+  --color-pq-high: #fff1f2;
+  --color-pq-high-border: #fecdd3;
+  --color-pq-high-ink: #cf4a4f;
+  --color-pq-mid: #fffbeb;
+  --color-pq-mid-border: #fdea9a;
+  --color-pq-mid-ink: #b45309;
+  --color-pq-low: #f0f9ff;
+  --color-pq-low-border: #bae6fd;
+  --color-pq-low-ink: #0369b6;
+  --color-pq-heading: #575757;
+  --color-pq-muted: #606266;
+  --color-pq-search: #f8fafc;
+  --color-pq-label: #616161;
 
 
   /* ------------------------------------------------------------------
@@ -464,6 +613,8 @@
   --shadow-inset-sm: inset 0 0.5px 2px 0 rgb(0 0 0 / 0.25);
   --shadow-inset: inset 0 1px 3px 0 rgb(0 0 0 / 0.25);
   --shadow-control: 2px 4px 4px 0 rgb(0 0 0 / 0.25);
+  /* Mayor Dashboard pop-ups (Figma 297:3582). */
+  --shadow-mayor-modal: 0 12px 40px 0 rgb(10 41 74 / 0.35);
   --shadow-checkbox: inset 0 0 0 2px var(--color-card);
   --shadow-modal: 10px 20px 30px 0 rgb(0 0 0 / 0.25);
   --shadow-sheet: 0 0 5px 5px rgb(0 0 0 / 0.25);
@@ -507,7 +658,6 @@
   --spacing-exit-tab: 51px;
   --spacing-temp-range: 178px;
   --spacing-queue-link: 176px;
-  --spacing-demo-tab: 225px;
   --spacing-demo-tile: 294px;
   --spacing-hotlines-header: 168px;
   --spacing-hotline-tab: 61px;
@@ -551,10 +701,8 @@
   --spacing-hazard-notes: 216px;
   --spacing-evidence-h: 190px;
   /* Admin Incident Report: ticket card with View Report, and the View report panel */
-  --spacing-admin-ticket-h: 377px;
-  --spacing-review: 1190px;
+  --spacing-review: 1316px;
   --spacing-review-h: 944px;
-  --spacing-review-box: 510px;
   --spacing-evidence: 341px;
   --spacing-queue-header-h: 152px;
   --spacing-queue-search: 419px;
@@ -563,6 +711,8 @@
   --spacing-queue-serving: 518px;
   --spacing-queue-serving-h: 348px;
   --spacing-sponsors-h: 294px;
+  /* Public Queue Now Serving card height (Figma 2117:10924). */
+  --spacing-pq-serving-h: 372px;
   --spacing-sponsor-logo: 230px;
 
   /* Type sizes used by the sidebar brand and nav labels */
@@ -585,6 +735,9 @@
   --text-inv-title: 29px;
   --text-inv-title--line-height: 33px;
   --text-aq-now: 32px;
+  /* Now Serving reference on the admin Relief Goods Distribution card (Figma 2221:17362). */
+  --text-rq-serving: 40px;
+  --text-rq-serving--line-height: 48px;
   --text-brand: 64px;
   /* Scraped summaries run longer than the design's headlines, hence smaller than Figma's 45px. */
   --text-news: 32px;
@@ -1093,6 +1246,33 @@ input, select, textarea, button {
 .map-zone--danger {
   stroke: var(--color-zone-danger);
   fill: var(--color-zone-danger);
+}
+.map-zone--very-high {
+  stroke: #e63539;
+  fill: #e63539;
+  fill-opacity: 0.44;
+}
+.map-zone--high {
+  stroke: #f97316;
+  fill: #fb923c;
+  fill-opacity: 0.4;
+}
+.map-zone--moderate {
+  stroke: #7e22ce;
+  fill: #a855f7;
+  fill-opacity: 0.34;
+}
+.map-zone--low {
+  stroke: #18794e;
+  fill: #84cc16;
+  fill-opacity: 0.32;
+}
+.map-zone--draft {
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  fill: var(--color-primary);
+  fill-opacity: 0.22;
 }
 /* Evacuation Plans planning areas: coastal is a dashed orange outline, inland a solid green one. */
 .map-zone--coastal {

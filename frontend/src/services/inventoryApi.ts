@@ -123,7 +123,7 @@ interface BackendDashboardSummary {
   readyBundlesCount?: number;
 }
 
-interface BackendStockTransaction {
+export interface BackendStockTransaction {
   id: number;
   itemId: number | null;
   itemSku: string | null;
@@ -408,4 +408,19 @@ export async function fetchInventoryStatValues(): Promise<Record<InventoryStatKe
     'low-stock': summary.lowStockCount + summary.restockNeededCount + summary.outOfStockCount,
     deployed: summary.deployedCount ?? 0,
   };
+}
+
+export interface DispatchOrderPayload {
+  itemId: number;
+  quantity: number;
+  destinationCenter: string;
+  remarks?: string;
+}
+
+/** Takes stock out for a relief dispatch and logs it ("Dispatched to …"). POST /api/v1/inventory/dispatch. */
+export async function dispatchReliefGoods(payload: DispatchOrderPayload): Promise<BackendInventoryItem> {
+  return apiFetch<BackendInventoryItem>('/v1/inventory/dispatch', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }

@@ -1,20 +1,26 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import { useHazardZones } from '../../lib/hazardZones';
 import { PageHeader } from '../../components/PageHeader';
 import { useWithBase } from '../../lib/routeBase';
 import { hotlinesPath } from '../../routes';
+import { DefaultHazardMapsModal } from './components/DefaultHazardMapsModal';
 import { EvacuationCenterList } from './components/EvacuationCenterList';
 import { EvacuationMap } from './components/EvacuationMap';
 import { useEvacuationRouting } from './useEvacuationRouting';
 
 /**
- * Evacuation Plans (flow screen 5). Selecting a center highlights it and pans the map. Centers are ranked by
- * road distance (Dijkstra in the backend) from your location or a point you click on the map.
+ * Evacuation Plans (flow screen 5). Selecting a center highlights it and pans the map.
+ * Centers are ranked by road distance (Dijkstra in the backend) from your location or a point you click on the map.
  */
 export function EvacuationPage() {
   const withBase = useWithBase();
   // Set when opened from the Incident Report's "Open Disaster Safeway" button; the draft is saved, so going back restores it.
   const returnTo = (useLocation().state as { returnTo?: string } | null)?.returnTo;
   const { centers, selectedId, select, userLocation, setUserLocation, locate, focus } = useEvacuationRouting();
+  const hazardZones = useHazardZones();
+  const [showHazards, setShowHazards] = useState(true);
+  const [officialMapsOpen, setOfficialMapsOpen] = useState(false);
 
   return (
     <>
@@ -39,6 +45,10 @@ export function EvacuationPage() {
           focus={focus}
           onPickLocation={setUserLocation}
           onLocate={locate}
+          hazardZones={hazardZones}
+          showHazards={showHazards}
+          onToggleHazards={() => setShowHazards((v) => !v)}
+          onOpenOfficialMaps={() => setOfficialMapsOpen(true)}
         />
         <div className="flex h-evac-h w-evac-side shrink-0 flex-col gap-5">
           <EvacuationCenterList centers={centers} selectedId={selectedId} onSelect={select} />
@@ -50,6 +60,7 @@ export function EvacuationPage() {
           </Link>
         </div>
       </div>
+      {officialMapsOpen && <DefaultHazardMapsModal onExit={() => setOfficialMapsOpen(false)} />}
     </>
   );
 }
