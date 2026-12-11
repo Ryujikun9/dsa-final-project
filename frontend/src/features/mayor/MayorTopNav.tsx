@@ -1,9 +1,13 @@
 import { Link, NavLink } from 'react-router';
 import logo from '../../assets/sidebar/logo.png';
-import { NAV_LINK_CLASS } from '../../components/TopNav';
+import chevron from '../../assets/admin/nav-chevron.svg';
+import { NAV_LINK_CLASS, NavMenu } from '../../components/TopNav';
 import { ProfileMenu } from '../../components/ProfileMenu';
-import { MAYOR_TOP_NAV_LINKS } from '../../data/navigation';
+import { MAYOR_INVENTORY_MENU, MAYOR_TOP_NAV_LINKS } from '../../data/navigation';
 import { MAYOR_ROUTES } from '../../routes';
+
+/** Same chevron as the admin bar's Inventory menu: points down, flips up while open. */
+const CHEVRON = { src: chevron, className: 'mx-1 rotate-90', openClassName: 'mx-1 -rotate-90' };
 
 /**
  * Top bar of the Mayor's Command Center (Figma 282:2833). Every link, the profile menu included,
@@ -28,6 +32,9 @@ export function MayorTopNav() {
               </NavLink>
             </li>
           ))}
+          <li>
+            <NavMenu label="Inventory" chevron={CHEVRON} items={MAYOR_INVENTORY_MENU} activePath={MAYOR_ROUTES.inventory} />
+          </li>
         </ul>
       </nav>
       <ProfileMenu routes={MAYOR_ROUTES} />
