@@ -290,3 +290,45 @@ export const SAMPLE_BUNDLES: readonly BundleSummary[] = [
   { id: 'b3', name: 'Evacuation Center Bundle', headline: '44 bundles', description: 'Shelter and sanitation supplies', level: 'low-stock', pill: 'Low Stock' },
   { id: 'b4', name: 'DSWD Relief Goods', headline: '0 more can be made', description: 'Limiting item: Powdered Milk', level: 'no-stock', pill: 'No Stock' },
 ];
+
+/** One household on a purok's relief list, for the claimed / not claimed table in the purok pop-up. */
+export interface PurokClaim {
+  reference: string;
+  name: string;
+  householdSize: number;
+  claimed: boolean;
+}
+
+/**
+ * Placeholder claim lists per purok. The relief queue tracks claims but not the purok a household
+ * lives in, so these stand in until requests carry an address or purok.
+ */
+export const PUROK_CLAIMS: Readonly<Record<string, readonly PurokClaim[]>> = {
+  'purok-1': [
+    { reference: 'RR-0101', name: 'Maria Santos', householdSize: 5, claimed: true },
+    { reference: 'RR-0102', name: 'Jose Dela Cruz', householdSize: 4, claimed: true },
+    { reference: 'RR-0103', name: 'Ana Reyes', householdSize: 6, claimed: true },
+    { reference: 'RR-0104', name: 'Pedro Bautista', householdSize: 3, claimed: false },
+    { reference: 'RR-0105', name: 'Luz Garcia', householdSize: 7, claimed: true },
+    { reference: 'RR-0106', name: 'Ramon Villanueva', householdSize: 4, claimed: false },
+    { reference: 'RR-0107', name: 'Elena Mendoza', householdSize: 5, claimed: true },
+    { reference: 'RR-0108', name: 'Carlos Ramos', householdSize: 2, claimed: true },
+  ],
+  'purok-2': [
+    { reference: 'RR-0201', name: 'Teresa Aquino', householdSize: 4, claimed: true },
+    { reference: 'RR-0202', name: 'Manuel Castillo', householdSize: 6, claimed: false },
+    { reference: 'RR-0203', name: 'Rosa Fernandez', householdSize: 3, claimed: true },
+    { reference: 'RR-0204', name: 'Antonio Navarro', householdSize: 5, claimed: false },
+    { reference: 'RR-0205', name: 'Carmen Torres', householdSize: 4, claimed: true },
+    { reference: 'RR-0206', name: 'Ricardo Flores', householdSize: 6, claimed: false },
+    { reference: 'RR-0207', name: 'Gloria Morales', householdSize: 2, claimed: true },
+  ],
+  'purok-3': [
+    { reference: 'RR-0301', name: 'Felipe Rivera', householdSize: 5, claimed: false },
+    { reference: 'RR-0302', name: 'Cristina Lopez', householdSize: 4, claimed: true },
+    { reference: 'RR-0303', name: 'Eduardo Gonzales', householdSize: 7, claimed: false },
+    { reference: 'RR-0304', name: 'Lorna Pascual', householdSize: 3, claimed: false },
+    { reference: 'RR-0305', name: 'Andres Mercado', householdSize: 5, claimed: true },
+    { reference: 'RR-0306', name: 'Imelda Ocampo', householdSize: 4, claimed: false },
+  ],
+};

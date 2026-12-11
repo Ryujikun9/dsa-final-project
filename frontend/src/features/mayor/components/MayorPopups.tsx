@@ -1,7 +1,81 @@
-import type { Dispatch, EvacuationCenterRelief } from '../../../data/mayor/dashboard';
+import { useState } from 'react';
+import { PUROK_CLAIMS, type Dispatch, type EvacuationCenterRelief, type PurokClaim } from '../../../data/mayor/dashboard';
 import { formatNumber, servedFill } from '../format';
 import { MayorModal } from './MayorModal';
 import { Note, PillButton, ProgressBar, StatTile, StatusPill } from './ui';
+
+/* ------------------------------------------------------------------ Claimed / not claimed list */
+
+type ClaimFilter = 'all' | 'claimed' | 'unclaimed';
+
+const CLAIM_COLS = 'grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1fr)] items-center gap-3';
+
+/** Households on the purok's relief list and whether each has claimed (sample data for now). */
+function ClaimsTable({ rows }: { rows: readonly PurokClaim[] }) {
+  const [filter, setFilter] = useState<ClaimFilter>('all');
+  const claimed = rows.filter((row) => row.claimed).length;
+  const tabs: readonly { key: ClaimFilter; label: string }[] = [
+    { key: 'all', label: `All (${rows.length})` },
+    { key: 'claimed', label: `Claimed (${claimed})` },
+    { key: 'unclaimed', label: `Not claimed (${rows.length - claimed})` },
+  ];
+  const visible = rows.filter((row) => (filter === 'all' ? true : filter === 'claimed' ? row.claimed : !row.claimed));
+
+  return (
+    <section aria-label="Households that claimed relief" className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-heading text-body font-bold text-mayor-title">Claimed / not claimed</h3>
+        <div role="group" aria-label="Filter households" className="flex gap-1.5">
+          {tabs.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              aria-pressed={filter === tab.key}
+              onClick={() => setFilter(tab.key)}
+              className={`cursor-pointer rounded-tab px-3 py-1 font-heading text-caption font-semibold whitespace-nowrap transition-colors ${
+                filter === tab.key ? 'bg-primary text-white' : 'bg-mayor-tile text-navy hover:bg-mayor-close'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div role="table" aria-label="Households" className="overflow-hidden rounded-card border border-surface">
+        <div role="row" className={`${CLAIM_COLS} bg-mayor-tile px-4 py-2 font-heading text-caption font-semibold text-mayor-title`}>
+          <span role="columnheader">NAME</span>
+          <span role="columnheader" className="text-center">REFERENCE</span>
+          <span role="columnheader" className="text-center">HOUSEHOLD</span>
+          <span role="columnheader" className="text-center">STATUS</span>
+        </div>
+        <div className="max-h-64 overflow-y-auto">
+          {visible.length === 0 ? (
+            <p className="px-4 py-3 type-body text-muted">No households in this list.</p>
+          ) : (
+            visible.map((row) => (
+              <div key={row.reference} role="row" className={`${CLAIM_COLS} border-t border-surface px-4 py-2.5 font-heading`}>
+                <span role="cell" className="truncate text-subtitle font-semibold text-navy">{row.name}</span>
+                <span role="cell" className="text-center text-caption font-medium text-muted tabular-nums">{row.reference}</span>
+                <span role="cell" className="text-center text-caption font-medium text-muted tabular-nums">
+                  {row.householdSize} {row.householdSize === 1 ? 'person' : 'people'}
+                </span>
+                <span role="cell" className="flex justify-center">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-caption font-semibold whitespace-nowrap ${
+                      row.claimed ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'
+                    }`}
+                  >
+                    {row.claimed ? 'Claimed' : 'Not claimed'}
+                  </span>
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 /* ------------------------------------------------------------------ Evacuation center (297:3471) */
 
@@ -69,6 +143,7 @@ export function EvacuationCenterModal({
           {formatNumber(waiting)} evacuees have not received relief yet. Next distribution: {center.nextDistribution}.
         </Note>
       )}
+      <ClaimsTable rows={PUROK_CLAIMS[center.id] ?? []} />
     </MayorModal>
   );
 }

@@ -22,8 +22,8 @@ const PREVIEW_ROWS = 8;
 
 const FILL = { 'no-stock': 'bg-mayor-critical', 'low-stock': 'bg-mayor-warning', 'in-stock': 'bg-mayor-covered' } as const;
 
-/** Column widths shared by the header and the rows (Figma 284:2864), spread across the row now there is no action button. */
-const COLS = 'grid grid-cols-[minmax(220px,1.6fr)_140px_minmax(90px,1fr)_minmax(110px,1fr)_minmax(130px,1.2fr)_minmax(110px,1fr)] items-center gap-4';
+/** Column widths shared by the header and the rows (Figma 284:2864): the item name, then five equal, centred columns. */
+const COLS = 'grid grid-cols-[minmax(220px,1.6fr)_repeat(5,minmax(0,1fr))] items-center gap-6';
 
 function coverageLabel(row: Shortfall): string {
   if (row.coverage >= 100) return `${row.coverage}% · covered`;
@@ -73,10 +73,10 @@ export function ShortfallsCard({ rows, totalEvacuees }: ShortfallsCardProps) {
       <div className={`${COLS} px-6 font-heading text-label font-semibold text-mayor-title`} aria-hidden>
         <span>ITEM</span>
         <span className="text-center">CATEGORY</span>
-        <span>ON HAND</span>
-        <span>NEEDED</span>
-        <span>COVERAGE</span>
-        <span>STATUS</span>
+        <span className="text-center">ON HAND</span>
+        <span className="text-center">NEEDED</span>
+        <span className="text-center">COVERAGE</span>
+        <span className="text-center">STATUS</span>
       </div>
 
       {visible.length === 0 ? (
@@ -96,19 +96,19 @@ export function ShortfallsCard({ rows, totalEvacuees }: ShortfallsCardProps) {
                 <div className="flex justify-center">
                   <CategoryTag>{row.groupLabel}</CategoryTag>
                 </div>
-                <p className="flex items-baseline gap-1 whitespace-nowrap">
+                <p className="flex items-baseline justify-center gap-1 whitespace-nowrap">
                   <span className="font-heading text-card-title font-bold text-ink tabular-nums">{formatNumber(row.onHand)}</span>
                   <span className="font-heading text-label font-normal text-mayor-meta">{row.unit}</span>
                 </p>
-                <p className="flex items-baseline gap-1 whitespace-nowrap">
+                <p className="flex items-baseline justify-center gap-1 whitespace-nowrap">
                   <span className="font-heading text-card-title font-bold text-ink tabular-nums">{formatNumber(row.needed)}</span>
                   <span className="font-heading text-label font-normal text-mayor-meta">needed</span>
                 </p>
-                <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col items-center gap-1.5">
                   <ProgressBar percent={row.coverage} fill={FILL[row.level]} label={`${row.name} coverage`} stub />
                   <p className="font-heading text-caption font-semibold whitespace-nowrap text-muted">{coverageLabel(row)}</p>
                 </div>
-                <div>
+                <div className="flex justify-center">
                   <StatusPill tone={row.level} />
                 </div>
               </li>
