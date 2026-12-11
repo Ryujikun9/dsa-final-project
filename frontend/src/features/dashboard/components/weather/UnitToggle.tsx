@@ -1,14 +1,13 @@
 import { UnderlineTab } from '../../../../components/UnderlineTab';
+import { setTemperatureUnit, useTemperatureUnit } from '../../../../lib/temperatureUnit';
 
-/** °C / °F switch. [UNCONNECTED] in the flow doc: °C stays selected. */
+/** °C / °F switch for the weather details. The choice is shared with mobile and remembered. */
 export function UnitToggle() {
-  const handleSelect = () => {
-    // TODO(unconnected): switch the panel between Celsius and Fahrenheit.
-  };
+  const { unit } = useTemperatureUnit();
   return (
     <div role="tablist" aria-label="Temperature unit" className="flex gap-4.5">
-      <UnderlineTab label="°C" active tone="light" onClick={handleSelect} />
-      <UnderlineTab label="°F" active={false} tone="light" onClick={handleSelect} />
+      <UnderlineTab label="°C" active={unit === 'C'} tone="light" onClick={() => setTemperatureUnit('C')} />
+      <UnderlineTab label="°F" active={unit === 'F'} tone="light" onClick={() => setTemperatureUnit('F')} />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import type {
   MapMarker,
   MapZone,
 } from '../types/dashboard';
+import { EVACUATION_CENTERS } from './evacuation';
 
 /** Map view, default planning zones, and official Barangay 1 (Poblacion, Bacacay) hazard map data. */
 
@@ -48,11 +49,11 @@ export const DANGER_ZONES: readonly MapZone[] = [
   },
 ];
 
-export const EVACUATION_MARKERS: readonly MapMarker[] = [
-  { id: 'barangay-hall', name: 'Barangay 1 Barangay Hall', position: [13.2967, 123.79408] },
-  { id: 'basketball-court', name: 'Barangay 1 Basketball Court', position: [13.29665, 123.79499] },
-  { id: 'east-central-school', name: 'Bacacay East Central School', position: [13.28987, 123.7923] },
-];
+export const EVACUATION_MARKERS: readonly MapMarker[] = EVACUATION_CENTERS.map(({ id, name, position }) => ({
+  id,
+  name,
+  position,
+}));
 
 export const HAZARD_TYPE_META: Record<
   DisasterHazardType,

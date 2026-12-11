@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import plusIcon from '../../../assets/admin/inventory/add.svg';
 import exportIcon from '../../../assets/admin/inventory/export-navy.svg';
@@ -6,43 +6,89 @@ import filterIcon from '../../../assets/admin/inventory/filter-navy.svg';
 import emptyIcon from '../../../assets/admin/dashboard/food-pack.svg';
 import searchIcon from '../../../assets/records/search.svg';
 import {
-  INVENTORY_ITEMS,
   ITEM_CATEGORY_CHIPS,
-  ITEMS_UPDATED_LABEL,
-  type InventoryItem,
   type ItemCategoryFilter,
 } from '../../../data/admin/inventory';
+import type { ItemSortMode } from '../../../features/admin/inventory/components/ItemsToolbar';
 import { ADMIN_ROUTES } from '../../../routes';
+import {
+  downloadInventoryExcel,
+  fetchInventoryItems,
+  searchInventoryTrie,
+  toUiInventoryItem,
+} from '../../../services/inventoryApi';
 import { MobileItemCard } from './components/MobileItemCard';
-import { MobileItemForm } from './components/MobileItemForm';
+import { MobileItemForm, type MobileEditableItem } from './components/MobileItemForm';
 import { MobileScreenHeading } from './components/MobileScreenHeading';
 
 const TOOL = 'flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-card border border-mobile-tab-border bg-white px-2.5 text-inv-sm font-semibold text-navy';
+
+const SORT_ORDER: ItemSortMode[] = ['default', 'name', 'qty-asc', 'qty-desc', 'exp-asc'];
+const SORT_LABELS: Record<ItemSortMode, string> = {
+  default: 'Filter & Sort',
+  name: 'Sort: Name A–Z',
+  'qty-asc': 'Sort: Qty Low–High',
+  'qty-desc': 'Sort: Qty High–Low',
+  'exp-asc': 'Sort: Exp. Date',
+};
 
 function readCategory(value: string | null): ItemCategoryFilter {
   return ITEM_CATEGORY_CHIPS.find((chip) => chip.key === value)?.key ?? 'all';
 }
 
-/**
- * Inventory - Items on mobile (Figma Mobile · Items / All 1733:18125, Food & Water 1733:18412,
- * Medical 1733:18537, Rescue Gear 1733:18620, Others 1733:18703). ?category= picks the chip, like desktop.
- * Add and Edit Details open the full-screen item form.
- */
+/** Inventory - Items on mobile, wired to Spring Boot API + Trie search + Excel export. */
 export function MobileInventoryItemsPage() {
   const [params] = useSearchParams();
   const category = readCategory(params.get('category'));
+  const [items, setItems] = useState<MobileEditableItem[]>([]);
   const [query, setQuery] = useState('');
-  /** null: closed. 'add': Add new item. An item: Edit item. */
-  const [form, setForm] = useState<'add' | InventoryItem | null>(null);
-  const q = query.trim().toLowerCase();
-  const items = INVENTORY_ITEMS.filter(
-    (item) =>
-      (category === 'all' || item.category === category) &&
-      (!q || item.name.toLowerCase().includes(q) || item.sku.toLowerCase().includes(q)),
-  );
+  const [sortMode, setSortMode] = useState<ItemSortMode>('default');
+  const [form, setForm] = useState<'add' | MobileEditableItem | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadItems = useCallback(async (searchText: string) => {
+    try {
+      const trimmed = searchText.trim();
+      const raw = trimmed ? await searchInventoryTrie(trimmed) : await fetchInventoryItems();
+      setItems(raw.map(toUiInventoryItem));
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to fetch inventory items');
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void loadItems(query);
+    }, query.trim() ? 200 : 0);
+    return () => clearTimeout(timer);
+  }, [query, loadItems]);
+
+  const visibleItems = useMemo(() => {
+    const filtered = category === 'all' ? items : items.filter((item) => item.category === category);
+    const copy = [...filtered];
+    if (sortMode === 'name') {
+      copy.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sortMode === 'qty-asc') {
+      copy.sort((a, b) => a.quantity - b.quantity);
+    } else if (sortMode === 'qty-desc') {
+      copy.sort((a, b) => b.quantity - a.quantity);
+    } else if (sortMode === 'exp-asc') {
+      copy.sort((a, b) => {
+        if (!a.rawExpiration && !b.rawExpiration) return 0;
+        if (!a.rawExpiration) return 1;
+        if (!b.rawExpiration) return -1;
+        return a.rawExpiration.localeCompare(b.rawExpiration);
+      });
+    } else {
+      copy.sort((a, b) => b.backendId - a.backendId);
+    }
+    return copy;
+  }, [items, category, sortMode]);
+
   const categoryLabel = ITEM_CATEGORY_CHIPS.find((chip) => chip.key === category)?.label ?? '';
-  const handleTool = () => {
-    // TODO(unconnected): Filter & Sort and Export CSV have no design or action yet, same as desktop.
+  const handleCycleSort = () => {
+    setSortMode((prev) => SORT_ORDER[(SORT_ORDER.indexOf(prev) + 1) % SORT_ORDER.length]);
   };
 
   return (
@@ -73,13 +119,13 @@ export function MobileInventoryItemsPage() {
           />
         </label>
         <div className="flex gap-2">
-          <button type="button" onClick={handleTool} className={TOOL}>
+          <button type="button" onClick={handleCycleSort} className={TOOL}>
             <img src={filterIcon} alt="" className="h-3.25 w-4" />
-            Filter &amp; Sort
+            {SORT_LABELS[sortMode]}
           </button>
-          <button type="button" onClick={handleTool} className={TOOL}>
+          <button type="button" onClick={downloadInventoryExcel} className={TOOL}>
             <img src={exportIcon} alt="" className="h-3.5 w-4" />
-            Export CSV
+            Export Excel
           </button>
         </div>
         <nav aria-label="Item categories" className="flex flex-wrap gap-1.5">
@@ -100,15 +146,19 @@ export function MobileInventoryItemsPage() {
           })}
         </nav>
       </div>
+      {error && (
+        <div className="rounded-[12px] border border-red-300 bg-red-50 px-3 py-2 text-inv-xs font-medium text-red-700">
+          {error}
+        </div>
+      )}
       <p className="flex items-center gap-1">
         <span className="flex-1 text-inv-xs font-semibold text-inv-ink">
-          {items.length} {items.length === 1 ? 'item' : 'items'} found
+          {visibleItems.length} {visibleItems.length === 1 ? 'item' : 'items'} found
         </span>
-        <span className="text-inv-2xs font-medium text-mobile-tab-text">{ITEMS_UPDATED_LABEL}</span>
       </p>
-      {items.length > 0 ? (
+      {visibleItems.length > 0 ? (
         <ul className="flex flex-col gap-2.25">
-          {items.map((item) => (
+          {visibleItems.map((item) => (
             <li key={item.id}>
               <MobileItemCard item={item} onEdit={() => setForm(item)} />
             </li>
@@ -117,13 +167,21 @@ export function MobileInventoryItemsPage() {
       ) : (
         <div className="flex flex-col items-center gap-1.5 rounded-[14px] border border-mobile-tab-border bg-white px-4 py-6 text-center">
           <img src={emptyIcon} alt="" className="h-5 w-5.5" />
-          <p className="mt-1 text-inv-name font-bold text-inv-ink">{q ? 'No matching items' : `No items in ${categoryLabel}`}</p>
-          <p className="text-inv-sm text-mobile-tab-text">
-            {q ? 'Try another name or SKU.' : 'Choose another category to view inventory.'}
+          <p className="mt-1 text-inv-name font-bold text-inv-ink">
+            {query.trim() ? 'No matching items' : `No items in ${categoryLabel}`}
+          </p>
+          <p className="text-inv-xs text-mobile-tab-text">
+            {query.trim() ? 'Try another search term or category.' : 'Items added here will appear in this list.'}
           </p>
         </div>
       )}
-      {form && <MobileItemForm item={form === 'add' ? undefined : form} onClose={() => setForm(null)} />}
+      {form && (
+        <MobileItemForm
+          item={form === 'add' ? undefined : form}
+          onClose={() => setForm(null)}
+          onSaved={() => void loadItems(query)}
+        />
+      )}
     </>
   );
 }

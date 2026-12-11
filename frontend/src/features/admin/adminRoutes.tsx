@@ -17,6 +17,9 @@ import { InventoryBundlesPage } from './inventory/InventoryBundlesPage';
 import { InventoryItemsPage } from './inventory/InventoryItemsPage';
 import { InventoryLogPage } from './inventory/InventoryLogPage';
 
+/** The Information Center's index route draws no panel over the dashboard (an element keeps React Router from warning). */
+const NO_PANEL = <></>;
+
 /** Every admin screen, under /admin with the admin layout. */
 export const adminRoutes: RouteObject = {
   path: ADMIN_ROUTES.root,
@@ -44,7 +47,7 @@ export const adminRoutes: RouteObject = {
       children: [
         {
           element: <InfoCenterDashboard />,
-          children: [{ index: true }, { path: 'first-aid/:aid', element: <FirstAidRoute /> }],
+          children: [{ index: true, element: NO_PANEL }, { path: 'first-aid/:aid', element: <FirstAidRoute /> }],
         },
         { path: ':topic', element: <InfoGuideRoute /> },
       ],

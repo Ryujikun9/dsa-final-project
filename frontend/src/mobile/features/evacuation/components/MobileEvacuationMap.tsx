@@ -1,9 +1,10 @@
 import L from 'leaflet';
 import { useEffect } from 'react';
-import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip, useMap } from 'react-leaflet';
+import { CircleMarker, MapContainer, Marker, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import evacMarkerIcon from '../../../../assets/dashboard/evac-marker.png';
 import { HAZARD_RISK_META, HAZARD_TYPE_META } from '../../../../data/barangayMap';
 import { BARANGAY_BOUNDARY, EVACUATION_MAP_CENTER, EVACUATION_MAP_ZOOM } from '../../../../data/evacuation';
+import { ZoneLayers } from '../../../../features/dashboard/map/ZoneLayers';
 import { FlyToCenter } from '../../../../features/evacuation/components/FlyToCenter';
 import { RouteLayers } from '../../../../features/evacuation/components/RouteLayers';
 import '../../../../lib/map/leafletPatches';
@@ -11,13 +12,14 @@ import { MAP_ATTRIBUTION, MAP_TILE_URL } from '../../../../lib/map/mapConfig';
 import type { EvacuationCenter, HazardLandZone, LatLng } from '../../../../types/dashboard';
 import type { RoutedCenter } from '../../../../types/evacuation';
 
-/** Same marker, boundary and labels as the desktop evacuation map. */
+/** Same markers, zones and labels as the desktop evacuation map. */
 const EVAC_ICON = L.icon({ iconUrl: evacMarkerIcon, iconSize: [36, 32], iconAnchor: [18, 28] });
 const BOUNDARY_STYLE = { className: 'map-boundary' };
 const USER_STYLE = { className: 'map-user' };
 const DRAFT_PIN_STYLE = { color: '#1f5fa8', fillColor: '#1f5fa8', fillOpacity: 0.9, weight: 2 };
 const DRAFT_POLY_STYLE = { className: 'map-zone--draft' };
 const DRAFT_VERTEX_STYLE = { color: '#1f5fa8', fillColor: '#ffffff', fillOpacity: 1, weight: 2 };
+const ZONES_VISIBLE = { safe: true, danger: false, evacuation: false } as const;
 
 /** Leaflet only re-measures itself on window resizes. This also re-measures when the map's own box changes (sheet opened or closed). */
 function InvalidateOnResize() {
@@ -48,7 +50,6 @@ interface MobileEvacuationMapProps {
 /** Evacuation map. It fills the space above the controls and is never covered by them. */
 export function MobileEvacuationMap({
   centers,
-  selectedId,
   onSelect,
   userLocation,
   route = null,
@@ -69,6 +70,8 @@ export function MobileEvacuationMap({
       attributionControl={false}
       className="absolute inset-0"
     >
+      <TileLayer attribution={MAP_ATTRIBUTION} url={MAP_TILE_URL} />
+      <ZoneLayers visible={ZONES_VISIBLE} />
       <TileLayer attribution={MAP_ATTRIBUTION} url={MAP_TILE_URL} />
       <Polygon positions={[...BARANGAY_BOUNDARY]} pathOptions={BOUNDARY_STYLE} />
 
@@ -111,14 +114,12 @@ export function MobileEvacuationMap({
         </CircleMarker>
       )}
 
+
       {centers.map((center) => {
-        const selected = center.id === selectedId;
         return (
           <Marker key={center.id} position={center.position} icon={EVAC_ICON} eventHandlers={{ click: () => onSelect(center.id) }}>
-            {/* Only the selected center keeps its name on the map; the others would pile up on a small screen. */}
+            {/* Names stay hidden on the map; the list below names each center. */}
             <Tooltip
-              key={selected ? 'selected' : 'idle'}
-              permanent={selected}
               direction="top"
               offset={[0, -30]}
               className={`evac-label ${selected ? 'evac-label--selected' : ''} ${center.isFull ? 'evac-label--full' : ''}`}
@@ -128,7 +129,7 @@ export function MobileEvacuationMap({
           </Marker>
         );
       })}
-      <RouteLayers path={route?.path ?? null} onPickLocation={onPickLocation} />
+      <PickLocationOnClick onPick={onPickLocation} />
       <FlyToCenter position={focus} />
       <InvalidateOnResize />
     </MapContainer>

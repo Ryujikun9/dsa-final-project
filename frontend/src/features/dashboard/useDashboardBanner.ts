@@ -1,8 +1,7 @@
 import { useMatch } from 'react-router';
-import { HOUSEHOLD_REQUESTS } from '../../data/admin/queue';
-import { useReliefBannerActive } from '../../lib/reliefBanner';
+import { useReliefStatus } from '../../lib/reliefBanner';
 
-export type DashboardBanner = 'weather' | 'queue' | 'register';
+type DashboardBanner = 'weather' | 'queue' | 'register';
 
 interface DashboardPaths {
   dashboard: string;
@@ -17,15 +16,16 @@ interface DashboardPaths {
  * - once the admin turns on the relief goods banner: Register Now while nobody has requested
  *   relief goods yet, then Now Serving (with Up next) once there are requests.
  * - otherwise: the weather card.
- * TODO(backend): count requests from the server instead of the sample request history.
+ * The switch and the request count come from the server (GET /api/relief-requests/registration-status).
  */
 export function useDashboardBanner(paths: DashboardPaths) {
   const afterTyphoon = useMatch(`${paths.dashboardTyphoon}/*`) !== null;
   const noRegistry = useMatch(`${paths.dashboardNoRegistry}/*`) !== null;
-  const reliefActive = useReliefBannerActive();
+  const reliefStatus = useReliefStatus();
+  const reliefActive = reliefStatus?.open ?? false;
 
   const base = noRegistry ? paths.dashboardNoRegistry : afterTyphoon ? paths.dashboardTyphoon : paths.dashboard;
-  const hasRequests = HOUSEHOLD_REQUESTS.length > 0;
+  const hasRequests = (reliefStatus?.waiting ?? 0) > 0;
 
   let banner: DashboardBanner = 'weather';
   if (noRegistry) banner = 'register';

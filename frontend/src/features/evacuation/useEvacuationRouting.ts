@@ -16,7 +16,6 @@ export function useEvacuationRouting() {
   const [routedCenters, setRoutedCenters] = useState<RoutedCenter[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [routeId, setRouteId] = useState<string | null>(null);
   /** Where the map should fly to next (a tapped center or the user's new location). */
   const [focus, setFocus] = useState<LatLng | null>(null);
   const siteRecords = useEvacuationSites();
@@ -70,21 +69,14 @@ export function useEvacuationRouting() {
   }, [routedCenters, siteRecords, userLocation]);
 
   const route = routeId ? (centers.find((center) => center.id === routeId) ?? null) : null;
-
   const select = useCallback(
     (id: string) => {
       setSelectedId(id);
-      setRouteId((current) => (current === id ? current : null));
       const center = centers.find((item) => item.id === id);
       if (center) setFocus(center.position);
     },
     [centers],
   );
-
-  /** Start the route to the selected center, or stop it if it is already running. */
-  const toggleRoute = useCallback(() => {
-    if (selectedId) setRouteId((current) => (current === selectedId ? null : selectedId));
-  }, [selectedId]);
 
   /** Use the device's GPS. Browsers only allow this on HTTPS or localhost. */
   const locate = useCallback(() => {

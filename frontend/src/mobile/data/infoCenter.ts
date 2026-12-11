@@ -5,7 +5,7 @@ import { GO_BAG_COLUMNS } from '../../data/informationCenter';
 import type { InfoTopic } from '../../routes';
 import type { GoBagItem } from '../../types/infoCenter';
 
-export interface MobileFactArticle {
+interface MobileFactArticle {
   title: string;
   /** Source link, shown in full under the title. */
   url: string;

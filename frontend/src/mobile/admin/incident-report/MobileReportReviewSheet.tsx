@@ -9,6 +9,7 @@ import magnifierIcon from '../../../assets/admin/incident-report/magnifier-plus.
 import roleIcon from '../../../assets/admin/incident-report/role.svg';
 import { REVIEW_STATUSES, type IncidentReportDetail } from '../../../data/admin/incidentReports';
 import { INCIDENT_CATEGORIES, INCIDENT_PRIORITIES } from '../../../data/incidentReport';
+import type { ReviewDecisionValues } from '../../../features/admin/incident-report/components/ReviewDecisionFooter';
 import { StatusMenu } from '../../../features/admin/incident-report/components/StatusMenu';
 import type { IncidentTicket } from '../../../types/dashboard';
 import { MobileTicketCategory, MobileTicketPriority, MobileTicketStatus } from '../../features/incident-report/track/MobileTicketCard';
@@ -17,6 +18,9 @@ import { MobileBottomSheet } from '../../features/queue/components/MobileBottomS
 interface MobileReportReviewSheetProps {
   ticket: IncidentTicket;
   detail: IncidentReportDetail;
+  saving?: boolean;
+  saveError?: string | null;
+  onFinish: (values: ReviewDecisionValues) => Promise<void> | void;
   onClose: () => void;
 }
 
@@ -59,21 +63,39 @@ function Field({ icon, label, value, iconClass = 'size-5' }: { icon: string; lab
 
 /**
  * View Report on mobile (Figma 1956:24337): the whole report in a sheet that slides up over the list,
- * with the same six sections and decision footer as the desktop panel. The status choice is local only.
+ * with editable Admin Decision / Status, Assigned Response Unit, and Remarks persisted on Finish.
  */
-export function MobileReportReviewSheet({ ticket, detail, onClose }: MobileReportReviewSheetProps) {
+export function MobileReportReviewSheet({
+  ticket,
+  detail,
+  saving = false,
+  saveError = null,
+  onFinish,
+  onClose,
+}: MobileReportReviewSheetProps) {
   const category = INCIDENT_CATEGORIES.find((choice) => choice.value === detail.category);
   const priority = INCIDENT_PRIORITIES.find((choice) => choice.value === ticket.priority);
   const [status, setStatus] = useState(detail.decision);
+  const [responseUnit, setResponseUnit] = useState(detail.responseUnit);
+  const [remarks, setRemarks] = useState(detail.remarks);
   const [statusOpen, setStatusOpen] = useState(false);
+  const [fullEvidenceOpen, setFullEvidenceOpen] = useState(false);
   const currentStatus = REVIEW_STATUSES.find((option) => option.value === status) ?? REVIEW_STATUSES[0];
+  const isVideo = Boolean(
+    detail.evidence &&
+      (detail.evidence.contentType?.startsWith('video/') || /\.(mp4|mov|webm)$/i.test(detail.evidence.fileName)),
+  );
 
   return (
     <MobileBottomSheet labelledBy={TITLE_ID} onClose={onClose} className="h-[calc(100dvh-24px)]">
       {(close) => {
         const handleFinish = () => {
-          // TODO(unconnected): no backend; Finish only closes the panel, like desktop.
-          close();
+          if (saving) return;
+          void onFinish({
+            decision: status,
+            responseUnit,
+            remarks,
+          });
         };
         return (
           <div className="flex min-h-0 flex-1 flex-col">
@@ -165,17 +187,21 @@ export function MobileReportReviewSheet({ ticket, detail, onClose }: MobileRepor
               </Section>
 
               <Section number={4} title="Incident Details, Hazard Tags & Full Description">
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {detail.hazards.map((hazard) => (
-                    <li
-                      key={hazard}
-                      className="rounded-search border border-hazard-line bg-hazard px-3 py-1.5 text-xs font-semibold text-hazard-ink shadow-raised"
-                    >
-                      + {hazard}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-3.5 rounded-search border border-review-box-border bg-notes px-4 py-3.5 text-sm leading-normal text-black">
+                {detail.hazards.length > 0 ? (
+                  <ul className="mt-4 flex flex-wrap gap-2">
+                    {detail.hazards.map((hazard) => (
+                      <li
+                        key={hazard}
+                        className="rounded-search border border-hazard-line bg-hazard px-3 py-1.5 text-xs font-semibold text-hazard-ink shadow-raised"
+                      >
+                        + {hazard}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-3 text-xs font-medium text-review-caption">No specific hazard tags selected.</p>
+                )}
+                <p className="mt-3.5 rounded-search border border-review-box-border bg-notes px-4 py-3.5 text-sm leading-normal whitespace-pre-line text-black">
                   {detail.description}
                 </p>
               </Section>
@@ -187,12 +213,20 @@ export function MobileReportReviewSheet({ ticket, detail, onClose }: MobileRepor
                       <span className="font-bold text-file-link">{detail.evidence.fileName}</span>
                       <span className="ml-2 font-medium text-file-meta">• {detail.evidence.meta}</span>
                     </p>
-                    <div className="relative mt-3 h-48 overflow-hidden rounded-sheet">
-                      <img src={detail.evidence.image} alt={detail.evidence.fileName} className="size-full object-cover object-[50%_76%]" />
-                      <span className="absolute right-2.5 bottom-2.5 flex h-8 items-center gap-1.5 rounded-search border border-inspect-border bg-card/20 px-3 text-xs font-bold text-white shadow-raised">
+                    <div className="relative mt-3 h-48 overflow-hidden rounded-sheet bg-black/5">
+                      {isVideo ? (
+                        <video src={detail.evidence.image} controls className="size-full bg-black object-contain" />
+                      ) : (
+                        <img src={detail.evidence.image} alt={detail.evidence.fileName} className="size-full object-cover object-center" />
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setFullEvidenceOpen(true)}
+                        className="absolute right-2.5 bottom-2.5 flex h-8 cursor-pointer items-center gap-1.5 rounded-search border border-inspect-border bg-ink/60 px-3 text-xs font-bold text-white shadow-raised hover:bg-ink/80"
+                      >
                         <img src={magnifierIcon} alt="" className="h-4.5 w-4" />
                         Inspect Full Size
-                      </span>
+                      </button>
                     </div>
                   </>
                 ) : (
@@ -249,35 +283,88 @@ export function MobileReportReviewSheet({ ticket, detail, onClose }: MobileRepor
                   </div>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <p className="text-inv-2xs font-extrabold text-decision-label">ASSIGNED RESPONSE UNIT</p>
-                  <p className="flex min-h-11 items-center rounded-search border border-decision-border bg-decision px-3 text-sm leading-tight font-semibold text-black">
-                    {detail.responseUnit}
-                  </p>
+                  <label htmlFor="mobile-review-unit" className="text-inv-2xs font-extrabold text-decision-label">
+                    ASSIGNED RESPONSE UNIT
+                  </label>
+                  <input
+                    id="mobile-review-unit"
+                    type="text"
+                    value={responseUnit}
+                    onChange={(event) => setResponseUnit(event.target.value)}
+                    disabled={saving}
+                    placeholder="e.g. BDRRMC Rescue Team"
+                    className="h-11 min-w-0 rounded-search border border-decision-border bg-decision px-3 text-sm font-semibold text-black outline-none placeholder:font-normal placeholder:text-placeholder focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
+                  />
                 </div>
               </div>
               <div className="mt-2.5 flex items-center gap-2.5">
-                <p className="shrink-0 text-xs font-bold text-review-caption">Dispatch / Admin Remarks:</p>
-                <p className="flex h-9 min-w-0 flex-1 items-center rounded-search border border-remarks-border bg-white px-3 text-sm font-semibold text-file-meta shadow-raised">
-                  {detail.remarks}
-                </p>
+                <label htmlFor="mobile-review-remarks" className="shrink-0 text-xs font-bold text-review-caption">
+                  Dispatch / Admin Remarks:
+                </label>
+                <input
+                  id="mobile-review-remarks"
+                  type="text"
+                  value={remarks}
+                  onChange={(event) => setRemarks(event.target.value)}
+                  disabled={saving}
+                  placeholder="Enter remarks..."
+                  className="h-9 min-w-0 flex-1 rounded-search border border-remarks-border bg-white px-3 text-sm font-semibold text-navy shadow-raised outline-none placeholder:font-normal placeholder:text-placeholder focus:border-primary disabled:opacity-60"
+                />
               </div>
+              {saveError && (
+                <p role="alert" className="mt-2 text-xs font-semibold text-exit">
+                  {saveError}
+                </p>
+              )}
               <div className="mt-3.5 flex gap-2.5">
                 <button
                   type="button"
                   onClick={close}
-                  className="h-11 min-w-0 flex-1 basis-0 cursor-pointer rounded-search border border-cancel-border bg-white text-base font-bold text-review-caption hover:bg-notes"
+                  disabled={saving}
+                  className="h-11 min-w-0 flex-1 basis-0 cursor-pointer rounded-search border border-cancel-border bg-white text-base font-bold text-review-caption hover:bg-notes disabled:opacity-60"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleFinish}
-                  className="h-11 min-w-0 flex-1 basis-0 cursor-pointer rounded-search bg-finish text-base font-bold text-white hover:brightness-125"
+                  disabled={saving}
+                  className="h-11 min-w-0 flex-1 basis-0 cursor-pointer rounded-search bg-finish text-base font-bold text-white hover:brightness-125 disabled:opacity-60"
                 >
-                  Finish
+                  {saving ? 'Saving...' : 'Finish'}
                 </button>
               </div>
             </footer>
+            {fullEvidenceOpen && detail.evidence && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={detail.evidence.fileName}
+                className="fixed inset-0 z-1000 flex items-center justify-center bg-black/75 p-4"
+                onClick={() => setFullEvidenceOpen(false)}
+              >
+                <div
+                  className="flex max-h-[85vh] max-w-full flex-col gap-2 rounded-sheet bg-white p-4 shadow-modal"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="truncate text-sm font-bold text-navy">{detail.evidence.fileName}</span>
+                    <button
+                      type="button"
+                      onClick={() => setFullEvidenceOpen(false)}
+                      className="cursor-pointer rounded-pill border border-outline px-3 py-0.5 text-xs font-bold text-navy"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  {isVideo ? (
+                    <video src={detail.evidence.image} controls className="max-h-[70vh] rounded-card bg-black" />
+                  ) : (
+                    <img src={detail.evidence.image} alt={detail.evidence.fileName} className="max-h-[70vh] rounded-card object-contain" />
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         );
       }}

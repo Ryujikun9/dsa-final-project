@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useHazardZones } from '../../lib/hazardZones';
 import { useWithBase } from '../../lib/routeBase';
 import { hotlinesPath } from '../../routes';
@@ -14,6 +14,8 @@ import { useEvacuationRouting } from './useEvacuationRouting';
  */
 export function EvacuationPage() {
   const withBase = useWithBase();
+  // Set when opened from the Incident Report's "Open Disaster Safeway" button; the draft is saved, so going back restores it.
+  const returnTo = (useLocation().state as { returnTo?: string } | null)?.returnTo;
   const { centers, selectedId, select, userLocation, setUserLocation, locate, focus } = useEvacuationRouting();
   const hazardZones = useHazardZones();
   const [showHazards, setShowHazards] = useState(true);
@@ -21,7 +23,15 @@ export function EvacuationPage() {
 
   return (
     <>
-      <div className="flex gap-6 pt-16 pr-16 pb-16 pl-16.25">
+      <div className="relative flex gap-6 pt-16 pr-16 pb-16 pl-16.25">
+        {returnTo && (
+          <Link
+            to={returnTo}
+            className="absolute top-3 left-16.25 flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-card shadow-raised hover:brightness-110"
+          >
+            <span aria-hidden="true">←</span> Back to Incident Report
+          </Link>
+        )}
         <EvacuationMap
           centers={centers}
           selectedId={selectedId}

@@ -20,19 +20,29 @@ import { LabeledDetail } from './LabeledDetail';
 import { MetaPill } from './MetaPill';
 import { PriorityBox } from './PriorityBox';
 import { ReporterField } from './ReporterField';
-import { ReviewDecisionFooter } from './ReviewDecisionFooter';
+import { ReviewDecisionFooter, type ReviewDecisionValues } from './ReviewDecisionFooter';
 import { ReviewSection } from './ReviewSection';
 
 interface ReportReviewModalProps {
   ticket: IncidentTicket;
   detail: IncidentReportDetail;
+  saving?: boolean;
+  saveError?: string | null;
+  onFinish: (values: ReviewDecisionValues) => Promise<void> | void;
   onClose: () => void;
 }
 
 const TITLE_ID = 'report-review-title';
 
 /** View Report panel (Figma 1571:11723): the whole report in one scrollable panel over the list. */
-export function ReportReviewModal({ ticket, detail, onClose }: ReportReviewModalProps) {
+export function ReportReviewModal({
+  ticket,
+  detail,
+  saving = false,
+  saveError = null,
+  onFinish,
+  onClose,
+}: ReportReviewModalProps) {
   const category = INCIDENT_CATEGORIES.find((choice) => choice.value === detail.category);
   const priority = INCIDENT_PRIORITIES.find((choice) => choice.value === ticket.priority);
 
@@ -104,14 +114,18 @@ export function ReportReviewModal({ ticket, detail, onClose }: ReportReviewModal
             </ReviewSection>
 
             <ReviewSection number={4} title="Incident Details, Hazard Tags & Full Description" className="pb-6.25">
-              <ul className="mt-6.25 ml-7.25 flex gap-3.5">
-                {detail.hazards.map((hazard) => (
-                  <li key={hazard}>
-                    <HazardChip label={hazard} />
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-6.5 ml-7.25 h-67.25 w-261.25 rounded-search border border-review-box-border bg-notes px-7.5 pt-6 text-xl leading-normal text-black">
+              {detail.hazards.length > 0 ? (
+                <ul className="mt-6.25 ml-7.25 flex flex-wrap gap-3.5">
+                  {detail.hazards.map((hazard) => (
+                    <li key={hazard}>
+                      <HazardChip label={hazard} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-5 ml-7.25 text-base font-medium text-review-caption">No specific hazard tags selected.</p>
+              )}
+              <p className="mt-6.5 ml-7.25 min-h-40 w-261.25 rounded-search border border-review-box-border bg-notes px-7.5 py-6 text-xl leading-normal whitespace-pre-line text-black">
                 {detail.description}
               </p>
             </ReviewSection>
@@ -147,9 +161,13 @@ export function ReportReviewModal({ ticket, detail, onClose }: ReportReviewModal
 
           <hr className="shrink-0 border-black/25" />
           <ReviewDecisionFooter
+            key={`${ticket.id}-${detail.decision}-${detail.responseUnit}-${detail.remarks}`}
             decision={detail.decision}
             responseUnit={detail.responseUnit}
             remarks={detail.remarks}
+            saving={saving}
+            error={saveError}
+            onFinish={onFinish}
             onClose={onClose}
           />
         </div>

@@ -22,7 +22,6 @@ export function MobileEvacuationPage() {
       <div className="relative min-h-72 flex-1">
         <MobileEvacuationMap
           centers={centers}
-          selectedId={selectedId}
           onSelect={select}
           userLocation={userLocation}
           focus={focus}
@@ -58,7 +57,6 @@ export function MobileEvacuationPage() {
             Emergency Hotlines
           </Link>
         </div>
-
         <MobileEvacuationCenters centers={centers} selectedId={selectedId} onSelect={select} />
       </div>
     </section>

@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import L from 'leaflet';
-import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip } from 'react-leaflet';
+import { CircleMarker, MapContainer, Marker, TileLayer, Tooltip } from 'react-leaflet';
 import evacMarkerIcon from '../../../assets/dashboard/evac-marker.png';
 import { HAZARD_RISK_META, HAZARD_TYPE_META } from '../../../data/barangayMap';
 import { BARANGAY_BOUNDARY, EVACUATION_MAP_CENTER, EVACUATION_MAP_ZOOM } from '../../../data/evacuation';
+import { ZoneLayers } from '../../dashboard/map/ZoneLayers';
 import '../../../lib/map/leafletPatches';
 import { MAP_ATTRIBUTION, MAP_MAX_NATIVE_ZOOM, MAP_MAX_ZOOM, MAP_TILE_URL } from '../../../lib/map/mapConfig';
 import type { EvacuationCenter, HazardLandZone, LatLng } from '../../../types/dashboard';
 import type { RoutedCenter } from '../../../types/evacuation';
 import { FlyToCenter } from './FlyToCenter';
 import { MapZoomButtons } from './MapZoomButtons';
-import { RouteLayers } from './RouteLayers';
+import { PickLocationOnClick } from './PickLocationOnClick';
 
 const EVAC_ICON = L.icon({ iconUrl: evacMarkerIcon, iconSize: [36, 32], iconAnchor: [18, 28] });
 const BOUNDARY_STYLE = { className: 'map-boundary' };
@@ -18,6 +19,7 @@ const USER_STYLE = { className: 'map-user' };
 const DRAFT_PIN_STYLE = { color: '#1f5fa8', fillColor: '#1f5fa8', fillOpacity: 0.9, weight: 2 };
 const DRAFT_POLY_STYLE = { className: 'map-zone--draft' };
 const DRAFT_VERTEX_STYLE = { color: '#1f5fa8', fillColor: '#ffffff', fillOpacity: 1, weight: 2 };
+const ZONES_VISIBLE = { safe: true, danger: false, evacuation: false } as const;
 
 interface EvacuationMapProps {
   centers: readonly (EvacuationCenter | RoutedCenter)[];
@@ -43,7 +45,7 @@ interface EvacuationMapProps {
   interactionHint?: string | null;
 }
 
-/** Map of the evacuation centers and optional hazard land overlays. */
+/** Map of evacuation centers, editable planning overlays, and hazard zones. */
 export function EvacuationMap({
   centers,
   selectedId,
@@ -80,6 +82,7 @@ export function EvacuationMap({
           maxZoom={MAP_MAX_ZOOM}
           maxNativeZoom={MAP_MAX_NATIVE_ZOOM}
         />
+        <ZoneLayers visible={ZONES_VISIBLE} />
         <Polygon positions={[...BARANGAY_BOUNDARY]} pathOptions={BOUNDARY_STYLE} />
 
         {activeHazards.map((zone) => {
@@ -129,7 +132,6 @@ export function EvacuationMap({
             eventHandlers={{ click: () => onSelect(center.id) }}
           >
             <Tooltip
-              permanent
               direction="right"
               offset={[14, -10]}
               className={`evac-label ${center.id === selectedId ? 'evac-label--selected' : ''} ${
@@ -140,7 +142,6 @@ export function EvacuationMap({
             </Tooltip>
           </Marker>
         ))}
-
         <RouteLayers path={route?.path ?? null} onPickLocation={onPickLocation} />
         <FlyToCenter position={focus} />
       </MapContainer>
@@ -193,14 +194,6 @@ export function EvacuationMap({
         </div>
       )}
 
-      {route && (
-        <p
-          role="status"
-          className="absolute bottom-4 left-5 z-500 max-w-md rounded-xl border border-ink-soft bg-card px-4 py-3 text-label font-bold text-ink-soft"
-        >
-          Route to {route.name} ({route.distanceKm.toFixed(2)} km, ~{route.walkMinutes} min walk via {route.via})
-        </p>
-      )}
       <MapZoomButtons map={map} />
     </section>
   );

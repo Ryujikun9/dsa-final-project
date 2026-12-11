@@ -4,16 +4,16 @@ import { QuantityStepper } from './QuantityStepper';
 interface CatalogItemCardProps {
   item: InventoryItem;
   perBundle: number;
+  maxPerBundle?: number;
   checked: boolean;
+  onToggle?: () => void;
+  onChangeQty?: (next: number) => void;
 }
 
 /** One item in the Add bundle "Item catalog": checkbox, item details and per-bundle quantity. */
-export function CatalogItemCard({ item, perBundle, checked }: CatalogItemCardProps) {
-  const unavailable = item.status === 'no-stock';
+export function CatalogItemCard({ item, perBundle, maxPerBundle, checked, onToggle, onChangeQty }: CatalogItemCardProps) {
+  const unavailable = item.status === 'no-stock' || item.status === 'expired';
   const category = ITEM_CATEGORY_CHIPS.find((chip) => chip.key === item.category)?.label ?? item.category;
-  const handleToggle = () => {
-    // TODO(unconnected): selection is static until form logic exists.
-  };
 
   return (
     <article className="relative flex h-30.25 rounded-field border border-catalog-border bg-field-fill pt-2.5 pr-4 pl-14">
@@ -22,9 +22,9 @@ export function CatalogItemCard({ item, perBundle, checked }: CatalogItemCardPro
         role="checkbox"
         aria-checked={checked}
         aria-label={item.name}
-        disabled={unavailable}
-        onClick={handleToggle}
-        className={`absolute top-3 left-3 flex size-8 cursor-pointer items-center justify-center rounded-control border-[1.5px] bg-white text-2xl leading-none font-bold text-navy disabled:cursor-not-allowed ${unavailable ? 'border-catalog-border' : 'border-navy'}`}
+        disabled={unavailable && !checked}
+        onClick={onToggle}
+        className={`absolute top-3 left-3 flex size-8 cursor-pointer items-center justify-center rounded-control border-[1.5px] bg-white text-2xl leading-none font-bold text-navy disabled:cursor-not-allowed ${checked || !unavailable ? 'border-navy' : 'border-catalog-border'}`}
       >
         {checked && '✓'}
       </button>
@@ -36,12 +36,23 @@ export function CatalogItemCard({ item, perBundle, checked }: CatalogItemCardPro
         <p className="mt-1 text-xs leading-tight text-catalog-ink">
           {item.quantity} {item.unit} · {ITEM_STATUS_LABEL[item.status]}
         </p>
-        {unavailable ? (
-          <p className="mt-4 text-xs text-catalog-ink">Unavailable until restocked</p>
+        {unavailable && !checked ? (
+          <p className="mt-4 text-xs text-catalog-ink">
+            {item.status === 'expired' ? 'Expired · cannot be bundled' : 'Unavailable until restocked'}
+          </p>
         ) : (
           <div className="mt-1.5 flex items-center justify-between">
-            <span className="text-xs text-catalog-ink">Qty per bundle</span>
-            <QuantityStepper value={perBundle} unit={item.unit} size="compact" />
+            <span className="text-xs text-catalog-ink">
+              {unavailable ? 'Out of stock · uncheck to remove' : 'Qty per bundle'}
+            </span>
+            <QuantityStepper
+              value={perBundle}
+              unit={item.unit}
+              size="compact"
+              min={1}
+              max={maxPerBundle}
+              onChange={onChangeQty}
+            />
           </div>
         )}
       </div>

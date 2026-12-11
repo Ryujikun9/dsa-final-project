@@ -14,7 +14,8 @@ export interface WeatherReading {
   windKph: number;
   humidityPct: number;
   rainChancePct: number;
-  uvIndex: number;
+  /** Daily max; null when the UV source had no value. */
+  uvIndex: number | null;
 }
 
 export interface NewsSlide {
@@ -75,13 +76,14 @@ export interface CurrentConditions {
   windKph: number;
   humidityPct: number;
   rainChancePct: number;
-  uvIndex: number;
+  /** Daily max; null when the UV source had no value. */
+  uvIndex: number | null;
   updatedAt: string;
 }
 
 export interface ForecastDay {
   id: string;
-  /** Short label for the 7-day table, e.g. "Today" or "Thu". */
+  /** Short label for the 5-day table, e.g. "Today" or "Thu". */
   day: string;
   date: string;
   icon: ForecastIcon;
@@ -185,9 +187,34 @@ export interface TyphoonRecord {
 }
 
 export type TicketPriority = 'critical' | 'high' | 'medium' | 'low';
-export type TicketStatus = 'dispatched' | 'resolved';
+export type TicketStatus =
+  | 'pending'
+  | 'verified'
+  | 'dispatched'
+  | 'in_progress'
+  | 'resolved'
+  | 'closed'
+  | 'duplicate'
+  | 'rejected';
 
-/** One card on Incident Report - Track Status. No detail screen (flow doc, screen 13). */
+interface TicketTimelineItem {
+  status: string;
+  eventType: string;
+  note: string;
+  actor: string;
+  createdAt: string;
+}
+
+interface TicketEvidenceItem {
+  attachmentId: string;
+  fileName: string;
+  contentType: string;
+  fileSizeBytes: number;
+  downloadUrl: string;
+  uploadedAt: string;
+}
+
+/** One card on Incident Report - Track Status. */
 export interface IncidentTicket {
   id: string;
   priority: TicketPriority;
@@ -200,4 +227,8 @@ export interface IncidentTicket {
   dispatchUpdate: string;
   reportedAt: string;
   reportedBy: string;
+  queueingNumber?: string;
+  slaTarget?: string;
+  timeline?: TicketTimelineItem[];
+  evidenceFiles?: TicketEvidenceItem[];
 }

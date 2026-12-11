@@ -1,32 +1,79 @@
 import type { DemographicKey, DemographicStat, DemographicView, PopulationGroup } from '../types/dashboard';
 
 /**
- * Mock barangay population. Every number on the dashboard cards and the Demographics panel
- * is derived from these four counts, so the chart, tiles and cards always agree.
- * 'population' is the general population (residents outside the priority sectors).
+ * Barangay population as the dashboard shows it. Every number on the cards, the chart and the
+ * tiles comes from one of these, so they always agree. Built from the backend's totals by
+ * buildDemographicsData, or from SAMPLE_DEMOGRAPHICS when the backend can't be reached.
  */
-export const POPULATION_GROUPS: readonly PopulationGroup[] = [
-  { key: 'pregnant', chartLabel: 'Pregnant Women', count: 569 },
-  { key: 'pwd', chartLabel: 'Person With Disabilities', count: 3185 },
-  { key: 'senior', chartLabel: 'Senior Citizens', count: 3473 },
-  { key: 'population', chartLabel: 'General Population', count: 3097 },
-];
-
-export const POPULATION_AS_OF = 'December 4, 2026';
-
-export const TOTAL_RESIDENTS = POPULATION_GROUPS.reduce((sum, group) => sum + group.count, 0);
-
-export const PRIORITY_RESIDENTS = POPULATION_GROUPS.filter((group) => group.key !== 'population').reduce(
-  (sum, group) => sum + group.count,
-  0,
-);
-
-export function countFor(key: DemographicKey): number {
-  return POPULATION_GROUPS.find((group) => group.key === key)?.count ?? 0;
+export interface DemographicsData {
+  /** Donut slices. 'population' is the general population (residents outside the priority sectors). */
+  groups: readonly PopulationGroup[];
+  totalResidents: number;
+  priorityResidents: number;
+  /** e.g. "December 4, 2026", or null when there are no records yet. */
+  asOfLabel: string | null;
 }
 
-export function shareOfResidents(count: number): number {
-  return Math.round((count / TOTAL_RESIDENTS) * 100);
+interface DemographicTotals {
+  totalPopulation: number;
+  seniorCitizens: number;
+  pwdCount: number;
+  pregnantWomen: number;
+}
+
+const CHART_LABELS: Record<DemographicKey, string> = {
+  pregnant: 'Pregnant Women',
+  pwd: 'Person With Disabilities',
+  senior: 'Senior Citizens',
+  population: 'General Population',
+};
+
+export function formatAsOf(iso: string | null): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime())
+    ? null
+    : date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+/**
+ * Splits the barangay totals into donut slices. The general population is everyone not counted
+ * in a priority sector; it can't go below zero even if sectors overlap (e.g. a senior with a disability).
+ */
+export function buildDemographicsData(totals: DemographicTotals, asOfLabel: string | null): DemographicsData {
+  const priority = totals.seniorCitizens + totals.pwdCount + totals.pregnantWomen;
+  const general = Math.max(0, totals.totalPopulation - priority);
+  const counts: Record<DemographicKey, number> = {
+    pregnant: totals.pregnantWomen,
+    pwd: totals.pwdCount,
+    senior: totals.seniorCitizens,
+    population: general,
+  };
+  const groups = (['pregnant', 'pwd', 'senior', 'population'] as const).map((key) => ({
+    key,
+    chartLabel: CHART_LABELS[key],
+    count: counts[key],
+  }));
+  return {
+    groups,
+    totalResidents: groups.reduce((sum, group) => sum + group.count, 0),
+    priorityResidents: priority,
+    asOfLabel,
+  };
+}
+
+/** Shown when the backend can't be reached, so the dashboard still renders. */
+export const SAMPLE_DEMOGRAPHICS: DemographicsData = buildDemographicsData(
+  { totalPopulation: 10324, seniorCitizens: 3473, pwdCount: 3185, pregnantWomen: 569 },
+  'December 4, 2026',
+);
+
+export function countFor(data: DemographicsData, key: DemographicKey): number {
+  return data.groups.find((group) => group.key === key)?.count ?? 0;
+}
+
+export function shareOfResidents(data: DemographicsData, count: number): number {
+  return data.totalResidents === 0 ? 0 : Math.round((count / data.totalResidents) * 100);
 }
 
 /** Tabs of the Demographics panel, in Figma order. */
@@ -58,11 +105,13 @@ export const DEMOGRAPHIC_VIEWS: readonly DemographicView[] = [
 ];
 
 /** The four cards at the top of the dashboard. Population shows every resident. */
-export const DEMOGRAPHICS: readonly DemographicStat[] = DEMOGRAPHIC_VIEWS.map((view) => ({
-  key: view.key,
-  label: view.tabLabel,
-  value: view.key === 'population' ? TOTAL_RESIDENTS : countFor(view.key),
-}));
+export function demographicStats(data: DemographicsData): DemographicStat[] {
+  return DEMOGRAPHIC_VIEWS.map((view) => ({
+    key: view.key,
+    label: view.tabLabel,
+    value: view.key === 'population' ? data.totalResidents : countFor(data, view.key),
+  }));
+}
 
 export function isDemographicKey(value: string | null): value is DemographicKey {
   return DEMOGRAPHIC_VIEWS.some((view) => view.key === value);
