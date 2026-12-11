@@ -188,6 +188,7 @@ public class IncidentService {
         OffsetDateTime now = OffsetDateTime.now();
         Incident incident = new Incident();
         incident.setCategory(category);
+        incident.setSubCategory(trimToNull(request.subCategory()));
         incident.setPriority(priority);
         incident.setSeverityScore(severityScore);
         incident.setSlaTarget(slaTarget);
@@ -204,6 +205,7 @@ public class IncidentService {
         incident.setGpsAccuracyMeters(request.gpsAccuracyMeters());
         incident.setLocationText(locationText != null ? locationText
                 : formatCoordinateFallback(incident.getLatitude(), incident.getLongitude()));
+        incident.setSubCategory(trimToNull(request.subCategory()));
         incident.setObservedAt(request.observedAt() != null ? request.observedAt() : now);
 
         boolean authoritiesNotified = Boolean.TRUE.equals(request.authoritiesNotified());
@@ -271,7 +273,8 @@ public class IncidentService {
                 request != null && Boolean.TRUE.equals(request.authoritiesNotified()),
                 null,
                 true,
-                List.of());
+                List.of(),
+                null);
         return createIncident(createRequest, List.of());
     }
 
@@ -697,7 +700,8 @@ public class IncidentService {
                 incident.getUpdatedAt(),
                 evidence,
                 timeline,
-                guidance);
+                guidance,
+                incident.getSubCategory());
     }
 
     private EmergencyGuidanceDto buildEmergencyGuidance(String category, String priority) {
@@ -883,7 +887,8 @@ public class IncidentService {
             Boolean authoritiesNotified,
             String authoritiesNotifiedDetail,
             Boolean isSos,
-            List<String> hazardTags) {
+            List<String> hazardTags,
+            String subCategory) {
     }
 
     public record SosIncidentRequest(
@@ -976,7 +981,8 @@ public class IncidentService {
             OffsetDateTime updatedAt,
             List<EvidenceDto> evidenceFiles,
             List<TimelineDto> timeline,
-            EmergencyGuidanceDto emergencyGuidance) {
+            EmergencyGuidanceDto emergencyGuidance,
+            String subCategory) {
     }
 
     public record IncidentSummaryResponse(

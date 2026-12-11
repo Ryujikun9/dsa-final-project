@@ -2,20 +2,31 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '../../../components/Button';
 import { Modal } from '../../../components/Modal';
-import { INCIDENT_CATEGORIES, INCIDENT_PRIORITIES } from '../../../data/incidentReport';
+import {
+  CATEGORY_BUTTONS,
+  CUSTOM_SUB_CATEGORY,
+  SUB_CATEGORIES,
+  findSubCategory,
+  subCategoryOptionLabel,
+} from '../../../data/incidentTriage';
 import { ROUTES } from '../../../routes';
 import { useWithBase } from '../../../lib/routeBase';
 import { useIncidentReportForm } from '../IncidentReportLayout';
+import { AutoPriorityCard } from '../components/AutoPriorityCard';
 import { CategoryOption } from '../components/CategoryOption';
-import { ChoiceGroup } from '../components/ChoiceGroup';
-import { PriorityOption } from '../components/PriorityOption';
-import { SlaChip } from '../components/SlaChip';
+import { PriorityCriteria } from '../components/PriorityCriteria';
+import { ReportField } from '../components/ReportField';
+import { ReportInput } from '../components/ReportInput';
+import { ReportSelect } from '../components/ReportSelect';
 import { StepCard } from '../components/StepCard';
 import { StepFooter } from '../components/StepFooter';
 import { reportStepPath } from '../steps';
-import type { IncidentPriority } from '../types';
+import type { IncidentCategory } from '../types';
 
-/** Step 02: Incident & Priority (flow screen 8). */
+/**
+ * Step 02: Incident & Priority (Figma: Incident Report - 02, 643:1557 with 2138:19406 / 2066:17641).
+ * The sub-category sets the priority and SLA; "Other / Specify Issue" asks for a custom issue and defaults to P3.
+ */
 export function IncidentPriorityStep() {
   const navigate = useNavigate();
   const withBase = useWithBase();
@@ -23,12 +34,22 @@ export function IncidentPriorityStep() {
   const [error, setError] = useState<string | null>(null);
   const [showCriticalAlert, setShowCriticalAlert] = useState(false);
 
-  const handleSelectPriority = (value: IncidentPriority) => {
+  const selectedSub = findSubCategory(form.category, form.subCategory);
+  const isCustom = selectedSub?.id === CUSTOM_SUB_CATEGORY;
+
+  const handleSelectCategory = (category: IncidentCategory) => {
     setError(null);
-    updateForm({ priority: value });
-    if (value === 'critical') {
-      setShowCriticalAlert(true);
-    }
+    if (category === form.category) return;
+    // A new category has its own sub-category list, so the earlier pick (and its priority) no longer applies.
+    updateForm({ category, subCategory: null, customIssue: '', priority: null, hazardTags: [] });
+  };
+
+  const handleSelectSub = (id: string) => {
+    const item = findSubCategory(form.category, id);
+    if (!item) return;
+    setError(null);
+    updateForm({ subCategory: item.id, priority: item.priority });
+    if (item.priority === 'critical') setShowCriticalAlert(true);
   };
 
   const handleContinue = () => {
@@ -36,8 +57,12 @@ export function IncidentPriorityStep() {
       setError('Please select an incident category.');
       return;
     }
-    if (!form.priority) {
-      setError('Please select an urgency/priority level.');
+    if (!selectedSub) {
+      setError('Please select the specific incident (sub-category).');
+      return;
+    }
+    if (isCustom && !form.customIssue.trim()) {
+      setError('Please type the specific incident or hazard.');
       return;
     }
     setError(null);
@@ -52,41 +77,68 @@ export function IncidentPriorityStep() {
       <StepCard
         stage={2}
         title="Incident & Priority"
-        description="Select the category that best describes the emergency and assign its urgency level."
+        description="Select the main category and specific sub-category. Priority level and dispatch SLA are calculated automatically."
         footer={
           <StepFooter
+            divider
             onBack={() => void navigate(withBase(reportStepPath('1')))}
             onContinue={handleContinue}
           />
         }
       >
-        <ChoiceGroup label="Select Incident Category" className="mt-4.75">
-          <div className="mx-5.75 mt-3 grid grid-cols-3 gap-x-2.25 gap-y-1.5">
-            {INCIDENT_CATEGORIES.map((choice) => (
+        <fieldset className="mt-11">
+          <legend className="flex gap-1.5 font-heading text-incident leading-normal font-bold text-navy">
+            Select Incident Category <span className="text-exit">*</span>
+          </legend>
+          <div className="mt-3 grid grid-cols-3 gap-4">
+            {CATEGORY_BUTTONS.map((choice) => (
               <CategoryOption
                 key={choice.value}
-                choice={choice}
+                label={choice.label}
+                icon={choice.icon}
                 selected={form.category === choice.value}
-                onSelect={() => {
-                  setError(null);
-                  updateForm({ category: choice.value });
-                }}
+                onSelect={() => handleSelectCategory(choice.value)}
               />
             ))}
           </div>
-        </ChoiceGroup>
-        <ChoiceGroup label="Urgency / Priority Level" aside={<SlaChip priority={form.priority} />} className="mt-6.5 pr-4.5">
-          <div className="mt-5.75 ml-3.5 grid grid-cols-2 gap-x-3.25 gap-y-1.75">
-            {INCIDENT_PRIORITIES.map((choice) => (
-              <PriorityOption
-                key={choice.value}
-                choice={choice}
-                selected={form.priority === choice.value}
-                onSelect={() => handleSelectPriority(choice.value)}
-              />
-            ))}
+        </fieldset>
+        <ReportField label="Select Specific Incident (Sub-Category)" htmlFor="report-sub-category" required className="mt-5">
+          <ReportSelect
+            id="report-sub-category"
+            className="[&>button]:pl-8"
+            value={form.subCategory}
+            disabled={!form.category}
+            options={(form.category ? SUB_CATEGORIES[form.category] : []).map((item) => ({
+              value: item.id,
+              label: subCategoryOptionLabel(item),
+            }))}
+            placeholder={form.category ? 'Select or Type Specific Incident' : 'Choose a category first'}
+            menuHeading="Select or Type Specific Incident"
+            onChange={handleSelectSub}
+          />
+        </ReportField>
+        {isCustom && (
+          <ReportField label="Specify Custom Issue" htmlFor="report-custom-issue" required className="mt-6">
+            <ReportInput
+              id="report-custom-issue"
+              className="text-label"
+              placeholder="Type the specific incident or hazard here ..."
+              value={form.customIssue}
+              onChange={(customIssue) => {
+                setError(null);
+                updateForm({ customIssue });
+              }}
+            />
+          </ReportField>
+        )}
+        {selectedSub && (
+          <div className="mt-5">
+            <AutoPriorityCard item={selectedSub} />
           </div>
-        </ChoiceGroup>
+        )}
+        <div className="mt-4">
+          <PriorityCriteria />
+        </div>
         {error && (
           <p role="alert" className="mt-3 text-base font-semibold text-exit">
             {error}

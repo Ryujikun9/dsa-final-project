@@ -14,21 +14,23 @@ import hazardLandslide from '../assets/info-center/hazard-landslide.jpg';
 import hazardFlood from '../assets/info-center/hazard-flood.jpg';
 import hazardEarthquake from '../assets/info-center/hazard-earthquake.jpg';
 import hazardFire from '../assets/info-center/hazard-fire.jpg';
-import factPanelLahar from '../assets/info-center/fact-panel-lahar.jpg';
-import factPanelTyphoon from '../assets/info-center/fact-panel-typhoon.jpg';
-import factPanelEarthquake from '../assets/info-center/fact-panel-earthquake.jpg';
-import factPanelFlood from '../assets/info-center/fact-panel-flood.jpg';
+import factTyphoon from '../assets/info-center/facts/typhoon.jpg';
+import factVolcanic from '../assets/info-center/facts/volcanic.jpg';
+import factLandslide from '../assets/info-center/facts/landslide.jpg';
+import factFlood from '../assets/info-center/facts/flood.jpg';
+import factEarthquake from '../assets/info-center/facts/earthquake.jpg';
+import factFire from '../assets/info-center/facts/fire.jpg';
 import aidWounded from '../assets/info-center/aid-wounded.svg';
 import aidBurns from '../assets/info-center/aid-burns.svg';
 import aidBone from '../assets/info-center/aid-bone.svg';
 import aidCpr from '../assets/info-center/aid-cpr.svg';
 import aidChoking from '../assets/info-center/aid-choking.svg';
-import { BLEEDING_DONTS, BLEEDING_STEPS } from './firstAid';
 import { HOTLINES } from './hotlines';
 import type { FirstAidId } from '../routes';
 import type {
   AwarenessFact,
-  EducationalFactCare,
+  CareItem,
+  FactLink,
   FirstAidIcon,
   FirstAidProcedure,
   InfoHotline,
@@ -36,6 +38,7 @@ import type {
   MobileGoBagItem,
   WeatherUpdateSlide,
 } from '../types/infoCenter';
+import type { InfoTopic } from '../routes';
 
 /** Navigation set C, in Figma order (Component 50). */
 export const INFO_TABS: readonly InfoTab[] = [
@@ -48,13 +51,19 @@ export const INFO_TABS: readonly InfoTab[] = [
   { key: 'fire', label: 'Fire', icon: tabFire, iconClass: 'size-10' },
 ];
 
+/** Disaster Guidelines dropdown (Figma drop-down menu 2251:6743): the six guides with their tab icons. */
+export const GUIDE_MENU: readonly (InfoTab & { key: InfoTopic })[] = INFO_TABS.flatMap((tab) =>
+  tab.key === 'home' ? [] : [{ ...tab, key: tab.key, label: tab.key === 'volcanic' ? 'Volcanic Eruption' : tab.label }],
+);
+
 /** Weather update carousel (Rectangle 82: Default, Variant2, Variant3). */
 export const WEATHER_UPDATES: readonly WeatherUpdateSlide[] = [
   {
     id: 'rain',
     category: 'WEATHER',
     label: 'Weather Update',
-    headline: 'summary',
+    source: 'PAGASA',
+    headline: 'Rainy weather conditions expected today',
     mobileHeadline: 'Rainy weather conditions expected today',
     image: weatherRain,
   },
@@ -62,7 +71,8 @@ export const WEATHER_UPDATES: readonly WeatherUpdateSlide[] = [
     id: 'volcanic',
     category: 'VOLCANO',
     label: 'Volcanic Activity',
-    headline: 'title',
+    source: 'PHIVOLCS',
+    headline: 'Phivolcs: Beware of possible Mayon lahar flow due to weather',
     mobileHeadline: 'Phivolcs: Beware of possible Mayon lahar flow due to weather',
     image: weatherVolcanic,
   },
@@ -70,7 +80,8 @@ export const WEATHER_UPDATES: readonly WeatherUpdateSlide[] = [
     id: 'cyclone',
     category: 'ADVISORY',
     label: 'Tropical Cyclones',
-    headline: 'summary',
+    source: 'PAGASA',
+    headline: 'Typhoon Samuel exits PAR; amihan to bring strong winds, rough seas',
     mobileHeadline: 'Typhoon Samuel exits PAR; amihan to bring strong winds, rough seas',
     image: weatherCyclone,
   },
@@ -78,27 +89,144 @@ export const WEATHER_UPDATES: readonly WeatherUpdateSlide[] = [
 
 export const AWARENESS_TITLE = 'Disaster Awareness and Educational Facts';
 
-/**
- * Hazard title cards that follow the title slide (Figma 1661:6752, Rectangle 84 Variant2-Variant7).
- * Clicking card N opens Educational Facts panel N.
- * TODO(content): Figma shows "INSERT TITLE CARD HERE (TYPHOON)" and so on, so each card shows
- * the hazard name until the real titles exist. Volcano and Fire have no panel photo in Figma
- * yet, so their panels reuse the card photo; Landslide reuses the lahar panel photo.
- */
-export const AWARENESS_FACTS: readonly AwarenessFact[] = [
-  { id: 'typhoon', title: 'Typhoon', image: hazardTyphoon, panelImage: factPanelTyphoon, tint: 'navy' },
-  { id: 'volcano', title: 'Volcano', image: hazardVolcano, panelImage: hazardVolcano, tint: 'blue' },
-  { id: 'landslide', title: 'Landslide', image: hazardLandslide, panelImage: factPanelLahar, tint: 'navy' },
-  { id: 'flood', title: 'Flood', image: hazardFlood, panelImage: factPanelFlood, tint: 'blue' },
-  { id: 'earthquake', title: 'Earthquake', image: hazardEarthquake, panelImage: factPanelEarthquake, tint: 'navy' },
-  { id: 'fire', title: 'Fire', image: hazardFire, panelImage: hazardFire, tint: 'blue' },
+const TYPHOON_FACTS: readonly CareItem[] = [
+  {
+    label: 'How they form',
+    text: 'Warm-core, low-pressure systems that feed on ocean heat—typically needing sea surface temperatures above 26°C–27°C and forming at least ~5° from the equator.',
+  },
+  {
+    label: 'Anatomy',
+    text: 'A calm, low-pressure eye, a violent eyewall with the strongest winds and heaviest rain, and spiraling rainbands.',
+  },
+  {
+    label: 'Biggest threats',
+    text: 'Storm surges, inland flooding, and landslides often cause more deaths and damage than wind alone.',
+  },
+  {
+    label: 'Rotation',
+    text: 'Spins counterclockwise in the Northern Hemisphere and clockwise in the Southern Hemisphere.',
+  },
+  {
+    label: 'Peak activity',
+    text: 'Storms can form year-round in the western Pacific, though activity peaks around July–October.',
+  },
+  {
+    label: 'Weakening over land',
+    text: 'Typhoons lose strength rapidly once they make landfall or pass over cold ocean water because they lose their supply of warm moisture.',
+  },
+];
+
+const TYPHOON_LINKS: readonly FactLink[] = [
+  {
+    title: 'What is the difference between a typhoon, cyclone, and hurricane?',
+    url: 'https://gpm.nasa.gov/resources/faq/what-difference-between-typhoon-cyclone-and-hurricane',
+  },
+  {
+    title: 'What Are Typhoons? Causes, Impacts and Solutions',
+    url: 'https://climateimpactstracker.com/what-are-typhoons-causes-impacts-and-solutions',
+  },
+];
+
+const VOLCANIC_FACTS: readonly CareItem[] = [
+  {
+    label: 'How they form',
+    text: "Volcanoes form when molten rock (magma), gases, and ash rise from deep beneath the Earth's crust through weak spots or tectonic plate boundaries.",
+  },
+  {
+    label: 'Types of eruptions',
+    text: 'Eruptions can be quiet and effusive (flowing lava) or sudden and explosive, blasting ash, rocks, and hot gases high into the sky.',
+  },
+  {
+    label: 'Biggest threats',
+    text: 'Pyroclastic flows (fast-moving currents of hot gas and volcanic matter), lahars (volcanic mudflows), and heavy ashfall pose the greatest dangers.',
+  },
+  {
+    label: 'Ashfall hazard',
+    text: 'Volcanic ash is not soft like wood ash—it consists of tiny, sharp fragments of rock and glass that can damage lungs, roofs, and vehicle engines.',
+  },
+  {
+    label: 'Alert levels',
+    text: 'PHIVOLCS uses a 6-level alert system from Alert Level 0 (Normal) up to Alert Level 5 (Hazardous Eruption in progress).',
+  },
+  {
+    label: 'Volcanic lightning',
+    text: 'Friction between colliding ash particles inside an eruption plume often generates intense lightning storms above the crater.',
+  },
+];
+
+const VOLCANIC_LINKS: readonly FactLink[] = [
+  { title: 'Introduction to Volcanoes', url: 'https://www.phivolcs.dost.gov.ph/introduction-to-volcanoes' },
+  { title: 'Volcanic eruptions', url: 'https://www.ifrc.org/our-work/what-disaster/volcanic-eruptions' },
 ];
 
 /**
- * Text in every Educational Facts panel. TODO(content): all six Figma panels still show the
- * "Wounded and bleeding" first-aid text, so it is reused here until real content exists.
+ * Hazard title cards that follow the title slide (Rectangle 84 Variant2-Variant7).
+ * Clicking a card opens its facts pop-up (Figma educfacts-typhoon, educfacts-volcanic, ...).
+ * TODO(content): the Landslide, Flood, Earthquake and Fire pop-ups in Figma still show the
+ * typhoon facts and links (the first five of them), so they reuse that text until real content exists.
  */
-export const EDUCATIONAL_FACT_CARE: EducationalFactCare = { steps: BLEEDING_STEPS, donts: BLEEDING_DONTS };
+export const AWARENESS_FACTS: readonly AwarenessFact[] = [
+  {
+    id: 'typhoon',
+    title: 'Typhoon',
+    image: hazardTyphoon,
+    panelImage: factTyphoon,
+    panelTitle: 'Typhoon Facts',
+    facts: TYPHOON_FACTS,
+    links: TYPHOON_LINKS,
+    tint: 'navy',
+  },
+  {
+    id: 'volcano',
+    title: 'Volcano',
+    image: hazardVolcano,
+    panelImage: factVolcanic,
+    panelTitle: 'Volcanic Eruption Facts',
+    facts: VOLCANIC_FACTS,
+    links: VOLCANIC_LINKS,
+    tint: 'blue',
+  },
+  {
+    id: 'landslide',
+    title: 'Landslide',
+    image: hazardLandslide,
+    panelImage: factLandslide,
+    panelTitle: 'Landslide Facts',
+    facts: TYPHOON_FACTS.slice(0, 5),
+    links: TYPHOON_LINKS,
+    tint: 'navy',
+  },
+  {
+    id: 'flood',
+    title: 'Flood',
+    image: hazardFlood,
+    panelImage: factFlood,
+    panelTitle: 'Flood Facts',
+    facts: TYPHOON_FACTS.slice(0, 5),
+    links: TYPHOON_LINKS,
+    tint: 'blue',
+  },
+  {
+    id: 'earthquake',
+    title: 'Earthquake',
+    image: hazardEarthquake,
+    panelImage: factEarthquake,
+    panelTitle: 'Earthquake Facts',
+    facts: TYPHOON_FACTS.slice(0, 5),
+    links: TYPHOON_LINKS,
+    tint: 'navy',
+  },
+  {
+    id: 'fire',
+    title: 'Fire',
+    image: hazardFire,
+    panelImage: factFire,
+    panelTitle: 'Facts About Fire',
+    facts: TYPHOON_FACTS.slice(0, 5),
+    links: TYPHOON_LINKS,
+    tint: 'blue',
+  },
+];
 
 /** First aid buttons in Figma order (Component 15/Component 17). */
 export const FIRST_AID_PROCEDURES: readonly FirstAidProcedure[] = [
@@ -151,8 +279,8 @@ export function goBagReadiness(checkedCount: number, totalItems: number): string
   return `${totalItems === 0 ? 0 : Math.round((checkedCount / totalItems) * 100)}%`;
 }
 
-/** Emergency hotline pills (Group 175): local mobile numbers, one or two per agency, from the Emergency Hotlines page. */
-const INFO_HOTLINE_IDS = ['bacacay-police', 'red-cross', 'albay-ems', 'bfp-bacacay', 'bacacay-mdrrmo', 'lgu-bacacay'];
+/** Emergency hotline tiles (Rectangle 245): four local numbers from the Emergency Hotlines page. */
+const INFO_HOTLINE_IDS = ['lgu-bacacay', 'pnp-bacacay', 'bfp-bacacay', 'bacacay-mdrrmo'];
 const ALL_HOTLINES = Object.values(HOTLINES).flat();
 export const INFO_HOTLINES: readonly InfoHotline[] = INFO_HOTLINE_IDS.flatMap((id) => {
   const hotline = ALL_HOTLINES.find((entry) => entry.id === id);

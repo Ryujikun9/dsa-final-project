@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Navigate, useParams } from 'react-router';
 import { StepProgress } from './components/StepProgress';
 import { isReportStepId, progressStageOf, reportStepPath } from './steps';
@@ -31,13 +32,19 @@ function StepContent({ step }: { step: ReportStepId }) {
 export function ReportStepRoute() {
   const { step } = useParams();
   const withBase = useWithBase();
+  const topRef = useRef<HTMLDivElement>(null);
+
+  // Each step starts at the top: the scrolling <main> would otherwise keep the previous step's position.
+  useEffect(() => {
+    topRef.current?.closest('main')?.scrollTo({ top: 0 });
+  }, [step]);
 
   if (!isReportStepId(step)) return <Navigate to={withBase(reportStepPath('1'))} replace />;
 
   return (
-    <>
+    <div ref={topRef}>
       <StepProgress current={progressStageOf(step)} />
       <StepContent key={step} step={step} />
-    </>
+    </div>
   );
 }

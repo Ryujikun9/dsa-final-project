@@ -76,6 +76,8 @@ export interface IncidentResponseDto {
   evidenceFiles: IncidentEvidenceDto[];
   timeline: IncidentTimelineDto[];
   emergencyGuidance: EmergencyGuidanceDto;
+  /** Specific incident under the category (older reports have none). */
+  subCategory?: string | null;
 }
 
 export interface IncidentSummaryDto {
@@ -96,13 +98,25 @@ export interface IncidentMetadataDto {
 }
 
 export interface IncidentFormState {
+  /** Step 01 name parts (desktop). reporterName is built from them when the report is sent. */
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  suffix: string;
   reporterName: string;
   reporterAffiliation: string;
   reporterContact: string;
   keepConfidential: boolean;
   category: IncidentCategory | null;
+  /** Step 02 sub-category id (see SUB_CATEGORIES); it sets the priority. */
+  subCategory: string | null;
+  /** Text typed when the sub-category is "Other / Specify Issue". */
+  customIssue: string;
   priority: IncidentPriority | null;
   authoritiesNotified: boolean;
+  /** Step 03.2 (desktop): Purok / Zone and street or landmark. locationText is built from them. */
+  purok: string;
+  street: string;
   locationText: string;
   dateObserved: string;
   timeObserved: string;

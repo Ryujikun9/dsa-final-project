@@ -86,30 +86,37 @@ export function TicketCard({ ticket, isAdmin = false, onUpdated, action }: Ticke
   return (
     <article
       aria-labelledby={`ticket-${ticket.id}`}
-      className={`flex min-w-ticket flex-col rounded-sheet bg-card pt-8 pr-6 pb-6 pl-8.75 shadow-raised ${action ? 'min-h-admin-ticket-h' : 'min-h-ticket-h'}`}
+      className={`flex w-full flex-col rounded-sheet bg-card pt-6.5 pr-8 pb-6 pl-8.5 shadow-raised ${action ? 'min-h-admin-ticket-h' : 'min-h-73.75'}`}
     >
-      <div className="flex items-center">
-        <h2 id={`ticket-${ticket.id}`} className="w-88.25 text-ticket-id font-bold text-ink-soft">
+      <div className="flex items-center gap-4">
+        <h2 id={`ticket-${ticket.id}`} className="font-heading text-[25px] leading-normal font-black text-ink-soft">
           {ticket.id}
         </h2>
         <TicketPriorityBadge priority={ticket.priority} />
-        <span className="ml-3.75">
-          <TicketCategoryChip label={ticket.category} />
-        </span>
+        <TicketCategoryChip label={ticket.category} />
         <span className="ml-auto">
           <TicketStatusPill status={ticket.status} />
         </span>
       </div>
-      <p className="mt-2.75 text-step-title font-bold text-navy">{ticket.location}</p>
-      <div className="mr-4.75 flex flex-col">
-        <hr className="mt-3.25 border-ticket-rule" />
-        <p className="mt-5.75 text-xl leading-normal text-ticket-ink">{ticket.summary}</p>
-        <hr className="mt-5.5 border-ticket-rule" />
-        <div className="mt-6 flex">
-          <TicketDetail className="w-80.75" label="Assigned Response Unit" value={ticket.responseUnit} valueClass="font-bold text-ink-soft" />
-          <TicketDetail className="w-71.75" label="Authorities Notified" value={ticket.authoritiesNotified} valueClass="font-semibold text-success" />
-          <TicketDetail className="w-53.75" label="Dispatch Update" value={ticket.dispatchUpdate} valueClass="font-semibold text-primary" />
-          <TicketDetail label={`Reported By (${ticket.reportedAt})`} value={ticket.reportedBy} valueClass="font-semibold text-black" />
+      <p className="mt-2 text-xl font-bold text-navy">{ticket.location}</p>
+      <div className="flex flex-col">
+        <hr className="mt-3 border-ticket-rule" />
+        <p className="my-3.5 text-base leading-normal text-ticket-ink">{ticket.summary}</p>
+        <hr className="border-ticket-rule" />
+        <div className="mt-4 grid grid-cols-[399px_352px_1fr_auto]">
+          <TicketDetail label="Assigned Response Unit" value={ticket.responseUnit} valueClass="text-base font-extrabold text-ink-soft">
+            {ticket.responder && (
+              <span className="text-[13px] font-semibold text-placeholder">{ticket.responder}</span>
+            )}
+          </TicketDetail>
+          <TicketDetail label="Authorities Notified" value={ticket.authoritiesNotified} valueClass="text-[15px] font-bold text-ticket-authorities" />
+          <TicketDetail label="Dispatch Update" value={ticket.dispatchUpdate} valueClass="text-[15px] font-bold text-primary" />
+          <TicketDetail
+            className="items-end text-right"
+            label={`Reported By (${ticket.reportedAt})`}
+            value={ticket.reportedBy}
+            valueClass="text-[15px] font-bold text-ticket-reporter"
+          />
         </div>
 
         {!action && (

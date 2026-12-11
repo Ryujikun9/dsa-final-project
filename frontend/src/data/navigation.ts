@@ -24,3 +24,23 @@ export const NAV_ITEMS: readonly NavItem[] = [
   // Not in Figma: the way into the admin dashboard. Editing there still needs the admin sign-in.
   { label: 'Admin', to: ADMIN_ROUTES.dashboard, icon: adminIcon, iconClass: 'size-11 ml-3.5' },
 ];
+
+export interface TopNavLink {
+  label: string;
+  to: string;
+}
+
+/** Top navigation links in Figma order (Desktop frames, node 2066:18640). Information Center is a menu. */
+export const TOP_NAV_LINKS: readonly TopNavLink[] = [
+  { label: 'Home', to: ROUTES.dashboard },
+  { label: 'Evacuation Plans', to: ROUTES.evacuation },
+  { label: 'Historical Records', to: ROUTES.records },
+  { label: 'Incident Report', to: ROUTES.incidentReport },
+];
+
+/** Items under "Information Center ⌄". */
+export const INFO_CENTER_MENU: readonly TopNavLink[] = [
+  { label: 'Information Center', to: ROUTES.infoCenter },
+  { label: 'Emergency Hotlines', to: ROUTES.hotlines },
+  { label: 'Relief Queue', to: ROUTES.queue },
+];
