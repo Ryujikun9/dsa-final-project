@@ -27,8 +27,8 @@ const NO_FILTERS: ReportFilters = { search: '', status: 'all', priority: 'all', 
  * Mayor Incident Report: the Mayor's own copy of the Admin Incident Report (Figma 2263:14302),
  * routed under /mayor so the Mayor top bar stays. Live-connected to /api/incidents?view=admin, the same
  * tickets the admin page edits, and reloaded whenever the admin saves one. View Report is read-only here:
- * the admin's decision, response unit, responder and remarks show as plain text, with Cancel and
- * Download Report (a PDF of the whole report) instead of Cancel and Finish.
+ * the admin's decision, response unit, responder and remarks show as plain text, with one Download Report
+ * button (a PDF of the whole report) instead of Cancel and Finish.
  */
 export function MayorIncidentReportPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -160,7 +160,6 @@ export function MayorIncidentReportPage() {
             <MayorDecisionFooter
               detail={activeDetail}
               onDownload={() => downloadIncidentReportPdf(activeTicket, activeDetail)}
-              onClose={close}
             />
           }
         />

@@ -3,7 +3,6 @@ import { REVIEW_STATUS_LABELS, type IncidentReportDetail } from '../../../../dat
 interface MayorDecisionFooterProps {
   detail: IncidentReportDetail;
   onDownload: () => void;
-  onClose: () => void;
 }
 
 /** Same box as the admin footer's fields (Figma 2263:14422), but plain text: nothing to pick or type. */
@@ -37,9 +36,9 @@ function StaticField({ label, value, empty, large = false, optional = false }: {
 /**
  * Mayor's view of the decision footer: Admin Decision / Status, Assigned Response Unit, Dispatched Responder,
  * Responder Contact Info and Dispatch / Admin Remarks as saved in the admin Incident Report, read-only,
- * with Cancel and Download Report in place of Cancel and Finish.
+ * with one full-width Download Report button in place of Cancel and Finish.
  */
-export function MayorDecisionFooter({ detail, onDownload, onClose }: MayorDecisionFooterProps) {
+export function MayorDecisionFooter({ detail, onDownload }: MayorDecisionFooterProps) {
   return (
     <div className="flex flex-col gap-5 border-t border-black/25 bg-white px-14.75 pt-7.75 pb-5">
       <div className="grid grid-cols-[582fr_612fr] gap-3.5">
@@ -51,22 +50,14 @@ export function MayorDecisionFooter({ detail, onDownload, onClose }: MayorDecisi
         <StaticField optional label="Responder Contact Info" value={detail.responderContact} empty="None recorded" />
         <StaticField label="Dispatch / Admin Remarks" value={detail.remarks} empty="No remarks" />
       </div>
-      <div className="mt-1.5 grid grid-cols-[590fr_612fr] gap-1.5">
-        <button
-          type="button"
-          onClick={onClose}
-          className="h-17 cursor-pointer rounded-search border border-cancel-border bg-white text-card-title font-bold text-finish hover:bg-notes"
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          onClick={onDownload}
-          className="h-17 cursor-pointer rounded-search bg-finish text-card-title font-bold text-white hover:brightness-125"
-        >
-          Download Report
-        </button>
-      </div>
+      {/* One full-width button: the Exit tab on the panel closes it. */}
+      <button
+        type="button"
+        onClick={onDownload}
+        className="mt-1.5 h-17 w-full cursor-pointer rounded-search bg-finish text-card-title font-bold text-white hover:brightness-125"
+      >
+        Download Report
+      </button>
     </div>
   );
 }
