@@ -51,7 +51,10 @@ export function GoBagChecklist({ className = '' }: GoBagChecklistProps) {
           ))}
         </div>
         <div className="ml-auto pr-11">
-          <ReadinessRing value={goBagReadiness(checked.size, TOTAL_ITEMS)} />
+          <ReadinessRing
+            value={goBagReadiness(checked.size, TOTAL_ITEMS)}
+            progress={TOTAL_ITEMS === 0 ? 0 : (checked.size / TOTAL_ITEMS) * 100}
+          />
         </div>
       </div>
     </section>
