@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { ADMIN_ROUTES, ROUTES } from '../../routes';
 import { AuthCheckbox, PasswordInput, PrimaryButton, TextInput } from './components/AuthFields';
 import { AuthHeading, SwitchLink } from './components/AuthChrome';
+import { signIn } from './session';
 import { isEmail } from './validation';
 
 interface SignInErrors {
@@ -12,11 +13,12 @@ interface SignInErrors {
 
 /**
  * SINAG / Sign In form (Figma 259:2352).
- * The backend has no resident accounts yet, so a filled-in form opens the admin view,
- * which the old account icon in the top nav linked to.
+ * The backend has no accounts yet, so a filled-in form starts a session (see session.ts) and
+ * opens the logged-in view, or the logged-in page that sent the visitor here.
  */
 export function SignInForm({ notice }: { notice?: string }) {
   const navigate = useNavigate();
+  const from = (useLocation().state as { from?: string } | null)?.from;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
@@ -30,7 +32,9 @@ export function SignInForm({ notice }: { notice?: string }) {
     else if (!isEmail(email)) next.email = 'Enter a valid email address.';
     if (!password) next.password = 'Enter your password.';
     setErrors(next);
-    if (Object.keys(next).length === 0) void navigate(ADMIN_ROUTES.dashboard);
+    if (Object.keys(next).length > 0) return;
+    signIn(email);
+    void navigate(from ?? ADMIN_ROUTES.dashboard, { replace: true });
   };
 
   return (

@@ -16,6 +16,7 @@ import {
 } from './components/AuthFields';
 import { HouseholdMemberCard } from './components/HouseholdMemberCard';
 import { emptyMember, memberErrors, type HouseholdMember, type MemberErrors } from './household';
+import { rememberProfile } from './session';
 import { isEmail, isPhMobile } from './validation';
 
 const ID_TYPES = [
@@ -121,6 +122,17 @@ export function RegisterForm() {
     setMembersErrors(nextMemberErrors);
     const valid = Object.keys(nextErrors).length === 0 && nextMemberErrors.every((e) => Object.keys(e).length === 0);
     if (valid) {
+      // Kept so Edit Profile starts filled in after this account signs in.
+      rememberProfile({
+        firstName: account.firstName.trim(),
+        middleName: account.middleName.trim(),
+        lastName: account.lastName.trim(),
+        email: account.email.trim(),
+        birthday: account.birthday,
+        contact: account.contact.trim(),
+        address: account.address.trim(),
+        sectors: account.sectors,
+      });
       void navigate(ROUTES.signIn, { replace: true, state: { registered: account.email.trim() } });
       return;
     }
