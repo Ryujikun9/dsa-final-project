@@ -1,7 +1,10 @@
 package com.barangay.drrm.model;
 
+import com.barangay.drrm.security.AesGcmAttributeConverter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.Entity;
@@ -10,6 +13,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
@@ -60,8 +64,14 @@ public class Incident {
     @Column(name = "reporter_affiliation")
     private String reporterAffiliation;
 
-    @Column(name = "reporter_contact")
+    @Convert(converter = AesGcmAttributeConverter.class)
+    @Column(name = "reporter_contact", length = 512)
     private String reporterContact;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private UserProfile user;
 
     @Column(name = "keep_confidential")
     private Boolean keepConfidential = false;
@@ -299,6 +309,14 @@ public class Incident {
 
     public void setReporterContact(String reporterContact) {
         this.reporterContact = reporterContact;
+    }
+
+    public UserProfile getUser() {
+        return user;
+    }
+
+    public void setUser(UserProfile user) {
+        this.user = user;
     }
 
     public Boolean getKeepConfidential() {

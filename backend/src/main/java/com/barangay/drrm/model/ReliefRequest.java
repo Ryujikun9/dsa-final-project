@@ -1,5 +1,7 @@
 package com.barangay.drrm.model;
 
+import com.barangay.drrm.security.AesGcmAttributeConverter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -25,16 +27,26 @@ public class ReliefRequest {
     // Name parts from the request form. Null on rows made before the form split the name.
     private String firstName;
 
+    private String middleName;
+
     private String middleInitial;
 
     private String lastName;
 
-    // Optional in the form; stored as "" when left blank.
-    @Column(nullable = false)
+    // Optional in the form; stored as "" when left blank. Encrypted at rest with AES-256-GCM.
+    @Convert(converter = AesGcmAttributeConverter.class)
+    @Column(nullable = false, length = 512)
     private String contactNumber;
 
-    // New: representative's age and household size from the request form.
+    // Optional household address (auto-filled from user_profiles when signed in); encrypted at rest.
+    @Convert(converter = AesGcmAttributeConverter.class)
+    @Column(name = "address", columnDefinition = "TEXT")
+    private String address;
+
+    // Representative's birthday, computed age, and household size from the request form.
     // Nullable so rows created before these columns existed still load.
+    private LocalDate birthday;
+
     private Integer age;
 
     private Integer householdSize;
@@ -51,6 +63,9 @@ public class ReliefRequest {
 
     @Column(nullable = false)
     private boolean pregnantOrLactating = false;
+
+    @Column(name = "has_children", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean children = false;
 
     // New: stored file names of the uploaded IDs (see IdUploadStorage).
     // Valid ID is always required; each vulnerability ID is required when that box is ticked.
@@ -112,6 +127,11 @@ public class ReliefRequest {
     @JoinColumn(name = "distribution_id", nullable = false)
     private ReliefDistribution distribution;
 
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private UserProfile user;
+
     public ReliefRequest() {
     }
 
@@ -156,6 +176,14 @@ public class ReliefRequest {
         this.firstName = firstName;
     }
 
+    public String getMiddleName() {
+        return middleName;
+    }
+
+    public void setMiddleName(String middleName) {
+        this.middleName = middleName;
+    }
+
     public String getMiddleInitial() {
         return middleInitial;
     }
@@ -178,6 +206,38 @@ public class ReliefRequest {
 
     public void setContactNumber(String contactNumber) {
         this.contactNumber = contactNumber;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public boolean isChildren() {
+        return children;
+    }
+
+    public void setChildren(boolean children) {
+        this.children = children;
+    }
+
+    public UserProfile getUser() {
+        return user;
+    }
+
+    public void setUser(UserProfile user) {
+        this.user = user;
+    }
+
+    public LocalDate getBirthday() {
+        return birthday;
+    }
+
+    public void setBirthday(LocalDate birthday) {
+        this.birthday = birthday;
     }
 
     public Integer getAge() {

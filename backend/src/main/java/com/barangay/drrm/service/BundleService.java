@@ -12,10 +12,13 @@ import com.barangay.drrm.repository.BundleRepository;
 import com.barangay.drrm.repository.InventoryItemRepository;
 import com.barangay.drrm.repository.StockTransactionRepository;
 import com.barangay.drrm.util.NameFormatter;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -124,6 +127,45 @@ public class BundleService {
         }
 
         return results;
+    }
+
+    /**
+     * Grants 1 assembled relief bundle to 1 family when a relief request is claimed.
+     * Decrements {@code assembledCount} by 1 on the first available assembled bundle and logs a RELIEF_DISPATCH transaction.
+     */
+    public Bundle grantOneReliefBundle(String referenceNumber, String representativeName) {
+        Bundle available = bundleRepository.findAll().stream()
+                .filter(b -> b.getAssembledCount() > 0)
+                .min(Comparator.comparing(Bundle::getId))
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "No assembled relief bundles are available in inventory. Assemble at least 1 bundle before granting relief goods."
+                ));
+
+        int prevAssembled = available.getAssembledCount();
+        int nextAssembled = prevAssembled - 1;
+        available.setAssembledCount(nextAssembled);
+        Bundle savedBundle = bundleRepository.save(available);
+
+        String refLabel = referenceNumber != null && !referenceNumber.isBlank() ? referenceNumber : "N/A";
+        String repLabel = representativeName != null && !representativeName.isBlank() ? representativeName : "Household";
+        StockTransaction tx = new StockTransaction(
+                null,
+                available.getBundleCode(),
+                available.getName(),
+                available.getId(),
+                available.getName(),
+                TransactionType.RELIEF_DISPATCH,
+                -1,
+                prevAssembled,
+                nextAssembled,
+                "RELIEF_QUEUE",
+                "Granted 1 relief bundle to family " + refLabel + " (" + repLabel + ")"
+        );
+        StockTransaction savedTx = transactionRepository.save(tx);
+        inventoryService.enqueueTransaction(savedTx);
+
+        return savedBundle;
     }
 
     public Map<String, Object> assembleKits(Long bundleId, int kitsToAssemble) {

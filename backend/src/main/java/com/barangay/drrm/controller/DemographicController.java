@@ -4,6 +4,7 @@ import com.barangay.drrm.dto.DemographicRequest;
 import com.barangay.drrm.dto.DemographicResponse;
 import com.barangay.drrm.dto.DemographicSummary;
 import com.barangay.drrm.service.DemographicService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -42,6 +43,7 @@ public class DemographicController {
     // Reading is public (the dashboard shows it to everyone); editing needs a signed-in admin.
     // Records can only be edited here, not added or deleted.
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public DemographicResponse update(@PathVariable Long id, @RequestBody DemographicRequest request) {
         return service.update(id, request);
     }

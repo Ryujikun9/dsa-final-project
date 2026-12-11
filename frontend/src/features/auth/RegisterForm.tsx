@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '../../routes';
+import { describeApiError } from '../../services/api';
 import { AuthHeading, SwitchLink } from './components/AuthChrome';
 import {
   AuthCheckbox,
@@ -17,7 +18,7 @@ import {
 } from './components/AuthFields';
 import { HouseholdMemberCard } from './components/HouseholdMemberCard';
 import { emptyMember, memberErrors, type HouseholdMember, type MemberErrors } from './household';
-import { rememberProfile, toSavedMember } from './session';
+import { registerUser, toSavedMember } from './session';
 import { isEmail, isPhMobile } from './validation';
 
 const ID_TYPES = [
@@ -98,6 +99,8 @@ export function RegisterForm() {
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<AccountErrors>({});
   const [membersErrors, setMembersErrors] = useState<MemberErrors[]>([]);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const set = <K extends keyof Account>(key: K) => (value: Account[K]) =>
     setAccount((prev) => ({ ...prev, [key]: value }));
@@ -110,28 +113,38 @@ export function RegisterForm() {
   const updateMember = (index: number, member: HouseholdMember) =>
     setMembers((prev) => prev.map((current, i) => (i === index ? member : current)));
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const nextErrors = accountErrors(account, consent);
     const nextMemberErrors = members.map(memberErrors);
     setErrors(nextErrors);
     setMembersErrors(nextMemberErrors);
+    setSubmitError(null);
     const valid = Object.keys(nextErrors).length === 0 && nextMemberErrors.every((e) => Object.keys(e).length === 0);
-    if (valid) {
-      // Kept so Edit Profile starts filled in after this account signs in.
-      rememberProfile({
-        firstName: account.firstName.trim(),
-        middleName: account.middleName.trim(),
-        lastName: account.lastName.trim(),
-        email: account.email.trim(),
-        birthday: account.birthday,
-        contact: account.contact.trim(),
-        address: account.address.trim(),
-        sectors: account.sectors,
-        household: members.map((member) => toSavedMember(member)),
-      });
-      void navigate(ROUTES.signIn, { replace: true, state: { registered: account.email.trim() } });
+    if (valid && !submitting) {
+      setSubmitting(true);
+      try {
+        await registerUser(
+          {
+            firstName: account.firstName.trim(),
+            middleName: account.middleName.trim(),
+            lastName: account.lastName.trim(),
+            email: account.email.trim(),
+            birthday: account.birthday,
+            contact: account.contact.trim(),
+            address: account.address.trim(),
+            sectors: account.sectors,
+            household: members.map((member) => toSavedMember(member)),
+          },
+          account.password,
+        );
+        void navigate(ROUTES.signIn, { replace: true, state: { registered: account.email.trim() } });
+      } catch (error) {
+        setSubmitError(describeApiError(error));
+      } finally {
+        setSubmitting(false);
+      }
       return;
     }
     // Bring the first problem into view.
@@ -141,8 +154,13 @@ export function RegisterForm() {
   };
 
   return (
-    <form noValidate onSubmit={submit} className="flex w-full flex-col gap-form-row">
+    <form noValidate onSubmit={(event) => void submit(event)} className="flex w-full flex-col gap-form-row">
       <AuthHeading title="Create your account" subtitle="Fill in your details to register for SINAG" />
+      {submitError && (
+        <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 px-row-x py-row-y type-subtitle text-danger">
+          {submitError}
+        </p>
+      )}
 
       <h2 className="type-card-title">Personal information</h2>
       <div className="flex gap-form-col">
@@ -198,7 +216,7 @@ export function RegisterForm() {
         </AuthCheckbox>
         {errors.consent && <p className="pl-6.5 type-caption text-danger">{errors.consent}</p>}
       </div>
-      <PrimaryButton>Create Account</PrimaryButton>
+      <PrimaryButton>{submitting ? 'Creating account…' : 'Create Account'}</PrimaryButton>
       <SwitchLink prompt="Already have an account?" label="Sign In" to={ROUTES.signIn} />
     </form>
   );
