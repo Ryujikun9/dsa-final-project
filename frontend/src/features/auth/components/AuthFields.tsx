@@ -351,9 +351,14 @@ const SECTORS: readonly { id: VulnerableSector; label: string }[] = [
 export function VulnerableSectors({
   value,
   onChange,
+  exclude = [],
+  note = 'Check all that apply',
 }: {
   value: readonly VulnerableSector[];
   onChange: (value: VulnerableSector[]) => void;
+  /** Sectors left out of the grid (their saved values are kept). */
+  exclude?: readonly VulnerableSector[];
+  note?: string;
 }) {
   const labelId = useId();
   const toggle = (id: VulnerableSector, on: boolean) =>
@@ -365,10 +370,10 @@ export function VulnerableSectors({
         <span id={labelId} className="type-label">
           Vulnerable sector
         </span>
-        <span className="type-caption text-auth-muted">Check all that apply</span>
+        <span className="type-caption text-auth-muted">{note}</span>
       </div>
       <div className="flex flex-wrap gap-x-3 gap-y-2.5">
-        {SECTORS.map((sector) => (
+        {SECTORS.filter((sector) => !exclude.includes(sector.id)).map((sector) => (
           <AuthCheckbox
             key={sector.id}
             checked={value.includes(sector.id)}

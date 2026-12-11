@@ -1,5 +1,5 @@
 import { DateInput, IdUpload, SelectInput, TextInput, VulnerableSectors } from './AuthFields';
-import type { HouseholdMember, MemberErrors } from '../household';
+import { AGE_NOTE, AGE_SECTORS, type HouseholdMember, type MemberErrors } from '../household';
 
 const RELATIONSHIPS = ['Spouse', 'Partner', 'Child', 'Parent', 'Sibling', 'Grandparent', 'Grandchild', 'Other relative', 'Non-relative'].map(
   (label) => ({ value: label, label }),
@@ -17,10 +17,14 @@ interface HouseholdMemberCardProps {
   onChange: (member: HouseholdMember) => void;
   /** Edit Profile: name of the ID already on file, shown until a new one is picked. */
   savedIdName?: string;
+  /** Edit Profile: leave out Child and Senior citizen, which come from the birthday. */
+  hideAgeSectors?: boolean;
+  /** Edit Profile: a Middle name field between First and Last name. */
+  showMiddleName?: boolean;
 }
 
 /** Auth/Household member (Figma 261:2400): numbered card with one member's details and ID. */
-export function HouseholdMemberCard({ number, member, errors = {}, onChange, savedIdName }: HouseholdMemberCardProps) {
+export function HouseholdMemberCard({ number, member, errors = {}, onChange, savedIdName, hideAgeSectors, showMiddleName }: HouseholdMemberCardProps) {
   const set = <K extends keyof HouseholdMember>(key: K) => (value: HouseholdMember[K]) => onChange({ ...member, [key]: value });
 
   return (
@@ -33,6 +37,9 @@ export function HouseholdMemberCard({ number, member, errors = {}, onChange, sav
       </div>
       <div className="flex gap-form-col">
         <TextInput label="First name" placeholder="Maria" value={member.firstName} onChange={set('firstName')} error={errors.firstName} className="flex-1" />
+        {showMiddleName && (
+          <TextInput label="Middle name" placeholder="Santos" value={member.middleName} onChange={set('middleName')} className="flex-1" />
+        )}
         <TextInput label="Last name" placeholder="Dela Cruz" value={member.lastName} onChange={set('lastName')} error={errors.lastName} className="flex-1" />
       </div>
       <div className="flex gap-form-col">
@@ -43,7 +50,11 @@ export function HouseholdMemberCard({ number, member, errors = {}, onChange, sav
         <SelectInput label="Sex" placeholder="Select" options={SEXES} value={member.sex} onChange={set('sex')} error={errors.sex} className="flex-1" />
         <TextInput label="Contact number (optional)" type="tel" placeholder="+63 9XX XXX XXXX" value={member.contact} onChange={set('contact')} error={errors.contact} className="flex-1" />
       </div>
-      <VulnerableSectors value={member.sectors} onChange={set('sectors')} />
+      <VulnerableSectors
+        value={member.sectors}
+        onChange={set('sectors')}
+        {...(hideAgeSectors && { exclude: AGE_SECTORS, note: AGE_NOTE })}
+      />
       <IdUpload
         title="Upload valid ID or birth certificate"
         hint={savedIdName && !member.idFile ? `On file: ${savedIdName}. Upload to replace.` : 'Optional for minors. JPG or PNG, up to 5 MB'}

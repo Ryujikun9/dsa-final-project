@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { AuthHeading } from '../auth/components/AuthChrome';
 import { DateInput, FormSection, NumberInput, PrimaryButton, TextInput, VulnerableSectors } from '../auth/components/AuthFields';
 import { HouseholdMemberCard } from '../auth/components/HouseholdMemberCard';
-import { emptyMember, memberErrors, type HouseholdMember, type MemberErrors } from '../auth/household';
+import { AGE_NOTE, AGE_SECTORS, emptyMember, memberErrors, withAgeSectors, type HouseholdMember, type MemberErrors } from '../auth/household';
 import { saveProfile, toSavedMember, useSession, type Profile, type SavedMember } from '../auth/session';
 import { isEmail, isPhMobile } from '../auth/validation';
 import { AccountShell, Notice, SecondaryButton } from './AccountShell';
@@ -32,6 +32,7 @@ function profileErrors(profile: Profile): ProfileErrors {
 
 const trimmed = (profile: Profile): Profile => ({
   ...profile,
+  sectors: withAgeSectors(profile.sectors, profile.birthday),
   firstName: profile.firstName.trim(),
   middleName: profile.middleName.trim(),
   lastName: profile.lastName.trim(),
@@ -60,7 +61,18 @@ function EditProfileForm({ saved }: { saved: Profile }) {
   /** What Save would store: trimmed details plus the household, keeping ID names already on file. */
   const next: Profile = {
     ...trimmed(profile),
-    household: members.map((member, index) => toSavedMember(member, saved.household[index])),
+    household: members.map((member, index) =>
+      toSavedMember(
+        {
+          ...member,
+          firstName: member.firstName.trim(),
+          middleName: member.middleName.trim(),
+          lastName: member.lastName.trim(),
+          sectors: withAgeSectors(member.sectors, member.birthday),
+        },
+        saved.household[index],
+      ),
+    ),
   };
   const dirty = JSON.stringify(next) !== JSON.stringify(saved);
 
@@ -144,7 +156,7 @@ function EditProfileForm({ saved }: { saved: Profile }) {
           <TextInput label="Contact number" type="tel" autoComplete="tel" placeholder="+63 912 345 6789" value={profile.contact} onChange={set('contact')} error={errors.contact} className="flex-1" />
         </div>
         <TextInput label="Address" autoComplete="street-address" placeholder="House no., street, barangay, city, province" value={profile.address} onChange={set('address')} error={errors.address} />
-        <VulnerableSectors value={profile.sectors} onChange={set('sectors')} />
+        <VulnerableSectors value={profile.sectors} onChange={set('sectors')} exclude={AGE_SECTORS} note={AGE_NOTE} />
 
         <FormSection title="Household" note="Tell us who lives with you so responders can plan for everyone during an evacuation." />
         <NumberInput
@@ -165,6 +177,8 @@ function EditProfileForm({ saved }: { saved: Profile }) {
             errors={membersErrors[index]}
             onChange={(updated) => updateMember(index, updated)}
             savedIdName={saved.household[index]?.idFileName}
+            hideAgeSectors
+            showMiddleName
           />
         ))}
 
