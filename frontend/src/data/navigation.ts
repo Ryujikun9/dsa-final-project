@@ -60,6 +60,8 @@ export const ADMIN_TOP_NAV_LINKS: readonly TopNavLink[] = [
   { label: 'Historical Records', to: ADMIN_ROUTES.records },
   { label: 'Incident Report', to: ADMIN_ROUTES.incidentReport },
   { label: 'Relief Distribution', to: ADMIN_ROUTES.queue },
+  // Way into the Mayor's Command Center (/mayor) until sign-in picks a role.
+  { label: 'Mayor Dashboard', to: MAYOR_ROUTES.dashboard },
 ];
 
 /** "Inventory ⌄" in the admin top bar, named after the four Inventory frames' titles. */
