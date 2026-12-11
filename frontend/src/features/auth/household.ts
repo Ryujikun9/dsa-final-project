@@ -16,6 +16,11 @@ export interface HouseholdMember {
   idFile: File | null;
 }
 
+export const SEXES = [
+  { value: 'female', label: 'Female' },
+  { value: 'male', label: 'Male' },
+];
+
 export type MemberErrors = Partial<Record<keyof HouseholdMember, string>>;
 
 let nextKey = 0;
@@ -40,7 +45,7 @@ export function memberErrors(member: HouseholdMember): MemberErrors {
   if (!member.relationship) errors.relationship = 'Required.';
   if (!member.birthday) errors.birthday = 'Required.';
   if (!member.sex) errors.sex = 'Required.';
-  if (member.contact.trim() && !isPhMobile(member.contact)) errors.contact = 'Use a PH mobile number.';
+  if (member.contact.trim() && !isPhMobile(member.contact)) errors.contact = 'Use a PH mobile number, e.g. 912-345-6789.';
   return errors;
 }
 

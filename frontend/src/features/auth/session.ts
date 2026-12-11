@@ -24,6 +24,8 @@ export interface Profile {
   lastName: string;
   email: string;
   birthday: string;
+  /** 'female' or 'male', as on the household member cards; '' until chosen on Edit Profile. */
+  sex: string;
   contact: string;
   address: string;
   sectors: VulnerableSector[];
@@ -45,6 +47,7 @@ export const emptyProfile = (email = ''): Profile => ({
   lastName: '',
   email,
   birthday: '',
+  sex: '',
   contact: '',
   address: '',
   sectors: [],

@@ -3,6 +3,7 @@ import calendarIcon from '../../../assets/auth/calendar.svg';
 import checkboxIcon from '../../../assets/auth/checkbox.svg';
 import chevronDownIcon from '../../../assets/auth/chevron-down.svg';
 import eyeIcon from '../../../assets/auth/eye.svg';
+import { formatPhLocal, formatPhMobile } from '../validation';
 import uploadIcon from '../../../assets/auth/upload.svg';
 
 /** Input box of the Auth/Field component (Figma 259:2344): standard 46px control, 14px side padding, 8px radius. */
@@ -101,6 +102,30 @@ export function PasswordInput({
               <span aria-hidden className="absolute top-1/2 left-0 h-[1.5px] w-5 -translate-y-1/2 -rotate-45 bg-auth-muted" />
             )}
           </button>
+        </div>
+      )}
+    </Field>
+  );
+}
+
+/** PH mobile number: a fixed +63 prefix and the rest typed as xxx-xxx-xxxx, formatted while typing. */
+export function PhoneInput({ label, value, onChange, error, className }: Omit<TextInputProps, 'type' | 'placeholder' | 'autoComplete'>) {
+  return (
+    <Field label={label} error={error} className={className}>
+      {(id) => (
+        <div className={`${BOX} ${boxBorder(error)}`}>
+          <span className="shrink-0 border-r border-auth-line pr-2 text-auth-muted">+63</span>
+          <input
+            id={id}
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            placeholder="912-345-6789"
+            value={formatPhLocal(value)}
+            aria-invalid={error ? true : undefined}
+            onChange={(event) => onChange(formatPhMobile(event.target.value))}
+            className={CONTROL}
+          />
         </div>
       )}
     </Field>
