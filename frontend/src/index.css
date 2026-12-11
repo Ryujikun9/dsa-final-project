@@ -18,7 +18,8 @@
   --color-primary: #1f5fa8;
   --color-success: #1b8a72;
   --color-danger: #ff4141;
-  --color-zone-safe: #18794e;
+  /* Bright enough to read as the legend dot once drawn semi-transparent over the map. */
+  --color-zone-safe: #16a34a;
   --color-zone-danger: #ff383c;
   --color-nav-hover: rgb(255 255 255 / 0.13);
   --color-nav-active: rgb(255 255 255 / 0.24);
@@ -249,12 +250,12 @@
   --color-aq-claim-pressed: #007c04;
 
   /* Fonts */
-  --font-sans: "Inter", system-ui, sans-serif;
+  /* Standard: Inter for headings, Roboto for all other text. */
+  --font-sans: "Roboto", system-ui, sans-serif;
   --font-display: "Roboto", system-ui, sans-serif;
   --font-brand: "Instrument Serif", serif;
-  --font-heading: "Work Sans", system-ui, sans-serif;
-  /* Admin Inventory tab labels */
-  --font-tab: "Kedebideri", system-ui, sans-serif;
+  --font-heading: "Inter", system-ui, sans-serif;
+  --font-tab: "Roboto", system-ui, sans-serif;
 
   /* Radii */
   --radius-card: 10px;
@@ -423,8 +424,9 @@
   --text-label: 15px;
   --text-incident: 17px;
   --text-headline: 28px;
-  --text-news: 45px;
-  --text-news--line-height: 50px;
+  /* Scraped summaries run longer than the design's headlines, hence smaller than Figma's 45px. */
+  --text-news: 32px;
+  --text-news--line-height: 38px;
   --text-hero: 80px;
   --text-search: 17px;
   --text-hotline-number: 26px;
@@ -448,8 +450,8 @@
   --text-mobile-register: 48px;
   --text-slide-title: 32px;
   --text-slide-title--line-height: 35px;
-  --text-slide-headline: 24px;
-  --text-slide-headline--line-height: 35px;
+  --text-slide-headline: 20px;
+  --text-slide-headline--line-height: 28px;
   --text-fact: 15px;
   --text-fact--line-height: 30px;
   --text-advice: 15px;
@@ -764,7 +766,14 @@ body {
   background-color: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  /* Fixed-width digits app-wide so counters, phone numbers and dates never jitter or misalign. */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Unlayered on purpose: beats per-component font-display classes so every heading is Inter. */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
 }
 
 /* Leaflet needs an explicit size to render tiles. */
@@ -776,8 +785,14 @@ body {
 
 /* Barangay map zone overlays (Leaflet SVG paths). */
 .map-zone {
-  stroke-width: 1;
-  fill-opacity: 0.4;
+  stroke-width: 2.5;
+  stroke-opacity: 1;
+  fill-opacity: 0.3;
+}
+
+/* The app's fractional CSS zoom leaves hairline gaps between map tiles; blending hides the seams. */
+.leaflet-container img.leaflet-tile {
+  mix-blend-mode: plus-lighter;
 }
 .map-zone--safe {
   stroke: var(--color-zone-safe);
@@ -793,14 +808,7 @@ body {
   writing-mode: vertical-rl;
 }
 
-/* Evacuation Plans map: barangay boundary and place labels (Leaflet SVG / tooltip). */
-.map-boundary {
-  stroke: var(--color-danger);
-  stroke-width: 2;
-  stroke-dasharray: 2 4;
-  fill: white;
-  fill-opacity: 0.5;
-}
+/* Evacuation Plans map: place labels (Leaflet tooltip). */
 .leaflet-tooltip.evac-label {
   background: transparent;
   border: 0;
@@ -854,4 +862,11 @@ body {
 /* Mobile: the desktop Submitted popup at 64% so its 594px panel fits a 412px phone. */
 @utility zoom-mobile-popup {
   zoom: 0.64;
+}
+
+/* iPad Safari enlarges small text when a page is shown shrunk (tablets get the 1440px layout, see
+   index.html), overflowing fixed-size controls like the map buttons. It only honours `none` here. */
+html {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
 }

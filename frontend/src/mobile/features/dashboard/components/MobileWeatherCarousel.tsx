@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import weatherPhoto from '../../../../assets/dashboard/weather-photo.jpg';
-import { NEWS_SLIDES, WEATHER_TODAY } from '../../../../data/dashboard';
+import { useDashboardNews } from '../../../../features/dashboard/useDashboardNews';
+import { useWeather } from '../../../../features/dashboard/weatherStore';
 import { CarouselDots } from './CarouselDots';
 import { MobileNewsSlide } from './MobileNewsSlide';
 import { MobileWeatherSlide } from './MobileWeatherSlide';
@@ -12,12 +13,14 @@ interface MobileWeatherCarouselProps {
 
 /**
  * Weather and news card (Figma Card 1710:15254). Swipe sideways or tap a dot to change slide.
- * Slides are the same as the desktop carousel: today's weather, then the news slides.
+ * Slides are the same as the desktop carousel: today's weather, then the scraped news slides.
  */
 export function MobileWeatherCarousel({ weatherTo }: MobileWeatherCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const slideCount = NEWS_SLIDES.length + 1;
+  const { reading } = useWeather();
+  const newsSlides = useDashboardNews();
+  const slideCount = newsSlides.length + 1;
 
   const onScroll = () => {
     const track = trackRef.current;
@@ -40,12 +43,12 @@ export function MobileWeatherCarousel({ weatherTo }: MobileWeatherCarouselProps)
         onScroll={onScroll}
         className="flex size-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
       >
-        {[undefined, ...NEWS_SLIDES].map((news, index) => (
+        {[undefined, ...newsSlides].map((news, index) => (
           <div key={news?.id ?? 'weather'} aria-hidden={index !== active} className="relative size-full shrink-0 snap-start">
             <img src={news ? news.image : weatherPhoto} alt="" className="absolute inset-0 size-full object-cover" />
             <div className="absolute inset-0 bg-linear-to-b from-navy/44 via-navy/40 via-45% to-navy/72" />
             <div className="relative size-full">
-              {news ? <MobileNewsSlide slide={news} /> : <MobileWeatherSlide weather={WEATHER_TODAY} to={weatherTo} />}
+              {news ? <MobileNewsSlide slide={news} /> : <MobileWeatherSlide weather={reading} to={weatherTo} />}
             </div>
           </div>
         ))}

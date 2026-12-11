@@ -5,6 +5,7 @@ const STATUS: Record<ItemStatus, { bg: string; ink: string; dot: string }> = {
   'low-stock': { bg: 'bg-status-low', ink: 'text-status-low-ink', dot: 'bg-status-low-dot' },
   deployed: { bg: 'bg-status-deployed', ink: 'text-status-deployed-ink', dot: 'bg-status-deployed-ink' },
   'no-stock': { bg: 'bg-status-none', ink: 'text-status-none-ink', dot: 'bg-status-none-dot' },
+  expired: { bg: 'bg-status-none', ink: 'text-status-none-ink', dot: 'bg-status-none-dot' },
 };
 
 interface StockStatusBadgeProps {

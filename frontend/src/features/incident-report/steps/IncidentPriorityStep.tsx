@@ -6,6 +6,9 @@ import { INCIDENT_CATEGORIES, INCIDENT_PRIORITIES } from '../../../data/incident
 import { ROUTES } from '../../../routes';
 import { useWithBase } from '../../../lib/routeBase';
 import { useIncidentReportForm } from '../IncidentReportLayout';
+import { ROUTES } from '../../../routes';
+import { useWithBase } from '../../../lib/routeBase';
+import { useIncidentReportForm } from '../IncidentReportLayout';
 import { CategoryOption } from '../components/CategoryOption';
 import { ChoiceGroup } from '../components/ChoiceGroup';
 import { PriorityOption } from '../components/PriorityOption';
@@ -16,9 +19,38 @@ import { reportStepPath } from '../steps';
 import type { IncidentPriority } from '../types';
 
 /** Step 02: Incident & Priority (flow screen 8). */
+/** Step 02: Incident & Priority (flow screen 8). */
 export function IncidentPriorityStep() {
   const navigate = useNavigate();
+  const location = useLocation();
   const withBase = useWithBase();
+  const { form, updateForm } = useIncidentReportForm();
+  const [error, setError] = useState<string | null>(null);
+  const [showCriticalAlert, setShowCriticalAlert] = useState(false);
+
+  const handleSelectPriority = (value: IncidentPriority) => {
+    setError(null);
+    updateForm({ priority: value });
+    if (value === 'critical') {
+      setShowCriticalAlert(true);
+    }
+  };
+
+  const handleContinue = () => {
+    if (!form.category) {
+      setError('Please select an incident category.');
+      return;
+    }
+    if (!form.priority) {
+      setError('Please select an urgency/priority level.');
+      return;
+    }
+    setError(null);
+    void navigate(withBase(reportStepPath('3-1')));
+  };
+
+  const isCallHotlineCategory =
+    form.category === 'crime' || form.category === 'medical' || form.category === 'other' || form.category === null;
   const { form, updateForm } = useIncidentReportForm();
   const [error, setError] = useState<string | null>(null);
   const [showCriticalAlert, setShowCriticalAlert] = useState(false);

@@ -1,5 +1,54 @@
 import { useRef, useState, type DragEvent } from 'react';
+import { useRef, useState, type DragEvent } from 'react';
 import uploadIcon from '../../../assets/incident-report/upload.png';
+
+const MAX_BYTES = 50 * 1024 * 1024;
+const ALLOWED_EXT = ['.jpg', '.jpeg', '.png', '.mp4', '.mov'];
+
+interface EvidenceDropzoneProps {
+  files: File[];
+  onAddFiles: (files: File[]) => void;
+  onRemoveFile: (index: number) => void;
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** Interactive "Take Photo, Record Video, or Upload" area on step 03.4. */
+export function EvidenceDropzone({ files, onAddFiles, onRemoveFile }: EvidenceDropzoneProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
+
+  const validateAndAdd = (incoming: FileList | null) => {
+    if (!incoming || incoming.length === 0) return;
+    const valid: File[] = [];
+    for (const file of Array.from(incoming)) {
+      const lower = file.name.toLowerCase();
+      const hasValidExt = ALLOWED_EXT.some((ext) => lower.endsWith(ext));
+      if (!hasValidExt) {
+        setFileError(`Unsupported file "${file.name}". Allowed: JPG, PNG, MP4, MOV.`);
+        continue;
+      }
+      if (file.size > MAX_BYTES) {
+        setFileError(`"${file.name}" exceeds the 50MB limit.`);
+        continue;
+      }
+      valid.push(file);
+    }
+    if (valid.length > 0) {
+      setFileError(null);
+      onAddFiles(valid);
+    }
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setDragging(false);
+    validateAndAdd(event.dataTransfer.files);
+  };
 
 const MAX_BYTES = 50 * 1024 * 1024;
 const ALLOWED_EXT = ['.jpg', '.jpeg', '.png', '.mp4', '.mov'];

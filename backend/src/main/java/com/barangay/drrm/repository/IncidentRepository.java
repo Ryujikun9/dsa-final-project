@@ -11,7 +11,6 @@ import java.util.Optional;
 
 @Repository
 public interface IncidentRepository extends JpaRepository<Incident, Long>, JpaSpecificationExecutor<Incident> {
-
     Optional<Incident> findByReferenceNumberIgnoreCase(String referenceNumber);
 
     Optional<Incident> findByQueueingNumberIgnoreCase(String queueingNumber);

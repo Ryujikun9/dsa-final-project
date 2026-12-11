@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import schoolBagIcon from '../../../../assets/info-center/school-bag.svg';
 import { Checkbox } from '../../../../components/Checkbox';
-import { GO_BAG_READINESS } from '../../../../data/informationCenter';
+import { goBagReadiness } from '../../../../data/informationCenter';
 import { MOBILE_GO_BAG_COLUMNS } from '../../../data/infoCenter';
 
-/** Emergency Go-Bag checklist (Figma gobag/mobile 1661:14683). Checkboxes are local state only, like desktop. */
+const TOTAL_ITEMS = MOBILE_GO_BAG_COLUMNS.flat().length;
+
+/** Emergency Go-Bag checklist (Figma gobag/mobile 1661:14683). Checkboxes are local state only, like desktop; the ring shows how many are ticked. */
 export function MobileGoBagCard() {
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
 
@@ -26,7 +28,7 @@ export function MobileGoBagCard() {
       </header>
       <div className="mx-auto mt-2.75 flex size-mobile-gobag-ring items-center justify-center rounded-full bg-panel-grey shadow-inset">
         <div className="flex size-mobile-gobag-ring-inner flex-col items-center justify-center rounded-full bg-white font-display text-black">
-          <span className="text-2xl leading-4.5 font-extrabold">{GO_BAG_READINESS}</span>
+          <span className="text-2xl leading-4.5 font-extrabold">{goBagReadiness(checked.size, TOTAL_ITEMS)}</span>
           <span className="mt-1.5 text-xs leading-4.5 font-medium">Ready</span>
         </div>
       </div>

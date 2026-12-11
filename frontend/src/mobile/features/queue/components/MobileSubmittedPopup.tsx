@@ -1,13 +1,20 @@
 import checkIcon from '../../../../assets/incident-report/check-circle.svg';
 import copyIcon from '../../../../assets/incident-report/copy.svg';
 import { Modal } from '../../../../components/Modal';
-import { REQUEST_SUBMITTED } from '../../../../data/queue';
+import type { SubmitResult } from '../../../../services/reliefRequests';
 import { useCopyFeedback } from '../../../../lib/useCopyFeedback';
 
 interface MobileSubmittedPopupProps {
-  highPriority: boolean;
+  /** What the backend saved: reference number, queue number and priority. */
+  result: SubmitResult;
   onDone: () => void;
 }
+
+const PRIORITY_BANNER: Record<string, { label: string; className: string }> = {
+  HIGH: { label: 'High Priority', className: 'border-priority-high-border bg-priority-high' },
+  MEDIUM: { label: 'Medium Priority', className: 'border-warning bg-warning/35' },
+  LOW: { label: 'Regular Priority', className: 'border-panel-grey bg-card' },
+};
 
 function NumberBox({ label, value }: { label: string; value: string }) {
   return (
@@ -19,8 +26,9 @@ function NumberBox({ label, value }: { label: string; value: string }) {
 }
 
 /** "Request Submitted!" popup (Figma 1110:5305) with the Done hover state (1110:6076). Same icons as desktop. Copy Reference turns green and says copied after each press. */
-export function MobileSubmittedPopup({ highPriority, onDone }: MobileSubmittedPopupProps) {
-  const { copied, copy } = useCopyFeedback(REQUEST_SUBMITTED.referenceNumber);
+export function MobileSubmittedPopup({ result, onDone }: MobileSubmittedPopupProps) {
+  const { copied, copy } = useCopyFeedback(result.referenceNumber);
+  const banner = PRIORITY_BANNER[result.priorityLevel?.toUpperCase()] ?? PRIORITY_BANNER.LOW;
 
   return (
     <div className="fixed inset-0 z-1000 bg-linear-to-b from-mobile-scrim-from to-mobile-scrim-to">
@@ -34,14 +42,16 @@ export function MobileSubmittedPopup({ highPriority, onDone }: MobileSubmittedPo
             <p className="mt-2.5 w-56 text-center text-xs leading-tight text-popup-muted">
               Please save your queueing and reference numbers below.
             </p>
-            {highPriority && (
-              <p className="mt-4.5 flex h-7.5 w-66 items-center justify-center rounded-lg border border-priority-high-border bg-priority-high text-xs font-bold text-navy">
-                High Priority
-              </p>
-            )}
+            <p className={`mt-4.5 flex h-7.5 w-66 items-center justify-center rounded-lg border text-xs font-bold text-navy ${banner.className}`}>
+              {banner.label}
+            </p>
             <div className="mt-5.5 grid w-full grid-cols-2 gap-x-3.25 gap-y-7.5">
-              <NumberBox label="QUEUEING NUMBER" value={REQUEST_SUBMITTED.queueingNumber} />
-              <NumberBox label="REFERENCE NUMBER" value={REQUEST_SUBMITTED.referenceNumber} />
+              <NumberBox label="QUEUEING NUMBER" value={result.queueNumber == null ? '—' : String(result.queueNumber)} />
+              <NumberBox label="REFERENCE NUMBER" value={result.referenceNumber} />
+              <p className="col-span-2 -mt-4 text-center text-mobile-caption leading-snug text-popup-muted">
+                Your number is your current place in line and may move back if a higher-priority household joins. Search
+                your name on this page to check it. Keep your reference number for the barangay staff.
+              </p>
               <button
                 type="button"
                 onClick={copy}

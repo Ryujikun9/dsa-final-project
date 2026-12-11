@@ -1,12 +1,7 @@
-import {
-  PRIORITY_RESIDENTS,
-  POPULATION_AS_OF,
-  TOTAL_RESIDENTS,
-  countFor,
-  shareOfResidents,
-} from '../../../../data/demographics';
+import { countFor, shareOfResidents } from '../../../../data/demographics';
 import type { DemographicView } from '../../../../types/dashboard';
 import { DEMOGRAPHIC_APPEARANCE } from '../../demographicAppearance';
+import { useDemographics } from '../../demographicsStore';
 import { PopulationDonut } from './PopulationDonut';
 import { StatTile } from './StatTile';
 
@@ -18,28 +13,34 @@ const format = (value: number) => value.toLocaleString('en-US');
 
 /** Chart area: donut, two stat tiles and the group's description (Figma: Demographic variants). */
 export function DemographicsPanel({ view }: DemographicsPanelProps) {
+  const { data, source, purokCount } = useDemographics();
   const overview = view.key === 'population';
-  const count = overview ? PRIORITY_RESIDENTS : countFor(view.key);
+  const count = overview ? data.priorityResidents : countFor(data, view.key);
   const bg = DEMOGRAPHIC_APPEARANCE[view.key].bg;
+
+  let status: string;
+  if (source === 'sample') status = 'Sample data · could not reach the server';
+  else if (source === 'live' && purokCount === 0) status = 'No purok records yet';
+  else status = `Share of the barangay population · as of ${data.asOfLabel ?? '—'}`;
 
   return (
     <div role="tabpanel" className="flex flex-1 flex-col px-6 pt-2.5 pb-4">
-      <p className="text-xs">Share of the barangay population · as of {POPULATION_AS_OF}</p>
+      <p className={`text-xs ${source === 'sample' ? 'font-semibold text-danger' : ''}`}>{status}</p>
 
       <div className="flex flex-1 items-center justify-evenly">
-        <PopulationDonut focus={view.key} centerLabel={view.centerLabel} />
+        <PopulationDonut data={data} focus={view.key} centerLabel={view.centerLabel} />
         <div className="flex flex-col gap-6.5">
           <StatTile
             bg={bg}
             title={overview ? 'Priority sectors' : 'Share of population'}
-            value={`${shareOfResidents(count)}%`}
+            value={`${shareOfResidents(data, count)}%`}
             caption={overview ? `${format(count)} residents` : 'of all residents'}
           />
           <StatTile
             bg={bg}
             large
             title={overview ? 'Total residents' : 'Total count'}
-            value={format(overview ? TOTAL_RESIDENTS : count)}
+            value={format(overview ? data.totalResidents : count)}
             caption="residents"
           />
         </div>

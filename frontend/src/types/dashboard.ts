@@ -14,7 +14,8 @@ export interface WeatherReading {
   windKph: number;
   humidityPct: number;
   rainChancePct: number;
-  uvIndex: number;
+  /** Daily max; null when the UV source had no value. */
+  uvIndex: number | null;
 }
 
 export interface NewsSlide {
@@ -74,13 +75,14 @@ export interface CurrentConditions {
   windKph: number;
   humidityPct: number;
   rainChancePct: number;
-  uvIndex: number;
+  /** Daily max; null when the UV source had no value. */
+  uvIndex: number | null;
   updatedAt: string;
 }
 
 export interface ForecastDay {
   id: string;
-  /** Short label for the 7-day table, e.g. "Today" or "Thu". */
+  /** Short label for the 5-day table, e.g. "Today" or "Thu". */
   day: string;
   date: string;
   icon: ForecastIcon;

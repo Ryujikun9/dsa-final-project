@@ -15,6 +15,9 @@ import { QueuePage } from './features/queue/QueuePage';
 import { adminRoutes } from './features/admin/adminRoutes';
 import { ROUTES, hotlinesPath } from './routes';
 
+/** The Information Center's index route draws no panel over the dashboard (an element keeps React Router from warning). */
+const NO_PANEL = <></>;
+
 export const router = createBrowserRouter([
   {
     element: <AppLayout />,
@@ -42,7 +45,7 @@ export const router = createBrowserRouter([
           {
             // The dashboard stays rendered under each first-aid panel.
             element: <InfoCenterDashboard />,
-            children: [{ index: true }, { path: 'first-aid/:aid', element: <FirstAidRoute /> }],
+            children: [{ index: true, element: NO_PANEL }, { path: 'first-aid/:aid', element: <FirstAidRoute /> }],
           },
           { path: ':topic', element: <InfoGuideRoute /> },
         ],

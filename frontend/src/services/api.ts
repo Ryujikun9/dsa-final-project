@@ -6,26 +6,73 @@ import type {
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
 
-export interface BackendHealthResponse {
-  status: string;
-  timestamp?: string;
-  [key: string]: unknown;
+interface CreateIncidentPayload {
+  category: string;
+  priority: string;
+  description: string;
+  visibleHazards?: string;
+  estimatedAffectedPeople?: number;
+  reporterName: string;
+  reporterAffiliation?: string;
+  reporterContact: string;
+  keepConfidential: boolean;
+  latitude?: number;
+  longitude?: number;
+  gpsAccuracyMeters?: number;
+  locationText: string;
+  observedAt?: string;
+  authoritiesNotified: boolean;
+  authoritiesNotifiedDetail?: string;
+  isSos?: boolean;
+  hazardTags?: string[];
 }
 
-export interface HealthCheckResult {
-  isHealthy: boolean;
-  status: string;
-  details?: unknown;
+interface SosIncidentPayload {
+  category?: string;
+  description?: string;
+  reporterName?: string;
+  reporterAffiliation?: string;
+  reporterContact?: string;
+  keepConfidential?: boolean;
+  latitude?: number;
+  longitude?: number;
+  gpsAccuracyMeters?: number;
+  locationText?: string;
+  authoritiesNotified?: boolean;
 }
 
-/** A response with an error status, so callers can tell 404 (not found) from other failures. */
+interface UpdateIncidentStatusPayload {
+  status?: string;
+  assignedResponseUnit?: string;
+  dispatchUpdate?: string;
+  adminNotes?: string;
+  note?: string;
+  actor?: string;
+}
+
+interface FollowUpPayload {
+  message: string;
+  reporterName?: string;
+  visibleHazards?: string;
+  estimatedAffectedPeople?: number;
+}
+
+/** Full URL for a backend path, e.g. apiUrl('/admin/x') -> http://localhost:8080/api/admin/x (for <img src>, links). */
+export function apiUrl(path: string): string {
+  return `${BASE_URL.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
+}
+
+/** Error from apiFetch that keeps the HTTP status, so callers can tell 404 from other failures. */
 export class ApiError extends Error {
   readonly status: number;
+  /** Parsed JSON error body from the backend, when it sent one (e.g. { message, errors }). */
+  readonly body: unknown;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, body?: unknown) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.body = body;
   }
 }
 
@@ -44,7 +91,6 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
   if (!headers.has('Accept')) {
     headers.set('Accept', 'application/json');
   }
-
   const response = await fetch(url, {
     ...options,
     headers,
@@ -52,7 +98,20 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
 
   if (!response.ok) {
     const errorText = await response.text().catch(() => '');
-    throw new ApiError(response.status, `API Request failed [${response.status} ${response.statusText}]: ${errorText || url}`);
+    let message = errorText || url;
+    let body: unknown;
+    try {
+      body = errorText ? JSON.parse(errorText) : undefined;
+      const parsed = body as { message?: string; error?: string } | undefined;
+      if (parsed?.message) {
+        message = parsed.message;
+      } else if (parsed?.error) {
+        message = parsed.error;
+      }
+    } catch {
+      body = undefined; // keep the raw text as the message when it isn't JSON
+    }
+    throw new ApiError(response.status, message, body);
   }
 
   if (response.status === 204) {
@@ -63,25 +122,22 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
 }
 
 /**
- * Checks backend health by querying GET /health.
+ * Turns an apiFetch error into the server's own message where it sent one
+ * (Spring's error JSON carries it in "message"), else a plain fallback.
  */
-export async function checkBackendHealth(): Promise<HealthCheckResult> {
-  try {
-    const data = await apiFetch<BackendHealthResponse>('/health', {
-      method: 'GET',
-    });
-    return {
-      isHealthy: true,
-      status: data.status || 'UP',
-      details: data,
-    };
-  } catch (error) {
-    return {
-      isHealthy: false,
-      status: 'DOWN',
-      details: error instanceof Error ? error.message : 'Backend unreachable',
-    };
+export function describeApiError(error: unknown): string {
+  if (!(error instanceof Error)) return 'Something went wrong. Please try again.';
+  if (error.message.includes('Failed to fetch')) return 'Could not reach the server. Is the backend running?';
+  const start = error.message.indexOf('{');
+  if (start >= 0) {
+    try {
+      const parsed = JSON.parse(error.message.slice(start)) as { message?: string };
+      if (parsed.message) return parsed.message;
+    } catch {
+      // Not JSON: fall through to the raw message.
+    }
   }
+  return error.message;
 }
 
 export function buildApiAssetUrl(path: string): string {

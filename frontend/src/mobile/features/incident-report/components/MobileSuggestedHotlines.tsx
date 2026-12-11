@@ -9,7 +9,7 @@ export function MobileSuggestedHotlines() {
       <div className="flex gap-1">
         <span className="mt-1 size-2.5 shrink-0 rounded-full bg-success" />
         <h2 id="mobile-suggested-hotlines" className="text-mobile-hotline-name font-bold text-navy">
-          SUGGESTED EMERGENCY HOTLINES (LEGAZPI CITY &amp; NATIONAL)
+          SUGGESTED EMERGENCY HOTLINES (BACACAY &amp; NATIONAL)
         </h2>
       </div>
       <p className="mt-1 text-right text-mobile-fine font-semibold text-primary">Tap number to call or copy</p>

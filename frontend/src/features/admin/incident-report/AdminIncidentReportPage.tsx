@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import type { DateFilter, IncidentReportDetail, ReviewStatus } from '../../../data/admin/incidentReports';
 import { REPORT_PARAM } from '../../../routes';
@@ -14,6 +15,7 @@ import type { IncidentCategory, IncidentResponseDto } from '../../incident-repor
 import { TicketCard } from '../../incident-report/track/TicketCard';
 import { ReportFilterBar, type ReportFilters } from './components/ReportFilterBar';
 import { ReportReviewModal } from './components/ReportReviewModal';
+import type { ReviewDecisionValues } from './components/ReviewDecisionFooter';
 import type { ReviewDecisionValues } from './components/ReviewDecisionFooter';
 import { ViewReportButton } from './components/ViewReportButton';
 
@@ -211,6 +213,13 @@ export function AdminIncidentReportPage() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
+  const [reports, setReports] = useState<IncidentResponseDto[]>([]);
+  const [selectedReport, setSelectedReport] = useState<IncidentResponseDto | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
   const openId = searchParams.get(REPORT_PARAM);
 
   const loadReports = useCallback(async () => {
@@ -321,10 +330,13 @@ export function AdminIncidentReportPage() {
         </div>
         <p className="flex h-8.5 items-center rounded-pill bg-showing px-4.5 text-base font-medium text-ticket-ink tabular-nums">
           Showing {shown.length} of {reports.length} reports
+        <p className="flex h-8.5 items-center rounded-pill bg-showing px-4.5 text-base font-medium text-ticket-ink tabular-nums">
+          Showing {shown.length} of {reports.length} reports
         </p>
       </header>
       <ReportFilterBar filters={filters} onChange={setFilters} />
       <div className="mt-4.75 flex flex-col gap-7.25">
+        {loading && shown.length === 0 ? (
         {loading && shown.length === 0 ? (
           <p className="rounded-search bg-card py-10 text-center text-xl text-ticket-ink shadow-raised">
             Loading incident reports...

@@ -47,69 +47,56 @@ public class IncidentService {
     public static final String BDRRMC_HOTLINE = "0920-555-0102";
 
     private static final Set<String> VALID_CATEGORIES = Set.of(
-            "FIRE", "CRIME", "MEDICAL", "RESCUE", "UTILITY", "OTHER", "FLOODING", "LANDSLIDE", "ROAD_BLOCKAGE"
-    );
+            "FIRE", "CRIME", "MEDICAL", "RESCUE", "UTILITY", "OTHER", "FLOODING", "LANDSLIDE", "ROAD_BLOCKAGE");
 
     private static final Set<String> VALID_PRIORITIES = Set.of(
-            "CRITICAL", "HIGH", "MEDIUM", "LOW"
-    );
+            "CRITICAL", "HIGH", "MEDIUM", "LOW");
 
     private static final Set<String> VALID_STATUSES = Set.of(
-            "PENDING", "VERIFIED", "DISPATCHED", "IN_PROGRESS", "RESOLVED", "CLOSED", "DUPLICATE", "REJECTED"
-    );
+            "PENDING", "VERIFIED", "DISPATCHED", "IN_PROGRESS", "RESOLVED", "CLOSED", "DUPLICATE", "REJECTED");
 
     private static final Set<String> TERMINAL_STATUSES = Set.of(
-            "RESOLVED", "CLOSED", "DUPLICATE", "REJECTED"
-    );
+            "RESOLVED", "CLOSED", "DUPLICATE", "REJECTED");
 
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
-            ".jpg", ".jpeg", ".png", ".mp4", ".mov"
-    );
+            ".jpg", ".jpeg", ".png", ".mp4", ".mov");
 
     private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(
-            "image/jpeg", "image/jpg", "image/png", "video/mp4", "video/quicktime", "application/octet-stream"
-    );
+            "image/jpeg", "image/jpg", "image/png", "video/mp4", "video/quicktime", "application/octet-stream");
 
     private static final List<String> QUICK_HAZARD_TAGS = List.of(
             "Trapped Individuals",
             "Blocked Road",
             "Downed Power Line",
             "Rising Flood Water",
-            "Active fire/smoke"
-    );
+            "Active fire/smoke");
 
     private static final List<SuggestedHotlineInfo> SUGGESTED_HOTLINES = List.of(
             new SuggestedHotlineInfo(
                     "national",
                     "National Emergency Hotline",
                     "911",
-                    "Applicable for all life-threatening emergencies, urgent medical crises, and multi-agency rescues."
-            ),
+                    "Applicable for all life-threatening emergencies, urgent medical crises, and multi-agency rescues."),
             new SuggestedHotlineInfo(
                     "drrmo",
                     "Legazpi City DRRMO / Rescue",
                     "0920-555-0102 / (052) 480-1234",
-                    "Applicable for typhoons, flooding, landslides, earthquakes, and search-and-rescue operations."
-            ),
+                    "Applicable for typhoons, flooding, landslides, earthquakes, and search-and-rescue operations."),
             new SuggestedHotlineInfo(
                     "pnp",
                     "Legazpi City Police (PNP)",
                     "(052) 480-2222 / 0998-598-5952",
-                    "Applicable for crimes in progress, physical threats, theft, disturbances, and traffic accidents."
-            ),
+                    "Applicable for crimes in progress, physical threats, theft, disturbances, and traffic accidents."),
             new SuggestedHotlineInfo(
                     "bfp",
                     "Bureau of Fire Protection (BFP)",
                     "(052) 480-3333 / 0917-123-4567",
-                    "Applicable for structural fires, grass/brush fires, gas leaks, and hazardous chemical spills."
-            ),
+                    "Applicable for structural fires, grass/brush fires, gas leaks, and hazardous chemical spills."),
             new SuggestedHotlineInfo(
                     "barangay",
                     "Barangay Action Desk (Direct Line)",
                     "(052) 481-0005",
-                    "Applicable for neighborhood disputes, clogged drainage, downed branches, streetlights, and local barangay assistance."
-            )
-    );
+                    "Applicable for neighborhood disputes, clogged drainage, downed branches, streetlights, and local barangay assistance."));
 
     private final IncidentRepository incidentRepository;
     private final DataSource dataSource;
@@ -138,9 +125,11 @@ public class IncidentService {
         }
         try (Connection conn = dataSource.getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute("ALTER TABLE incidents DROP CONSTRAINT IF EXISTS incidents_category_check");
-            stmt.execute("ALTER TABLE incidents ADD CONSTRAINT incidents_category_check CHECK (category IN ('FIRE','CRIME','MEDICAL','RESCUE','UTILITY','OTHER','FLOODING','LANDSLIDE','ROAD_BLOCKAGE'))");
+            stmt.execute(
+                    "ALTER TABLE incidents ADD CONSTRAINT incidents_category_check CHECK (category IN ('FIRE','CRIME','MEDICAL','RESCUE','UTILITY','OTHER','FLOODING','LANDSLIDE','ROAD_BLOCKAGE'))");
             stmt.execute("ALTER TABLE incidents DROP CONSTRAINT IF EXISTS incidents_status_check");
-            stmt.execute("ALTER TABLE incidents ADD CONSTRAINT incidents_status_check CHECK (status IN ('PENDING','VERIFIED','DISPATCHED','IN_PROGRESS','RESOLVED','CLOSED','DUPLICATE','REJECTED'))");
+            stmt.execute(
+                    "ALTER TABLE incidents ADD CONSTRAINT incidents_status_check CHECK (status IN ('PENDING','VERIFIED','DISPATCHED','IN_PROGRESS','RESOLVED','CLOSED','DUPLICATE','REJECTED'))");
             for (String legacyCol : List.of("original_name", "size_bytes", "stored_name")) {
                 try {
                     stmt.execute("ALTER TABLE incident_evidence ALTER COLUMN " + legacyCol + " DROP NOT NULL");
@@ -213,7 +202,8 @@ public class IncidentService {
         incident.setLatitude(latitude != null ? latitude : 13.1391);
         incident.setLongitude(longitude != null ? longitude : 123.7438);
         incident.setGpsAccuracyMeters(request.gpsAccuracyMeters());
-        incident.setLocationText(locationText != null ? locationText : formatCoordinateFallback(incident.getLatitude(), incident.getLongitude()));
+        incident.setLocationText(locationText != null ? locationText
+                : formatCoordinateFallback(incident.getLatitude(), incident.getLongitude()));
         incident.setObservedAt(request.observedAt() != null ? request.observedAt() : now);
 
         boolean authoritiesNotified = Boolean.TRUE.equals(request.authoritiesNotified());
@@ -243,7 +233,8 @@ public class IncidentService {
         saved.setReferenceNumber(referenceNumber);
         saved.setQueueingNumber(queueingNumber);
 
-        String actor = Boolean.TRUE.equals(saved.getKeepConfidential()) ? "Confidential Reporter" : saved.getReporterName();
+        String actor = Boolean.TRUE.equals(saved.getKeepConfidential()) ? "Confidential Reporter"
+                : saved.getReporterName();
         String initialNote = isSos
                 ? "SOS emergency report routed directly to Barangay DRRM Triage Queue."
                 : "Incident report submitted to Barangay DRRM Triage Queue (" + slaTarget + ").";
@@ -280,13 +271,13 @@ public class IncidentService {
                 request != null && Boolean.TRUE.equals(request.authoritiesNotified()),
                 null,
                 true,
-                List.of()
-        );
+                List.of());
         return createIncident(createRequest, List.of());
     }
 
     @Transactional(readOnly = true)
-    public List<IncidentResponse> getIncidents(String scope, String status, String category, String priority, String query, String view) {
+    public List<IncidentResponse> getIncidents(String scope, String status, String category, String priority,
+            String query, String view) {
         boolean includePrivate = "admin".equalsIgnoreCase(view);
 
         Specification<Incident> spec = Specification.where((root, q, cb) -> cb.conjunction());
@@ -301,7 +292,8 @@ public class IncidentService {
             } else if ("RESOLVED".equals(normalizedScope)) {
                 spec = spec.and((root, q, cb) -> cb.upper(root.get("status")).in(Set.of("RESOLVED", "CLOSED")));
             } else if (!"ALL".equals(normalizedScope)) {
-                throw new IncidentValidationException("Invalid scope '" + scope + "'. Expected ACTIVE, RESOLVED, or ALL.");
+                throw new IncidentValidationException(
+                        "Invalid scope '" + scope + "'. Expected ACTIVE, RESOLVED, or ALL.");
             }
         }
 
@@ -321,8 +313,7 @@ public class IncidentService {
                     cb.like(cb.lower(cb.coalesce(root.get("referenceNumber"), "")), likePattern),
                     cb.like(cb.lower(cb.coalesce(root.get("queueingNumber"), "")), likePattern),
                     cb.like(cb.lower(cb.coalesce(root.get("locationText"), "")), likePattern),
-                    cb.like(cb.lower(cb.coalesce(root.get("description"), "")), likePattern)
-            ));
+                    cb.like(cb.lower(cb.coalesce(root.get("description"), "")), likePattern)));
         }
 
         List<Incident> results = incidentRepository.findAll(spec, Sort.by(Sort.Direction.DESC, "reportedAt"));
@@ -340,8 +331,7 @@ public class IncidentService {
             }
             int sevCompare = Integer.compare(
                     b.getSeverityScore() != null ? b.getSeverityScore() : 0,
-                    a.getSeverityScore() != null ? a.getSeverityScore() : 0
-            );
+                    a.getSeverityScore() != null ? a.getSeverityScore() : 0);
             if (sevCompare != 0) {
                 return sevCompare;
             }
@@ -383,7 +373,8 @@ public class IncidentService {
             byPriority.put(prio, 0L);
         }
         Map<String, Long> byStatus = new LinkedHashMap<>();
-        for (String st : List.of("PENDING", "VERIFIED", "DISPATCHED", "IN_PROGRESS", "RESOLVED", "CLOSED", "DUPLICATE", "REJECTED")) {
+        for (String st : List.of("PENDING", "VERIFIED", "DISPATCHED", "IN_PROGRESS", "RESOLVED", "CLOSED", "DUPLICATE",
+                "REJECTED")) {
             byStatus.put(st, 0L);
         }
 
@@ -519,15 +510,17 @@ public class IncidentService {
         return new IncidentMetadataResponse(
                 List.of("FIRE", "CRIME", "MEDICAL", "RESCUE", "UTILITY", "OTHER"),
                 List.of(
-                        new PriorityInfo("CRITICAL", "CRITICAL (Priority 1)", "Life-threatening emergency", "Immediate Life-Safety Dispatch"),
-                        new PriorityInfo("HIGH", "HIGH (Priority 2)", "Urgent hazard / active risk", "SLA: < 15 mins dispatch"),
-                        new PriorityInfo("MEDIUM", "MEDIUM (Priority 3)", "Needs timely attention", "Est. Dispatch < 45 mins"),
-                        new PriorityInfo("LOW", "LOW (Priority 4)", "Minor / routine maintenance", "Scheduled Maintenance Queue")
-                ),
+                        new PriorityInfo("CRITICAL", "CRITICAL (Priority 1)", "Life-threatening emergency",
+                                "Immediate Life-Safety Dispatch"),
+                        new PriorityInfo("HIGH", "HIGH (Priority 2)", "Urgent hazard / active risk",
+                                "SLA: < 15 mins dispatch"),
+                        new PriorityInfo("MEDIUM", "MEDIUM (Priority 3)", "Needs timely attention",
+                                "Est. Dispatch < 45 mins"),
+                        new PriorityInfo("LOW", "LOW (Priority 4)", "Minor / routine maintenance",
+                                "Scheduled Maintenance Queue")),
                 QUICK_HAZARD_TAGS,
                 BDRRMC_HOTLINE,
-                SUGGESTED_HOTLINES
-        );
+                SUGGESTED_HOTLINES);
     }
 
     private Incident findByIdentifier(String identifier) {
@@ -570,15 +563,15 @@ public class IncidentService {
                 continue;
             }
             if (file.getSize() > MAX_EVIDENCE_SIZE_BYTES) {
-                throw new IncidentValidationException("Evidence file '" + file.getOriginalFilename() + "' exceeds 50MB limit.");
+                throw new IncidentValidationException(
+                        "Evidence file '" + file.getOriginalFilename() + "' exceeds 50MB limit.");
             }
 
             String originalName = sanitizeFilename(file.getOriginalFilename());
             String extension = extractExtension(originalName);
             if (!ALLOWED_EXTENSIONS.contains(extension)) {
                 throw new IncidentValidationException(
-                        "Unsupported file format '" + originalName + "'. Allowed formats: JPG, PNG, MP4, MOV."
-                );
+                        "Unsupported file format '" + originalName + "'. Allowed formats: JPG, PNG, MP4, MOV.");
             }
 
             String contentType = file.getContentType() != null
@@ -609,8 +602,7 @@ public class IncidentService {
                     contentType,
                     file.getSize(),
                     destFile.toString(),
-                    OffsetDateTime.now()
-            ));
+                    OffsetDateTime.now()));
             uploadedCount++;
         }
 
@@ -619,8 +611,7 @@ public class IncidentService {
                     incident.getStatus(),
                     "EVIDENCE_UPLOADED",
                     uploadedCount + " evidence file(s) attached.",
-                    actor
-            );
+                    actor);
         }
     }
 
@@ -646,8 +637,7 @@ public class IncidentService {
                         att.getContentType(),
                         att.getFileSizeBytes(),
                         "/api/incidents/" + ref + "/evidence/" + att.getAttachmentId(),
-                        att.getUploadedAt()
-                ))
+                        att.getUploadedAt()))
                 .toList();
 
         List<TimelineDto> timeline = incident.getTimeline().stream()
@@ -656,8 +646,7 @@ public class IncidentService {
                         entry.getEventType(),
                         entry.getNote(),
                         entry.getActor(),
-                        entry.getCreatedAt()
-                ))
+                        entry.getCreatedAt()))
                 .toList();
 
         EmergencyGuidanceDto guidance = buildEmergencyGuidance(incident.getCategory(), prio);
@@ -695,8 +684,7 @@ public class IncidentService {
                 incident.getUpdatedAt(),
                 evidence,
                 timeline,
-                guidance
-        );
+                guidance);
     }
 
     private EmergencyGuidanceDto buildEmergencyGuidance(String category, String priority) {
@@ -710,16 +698,14 @@ public class IncidentService {
                     "CALL_EMERGENCY_HOTLINE",
                     "/hotlines",
                     "Critical emergency detected. Call the primary emergency hotline or fallback numbers immediately, or continue to Disaster Safeway.",
-                    SUGGESTED_HOTLINES.subList(0, Math.min(3, SUGGESTED_HOTLINES.size()))
-            );
+                    SUGGESTED_HOTLINES.subList(0, Math.min(3, SUGGESTED_HOTLINES.size())));
         }
         return new EmergencyGuidanceDto(
                 true,
                 "CRITICAL_ALERT_POPUP",
                 "/evacuation-plans",
                 "Critical hazard reported. Access Disaster Safeway for immediate evacuation facilities and emergency hotlines.",
-                SUGGESTED_HOTLINES
-        );
+                SUGGESTED_HOTLINES);
     }
 
     private String generateUniqueReferenceNumber(Long id, int year) {
@@ -750,13 +736,14 @@ public class IncidentService {
             if (isSos) {
                 return "RESCUE";
             }
-            throw new IncidentValidationException("Incident category is required (FIRE, CRIME, MEDICAL, RESCUE, UTILITY, OTHER).");
+            throw new IncidentValidationException(
+                    "Incident category is required (FIRE, CRIME, MEDICAL, RESCUE, UTILITY, OTHER).");
         }
         String upper = clean.toUpperCase(Locale.ROOT);
         if (!VALID_CATEGORIES.contains(upper)) {
             throw new IncidentValidationException(
-                    "Invalid incident category '" + category + "'. Allowed: FIRE, CRIME, MEDICAL, RESCUE, UTILITY, OTHER."
-            );
+                    "Invalid incident category '" + category
+                            + "'. Allowed: FIRE, CRIME, MEDICAL, RESCUE, UTILITY, OTHER.");
         }
         return upper;
     }
@@ -774,8 +761,7 @@ public class IncidentService {
                 case "MEDIUM", "P3", "3" -> "MEDIUM";
                 case "LOW", "P4", "4" -> "LOW";
                 default -> throw new IncidentValidationException(
-                        "Invalid priority '" + priority + "'. Allowed: CRITICAL, HIGH, MEDIUM, LOW."
-                );
+                        "Invalid priority '" + priority + "'. Allowed: CRITICAL, HIGH, MEDIUM, LOW.");
             };
         }
         if (severityScore != null) {
@@ -785,10 +771,14 @@ public class IncidentService {
     }
 
     private static String priorityFromSeverity(Integer severityScore) {
-        if (severityScore == null) return "MEDIUM";
-        if (severityScore >= 4) return "CRITICAL";
-        if (severityScore == 3) return "HIGH";
-        if (severityScore == 2) return "MEDIUM";
+        if (severityScore == null)
+            return "MEDIUM";
+        if (severityScore >= 4)
+            return "CRITICAL";
+        if (severityScore == 3)
+            return "HIGH";
+        if (severityScore == 2)
+            return "MEDIUM";
         return "LOW";
     }
 
@@ -818,8 +808,7 @@ public class IncidentService {
         String upper = clean.toUpperCase(Locale.ROOT);
         if (!VALID_STATUSES.contains(upper)) {
             throw new IncidentValidationException(
-                    "Invalid status '" + status + "'. Allowed: " + String.join(", ", VALID_STATUSES)
-            );
+                    "Invalid status '" + status + "'. Allowed: " + String.join(", ", VALID_STATUSES));
         }
         return upper;
     }
@@ -833,7 +822,8 @@ public class IncidentService {
     }
 
     private static String trimToNull(String value) {
-        if (value == null) return null;
+        if (value == null)
+            return null;
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
     }
@@ -880,8 +870,8 @@ public class IncidentService {
             Boolean authoritiesNotified,
             String authoritiesNotifiedDetail,
             Boolean isSos,
-            List<String> hazardTags
-    ) {}
+            List<String> hazardTags) {
+    }
 
     public record SosIncidentRequest(
             String category,
@@ -896,8 +886,8 @@ public class IncidentService {
             Double longitude,
             Double gpsAccuracyMeters,
             String locationText,
-            Boolean authoritiesNotified
-    ) {}
+            Boolean authoritiesNotified) {
+    }
 
     public record UpdateIncidentStatusRequest(
             String status,
@@ -905,15 +895,15 @@ public class IncidentService {
             String dispatchUpdate,
             String adminNotes,
             String note,
-            String actor
-    ) {}
+            String actor) {
+    }
 
     public record FollowUpRequest(
             String message,
             String reporterName,
             String visibleHazards,
-            Integer estimatedAffectedPeople
-    ) {}
+            Integer estimatedAffectedPeople) {
+    }
 
     public record EvidenceDto(
             String attachmentId,
@@ -921,24 +911,24 @@ public class IncidentService {
             String contentType,
             Long fileSizeBytes,
             String downloadUrl,
-            OffsetDateTime uploadedAt
-    ) {}
+            OffsetDateTime uploadedAt) {
+    }
 
     public record TimelineDto(
             String status,
             String eventType,
             String note,
             String actor,
-            OffsetDateTime createdAt
-    ) {}
+            OffsetDateTime createdAt) {
+    }
 
     public record EmergencyGuidanceDto(
             boolean requiresEmergencyRedirect,
             String emergencyAction,
             String safewayRedirectPath,
             String advisoryMessage,
-            List<SuggestedHotlineInfo> hotlines
-    ) {}
+            List<SuggestedHotlineInfo> hotlines) {
+    }
 
     public record IncidentResponse(
             Long id,
@@ -973,8 +963,8 @@ public class IncidentService {
             OffsetDateTime updatedAt,
             List<EvidenceDto> evidenceFiles,
             List<TimelineDto> timeline,
-            EmergencyGuidanceDto emergencyGuidance
-    ) {}
+            EmergencyGuidanceDto emergencyGuidance) {
+    }
 
     public record IncidentSummaryResponse(
             long totalReports,
@@ -982,36 +972,36 @@ public class IncidentService {
             long resolvedReports,
             Map<String, Long> byCategory,
             Map<String, Long> byPriority,
-            Map<String, Long> byStatus
-    ) {}
+            Map<String, Long> byStatus) {
+    }
 
     public record PriorityInfo(
             String value,
             String label,
             String description,
-            String slaTarget
-    ) {}
+            String slaTarget) {
+    }
 
     public record SuggestedHotlineInfo(
             String id,
             String name,
             String numbers,
-            String appliesTo
-    ) {}
+            String appliesTo) {
+    }
 
     public record IncidentMetadataResponse(
             List<String> categories,
             List<PriorityInfo> priorities,
             List<String> hazardTags,
             String bdrrmcHotline,
-            List<SuggestedHotlineInfo> suggestedHotlines
-    ) {}
+            List<SuggestedHotlineInfo> suggestedHotlines) {
+    }
 
     public record EvidenceDownload(
             Resource resource,
             String fileName,
-            String contentType
-    ) {}
+            String contentType) {
+    }
 
     public static class IncidentNotFoundException extends RuntimeException {
         public IncidentNotFoundException(String message) {

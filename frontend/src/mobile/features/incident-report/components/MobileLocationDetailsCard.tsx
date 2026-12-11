@@ -6,17 +6,31 @@ interface MobileLocationDetailsCardProps {
   onBack: () => void;
   onContinue: () => void;
   continueLabel?: string;
+  continueDisabled?: boolean;
   children: ReactNode;
 }
 
 /** The step card shared by 03.1 to 03.4 ("Location, Details, & Evidence"), same text as desktop. */
-export function MobileLocationDetailsCard({ onBack, onContinue, continueLabel, children }: MobileLocationDetailsCardProps) {
+export function MobileLocationDetailsCard({
+  onBack,
+  onContinue,
+  continueLabel,
+  continueDisabled,
+  children,
+}: MobileLocationDetailsCardProps) {
   return (
     <MobileStepCard
       stage={3}
       title="Location, Details, & Evidence"
       description="Confirm the incident pinpoint, describe hazards, and attach optional photos or video."
-      footer={<MobileStepFooter onBack={onBack} onContinue={onContinue} continueLabel={continueLabel} />}
+      footer={
+        <MobileStepFooter
+          onBack={onBack}
+          onContinue={onContinue}
+          continueLabel={continueLabel}
+          continueDisabled={continueDisabled}
+        />
+      }
     >
       {children}
     </MobileStepCard>
