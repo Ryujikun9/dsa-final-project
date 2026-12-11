@@ -6,7 +6,7 @@ import kpiTotal from '../../assets/mayor/kpi-total.svg';
 import { PageHeader } from '../../components/PageHeader';
 import { EVACUATION_CENTERS, type Dispatch, type EvacuationCenterRelief, type Shortfall } from '../../data/mayor/dashboard';
 import { describeApiError } from '../../services/api';
-import { adjustInventoryStock, dispatchReliefGoods } from '../../services/inventoryApi';
+import { adjustInventoryStock } from '../../services/inventoryApi';
 import { DispatchSuppliesModal, type DispatchForm } from './components/DispatchSuppliesModal';
 import { DispatchTrackingCard } from './components/DispatchTrackingCard';
 import {
@@ -125,11 +125,11 @@ export function MayorDashboardPage() {
     try {
       // Live items: take what is on hand out of stock now. The rest is a backorder (no backend for it yet).
       if (form.row.id !== null && sendNow > 0) {
-        await dispatchReliefGoods({
-          itemId: form.row.id,
-          quantity: sendNow,
-          destinationCenter: `${form.center.barangay} (${form.center.site})`,
-          remarks: [code, form.team, form.priority, form.notes].filter(Boolean).join(' · '),
+        await adjustInventoryStock(form.row.id, {
+          adjustmentQuantity: -sendNow,
+          remarks: [`Dispatched to ${form.center.barangay} (${form.center.site})`, code, form.team, form.priority, form.notes]
+            .filter(Boolean)
+            .join(' · '),
         });
       }
       const now = new Date();

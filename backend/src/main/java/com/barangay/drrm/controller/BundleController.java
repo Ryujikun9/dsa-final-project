@@ -3,6 +3,7 @@ package com.barangay.drrm.controller;
 import com.barangay.drrm.dto.BundleCreateRequest;
 import com.barangay.drrm.model.Bundle;
 import com.barangay.drrm.service.BundleService;
+import com.barangay.drrm.service.InventoryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -26,8 +27,10 @@ import java.util.Map;
 public class BundleController {
 
     private final BundleService bundleService;
+    private final InventoryService inventoryService;
 
-    public BundleController(BundleService bundleService) {
+    public BundleController(BundleService bundleService, InventoryService inventoryService) {
+        this.inventoryService = inventoryService;
         this.bundleService = bundleService;
     }
 
@@ -41,6 +44,17 @@ public class BundleController {
     @GetMapping
     public ResponseEntity<List<Map<String, Object>>> getAllBundles() {
         return ResponseEntity.ok(bundleService.getAllBundlesWithCalculations());
+    }
+
+    /**
+     * Item picker for Add/Edit Bundle: one entry per product, all brands counted together.
+     * Optional search matches any brand's name, SKU, type, product, variant or brand by prefix.
+     * Send an entry's itemId as the bundle line's itemId.
+     */
+    @GetMapping("/pools")
+    public ResponseEntity<List<InventoryService.BundlePoolView>> getBundlePools(
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(inventoryService.getBundlePools(search));
     }
 
     @PostMapping("/{id}/assemble")
@@ -59,10 +73,23 @@ public class BundleController {
         return ResponseEntity.ok(bundleService.updateBundle(id, request));
     }
 
+    /** Archives the bundle (kits go back to stock; the recipe is kept for Recover). */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteBundle(@PathVariable Long id) {
         bundleService.deleteBundle(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/archived")
+    public ResponseEntity<List<Map<String, Object>>> getArchivedBundles() {
+        return ResponseEntity.ok(bundleService.getArchivedBundles());
+    }
+
+    /** Recovers an archived bundle. No body: the bundle's items are lazy and the client reloads the list anyway. */
+    @PostMapping("/{id}/restore")
+    public ResponseEntity<Void> restoreBundle(@PathVariable Long id) {
+        bundleService.restoreBundle(id);
         return ResponseEntity.noContent().build();
     }
 }

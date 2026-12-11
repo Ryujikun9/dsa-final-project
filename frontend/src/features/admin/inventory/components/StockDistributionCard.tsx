@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import type { StockCategoryKey } from '../../../../data/admin/dashboard';
-import type { DistributionShare } from '../../../../data/admin/inventory';
+import type { DistributionKey, DistributionShare } from '../../../../data/admin/inventory';
 import { ADMIN_ROUTES } from '../../../../routes';
-import { downloadInventoryExcel } from '../../../../services/inventoryApi';
+import { useExcelExport } from '../toast/useExcelExport';
 
-const COLOR: Record<StockCategoryKey | 'medicine', string> = {
+const COLOR: Record<DistributionKey, string> = {
   food: 'bg-stock-food',
+  beverages: 'bg-stock-rescue',
   medicine: 'bg-stock-medicine',
-  medical: 'bg-stock-medical',
-  rescue: 'bg-stock-rescue',
+  equipment: 'bg-stock-medical',
   other: 'bg-stock-other',
 };
 
@@ -20,6 +19,7 @@ interface StockDistributionCardProps {
 /** Slim stock-by-category bar; each legend entry shows its label and percentage under its segment. */
 export function StockDistributionCard({ categories }: StockDistributionCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { exportExcel } = useExcelExport();
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Close the menu on Escape or a click anywhere else.
@@ -78,7 +78,7 @@ export function StockDistributionCard({ categories }: StockDistributionCardProps
                 role="menuitem"
                 onClick={() => {
                   setMenuOpen(false);
-                  downloadInventoryExcel();
+                  exportExcel();
                 }}
                 className="block w-full cursor-pointer px-4 py-2 text-left hover:bg-field-fill"
               >
@@ -94,7 +94,7 @@ export function StockDistributionCard({ categories }: StockDistributionCardProps
           <span key={category.key} className={COLOR[category.key]} style={{ flexGrow: category.share }} />
         ))}
       </div>
-      <ul className="mt-3.5 grid grid-cols-4 gap-3">
+      <ul className="mt-3.5 grid grid-cols-5 gap-3">
         {categories.map((category) => (
           <li
             key={category.key}

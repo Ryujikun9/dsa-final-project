@@ -24,6 +24,11 @@ interface ModalProps {
    * to the element that opened it, and fade + scale in and out.
    */
   contained?: boolean;
+  /**
+   * Asked before Escape or close() closes the dialog; return false to keep it open
+   * (e.g. a form asks "Discard changes?").
+   */
+  canClose?: () => boolean;
   /** Panel content. A function gets a close() that plays the closing animation first. */
   children: ReactNode | ((close: () => void) => ReactNode);
 }
@@ -46,21 +51,25 @@ export function Modal({
   passThrough = false,
   closeOnBackdrop = false,
   contained = false,
+  canClose,
   children,
 }: ModalProps) {
   const backdropRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState(false);
 
-  // Keep the latest onClose in a ref so `close` never changes. Callers often pass a new arrow function on every
-  // render; if `close` changed with it, the focus effect below would re-run and pull focus out of text boxes
-  // after every keystroke (and on every background refresh of the page).
+  // Keep the latest onClose and canClose in refs so `close` never changes. Callers often pass a new arrow
+  // function on every render; if `close` changed with it, the focus effect below would re-run and pull focus
+  // out of text boxes after every keystroke (and on every background refresh of the page).
   const onCloseRef = useRef(onClose);
+  const canCloseRef = useRef(canClose);
   useEffect(() => {
     onCloseRef.current = onClose;
+    canCloseRef.current = canClose;
   });
 
   const close = useCallback(() => {
+    if (canCloseRef.current && !canCloseRef.current()) return;
     if (!contained) {
       onCloseRef.current();
       return;
@@ -91,8 +100,13 @@ export function Modal({
     };
   }, [contained]);
 
+  // Focus the dialog once, when it opens. Re-focusing on later renders pulled focus out of the field
+  // being typed in.
   useEffect(() => {
     dialogRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       // Stacked dialogs (Documents over Household Details): only the top one, last in the DOM, closes.

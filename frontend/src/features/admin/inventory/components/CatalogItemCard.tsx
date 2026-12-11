@@ -56,7 +56,7 @@ export function CatalogItemCard({ item, perBundle, maxPerBundle, checked, onTogg
               value={perBundle}
               unit={item.unit}
               size="compact"
-              min={1}
+              min={0}
               max={maxPerBundle}
               onChange={onChangeQty}
             />

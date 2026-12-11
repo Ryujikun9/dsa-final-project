@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 interface MobileFormScreenProps {
   titleId: string;
@@ -8,16 +8,24 @@ interface MobileFormScreenProps {
   /** Cancel and the main button, pinned to the bottom. */
   footer: ReactNode;
   onClose: () => void;
+  /** Asked before Escape closes the screen; return false to keep it open. */
+  canClose?: () => boolean;
 }
 
 /**
  * Full-screen form under the app bar (Figma Mobile · Add item / Edit item / Add bundle):
  * the fields scroll, and Cancel plus the main button stay pinned at the bottom. Escape closes it.
  */
-export function MobileFormScreen({ titleId, closeButton, children, footer, onClose }: MobileFormScreenProps) {
+export function MobileFormScreen({ titleId, closeButton, children, footer, onClose, canClose }: MobileFormScreenProps) {
+  // Latest canClose in a ref, so typing (a new function each render) does not re-run the effect.
+  const canCloseRef = useRef(canClose);
+  useEffect(() => {
+    canCloseRef.current = canClose;
+  });
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape' && (!canCloseRef.current || canCloseRef.current())) onClose();
     };
     const { overflow } = document.body.style;
     document.body.style.overflow = 'hidden';

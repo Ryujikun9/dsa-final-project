@@ -6,9 +6,9 @@ import { SectionCard } from './ui';
 
 const SEGMENT: Record<DistributionShare['key'], string> = {
   food: 'bg-stock-food',
+  beverages: 'bg-stock-food',
   medicine: 'bg-stock-medicine',
-  medical: 'bg-stock-medical',
-  rescue: 'bg-stock-rescue',
+  equipment: 'bg-stock-rescue',
   other: 'bg-stock-other',
 };
 

@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router';
 import { INVENTORY_TABS } from '../../../data/admin/inventory';
+import { ToastProvider } from '../../../features/admin/inventory/toast/ToastProvider';
 
 /**
  * Mobile Inventory shell: Dashboard / Items / Bundles / Log tabs under the app bar
@@ -25,7 +26,9 @@ export function MobileInventoryLayout() {
         ))}
       </nav>
       <div className="flex flex-1 flex-col gap-4 px-4 py-5">
-        <Outlet />
+        <ToastProvider>
+          <Outlet />
+        </ToastProvider>
       </div>
     </div>
   );

@@ -1,15 +1,16 @@
 import chevronIcon from '../../../../assets/admin/inventory/chevron-link.svg';
-import { ITEM_CATEGORY_CHIPS, type InventoryItem } from '../../../../data/admin/inventory';
+import type { InventoryItem } from '../../../../data/admin/inventory';
 import { MobileInvBadge } from './MobileInvBadge';
 
 interface MobileItemCardProps {
-  item: InventoryItem;
+  /** groupLabel: the main category (Food, Equipment, ...) from the backend item. */
+  item: InventoryItem & { groupLabel: string };
   onEdit: () => void;
 }
 
 /** One item on the mobile Items tab (Figma "Canned Goods" card, 1733:18187). Edit Details opens Edit item. */
 export function MobileItemCard({ item, onEdit }: MobileItemCardProps) {
-  const category = ITEM_CATEGORY_CHIPS.find((chip) => chip.key === item.category)?.label ?? item.category;
+  const category = item.groupLabel;
   return (
     <article aria-label={item.name} className="flex flex-col gap-2.25 rounded-[14px] border border-mobile-tab-border bg-white p-3">
       <div className="flex items-start gap-1.5">

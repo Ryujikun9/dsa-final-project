@@ -1,19 +1,17 @@
 import { useState } from 'react';
-import type { ItemGroupKey } from '../../../data/admin/inventory';
 import type { Shortfall } from '../../../data/mayor/dashboard';
 import { CategoryTag, PillButton, ProgressBar, SectionCard, SectionHeader, StatusPill } from './ui';
 import { formatNumber } from '../format';
 
-type ChipKey = 'all' | ItemGroupKey;
+type ChipKey = 'all' | 'food' | 'beverages' | 'medicine' | 'equipment' | 'others';
 
 /** Filter chips in design order (Figma 284:2849). */
 const CHIPS: readonly { key: ChipKey; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'food', label: 'Food' },
   { key: 'beverages', label: 'Beverages' },
-  { key: 'medical', label: 'Medical' },
-  { key: 'rescue', label: 'Rescue Gear' },
   { key: 'medicine', label: 'Medicine' },
+  { key: 'equipment', label: 'Equipment' },
   { key: 'others', label: 'Others' },
 ];
 
@@ -43,7 +41,12 @@ interface ShortfallsCardProps {
 export function ShortfallsCard({ rows, totalEvacuees, onRequestRestock, onDispatch, onDetails }: ShortfallsCardProps) {
   const [chip, setChip] = useState<ChipKey>('all');
   const [showAll, setShowAll] = useState(false);
-  const filtered = chip === 'all' ? rows : rows.filter((row) => row.group === chip);
+  const filtered =
+    chip === 'all'
+      ? rows
+      : chip === 'others'
+        ? rows.filter((row) => row.group === 'shelter' || row.group === 'clothing' || row.group === 'hygiene')
+        : rows.filter((row) => row.group === chip);
   const visible = showAll ? filtered : filtered.slice(0, PREVIEW_ROWS);
 
   return (

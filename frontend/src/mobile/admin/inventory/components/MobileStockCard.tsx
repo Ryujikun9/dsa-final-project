@@ -1,15 +1,16 @@
-import type { StockShare } from '../../../../data/admin/inventory';
-import type { StockCategoryKey } from '../../../../data/admin/dashboard';
+import type { DistributionKey, DistributionShare } from '../../../../data/admin/inventory';
 
-const COLOR: Record<StockCategoryKey, string> = {
+// Same colors as the desktop Stock Distribution.
+const COLOR: Record<DistributionKey, string> = {
   food: 'bg-stock-food',
-  medical: 'bg-stock-medical',
-  rescue: 'bg-stock-rescue',
+  beverages: 'bg-stock-rescue',
+  medicine: 'bg-stock-medicine',
+  equipment: 'bg-stock-medical',
   other: 'bg-stock-other',
 };
 
 interface MobileStockCardProps {
-  categories: readonly StockShare[];
+  categories: readonly DistributionShare[];
 }
 
 /** "Stock distribution" card on the mobile Inventory Dashboard: one bar and a two-column legend with shares. */

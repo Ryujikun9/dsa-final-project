@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { describeApiError } from '../../../services/api';
 import plusIcon from '../../../assets/admin/inventory/add-navy.svg';
 import { fetchBundles, toUiBundle } from '../../../services/inventoryApi';
 import { MobileAddBundle } from './components/MobileAddBundle';
@@ -11,6 +12,7 @@ export function MobileInventoryBundlesPage() {
   const [bundles, setBundles] = useState<LoadedBundle[]>([]);
   const [formBundle, setFormBundle] = useState<'add' | LoadedBundle | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const loadBundles = useCallback(async () => {
     try {
@@ -18,7 +20,9 @@ export function MobileInventoryBundlesPage() {
       setBundles(raw.map(toUiBundle));
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to fetch bundles');
+      setError(describeApiError(err));
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -55,7 +59,11 @@ export function MobileInventoryBundlesPage() {
         <h2 id="bundles-title" className="text-inv-heading font-bold text-inv-ink">
           Bundles
         </h2>
-        {bundles.length === 0 ? (
+        {loading ? (
+          <p role="status" className="py-2 text-inv-xs font-medium text-mobile-tab-text">
+            Loading bundles...
+          </p>
+        ) : bundles.length === 0 ? (
           <p className="py-2 text-inv-xs font-medium text-mobile-tab-text">
             No bundles available yet. Tap &ldquo;Add&rdquo; to assemble relief bundles.
           </p>

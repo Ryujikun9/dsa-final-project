@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchBundles, toUiBundle } from '../../../services/inventoryApi';
+import { describeApiError } from '../../../services/api';
+import { fetchBundles, restoreBundle, toUiBundle } from '../../../services/inventoryApi';
 import { archiveBundle } from '../../../services/inventoryArchive';
 import { AddBundleModal } from './components/AddBundleModal';
 import { BundleArchiveModal } from './components/BundleArchiveModal';
 import { BundleCard } from './components/BundleCard';
 import { ReadyBundlesHero } from './components/ReadyBundlesHero';
 import { ViewBundleModal } from './components/ViewBundleModal';
+import { useToast } from './toast/toastContext';
 
 type LoadedBundle = ReturnType<typeof toUiBundle>;
 
@@ -17,6 +19,8 @@ export function InventoryBundlesPage() {
   const [archivingId, setArchivingId] = useState<number | null>(null);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const toast = useToast();
 
   const loadBundles = useCallback(async () => {
     try {
@@ -24,7 +28,9 @@ export function InventoryBundlesPage() {
       setBundles(raw.map(toUiBundle));
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to fetch bundles');
+      setError(describeApiError(err));
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -39,9 +45,18 @@ export function InventoryBundlesPage() {
     try {
       await archiveBundle(bundle);
       setViewingBundle(null);
+      toast(`${bundle.name} archived; ready bundles went back to stock`, {
+        action: {
+          label: 'Undo',
+          onClick: async () => {
+            await restoreBundle(bundle.backendId);
+            await loadBundles();
+          },
+        },
+      });
       await loadBundles();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to archive bundle');
+      setError(describeApiError(err));
     } finally {
       setArchivingId(null);
     }
@@ -55,7 +70,11 @@ export function InventoryBundlesPage() {
           {error}
         </div>
       )}
-      {bundles.length === 0 ? (
+      {loading ? (
+        <p role="status" className="mt-6 text-subtitle font-medium text-legend-ink/60">
+          Loading bundles...
+        </p>
+      ) : bundles.length === 0 ? (
         <p className="mt-6 text-subtitle font-medium text-legend-ink/60">
           No bundles available yet. Click &ldquo;Add&rdquo; to assemble relief bundles.
         </p>
