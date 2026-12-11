@@ -24,7 +24,7 @@ export function EvidencePhoto({ evidence }: { evidence: ReportEvidence }) {
         <button
           type="button"
           onClick={() => setFullOpen(true)}
-          className="absolute right-3.75 bottom-2.75 flex h-11.5 w-62.75 cursor-pointer items-center gap-1.75 rounded-search border border-inspect-border bg-ink/60 pl-7.75 text-xl font-bold text-white shadow-raised hover:bg-ink/80"
+          className="absolute right-3.75 bottom-2.75 flex h-11.5 w-62.75 cursor-pointer items-center gap-1.75 rounded-search border border-inspect-border bg-ink/60 pl-7.75 text-card-title font-bold text-white shadow-raised hover:bg-ink/80"
         >
           <img src={magnifierIcon} alt="" className="-mt-1 h-7.25 w-6.25" />
           Inspect Full Size
@@ -34,13 +34,13 @@ export function EvidencePhoto({ evidence }: { evidence: ReportEvidence }) {
         <Modal onClose={() => setFullOpen(false)} labelledBy="evidence-full-title" tinted>
           <div className="relative flex max-h-[90vh] max-w-[90vw] flex-col gap-3 rounded-sheet bg-white p-6 shadow-modal">
             <div className="flex items-center justify-between gap-6">
-              <h3 id="evidence-full-title" className="text-lg font-bold text-navy">
+              <h3 id="evidence-full-title" className="text-card-title font-bold text-navy">
                 {evidence.fileName}
               </h3>
               <button
                 type="button"
                 onClick={() => setFullOpen(false)}
-                className="cursor-pointer rounded-pill border border-outline px-4 py-1 text-sm font-bold text-navy hover:bg-surface"
+                className="cursor-pointer rounded-pill border border-outline px-4 py-1 text-subtitle font-bold text-navy hover:bg-surface"
               >
                 Close
               </button>

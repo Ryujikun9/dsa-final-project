@@ -20,12 +20,12 @@ const VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  md: 'h-13.5 w-46.75 border border-navy/40 text-button font-bold shadow-raised',
-  popup: 'flex h-13.75 w-55.75 items-center justify-center gap-2.5',
-  wide: 'flex h-14 w-70.25 items-center justify-center gap-3.5 text-button font-bold shadow-raised',
+  md: 'h-control min-w-32 border border-navy/40 px-6 type-button shadow-raised',
+  popup: 'flex h-control w-55.75 items-center justify-center gap-2.5 type-button',
+  wide: 'flex h-control w-70.25 items-center justify-center gap-3 type-button shadow-raised',
   /** No size of its own: height, width and text come from className. */
   bare: 'flex items-center justify-center',
-  form: 'flex h-13 items-center justify-center rounded-field border-[0.5px] border-black/17 text-2xl font-bold shadow-raised',
+  form: 'flex h-control items-center justify-center rounded-field border-[0.5px] border-black/17 type-button shadow-raised',
 };
 
 /** Rounded action button (Figma: Continue / Back, Copy Reference / Track Status). */

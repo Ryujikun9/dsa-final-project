@@ -50,16 +50,16 @@ export function NameSearchModal({ name, onClose }: NameSearchModalProps) {
   return (
     <Modal onClose={onClose} labelledBy={TITLE_ID} closeOnBackdrop>
       <div className="my-6 flex w-[720px] flex-col rounded-queue bg-white px-10 pt-9 pb-8 font-display shadow-modal">
-        <p className="text-lg text-popup-muted">Search results for</p>
-        <h2 id={TITLE_ID} className="text-display leading-tight font-bold break-words text-black">
+        <p className="text-body text-popup-muted">Search results for</p>
+        <h2 id={TITLE_ID} className="break-words text-black font-heading text-display">
           “{name}”
         </h2>
 
         <div className="mt-5 min-h-32">
-          {state.kind === 'loading' && <p className="text-xl text-popup-muted">Searching…</p>}
-          {state.kind === 'error' && <p className="text-xl text-black">Couldn't reach the server. Please try again in a moment.</p>}
+          {state.kind === 'loading' && <p className="text-body text-popup-muted">Searching…</p>}
+          {state.kind === 'error' && <p className="text-body text-black">Couldn't reach the server. Please try again in a moment.</p>}
           {state.kind === 'done' && state.results.length === 0 && (
-            <p className="text-xl text-black">
+            <p className="text-body text-black">
               No one named <b>{name}</b> is on the list. Check the spelling, or try just the first or last name.
             </p>
           )}
@@ -72,7 +72,7 @@ export function NameSearchModal({ name, onClose }: NameSearchModalProps) {
           )}
         </div>
 
-        <Button variant="darken" size="bare" onClick={onClose} className="mt-6 h-12.75 w-35.75 self-end rounded-aid text-xl font-bold">
+        <Button variant="darken" size="bare" onClick={onClose} className="mt-6 h-12.75 w-35.75 self-end rounded-aid text-card-title font-bold">
           Close
         </Button>
       </div>
@@ -85,14 +85,14 @@ function ResultCard({ result }: { result: NameSearchResult }) {
   const priority = result.priorityLevel?.toUpperCase() ?? 'LOW';
 
   return (
-    <li className="rounded-tile bg-status-dispatched/45 px-6 py-5 text-xl text-black">
+    <li className="rounded-tile bg-status-dispatched/45 px-6 py-5 text-body text-black">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="mr-auto text-2xl font-bold">{result.name}</span>
-        <span className={`flex h-9.5 items-center rounded-search px-4 text-xl ${priorityPillClass(priority)}`}>
+        <span className="mr-auto type-row-title font-bold">{result.name}</span>
+        <span className={`flex h-9.5 items-center rounded-search px-4 text-body ${priorityPillClass(priority)}`}>
           {PRIORITY_LABEL[priority] ?? 'Neutral'}
         </span>
         <span
-          className={`flex h-9.5 items-center rounded-search px-4 text-lg font-bold ${
+          className={`flex h-9.5 items-center rounded-search px-4 text-card-title font-bold ${
             claimed ? 'bg-success text-white' : 'border border-black bg-white text-black'
           }`}
         >

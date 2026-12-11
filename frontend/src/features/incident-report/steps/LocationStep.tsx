@@ -1,105 +1,101 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import pinIcon from '../../../assets/incident-report/pin.png';
-import calendarIcon from '../../../assets/incident-report/calendar.png';
-import timeIcon from '../../../assets/incident-report/time.png';
-import { TextField } from '../../../components/TextField';
+import { PUROK_OPTIONS } from '../../../data/incidentTriage';
 import { useWithBase } from '../../../lib/routeBase';
 import { useIncidentReportForm } from '../IncidentReportLayout';
+import { AuthoritiesPrompt } from '../components/AuthoritiesPrompt';
 import { LocationDetailsCard } from '../components/LocationDetailsCard';
-import { SectionHeading } from '../components/SectionHeading';
+import { ReportField } from '../components/ReportField';
+import { ReportInput } from '../components/ReportInput';
+import { ReportSelect } from '../components/ReportSelect';
+import { buildLocationText, toDateInputValue, toTimeInputValue } from '../reportFormat';
 import { reportStepPath } from '../steps';
 
-/** Step 03.2: Location, Date and Time (flow screen 10, Figma 1:13). */
+/** Step 03.2: Purok, landmark, date and time (Figma: Incident Report - 03.2, 1:13 and 2259:14161). */
 export function LocationStep() {
   const navigate = useNavigate();
   const withBase = useWithBase();
-  const { form, updateForm, gpsStatus, gpsError, repinGps } = useIncidentReportForm();
+  const { form, updateForm } = useIncidentReportForm();
   const [error, setError] = useState<string | null>(null);
 
+  const updateLocation = (patch: { purok?: string; street?: string }) => {
+    setError(null);
+    const purok = patch.purok ?? form.purok;
+    const street = patch.street ?? form.street;
+    updateForm({ ...patch, locationText: buildLocationText(purok, street) });
+  };
+
   const handleContinue = () => {
-    if (!form.locationText.trim() && (form.latitude === null || form.longitude === null)) {
-      setError('Please enter the Purok / landmark or pin your GPS location.');
+    if (!form.purok) {
+      setError('Please choose the Purok / Zone.');
+      return;
+    }
+    if (!form.street.trim()) {
+      setError('Please enter the street or nearest landmark.');
+      return;
+    }
+    if (!toDateInputValue(form.dateObserved) || !toTimeInputValue(form.timeObserved)) {
+      setError('Please enter the date and time observed.');
       return;
     }
     setError(null);
     void navigate(withBase(reportStepPath('3-3')));
   };
 
-  const gpsSummary =
-    form.latitude !== null && form.longitude !== null
-      ? `GPS: ${form.latitude.toFixed(5)}, ${form.longitude.toFixed(5)}${form.gpsAccuracyMeters !== null ? ` (±${form.gpsAccuracyMeters}m)` : ''}`
-      : gpsStatus === 'locating'
-        ? 'Acquiring GPS coordinates...'
-        : gpsError || 'GPS not pinned';
-
   return (
-    <LocationDetailsCard
-      onBack={() => void navigate(withBase(reportStepPath('3-1')))}
-      onContinue={handleContinue}
-    >
-      <SectionHeading
-        title="Location"
-        titleClass="text-base"
-        aside={
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-semibold text-placeholder">{gpsSummary}</span>
-            <button
-              type="button"
-              onClick={repinGps}
-              className="cursor-pointer rounded-pill border border-primary/40 bg-white px-3 py-0.5 text-xs font-bold text-primary hover:bg-primary/5"
-            >
-              {gpsStatus === 'locating' ? 'Pinning...' : 'Re-pin GPS'}
-            </button>
-          </div>
-        }
-        className="mt-3"
-      />
-      <div className="mt-2.5 flex flex-col gap-2.5">
-        <TextField
-          variant="raised"
-          boxClass="h-16.5 gap-3.5 rounded-aid pl-4"
-          label="Purok / Street / Nearest Landmark"
-          required
-          icon={pinIcon}
-          iconClass="size-8.5"
-          placeholder="ex. Purok 5, Rizal Street, Red Gate"
-          placeholderClass="text-base"
-          value={form.locationText}
-          onChange={(value) => {
-            setError(null);
-            updateForm({ locationText: value });
-          }}
+    <LocationDetailsCard onBack={() => void navigate(withBase(reportStepPath('3-1')))} onContinue={handleContinue}>
+      <div>
+        <AuthoritiesPrompt
+          notified={form.authoritiesNotified}
+          onChange={(authoritiesNotified) => updateForm({ authoritiesNotified })}
         />
-        <div className="grid grid-cols-2 gap-6.75">
-          <TextField
-            variant="raised"
-            label="Date Observed"
-            icon={calendarIcon}
-            iconClass="size-6.75"
-            placeholder="ex. November 18, 2026"
-            placeholderClass="text-label"
-            value={form.dateObserved}
-            onChange={(value) => updateForm({ dateObserved: value })}
-          />
-          <TextField
-            variant="raised"
-            label="Time Observed"
-            icon={timeIcon}
-            iconClass="size-6.75"
-            placeholder="ex. 8:59 PM"
-            placeholderClass="text-label"
-            value={form.timeObserved}
-            onChange={(value) => updateForm({ timeObserved: value })}
-          />
-        </div>
-        {error && (
-          <p role="alert" className="text-sm font-semibold text-exit">
-            {error}
-          </p>
-        )}
       </div>
-      <hr className="mt-8 border-panel-grey" />
+      <div className="grid grid-cols-2 gap-x-form-col gap-y-form-row">
+        <ReportField label="Purok / Zone" htmlFor="report-purok" required>
+          <ReportSelect
+            id="report-purok"
+            value={form.purok || null}
+            options={PUROK_OPTIONS.map((value) => ({ value, label: value }))}
+            placeholder="Choose your Purok"
+            onChange={(purok) => updateLocation({ purok })}
+          />
+        </ReportField>
+        <ReportField label="Street / Nearest Landmark" htmlFor="report-street" required>
+          <ReportInput
+            id="report-street"
+            placeholder="ex. Rizal Street, near the barangay gate"
+            value={form.street}
+            onChange={(street) => updateLocation({ street })}
+          />
+        </ReportField>
+        <ReportField label="Date Observed" htmlFor="report-date" required>
+          <ReportInput
+            id="report-date"
+            type="date"
+            value={toDateInputValue(form.dateObserved)}
+            onChange={(dateObserved) => {
+              setError(null);
+              updateForm({ dateObserved });
+            }}
+          />
+        </ReportField>
+        <ReportField label="Time Observed" htmlFor="report-time" required>
+          <ReportInput
+            id="report-time"
+            type="time"
+            value={toTimeInputValue(form.timeObserved)}
+            onChange={(timeObserved) => {
+              setError(null);
+              updateForm({ timeObserved });
+            }}
+          />
+        </ReportField>
+      </div>
+      {error && (
+        <p role="alert" className="type-row-title text-exit">
+          {error}
+        </p>
+      )}
     </LocationDetailsCard>
   );
 }

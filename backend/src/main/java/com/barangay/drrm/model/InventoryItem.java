@@ -46,6 +46,19 @@ public class InventoryItem {
     @Column(name = "supplier", length = 255)
     private String supplier;
 
+    /** Category as picked in the admin form (Food, Beverages, Medicine, ...); {@link #category} keeps the stock group. */
+    @Column(name = "display_category", length = 64)
+    private String displayCategory;
+
+    @Column(name = "subcategory", length = 128)
+    private String subcategory;
+
+    @Column(name = "subtype", length = 128)
+    private String subtype;
+
+    @Column(name = "brand", length = 128)
+    private String brand;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 32)
     private ItemStatus status = ItemStatus.AVAILABLE;
@@ -193,5 +206,37 @@ public class InventoryItem {
 
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public String getDisplayCategory() {
+        return displayCategory;
+    }
+
+    public void setDisplayCategory(String displayCategory) {
+        this.displayCategory = displayCategory;
+    }
+
+    public String getSubcategory() {
+        return subcategory;
+    }
+
+    public void setSubcategory(String subcategory) {
+        this.subcategory = subcategory;
+    }
+
+    public String getSubtype() {
+        return subtype;
+    }
+
+    public void setSubtype(String subtype) {
+        this.subtype = subtype;
+    }
+
+    public String getBrand() {
+        return brand;
+    }
+
+    public void setBrand(String brand) {
+        this.brand = brand;
     }
 }

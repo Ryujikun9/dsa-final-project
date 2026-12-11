@@ -37,7 +37,7 @@ export function AdminDashboardPage() {
 
   return (
     <>
-      <div className="isolate flex flex-col gap-5 px-page-x pt-9.25 pb-4.5">
+      <div className="isolate flex flex-col gap-section page-canvas">
         <DemographicCards base={base} />
         {banner === 'register' && <RegisterBanner queueTo={ADMIN_ROUTES.queue} />}
         {banner === 'queue' && <QueueBanner status={queue.status} loading={queue.loading} queueTo={ADMIN_ROUTES.queue} />}

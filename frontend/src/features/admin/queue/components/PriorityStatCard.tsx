@@ -18,9 +18,9 @@ export function PriorityStatCard({ priority, total }: { priority: QueuePriority;
   return (
     <section className={`relative h-38.25 rounded-[19px] ${card.bg}`}>
       <img src={card.star} alt="" className="absolute top-3.5 left-8" />
-      <h2 className={`absolute top-4.75 left-21.25 text-2xl font-bold ${card.ink}`}>{card.title}</h2>
-      <p className="absolute top-14 left-20.25 text-aq-title leading-12 font-bold text-black">{total.toLocaleString('en-US')}</p>
-      <p className="absolute top-28 left-20.25 text-xl text-black">Total Requests</p>
+      <h2 className={`absolute top-4.75 left-21.25 font-heading text-card-title ${card.ink}`}>{card.title}</h2>
+      <p className="absolute top-14 left-20.25 type-kpi-value text-black">{total.toLocaleString('en-US')}</p>
+      <p className="absolute top-28 left-20.25 type-kpi-label text-black">Total Requests</p>
       <img src={card.people} alt="" className="absolute top-6.75 right-9.5 size-27" />
     </section>
   );

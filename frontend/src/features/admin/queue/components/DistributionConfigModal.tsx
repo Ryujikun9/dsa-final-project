@@ -74,12 +74,12 @@ export function DistributionConfigModal({ distribution, onSaved, onClose, mobile
   };
 
   const input = (field: Field) =>
-    `mt-1.5 h-11 w-full rounded-md border bg-dropzone px-3 text-lg text-black outline-none focus:border-primary ${
+    `mt-1.5 h-11 w-full rounded-md border bg-dropzone px-3 text-body text-black outline-none focus:border-primary ${
       errors[field] ? 'border-aq-high-title' : 'border-aq-field-border'
     }`;
   const message = (field: Field) =>
     errors[field] && (
-      <span role="alert" className="mt-1 text-sm text-aq-high-title">
+      <span role="alert" className="mt-1 text-subtitle text-aq-high-title">
         {errors[field]}
       </span>
     );
@@ -93,29 +93,29 @@ export function DistributionConfigModal({ distribution, onSaved, onClose, mobile
           className={`rounded-[18px] bg-white font-sans shadow-raised ${mobile ? 'w-[calc(100vw-2rem)] max-w-150' : 'w-150'}`}
         >
           <header className={`border-b border-aq-rule pt-6 pb-4 ${mobile ? 'px-5' : 'px-8'}`}>
-            <h2 id={TITLE_ID} className="font-display text-aq-detail-title font-bold text-black">
+            <h2 id={TITLE_ID} className="text-black font-heading text-display">
               Distribution Configuration
             </h2>
-            <p className="text-base text-black/70">
+            <p className="text-body text-black/70">
               Batch {String(batchNumber).padStart(2, '0')} · {registered} registered so far. Date,
               time and site appear as the Schedule and Site in the public queue.
             </p>
           </header>
 
           <div className={`grid gap-x-5 gap-y-4 pt-5 ${mobile ? 'grid-cols-1 px-5' : 'grid-cols-2 px-8'}`}>
-            <label className="flex flex-col text-base text-black">
+            <label className="flex flex-col text-body text-black">
               Distribution Date
               <input type="date" min={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} className={input('date')} />
               {message('date')}
             </label>
-            <label className="flex flex-col text-base text-black">
+            <label className="flex flex-col text-body text-black">
               <span>
                 Time <span className="text-black/50">(optional)</span>
               </span>
               <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={input('time')} />
               {message('time')}
             </label>
-            <label className={`flex flex-col text-base text-black ${mobile ? '' : 'col-span-2'}`}>
+            <label className={`flex flex-col text-body text-black ${mobile ? '' : 'col-span-2'}`}>
               Location / Site
               <input
                 type="text"
@@ -127,7 +127,7 @@ export function DistributionConfigModal({ distribution, onSaved, onClose, mobile
               />
               {message('location')}
             </label>
-            <label className="flex flex-col text-base text-black">
+            <label className="flex flex-col text-body text-black">
               Capacity (households / relief packs)
               <input
                 type="text"
@@ -142,7 +142,7 @@ export function DistributionConfigModal({ distribution, onSaved, onClose, mobile
           </div>
 
           {formError && (
-            <p role="alert" className="mx-8 mt-4 rounded-md border border-aq-high-border bg-aq-high/40 px-3 py-2 text-base text-black">
+            <p role="alert" className="mx-8 mt-4 rounded-md border border-aq-high-border bg-aq-high/40 px-3 py-2 text-body text-black">
               {formError}
             </p>
           )}
@@ -152,7 +152,7 @@ export function DistributionConfigModal({ distribution, onSaved, onClose, mobile
             <button
               type="submit"
               disabled={saving}
-              className="flex h-9.75 w-32 cursor-pointer items-center justify-center rounded-lg bg-primary text-base font-bold text-white transition hover:bg-navy disabled:cursor-wait disabled:opacity-70"
+              className="flex h-9.75 w-32 cursor-pointer items-center justify-center rounded-lg bg-primary text-body font-bold text-white transition hover:bg-navy disabled:cursor-wait disabled:opacity-70"
             >
               {saving ? 'Saving…' : 'Save'}
             </button>

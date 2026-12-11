@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import arrowDownIcon from '../../../../assets/records/arrow-down.svg';
+import { useCenterPlans, withPlans } from '../../../../lib/evacuationCenters';
 import type { RoutedCenter } from '../../../../types/evacuation';
 import { MobileEvacuationCenterItem } from './MobileEvacuationCenterItem';
 
@@ -10,9 +11,10 @@ interface MobileEvacuationCentersProps {
 }
 
 /** White sheet with a collapsible list of the evacuation centers, nearest first. Open at first, as in Figma. */
-export function MobileEvacuationCenters({ centers, selectedId, onSelect }: MobileEvacuationCentersProps) {
+export function MobileEvacuationCenters({ centers: routed, selectedId, onSelect }: MobileEvacuationCentersProps) {
   const [open, setOpen] = useState(true);
   const listId = useId();
+  const centers = withPlans(routed, useCenterPlans());
   const fullCount = centers.filter((c) => c.isFull).length;
 
   return (

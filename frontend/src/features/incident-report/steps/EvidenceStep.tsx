@@ -1,36 +1,28 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { CUSTOM_SUB_CATEGORY, findSubCategory } from '../../../data/incidentTriage';
 import { createIncident } from '../../../services/api';
 import { useWithBase } from '../../../lib/routeBase';
 import { clearIncidentDraft, useIncidentReportForm } from '../IncidentReportLayout';
 import { EvidenceDropzone } from '../components/EvidenceDropzone';
 import { LocationDetailsCard } from '../components/LocationDetailsCard';
-import { SectionHeading } from '../components/SectionHeading';
 import { SubmittedReportModal } from '../components/SubmittedReportModal';
 import { reportStepPath } from '../steps';
+import { toDateInputValue, toTimeInputValue } from '../reportFormat';
 import type { IncidentPriority, IncidentResponseDto } from '../types';
 
 function buildObservedIso(dateText: string, timeText: string): string | undefined {
-  const combined = `${dateText} ${timeText}`.trim();
-  if (!combined) return undefined;
-  const parsed = new Date(combined);
+  const date = toDateInputValue(dateText);
+  const time = toTimeInputValue(timeText);
+  if (!date) return undefined;
+  const parsed = new Date(`${date}T${time || '00:00'}`);
   if (!Number.isNaN(parsed.getTime())) {
     return parsed.toISOString();
   }
   return undefined;
 }
 
-function createSamplePngFile(): File {
-  // Valid 1x1 PNG image bytes so backend evidence validation accepts it cleanly
-  const pngBytes = new Uint8Array([
-    137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1,
-    8, 2, 0, 0, 0, 144, 119, 83, 222, 0, 0, 0, 12, 73, 68, 65, 84, 8, 215, 99, 248, 207,
-    192, 0, 0, 3, 1, 1, 0, 24, 221, 141, 176, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
-  ]);
-  return new File([pngBytes], 'sample-incident-photo.png', { type: 'image/png' });
-}
-
-/** Step 03.4: Photo / Video Evidence (flow screen 12). Submits report + files to /api/incidents. */
+/** Step 03.4: Photo / Video Evidence (Figma: Incident Report - 03.3, 2084:18819). Submits report + files to /api/incidents. */
 export function EvidenceStep() {
   const navigate = useNavigate();
   const withBase = useWithBase();
@@ -39,23 +31,19 @@ export function EvidenceStep() {
   const [error, setError] = useState<string | null>(null);
   const [submittedReport, setSubmittedReport] = useState<IncidentResponseDto | null>(null);
 
-  const handleLoadSample = () => {
-    const sample = createSamplePngFile();
-    updateForm({ evidenceFiles: [...form.evidenceFiles, sample] });
-  };
-
   const handleSubmit = async () => {
     if (submitting) return;
     if (!form.reporterName.trim() || !form.reporterContact.trim()) {
       setError('Reporter details from Step 1 are required before submitting.');
       return;
     }
-    if (!form.category || !form.priority) {
-      setError('Incident category and priority from Step 2 are required before submitting.');
+    const subCategory = findSubCategory(form.category, form.subCategory);
+    if (!form.category || !form.priority || !subCategory) {
+      setError('Incident category and specific incident from Step 2 are required before submitting.');
       return;
     }
-    if (!form.locationText.trim() && (form.latitude === null || form.longitude === null)) {
-      setError('Incident location from Step 3.2 is required before submitting.');
+    if (!form.purok || !form.street.trim()) {
+      setError('Purok and street / landmark from Step 3.2 are required before submitting.');
       return;
     }
     if (!form.description.trim()) {
@@ -73,6 +61,7 @@ export function EvidenceStep() {
       const created = await createIncident(
         {
           category: form.category.toUpperCase(),
+          subCategory: subCategory.id === CUSTOM_SUB_CATEGORY ? form.customIssue.trim() || 'Other' : subCategory.label,
           priority: form.priority.toUpperCase(),
           description: form.description.trim(),
           visibleHazards: form.visibleHazards.trim() || undefined,
@@ -109,24 +98,15 @@ export function EvidenceStep() {
       <LocationDetailsCard
         onBack={() => void navigate(withBase(reportStepPath('3-3')))}
         onContinue={() => void handleSubmit()}
-        continueLabel={submitting ? 'Submitting...' : 'Submit'}
+        continueLabel={submitting ? 'Submitting...' : 'Continue'}
         continueDisabled={submitting}
+        divider
       >
-        <SectionHeading
-          title="Photo / Video Evidence"
-          note="(Optional)"
-          aside={
-            <button
-              type="button"
-              onClick={handleLoadSample}
-              className="cursor-pointer text-sm font-semibold text-primary hover:underline"
-            >
-              + Load Sample Media
-            </button>
-          }
-          className="mt-5"
-        />
-        <div className="mt-5.5">
+        <div className="flex flex-col gap-field-label">
+        <h3 className="flex items-baseline gap-1.5 type-card-title">
+          Photo / Video Evidence <span className="type-caption text-placeholder">(Optional)</span>
+        </h3>
+        <div>
           <EvidenceDropzone
             files={form.evidenceFiles}
             onAddFiles={(incoming) => updateForm({ evidenceFiles: [...form.evidenceFiles, ...incoming] })}
@@ -135,8 +115,9 @@ export function EvidenceStep() {
             }
           />
         </div>
+        </div>
         {error && (
-          <div role="alert" className="mt-3 flex items-center gap-3 text-sm font-semibold text-exit">
+          <div role="alert" className="flex items-center gap-3 type-row-title text-exit">
             <span>{error}</span>
             {error.includes('Step ') && (
               <button
@@ -149,7 +130,6 @@ export function EvidenceStep() {
             )}
           </div>
         )}
-        <hr className="mt-6 border-panel-grey" />
       </LocationDetailsCard>
       {submittedReport && (
         <SubmittedReportModal

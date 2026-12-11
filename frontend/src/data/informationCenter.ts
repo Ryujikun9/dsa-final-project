@@ -14,10 +14,12 @@ import hazardLandslide from '../assets/info-center/hazard-landslide.jpg';
 import hazardFlood from '../assets/info-center/hazard-flood.jpg';
 import hazardEarthquake from '../assets/info-center/hazard-earthquake.jpg';
 import hazardFire from '../assets/info-center/hazard-fire.jpg';
-import factPanelLahar from '../assets/info-center/fact-panel-lahar.jpg';
-import factPanelTyphoon from '../assets/info-center/fact-panel-typhoon.jpg';
-import factPanelEarthquake from '../assets/info-center/fact-panel-earthquake.jpg';
-import factPanelFlood from '../assets/info-center/fact-panel-flood.jpg';
+import factTyphoon from '../assets/info-center/facts/typhoon.jpg';
+import factVolcanic from '../assets/info-center/facts/volcanic.jpg';
+import factLandslide from '../assets/info-center/facts/landslide.jpg';
+import factFlood from '../assets/info-center/facts/flood.jpg';
+import factEarthquake from '../assets/info-center/facts/earthquake.jpg';
+import factFire from '../assets/info-center/facts/fire.jpg';
 import aidWounded from '../assets/info-center/aid-wounded.svg';
 import aidBurns from '../assets/info-center/aid-burns.svg';
 import aidBone from '../assets/info-center/aid-bone.svg';
@@ -26,13 +28,15 @@ import aidChoking from '../assets/info-center/aid-choking.svg';
 import { HOTLINES } from './hotlines';
 import type {
   AwarenessFact,
-  EducationalFactCare,
+  CareItem,
+  FactLink,
   FirstAidProcedure,
   GoBagItem,
   InfoHotline,
   InfoTab,
   WeatherUpdateSlide,
 } from '../types/infoCenter';
+import type { InfoTopic } from '../routes';
 
 /** Navigation set C, in Figma order (Component 50). */
 export const INFO_TABS: readonly InfoTab[] = [
@@ -45,18 +49,31 @@ export const INFO_TABS: readonly InfoTab[] = [
   { key: 'fire', label: 'Fire', icon: tabFire, iconClass: 'size-10' },
 ];
 
+/** The six Disaster Guidelines pages (Figma drop-down menu 2251:6743), listed in the top nav Information Center menu. */
+export const GUIDE_MENU: readonly (InfoTab & { key: InfoTopic })[] = INFO_TABS.flatMap((tab) =>
+  tab.key === 'home' ? [] : [{ ...tab, key: tab.key, label: tab.key === 'volcanic' ? 'Volcanic Eruption' : tab.label }],
+);
+
 /** Weather update carousel (Rectangle 82: Default, Variant2, Variant3). */
 export const WEATHER_UPDATES: readonly WeatherUpdateSlide[] = [
-  { id: 'rain', label: 'Weather Update', headline: 'Rainy weather conditions expected today', image: weatherRain },
+  {
+    id: 'rain',
+    label: 'Weather Update',
+    source: 'PAGASA',
+    headline: 'Rainy weather conditions expected today',
+    image: weatherRain,
+  },
   {
     id: 'volcanic',
     label: 'Volcanic Activity',
+    source: 'PHIVOLCS',
     headline: 'Phivolcs: Beware of possible Mayon lahar flow due to weather',
     image: weatherVolcanic,
   },
   {
     id: 'cyclone',
     label: 'Tropical Cyclones',
+    source: 'PAGASA',
     headline: 'Typhoon Samuel exits PAR; amihan to bring strong winds, rough seas',
     image: weatherCyclone,
   },
@@ -64,158 +81,143 @@ export const WEATHER_UPDATES: readonly WeatherUpdateSlide[] = [
 
 export const AWARENESS_TITLE = 'Disaster Awareness and Educational Facts';
 
-/*
- * Educational Facts panel text: Key Facts about the hazard on the left, linked sources on the right.
- * The sources are the same articles the mobile "… facts" popups link to (mobile/data/infoCenter.ts).
- * Keep each section about as long as the first-aid panels' so the text fits the fixed-height boxes.
- */
-const TYPHOON_CARE: EducationalFactCare = {
-  facts: [
-    {
-      label: 'About 20 a year',
-      text: 'Around 20 tropical cyclones enter the Philippine Area of Responsibility (PAR) every year, and about 8 or 9 of them cross land, most often from July to October.',
-    },
-    {
-      label: 'Wind signals 1 to 5',
-      text: 'PAGASA raises Tropical Cyclone Wind Signals No. 1 to 5 for affected areas. The higher the number, the stronger the winds expected and the less time there is to prepare.',
-    },
-    {
-      label: 'Storm surge is the deadliest threat',
-      text: 'Strong winds can push seawater far inland. In 2013, Typhoon Yolanda (Haiyan) drove a storm surge over 5 meters high into Tacloban and nearby coastal towns.',
-    },
-  ],
-  sources: [
-    { title: 'What is the difference between a typhoon, cyclone, and hurricane?', url: 'https://gpm.nasa.gov/resources/faq/what-difference-between-typhoon-cyclone-and-hurricane' },
-    { title: 'What Are Typhoons? Causes, Impacts and Solutions', url: 'https://climateimpactstracker.com/what-are-typhoons-causes-impacts-and-solutions' },
-  ],
-};
+const TYPHOON_FACTS: readonly CareItem[] = [
+  {
+    label: 'How they form',
+    text: 'Warm-core, low-pressure systems that feed on ocean heat—typically needing sea surface temperatures above 26°C–27°C and forming at least ~5° from the equator.',
+  },
+  {
+    label: 'Anatomy',
+    text: 'A calm, low-pressure eye, a violent eyewall with the strongest winds and heaviest rain, and spiraling rainbands.',
+  },
+  {
+    label: 'Biggest threats',
+    text: 'Storm surges, inland flooding, and landslides often cause more deaths and damage than wind alone.',
+  },
+  {
+    label: 'Rotation',
+    text: 'Spins counterclockwise in the Northern Hemisphere and clockwise in the Southern Hemisphere.',
+  },
+  {
+    label: 'Peak activity',
+    text: 'Storms can form year-round in the western Pacific, though activity peaks around July–October.',
+  },
+  {
+    label: 'Weakening over land',
+    text: 'Typhoons lose strength rapidly once they make landfall or pass over cold ocean water because they lose their supply of warm moisture.',
+  },
+];
 
-const VOLCANO_CARE: EducationalFactCare = {
-  facts: [
-    {
-      label: '24 active volcanoes',
-      text: 'PHIVOLCS lists 24 active volcanoes in the Philippines, including Mayon in Albay and Taal in Batangas, two of the most active in the country.',
-    },
-    {
-      label: 'Alert Levels 0 to 5',
-      text: 'PHIVOLCS uses Volcano Alert Levels from 0 (normal) to 5 (hazardous eruption in progress). Danger zones around the volcano are widened as the level rises.',
-    },
-    {
-      label: 'More than lava',
-      text: 'Pyroclastic flows, ashfall, and lahar are often deadlier than lava. Lahar can strike months or years after an eruption when heavy rain washes loose ash and rock downhill.',
-    },
-  ],
-  sources: [
-    { title: 'Introduction to Volcanoes', url: 'https://www.phivolcs.dost.gov.ph/introduction-to-volcanoes' },
-    { title: 'Volcanic eruptions', url: 'https://www.ifrc.org/our-work/what-disaster/volcanic-eruptions' },
-  ],
-};
+const TYPHOON_LINKS: readonly FactLink[] = [
+  {
+    title: 'What is the difference between a typhoon, cyclone, and hurricane?',
+    url: 'https://gpm.nasa.gov/resources/faq/what-difference-between-typhoon-cyclone-and-hurricane',
+  },
+  {
+    title: 'What Are Typhoons? Causes, Impacts and Solutions',
+    url: 'https://climateimpactstracker.com/what-are-typhoons-causes-impacts-and-solutions',
+  },
+];
 
-const LANDSLIDE_CARE: EducationalFactCare = {
-  facts: [
-    {
-      label: 'Rain is the main trigger',
-      text: 'Long or intense rainfall soaks slopes and makes them heavier and weaker, so most landslides in the Philippines happen during typhoons and monsoon rains.',
-    },
-    {
-      label: 'Earthquakes trigger them too',
-      text: 'Strong shaking can loosen soil and rock on steep slopes even in dry weather, and can leave cracks that fail later when the rains come.',
-    },
-    {
-      label: 'Know the warning signs',
-      text: 'New cracks in the ground or walls, tilting trees and posts, sudden muddy water in streams, and rumbling sounds can mean a slope is about to give way.',
-    },
-  ],
-  sources: [
-    { title: 'Introduction to Landslide', url: 'https://www.phivolcs.dost.gov.ph/introduction-to-landslide' },
-    { title: 'Understanding landslides', url: 'https://www.bgs.ac.uk' },
-  ],
-};
+const VOLCANIC_FACTS: readonly CareItem[] = [
+  {
+    label: 'How they form',
+    text: "Volcanoes form when molten rock (magma), gases, and ash rise from deep beneath the Earth's crust through weak spots or tectonic plate boundaries.",
+  },
+  {
+    label: 'Types of eruptions',
+    text: 'Eruptions can be quiet and effusive (flowing lava) or sudden and explosive, blasting ash, rocks, and hot gases high into the sky.',
+  },
+  {
+    label: 'Biggest threats',
+    text: 'Pyroclastic flows (fast-moving currents of hot gas and volcanic matter), lahars (volcanic mudflows), and heavy ashfall pose the greatest dangers.',
+  },
+  {
+    label: 'Ashfall hazard',
+    text: 'Volcanic ash is not soft like wood ash—it consists of tiny, sharp fragments of rock and glass that can damage lungs, roofs, and vehicle engines.',
+  },
+  {
+    label: 'Alert levels',
+    text: 'PHIVOLCS uses a 6-level alert system from Alert Level 0 (Normal) up to Alert Level 5 (Hazardous Eruption in progress).',
+  },
+  {
+    label: 'Volcanic lightning',
+    text: 'Friction between colliding ash particles inside an eruption plume often generates intense lightning storms above the crater.',
+  },
+];
 
-const FLOOD_CARE: EducationalFactCare = {
-  facts: [
-    {
-      label: 'Water is stronger than it looks',
-      text: 'Just 15 cm (6 inches) of fast-moving water can knock an adult down, and about 60 cm (2 feet) can sweep away most cars.',
-    },
-    {
-      label: 'Flash floods come fast',
-      text: 'They can rise within minutes to a few hours of heavy rain, especially along rivers and creeks, in low-lying areas, and where drainage is clogged with garbage.',
-    },
-    {
-      label: 'Floodwater carries disease',
-      text: 'Wading in floodwater can expose you to leptospirosis, spread through the urine of infected rats. See a doctor if you get a fever after contact with floodwater.',
-    },
-  ],
-  sources: [
-    { title: 'Floods', url: 'https://pagasa.dost.gov.ph/learning-tools/floods' },
-    { title: 'Severe Weather 101: Flood Basics', url: 'https://www.nssl.noaa.gov/education/svrwx101/floods' },
-  ],
-};
-
-const EARTHQUAKE_CARE: EducationalFactCare = {
-  facts: [
-    {
-      label: 'On the Ring of Fire',
-      text: 'The Philippines lies between major tectonic plates and has many active faults, including the West Valley Fault that runs through Metro Manila.',
-    },
-    {
-      label: 'Magnitude vs. intensity',
-      text: 'Magnitude measures the energy released at the source. Intensity, rated I to X on the PHIVOLCS Earthquake Intensity Scale, describes how strongly each place felt it.',
-    },
-    {
-      label: 'Watch for a tsunami',
-      text: 'After strong shaking near the coast, a sudden drop or rise in sea level or a roaring sound from the sea means a tsunami may arrive within minutes. Go to high ground.',
-    },
-  ],
-  sources: [
-    { title: 'Introduction to Earthquake', url: 'https://www.phivolcs.dost.gov.ph' },
-    { title: 'Earthquake | Definition, Causes, Effects, & Facts', url: 'https://www.britannica.com' },
-  ],
-};
-
-const FIRE_CARE: EducationalFactCare = {
-  facts: [
-    {
-      label: 'Fire spreads fast',
-      text: 'A small flame can grow into a major fire in less than 30 seconds, and a house can fill with thick, black smoke within minutes.',
-    },
-    {
-      label: 'Smoke kills more than flames',
-      text: 'Most fire deaths are caused by breathing smoke and toxic gases, not by burns. Stay low under the smoke, where the air is cleaner, as you get out.',
-    },
-    {
-      label: 'March is Fire Prevention Month',
-      text: 'The Bureau of Fire Protection (BFP) marks it in March, when hot, dry weather raises the risk. Faulty electrical wiring is among the leading causes of fires.',
-    },
-  ],
-  sources: [
-    { title: 'Dangers of Fire - Fire Department', url: 'https://www.purdue.edu/ehps/fire/dangers-of-fire' },
-    { title: 'Fire Hazards - an overview', url: 'https://www.sciencedirect.com/topics/engineering/fire-hazards' },
-  ],
-};
+const VOLCANIC_LINKS: readonly FactLink[] = [
+  { title: 'Introduction to Volcanoes', url: 'https://www.phivolcs.dost.gov.ph/introduction-to-volcanoes' },
+  { title: 'Volcanic eruptions', url: 'https://www.ifrc.org/our-work/what-disaster/volcanic-eruptions' },
+];
 
 /**
- * Hazard title cards that follow the title slide (Figma 1661:6752, Rectangle 84 Variant2-Variant7).
- * Clicking card N opens Educational Facts panel N.
- * TODO(content): Figma shows "INSERT TITLE CARD HERE (TYPHOON)" and so on, so each card shows
- * the hazard name until the real titles exist. Volcano and Fire have no panel photo in Figma
- * yet, so their panels reuse the card photo; Landslide reuses the lahar panel photo.
+ * Hazard title cards that follow the title slide (Rectangle 84 Variant2-Variant7).
+ * Clicking a card opens its facts pop-up (Figma educfacts-typhoon, educfacts-volcanic, ...).
+ * TODO(content): the Landslide, Flood, Earthquake and Fire pop-ups in Figma still show the
+ * typhoon facts and links (the first five of them), so they reuse that text until real content exists.
  */
 export const AWARENESS_FACTS: readonly AwarenessFact[] = [
-  { id: 'typhoon', title: 'Typhoon', image: hazardTyphoon, panelImage: factPanelTyphoon, tint: 'navy', care: TYPHOON_CARE },
-  { id: 'volcano', title: 'Volcano', image: hazardVolcano, panelImage: hazardVolcano, tint: 'blue', care: VOLCANO_CARE },
-  { id: 'landslide', title: 'Landslide', image: hazardLandslide, panelImage: factPanelLahar, tint: 'navy', care: LANDSLIDE_CARE },
-  { id: 'flood', title: 'Flood', image: hazardFlood, panelImage: factPanelFlood, tint: 'blue', care: FLOOD_CARE },
+  {
+    id: 'typhoon',
+    title: 'Typhoon',
+    image: hazardTyphoon,
+    panelImage: factTyphoon,
+    panelTitle: 'Typhoon Facts',
+    facts: TYPHOON_FACTS,
+    links: TYPHOON_LINKS,
+    tint: 'navy',
+  },
+  {
+    id: 'volcano',
+    title: 'Volcano',
+    image: hazardVolcano,
+    panelImage: factVolcanic,
+    panelTitle: 'Volcanic Eruption Facts',
+    facts: VOLCANIC_FACTS,
+    links: VOLCANIC_LINKS,
+    tint: 'blue',
+  },
+  {
+    id: 'landslide',
+    title: 'Landslide',
+    image: hazardLandslide,
+    panelImage: factLandslide,
+    panelTitle: 'Landslide Facts',
+    facts: TYPHOON_FACTS.slice(0, 5),
+    links: TYPHOON_LINKS,
+    tint: 'navy',
+  },
+  {
+    id: 'flood',
+    title: 'Flood',
+    image: hazardFlood,
+    panelImage: factFlood,
+    panelTitle: 'Flood Facts',
+    facts: TYPHOON_FACTS.slice(0, 5),
+    links: TYPHOON_LINKS,
+    tint: 'blue',
+  },
   {
     id: 'earthquake',
     title: 'Earthquake',
     image: hazardEarthquake,
-    panelImage: factPanelEarthquake,
+    panelImage: factEarthquake,
+    panelTitle: 'Earthquake Facts',
+    facts: TYPHOON_FACTS.slice(0, 5),
+    links: TYPHOON_LINKS,
     tint: 'navy',
-    care: EARTHQUAKE_CARE,
   },
-  { id: 'fire', title: 'Fire', image: hazardFire, panelImage: hazardFire, tint: 'blue', care: FIRE_CARE },
+  {
+    id: 'fire',
+    title: 'Fire',
+    image: hazardFire,
+    panelImage: factFire,
+    panelTitle: 'Facts About Fire',
+    facts: TYPHOON_FACTS.slice(0, 5),
+    links: TYPHOON_LINKS,
+    tint: 'blue',
+  },
 ];
 
 /** First aid buttons in Figma order (Component 15/Component 17). */
@@ -257,8 +259,8 @@ export function goBagReadiness(checkedCount: number, totalItems: number): string
   return `${totalItems === 0 ? 0 : Math.round((checkedCount / totalItems) * 100)}%`;
 }
 
-/** Emergency hotline pills (Group 175): local mobile numbers, one or two per agency, from the Emergency Hotlines page. */
-const INFO_HOTLINE_IDS = ['bacacay-police', 'red-cross', 'albay-ems', 'bfp-bacacay', 'bacacay-mdrrmo', 'lgu-bacacay'];
+/** Emergency hotline tiles (Rectangle 245): four local numbers from the Emergency Hotlines page. */
+const INFO_HOTLINE_IDS = ['lgu-bacacay', 'pnp-bacacay', 'bfp-bacacay', 'bacacay-mdrrmo'];
 const ALL_HOTLINES = Object.values(HOTLINES).flat();
 export const INFO_HOTLINES: readonly InfoHotline[] = INFO_HOTLINE_IDS.flatMap((id) => {
   const hotline = ALL_HOTLINES.find((entry) => entry.id === id);

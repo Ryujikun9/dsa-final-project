@@ -17,6 +17,7 @@ function toSlide(item: NewsAdvisory): WeatherUpdateSlide {
   return {
     id: item.id,
     label: look.label,
+    source: item.source,
     // The scraped summary is the news itself; the title ("Daily Weather") only names the bulletin.
     headline: item.summary?.trim() || item.title,
     image: look.image,

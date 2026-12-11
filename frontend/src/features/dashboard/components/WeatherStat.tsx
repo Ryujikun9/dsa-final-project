@@ -6,11 +6,11 @@ interface WeatherStatProps {
 
 export function WeatherStat({ label, value, unit }: WeatherStatProps) {
   return (
-    <div className="flex flex-col gap-0.5">
-      <span className="text-base font-medium tracking-stat text-surface uppercase">{label}</span>
+    <div className="flex flex-col gap-1.5">
+      <span className="type-eyebrow text-surface">{label}</span>
       <span className="flex items-baseline gap-0.5 whitespace-nowrap">
-        <span className="text-4xl font-medium text-card">{value}</span>
-        <span className="text-label text-surface">{unit}</span>
+        <span className="type-kpi-value text-card">{value}</span>
+        <span className="type-caption text-surface">{unit}</span>
       </span>
     </div>
   );

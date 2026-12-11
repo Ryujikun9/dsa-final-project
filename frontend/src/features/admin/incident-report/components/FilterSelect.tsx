@@ -28,7 +28,7 @@ export function FilterSelect<T extends string>({ label, options, value, onChange
         aria-expanded={open}
         aria-label={`${label}: ${current.label}`}
         onClick={() => setOpen((isOpen) => !isOpen)}
-        className="flex h-12.25 w-56.25 cursor-pointer items-center justify-between rounded-search border border-filter-border bg-card pr-4.5 pl-4.75 text-search leading-normal font-medium text-ink-soft hover:bg-white"
+        className="flex h-12.25 w-56.25 cursor-pointer items-center justify-between rounded-search border border-filter-border bg-card pr-4.5 pl-4.75 text-input leading-normal font-medium text-ink-soft hover:bg-white"
       >
         <span className="truncate">{current.label}</span>
         <img src={chevronIcon} alt="" className={`h-3 w-4.5 shrink-0 transition ${open ? 'rotate-180' : ''}`} />
@@ -47,7 +47,7 @@ export function FilterSelect<T extends string>({ label, options, value, onChange
                   onChange(option.value);
                   setOpen(false);
                 }}
-                className={`w-full cursor-pointer px-5.75 py-1 text-left text-lg leading-normal font-semibold text-black hover:bg-decision ${option.value === value ? 'bg-decision' : ''}`}
+                className={`w-full cursor-pointer px-5.75 py-1 text-left text-card-title leading-normal font-semibold text-black hover:bg-decision ${option.value === value ? 'bg-decision' : ''}`}
               >
                 {option.label}
               </button>

@@ -38,7 +38,7 @@ export function RequestField({
   name,
 }: RequestFieldProps) {
   const border = error ? 'border-priority-high-border focus:border-priority-high-border' : 'border-request-border focus:border-primary';
-  const box = `mt-2.5 w-full rounded-search border bg-white px-5 text-lg text-black outline-none placeholder:text-request-placeholder focus:border-3 focus:px-4.5 ${border}`;
+  const box = `mt-field-label w-full rounded-search border bg-white px-control-x type-input outline-none focus:border-2 focus:px-[13px] ${border}`;
   const errorId = name ? `${name}-error` : undefined;
   const controlled = onChange
     ? { value: value ?? '', onChange: (event: { target: { value: string } }) => onChange(event.target.value) }
@@ -46,7 +46,7 @@ export function RequestField({
 
   return (
     <label className={`flex flex-col ${className}`}>
-      <span className="ml-2.5 text-lg leading-5 text-black">
+      <span className="type-label">
         {label}
         {required && <RequiredMark />}
       </span>
@@ -57,7 +57,7 @@ export function RequestField({
           onBlur={onBlur}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className={`${box} h-24 resize-none pt-3.75 focus:pt-3.25`}
+          className={`${box} h-24 resize-none py-control-y focus:py-[11px]`}
         />
       ) : (
         <input
@@ -72,11 +72,11 @@ export function RequestField({
           aria-required={required}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className={`${box} h-15`}
+          className={`${box} h-control`}
         />
       )}
       {error && (
-        <span id={errorId} role="alert" className="mt-1.5 ml-2.5 text-sm leading-tight text-priority-high-border">
+        <span id={errorId} role="alert" className="mt-1.5 type-caption text-priority-high-border">
           {error}
         </span>
       )}

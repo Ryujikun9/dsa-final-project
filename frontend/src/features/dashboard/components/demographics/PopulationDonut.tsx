@@ -57,7 +57,7 @@ export function PopulationDonut({ data, focus, centerLabel }: PopulationDonutPro
         />
       ))}
       <circle cx={CX} cy={CY} r={INNER} className="fill-white" />
-      <text className="fill-black text-xl font-bold" textAnchor="middle" dominantBaseline="central">
+      <text className="fill-black text-card-title font-bold" textAnchor="middle" dominantBaseline="central">
         {words.map((word, index) => (
           <tspan key={word} x={CX} y={firstLineY + index * lineHeight}>
             {word}
@@ -69,7 +69,7 @@ export function PopulationDonut({ data, focus, centerLabel }: PopulationDonutPro
         const cos = Math.cos((mid * Math.PI) / 180);
         const anchor = cos > 0.2 ? 'start' : cos < -0.2 ? 'end' : 'middle';
         return (
-          <text key={group.key} x={point.x} y={point.y} textAnchor={anchor} dominantBaseline="central" className="fill-black text-xs font-bold">
+          <text key={group.key} x={point.x} y={point.y} textAnchor={anchor} dominantBaseline="central" className="fill-black text-caption font-bold">
             {group.chartLabel}
           </text>
         );

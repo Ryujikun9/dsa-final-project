@@ -53,7 +53,7 @@ function submittedLines(at: string) {
 function ClaimPill({ status }: { status: ClaimStatus }) {
   return (
     <span
-      className={`flex h-11.25 w-26.25 items-center justify-center rounded-card font-display text-aq-cell ${
+      className={`flex h-11.25 w-26.25 items-center justify-center rounded-card font-display text-body ${
         status === 'claimed' ? 'bg-aq-claimed text-aq-claimed-ink' : 'bg-aq-unclaimed text-black'
       }`}
     >
@@ -170,7 +170,7 @@ export function HouseholdRequestTable({
   return (
     <section ref={tableRef} className="relative h-121.5 w-full border border-aq-table-border bg-white">
       <img src={peopleRoofIcon} alt="" className="absolute top-3 left-5.25 size-6.75" />
-      <h2 className="absolute top-3.75 left-14.25 font-display text-xl font-bold text-black">Household Request History</h2>
+      <h2 className="absolute top-3.75 left-14.25 type-card-title">Household Request History</h2>
 
       {/* Tabs stretch across the free width, at the search bar's height. */}
       <div className="absolute top-12.75 right-4 left-6.25 flex items-center gap-2.5">
@@ -184,7 +184,7 @@ export function HouseholdRequestTable({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(item.id)}
-                className={`flex h-12.5 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-tile font-display text-sm leading-tight transition ${
+                className={`flex h-12.5 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-tile font-display text-subtitle leading-tight transition ${
                   active ? 'bg-aq-tab-active text-white' : 'bg-aq-tab text-black hover:bg-aq-overview-border'
                 }`}
               >
@@ -206,7 +206,7 @@ export function HouseholdRequestTable({
             onClick={() => setCalendarOpen((open) => !open)}
             aria-expanded={calendarOpen}
             aria-haspopup="dialog"
-            className={`relative flex h-12.5 w-60 cursor-pointer items-center rounded-search bg-white pl-14.25 text-left text-aq-range text-black shadow-raised transition hover:bg-card ${
+            className={`relative flex h-12.5 w-60 cursor-pointer items-center rounded-search bg-white pl-14.25 text-left text-body text-black shadow-raised transition hover:bg-card ${
               calendarOpen ? 'ring-2 ring-aq-tab-active' : ''
             }`}
           >
@@ -237,7 +237,7 @@ export function HouseholdRequestTable({
             <span
               key={index}
               role="columnheader"
-              className="flex items-center justify-center text-center font-display text-base leading-tight font-bold text-black"
+              className="flex items-center justify-center px-cell-x py-cell-y text-center type-label font-bold text-black"
             >
               {header}
             </span>
@@ -248,16 +248,16 @@ export function HouseholdRequestTable({
             const [day, time] = submittedLines(request.submittedAt);
             return (
               <div role="row" key={request.id} className={`grid h-17.5 shrink-0 border-b border-aq-grid text-black ${COLUMNS}`}>
-                <span role="cell" className="flex items-center justify-center text-xl">{index + 1}</span>
-                <span role="cell" className="flex items-center justify-center font-display text-aq-heading">{request.referenceNo}</span>
-                <span role="cell" className="flex items-center justify-center font-display text-aq-heading">{request.representative}</span>
+                <span role="cell" className="flex items-center justify-center px-cell-x type-row-title tabular-nums">{index + 1}</span>
+                <span role="cell" className="flex items-center justify-center px-cell-x type-row-title tabular-nums">{request.referenceNo}</span>
+                <span role="cell" className="flex items-center justify-center px-cell-x type-row-title font-bold">{request.representative}</span>
                 <span role="cell" className="flex items-center justify-center"><PriorityPill priority={request.priority} /></span>
-                <span role="cell" className="flex items-center justify-center text-aq-cell">{request.queueNo}</span>
-                <span role="cell" className="flex flex-col items-center justify-center text-aq-cell leading-tight">
+                <span role="cell" className="flex items-center justify-center px-cell-x type-subtitle text-black tabular-nums">{request.queueNo}</span>
+                <span role="cell" className="flex flex-col items-center justify-center gap-0.5 px-cell-x type-caption tabular-nums">
                   <span>{day}</span>
                   <span>{time}</span>
                 </span>
-                <span role="cell" className="flex flex-col items-center justify-center text-aq-cell leading-tight">
+                <span role="cell" className="flex flex-col items-center justify-center gap-0.5 px-cell-x type-caption tabular-nums">
                   <span>{request.distributionDate}</span>
                   <span>{request.distributionSlot}</span>
                 </span>
@@ -270,7 +270,7 @@ export function HouseholdRequestTable({
                     aria-label={`Actions for ${request.queueNo}`}
                     aria-haspopup="menu"
                     aria-expanded={menu?.id === request.id}
-                    className={`flex h-11.25 w-20.75 cursor-pointer items-center justify-center gap-1.5 rounded-card border bg-white font-display text-base font-bold text-aq-view transition ${
+                    className={`flex h-11.25 w-20.75 cursor-pointer items-center justify-center gap-1.5 rounded-card border bg-white font-display text-body font-bold text-aq-view transition ${
                       menu?.id === request.id ? 'border-aq-view drop-shadow-[0_4px_2px_rgb(0_0_0/0.25)]' : 'border-aq-view-idle hover:border-aq-view'
                     }`}
                   >
@@ -282,7 +282,7 @@ export function HouseholdRequestTable({
             );
           })}
           {rows.length === 0 && (
-            <p className="py-6 text-center text-lg text-placeholder">
+            <p className="py-6 text-center text-body text-placeholder">
               {emptyMessage ?? (requests.length === 0 ? 'No requests yet.' : 'No requests match.')}
             </p>
           )}
@@ -295,7 +295,7 @@ export function HouseholdRequestTable({
           role="menu"
           aria-label={`Actions for ${menuRow.queueNo}`}
           style={{ top: menu.top, right: menu.right }}
-          className="absolute z-30 flex h-25.75 w-58.75 flex-col overflow-hidden rounded-md border border-black bg-white font-display text-xl whitespace-nowrap text-black"
+          className="absolute z-30 flex h-25.75 w-58.75 flex-col overflow-hidden rounded-md border border-black bg-white font-display text-body whitespace-nowrap text-black"
         >
           <button
             type="button"

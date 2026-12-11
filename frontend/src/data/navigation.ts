@@ -4,7 +4,8 @@ import recordsIcon from '../assets/sidebar/records.png';
 import incidentReportIcon from '../assets/sidebar/incident-report.png';
 import infoCenterIcon from '../assets/sidebar/info-center.png';
 import adminIcon from '../assets/sidebar/admin.svg';
-import { ADMIN_ROUTES, ROUTES } from '../routes';
+import { ADMIN_ROUTES, ROUTES, infoGuidePath } from '../routes';
+import { GUIDE_MENU } from './informationCenter';
 
 export interface NavItem {
   label: string;
@@ -23,4 +24,28 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Information Center', to: ROUTES.infoCenter, icon: infoCenterIcon, iconClass: 'size-12.5 ml-2.5' },
   // Not in Figma: the way into the admin dashboard. Editing there still needs the admin sign-in.
   { label: 'Admin', to: ADMIN_ROUTES.dashboard, icon: adminIcon, iconClass: 'size-11 ml-3.5' },
+];
+
+export interface TopNavLink {
+  label: string;
+  to: string;
+}
+
+/** Top navigation links in Figma order (Desktop frames, node 2066:18640). Incident Report and Information Center are menus. */
+export const TOP_NAV_LINKS: readonly TopNavLink[] = [
+  { label: 'Home', to: ROUTES.dashboard },
+  { label: 'Evacuation Plans', to: ROUTES.evacuation },
+  { label: 'Historical Records', to: ROUTES.records },
+];
+
+/** Items under "Incident Report ⌄" (replaces the New Report / Track Status tabs on the page). */
+export const INCIDENT_REPORT_MENU: readonly TopNavLink[] = [
+  { label: 'New Report', to: `${ROUTES.incidentReport}/1` },
+  { label: 'Track Status', to: ROUTES.trackStatus },
+];
+
+/** Items under "Information Center ⌄": Overview, then the Disaster Guidelines pages (replaces the header dropdown). */
+export const INFO_CENTER_MENU: readonly TopNavLink[] = [
+  { label: 'Overview', to: ROUTES.infoCenter },
+  ...GUIDE_MENU.map((guide) => ({ label: guide.label, to: infoGuidePath(guide.key) })),
 ];

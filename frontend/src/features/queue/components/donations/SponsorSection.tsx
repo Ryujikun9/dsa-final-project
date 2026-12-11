@@ -15,10 +15,10 @@ export function SponsorSection({ sponsor, onOpen }: SponsorSectionProps) {
       className="relative h-72 shrink-0 rounded-aid border border-sponsor-border bg-sponsor-section px-11 pt-7.75"
     >
       <button type="button" onClick={onOpen} className="cursor-pointer text-left hover:underline">
-        <h3 className="text-view-goods-title leading-tight font-bold text-black">{sponsor.name}</h3>
+        <h3 className="text-display leading-tight font-bold text-black">{sponsor.name}</h3>
       </button>
-      <p className="text-xl text-donation-muted">{sponsor.description}</p>
-      <span className="absolute top-14 right-14.75 flex h-7.75 items-center rounded-full bg-primary px-5 text-base font-bold text-white">
+      <p className="text-body text-donation-muted">{sponsor.description}</p>
+      <span className="absolute top-14 right-14.75 flex h-7.75 items-center rounded-full bg-primary px-5 text-body font-bold text-white">
         {sponsorTotal(sponsor)} Units Donated
       </span>
       <ul className="absolute right-9.75 bottom-10 left-9.25 grid grid-cols-3 gap-4.5">

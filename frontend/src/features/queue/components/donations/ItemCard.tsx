@@ -9,7 +9,7 @@ export function ItemCard({ item }: { item: DonatedItem }) {
       <span className="absolute bottom-4.5 left-5">
         <CategoryTag category={item.category} />
       </span>
-      <span className="absolute right-5 bottom-4 flex flex-col items-end text-sm leading-tight">
+      <span className="absolute right-5 bottom-4 flex flex-col items-end text-subtitle leading-tight">
         <span className="font-bold tracking-wider text-black">{item.quantity}</span>
         <span className="text-donation-unit uppercase">{item.unit}</span>
       </span>

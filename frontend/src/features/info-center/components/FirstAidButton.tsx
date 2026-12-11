@@ -19,7 +19,7 @@ export function FirstAidButton({ procedure }: FirstAidButtonProps) {
       <span className="flex w-13 shrink-0">
         <img src={procedure.icon} alt="" className={procedure.iconClass} />
       </span>
-      <span className="ml-6 flex-1 font-display text-base leading-none font-extrabold tracking-heading text-white uppercase">
+      <span className="ml-6 flex-1 font-display text-body leading-none font-bold tracking-heading text-white uppercase">
         {procedure.label}
       </span>
       <img src={playIcon} alt="" className="h-5.75 w-4.25" />

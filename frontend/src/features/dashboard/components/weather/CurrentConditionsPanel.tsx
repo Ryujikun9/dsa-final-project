@@ -23,7 +23,7 @@ export function CurrentConditionsPanel({ conditions, titleId, live = true }: Cur
       <div className="absolute inset-0 bg-linear-to-b from-navy/55 via-navy/50 via-45% to-navy/90" />
 
       <div className="relative">
-        <h2 id={titleId} className="font-display text-headline tracking-[-0.01em]">
+        <h2 id={titleId} className="font-heading text-display">
           TODAY
         </h2>
         <p className="mt-0.5 text-caption leading-4.5 text-surface/78">in Barangay 1 (Poblacion), Bacacay, Albay</p>
@@ -36,10 +36,10 @@ export function CurrentConditionsPanel({ conditions, titleId, live = true }: Cur
         </div>
         <p className="mt-3.5 text-label text-surface/72">{c.dateLabel}</p>
         <div className="mt-2.5 flex items-end justify-between">
-          <span className="font-display text-temp font-light tracking-[-0.02em]">{deg(c.temperatureC)}°</span>
+          <span className="font-display text-temp font-normal tracking-[-0.02em]">{deg(c.temperatureC)}°</span>
           <img src={heroRainIcon} alt="" className="size-23" />
         </div>
-        <p className="mt-1.5 font-display text-condition italic">{c.condition}</p>
+        <p className="mt-1.5 font-display text-kpi-value italic">{c.condition}</p>
         <p className="mt-2 text-label whitespace-pre text-surface/75">
           {`Feels like ${deg(c.feelsLikeC)}°   ·   High ${deg(c.highC)}°   ·   Low ${deg(c.lowC)}°`}
         </p>
@@ -58,11 +58,11 @@ export function CurrentConditionsPanel({ conditions, titleId, live = true }: Cur
       </div>
 
       <footer className="relative mt-4 flex flex-col gap-1.5">
-        <p className="flex items-center gap-2.5 text-xs text-surface/85">
+        <p className="flex items-center gap-2.5 text-caption text-surface/85">
           <span className={`size-2 rounded-full ${live ? 'bg-success' : 'bg-warning'}`} />
           {live ? `Latest forecast · conditions as of ${c.updatedAt}` : 'Sample data · live weather unavailable'}
         </p>
-        <p className="text-layer text-surface/50">Forecasts can change. It’s important to stay updated.</p>
+        <p className="text-caption text-surface/50">Forecasts can change. It’s important to stay updated.</p>
       </footer>
     </section>
   );

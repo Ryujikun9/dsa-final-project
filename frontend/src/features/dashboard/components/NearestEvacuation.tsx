@@ -1,28 +1,20 @@
 import { Card } from '../../../components/Card';
-import { useEvacuationCenters } from '../../../lib/evacuationCenters';
-import { EvacuationStatusBadge } from '../../evacuation/components/EvacuationStatusBadge';
+import { NEAREST_EVACUATION } from '../../../data/dashboard';
 
 export function NearestEvacuation() {
-  const centers = useEvacuationCenters();
-
   return (
-    <Card title="Nearest evacuation" className="min-h-evac-panel" bodyClassName="px-5 pt-3.5 pb-3.5">
-      <ul className="grid grid-cols-1 gap-2">
-        {centers.map((center) => (
+    <Card title="Nearest evacuation" className="min-h-evac-panel" bodyClassName="p-card">
+      <ul className="grid grid-cols-2 gap-row-gap">
+        {NEAREST_EVACUATION.map((center) => (
           <li
             key={center.id}
-            className="flex min-h-11 items-center justify-between gap-3 rounded-tile border border-black/4 bg-surface px-3 py-2 shadow-inset-sm"
+            className="flex items-center justify-between gap-3 rounded-tile border border-black/4 bg-surface px-row-x py-2 shadow-inset-sm"
           >
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate text-sm leading-tight font-bold text-ink-soft">{center.name}</span>
-              <span className="truncate text-xs leading-tight text-muted">
-                {center.coverageArea} · {center.evacuees}/{center.capacity} evacuees
-              </span>
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="type-row-title font-bold text-ink-soft">{center.name}</span>
+              <span className="type-caption text-muted">{center.address}</span>
             </span>
-            <span className="flex shrink-0 items-center gap-2.5">
-              <EvacuationStatusBadge isFull={center.isFull} compact />
-              <span className="text-sm font-bold text-primary tabular-nums">{center.distanceKm} km</span>
-            </span>
+            <span className="shrink-0 font-heading text-card-title text-primary tabular-nums">{center.distanceKm} km</span>
           </li>
         ))}
       </ul>
