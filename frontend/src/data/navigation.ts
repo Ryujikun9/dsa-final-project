@@ -49,3 +49,25 @@ export const INFO_CENTER_MENU: readonly TopNavLink[] = [
   { label: 'Overview', to: ROUTES.infoCenter },
   ...GUIDE_MENU.map((guide) => ({ label: guide.label, to: infoGuidePath(guide.key) })),
 ];
+
+/** Admin top bar links (Figma 2370:7471): the public pages' admin versions. Incident Report has no menu here. */
+export const ADMIN_TOP_NAV_LINKS: readonly TopNavLink[] = [
+  { label: 'Home', to: ADMIN_ROUTES.dashboard },
+  { label: 'Evacuation Plans', to: ADMIN_ROUTES.evacuation },
+  { label: 'Historical Records', to: ADMIN_ROUTES.records },
+  { label: 'Incident Report', to: ADMIN_ROUTES.incidentReport },
+];
+
+/** "Information Center ⌄" in the admin top bar: the same pages, kept under /admin. */
+export const ADMIN_INFO_CENTER_MENU: readonly TopNavLink[] = INFO_CENTER_MENU.map((item) => ({
+  label: item.label,
+  to: `${ADMIN_ROUTES.root}${item.to}`,
+}));
+
+/** "Inventory ⌄" in the admin top bar, named after the four Inventory frames' titles. */
+export const INVENTORY_MENU: readonly TopNavLink[] = [
+  { label: 'Overview', to: ADMIN_ROUTES.inventoryDashboard },
+  { label: 'Inventory Items', to: ADMIN_ROUTES.inventoryItems },
+  { label: 'Bundles', to: ADMIN_ROUTES.inventoryBundles },
+  { label: 'Stock Movement', to: ADMIN_ROUTES.inventoryLog },
+];

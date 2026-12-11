@@ -5,11 +5,13 @@ import chevronDown from '../mobile/assets/chevron-down.svg';
 import { INCIDENT_REPORT_MENU, INFO_CENTER_MENU, TOP_NAV_LINKS, type TopNavLink } from '../data/navigation';
 import { ROUTES } from '../routes';
 
-const LINK =
+export const NAV_LINK_CLASS =
   'rounded-sm type-nav whitespace-nowrap text-white transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
 
 interface NavMenuProps {
   label: string;
+  /** Chevron drawn after the label; defaults to the public bar's 24px chevron. */
+  chevron?: { src: string; className: string; openClassName: string };
   items: readonly TopNavLink[];
   /** Underlines the trigger when the current page belongs to this menu. */
   activePath: string | readonly string[];
@@ -18,7 +20,7 @@ interface NavMenuProps {
 }
 
 /** Top nav item with a chevron that drops down a menu on hover, click or keyboard. */
-function NavMenu({ label, items, activePath, isItemActive }: NavMenuProps) {
+export function NavMenu({ label, chevron, items, activePath, isItemActive }: NavMenuProps) {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -56,10 +58,14 @@ function NavMenu({ label, items, activePath, isItemActive }: NavMenuProps) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`${LINK} flex cursor-pointer items-center gap-1 ${isActive ? 'font-bold underline underline-offset-8' : ''}`}
+        className={`${NAV_LINK_CLASS} flex cursor-pointer items-center gap-1 ${isActive ? 'font-bold underline underline-offset-8' : ''}`}
       >
         {label}
-        <img src={chevronDown} alt="" className={`-my-2 size-6 transition-transform ${open ? 'rotate-180' : ''}`} />
+        {chevron ? (
+          <img src={chevron.src} alt="" className={`transition-transform ${open ? chevron.openClassName : chevron.className}`} />
+        ) : (
+          <img src={chevronDown} alt="" className={`-my-2 size-6 transition-transform ${open ? 'rotate-180' : ''}`} />
+        )}
       </button>
       {open && (
         // pt-3 instead of a margin keeps the hover area unbroken between the trigger and the menu.
@@ -121,7 +127,7 @@ export function TopNav() {
             <li key={item.to}>
               <NavLink
                 to={item.to}
-                className={({ isActive }) => `${LINK} ${isActive ? 'font-bold underline underline-offset-8' : ''}`}
+                className={({ isActive }) => `${NAV_LINK_CLASS} ${isActive ? 'font-bold underline underline-offset-8' : ''}`}
               >
                 {item.label}
               </NavLink>

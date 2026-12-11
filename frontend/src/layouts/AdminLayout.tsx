@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router';
+import { Outlet, matchPath, useLocation } from 'react-router';
 import { AdminSidebar } from '../components/AdminSidebar';
 import { RouteBaseContext } from '../lib/routeBase';
 import { ADMIN_ROUTES } from '../routes';
@@ -11,6 +11,8 @@ import { useFitScale } from './useFitScale';
  */
 export function AdminLayout() {
   const scale = useFitScale();
+  // The Inventory pages draw their own top bar (Figma 2370:7471) in place of the sidebar.
+  const topBar = matchPath({ path: ADMIN_ROUTES.inventory, end: false }, useLocation().pathname) !== null;
 
   return (
     <div className="h-dvh w-dvw overflow-hidden bg-surface">
@@ -18,9 +20,9 @@ export function AdminLayout() {
         className="relative overflow-hidden"
         style={{ zoom: scale, width: `calc(100dvw / ${scale})`, height: `calc(100dvh / ${scale})` }}
       >
-        <AdminSidebar />
+        {!topBar && <AdminSidebar />}
         {/* isolate keeps page layers below the sidebar. */}
-        <main className="absolute inset-y-0 right-0 left-sidebar isolate overflow-auto">
+        <main className={`absolute inset-y-0 right-0 isolate overflow-auto ${topBar ? 'left-0' : 'left-sidebar'}`}>
           {/* Shared public pages build their links under /admin while shown here. */}
           <RouteBaseContext value={ADMIN_ROUTES.root}>
             <Outlet />
