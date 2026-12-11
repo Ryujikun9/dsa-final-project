@@ -8,9 +8,9 @@ import { ADMIN_ROUTES } from '../../routes';
 const TAB = 'flex h-control-compact flex-1 items-center justify-center rounded-full type-button transition-colors';
 
 /**
- * Frame shared by Edit Profile and Account Settings, built from the Sign In page's pieces:
- * the navy hero with the photo and badge on the left, and the white form panel on the right
- * with the same pill tabs, fields and navy button. Shown under the logged-in top bar.
+ * Frame shared by Edit Profile and Account Settings: the page header band, then the Sign In
+ * page's hero photo under its navy overlay as a backdrop filling the rest of the page, with one
+ * white card on top holding the account header, the pill tabs and the full-width form.
  */
 export function AccountShell({
   user,
@@ -24,59 +24,51 @@ export function AccountShell({
   subtitle: string;
   children: ReactNode;
 }) {
+  const name = displayName(user);
   return (
     <>
       <PageHeader title={title} subtitle={subtitle} />
-      <div className="flex items-start justify-center p-auth">
-        <div className="flex w-full max-w-275 overflow-hidden rounded-2xl border border-auth-line bg-white shadow-raised">
-          <aside className="relative w-100 shrink-0 overflow-hidden bg-navy">
-            <img src={heroPhoto} alt="" className="absolute inset-0 size-full object-cover" />
-            <div className="absolute inset-0 bg-navy/80" />
-            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-auth-fade/0 to-auth-fade/85" />
-            <div className="relative flex h-full min-h-150 flex-col justify-between gap-10 p-10 text-white">
-              <div className="flex flex-col items-start gap-4">
-                <span
-                  aria-hidden
-                  className="flex size-20 items-center justify-center rounded-full border-2 border-white/60 bg-white/12 font-heading text-3xl font-bold"
+      <div className="relative isolate">
+        <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-navy">
+          <img src={heroPhoto} alt="" className="size-full object-cover" />
+          <div className="absolute inset-0 bg-navy/80" />
+          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-auth-fade/0 to-auth-fade/85" />
+        </div>
+        <div className="flex justify-center p-auth">
+          <div className="flex w-full max-w-200 flex-col gap-form-row rounded-2xl bg-white p-auth shadow-raised">
+            <div className="flex items-center gap-4 border-b border-auth-line pb-form-row">
+              <span
+                aria-hidden
+                className="flex size-16 shrink-0 items-center justify-center rounded-full bg-navy font-heading text-2xl font-bold text-white"
+              >
+                {initials(user)}
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <p className="truncate font-heading text-xl leading-tight font-bold text-heading">{name}</p>
+                {name !== user.email && <p className="truncate type-subtitle text-auth-muted">{user.email}</p>}
+              </div>
+              <span className="shrink-0 rounded-full border border-auth-line bg-auth-tabs px-3.5 py-1.5 type-eyebrow text-navy">
+                LGU • DRRMO OFFICIAL PORTAL
+              </span>
+            </div>
+            <nav aria-label="Account pages" className="flex w-full rounded-full border border-auth-line bg-auth-tabs p-1">
+              {[
+                { to: ADMIN_ROUTES.editProfile, label: 'Edit Profile' },
+                { to: ADMIN_ROUTES.accountSettings, label: 'Account Settings' },
+              ].map((tab) => (
+                <NavLink
+                  key={tab.to}
+                  to={tab.to}
+                  replace
+                  className={({ isActive }) =>
+                    `${TAB} ${isActive ? 'bg-navy font-bold text-white' : 'text-auth-muted hover:text-ink'}`
+                  }
                 >
-                  {initials(user)}
-                </span>
-                <div className="flex min-w-0 max-w-full flex-col gap-1">
-                  <p className="truncate font-heading text-2xl leading-tight font-bold">{displayName(user)}</p>
-                  <p className="truncate type-subtitle text-white/75">{user.email}</p>
-                </div>
-              </div>
-              <div className="flex flex-col items-start gap-4">
-                <span className="rounded-full border border-white/35 bg-white/12 px-3.5 py-1.5 type-eyebrow text-white">
-                  LGU • DRRMO OFFICIAL PORTAL
-                </span>
-                <p className="font-heading text-[32px] leading-[1.15] font-bold tracking-[-0.02em]">
-                  Keep your account details up to date.
-                </p>
-              </div>
-            </div>
-          </aside>
-          <div className="min-w-0 flex-1 px-auth py-10">
-            <div className="mx-auto flex w-full max-w-auth-signup flex-col gap-form-row">
-              <nav aria-label="Account pages" className="flex w-full rounded-full border border-auth-line bg-auth-tabs p-1">
-                {[
-                  { to: ADMIN_ROUTES.editProfile, label: 'Edit Profile' },
-                  { to: ADMIN_ROUTES.accountSettings, label: 'Account Settings' },
-                ].map((tab) => (
-                  <NavLink
-                    key={tab.to}
-                    to={tab.to}
-                    replace
-                    className={({ isActive }) =>
-                      `${TAB} ${isActive ? 'bg-navy font-bold text-white' : 'text-auth-muted hover:text-ink'}`
-                    }
-                  >
-                    {tab.label}
-                  </NavLink>
-                ))}
-              </nav>
-              {children}
-            </div>
+                  {tab.label}
+                </NavLink>
+              ))}
+            </nav>
+            {children}
           </div>
         </div>
       </div>
