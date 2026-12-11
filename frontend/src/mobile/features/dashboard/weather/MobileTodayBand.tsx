@@ -26,7 +26,10 @@ export function MobileTodayBand({ conditions: c, onBack, live = true }: MobileTo
 
       <div className="relative flex items-center gap-2.75">
         <BackButton onClick={onBack} tone="glass" />
-        <h1 className="font-display text-xl leading-5.5">TODAY</h1>
+        <div>
+          <h1 className="font-display text-xl leading-5.5">TODAY</h1>
+          <p className="mt-0.5 text-mobile-note text-surface/78">in Barangay 1 (Poblacion), Bacacay, Albay</p>
+        </div>
       </div>
 
       <div className="relative mt-2.5 flex items-center justify-between">

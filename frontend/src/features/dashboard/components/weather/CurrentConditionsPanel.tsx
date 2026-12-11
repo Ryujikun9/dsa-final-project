@@ -22,9 +22,12 @@ export function CurrentConditionsPanel({ conditions, titleId, live = true }: Cur
       <img src={mayonPhoto} alt="" className="pointer-events-none absolute inset-0 size-full object-cover" />
       <div className="absolute inset-0 bg-linear-to-b from-navy/55 via-navy/50 via-45% to-navy/90" />
 
-      <h2 id={titleId} className="relative font-display text-headline tracking-[-0.01em]">
-        TODAY
-      </h2>
+      <div className="relative">
+        <h2 id={titleId} className="font-display text-headline tracking-[-0.01em]">
+          TODAY
+        </h2>
+        <p className="mt-0.5 text-caption leading-4.5 text-surface/78">in Barangay 1 (Poblacion), Bacacay, Albay</p>
+      </div>
 
       <div className="relative mt-auto flex flex-col">
         <div className="flex items-center justify-between">
