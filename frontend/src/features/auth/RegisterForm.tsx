@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '../../routes';
+import { countRegistration } from '../../services/demographics';
+import { refreshDemographics } from '../dashboard/demographicsStore';
 import { AuthHeading, SwitchLink } from './components/AuthChrome';
 import {
   AuthCheckbox,
@@ -131,7 +133,15 @@ export function RegisterForm() {
         sectors: account.sectors,
         household: members.map((member) => toSavedMember(member)),
       });
-      void navigate(ROUTES.signIn, { replace: true, state: { registered: account.email.trim() } });
+      // Add the new household to the demographic records. Signing up still works if this fails
+      // (server down) or the email was already counted (409); the counts just stay as they were.
+      const everyone = [account, ...members].map(({ birthday, sectors }) => ({ birthday, sectors }));
+      void countRegistration(account.email.trim(), everyone)
+        .then(() => refreshDemographics())
+        .catch(() => undefined)
+        .finally(() => {
+          void navigate(ROUTES.signIn, { replace: true, state: { registered: account.email.trim() } });
+        });
       return;
     }
     // Bring the first problem into view.
