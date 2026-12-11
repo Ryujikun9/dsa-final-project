@@ -60,7 +60,7 @@ export function LocationStep() {
           {gpsStatus === 'locating' ? 'Pinning...' : 'Re-pin GPS'}
         </button>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-x-2.5 gap-y-3.5">
+      <div className="grid grid-cols-2 gap-x-form-col gap-y-form-row">
         <ReportField label="Purok / Zone" htmlFor="report-purok" required>
           <ReportSelect
             id="report-purok"
@@ -102,7 +102,7 @@ export function LocationStep() {
         </ReportField>
       </div>
       {error && (
-        <p role="alert" className="mt-3 text-sm font-semibold text-exit">
+        <p role="alert" className="type-row-title text-exit">
           {error}
         </p>
       )}

@@ -87,7 +87,7 @@ export function AdminIncidentsPanel() {
       title="Incidents"
       variant="admin"
       action={
-        <Link to={ADMIN_ROUTES.incidentReport} className="text-sm font-bold text-primary hover:underline">
+        <Link to={ADMIN_ROUTES.incidentReport} className="text-subtitle font-bold text-primary hover:underline">
           View All{totalCount > 0 ? ` (${totalCount})` : ''}
         </Link>
       }
@@ -95,9 +95,9 @@ export function AdminIncidentsPanel() {
       bodyClassName="px-7.75 pt-7.25"
     >
       {loading ? (
-        <p className="text-sm font-semibold text-placeholder">Loading triage queue...</p>
+        <p className="text-subtitle font-semibold text-placeholder">Loading triage queue...</p>
       ) : incidents.length === 0 ? (
-        <p className="text-sm font-semibold text-placeholder">No incident reports in the triage queue yet.</p>
+        <p className="text-subtitle font-semibold text-placeholder">No incident reports in the triage queue yet.</p>
       ) : (
         <ul
           className={`flex flex-col ${openId === null ? 'gap-3.25' : 'gap-2'}`}

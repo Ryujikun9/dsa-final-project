@@ -16,15 +16,15 @@ const CIRCLE: Record<StepState, string> = {
 /** Numbered circle with a title and subtitle in the progress bar. Only the current step is bold. */
 export function StepIndicator({ number, title, subtitle, state }: StepIndicatorProps) {
   return (
-    <li aria-current={state === 'current' ? 'step' : undefined} className="flex w-report-step items-center gap-3.25">
-      <span className={`flex size-11.25 shrink-0 items-center justify-center rounded-full font-heading text-xl font-bold ${CIRCLE[state]}`}>
+    <li aria-current={state === 'current' ? 'step' : undefined} className="flex min-w-0 items-center gap-3">
+      <span className={`flex size-9 shrink-0 items-center justify-center rounded-full font-heading text-card-title tabular-nums ${CIRCLE[state]}`}>
         {number}
       </span>
-      <span className="flex flex-col">
-        <span className={`font-heading text-button leading-normal ${state === 'current' ? 'font-bold text-navy' : 'text-step-muted'}`}>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className={`type-row-title ${state === 'current' ? 'font-bold text-navy' : 'text-step-muted'}`}>
           {title}
         </span>
-        <span className="text-label leading-4.5 whitespace-pre text-step-muted">{subtitle}</span>
+        <span className="type-caption whitespace-pre text-step-muted">{subtitle}</span>
       </span>
     </li>
   );

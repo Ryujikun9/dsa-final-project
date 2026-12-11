@@ -23,8 +23,8 @@ interface TextFieldProps {
 }
 
 const LABEL: Record<TextFieldVariant, string> = {
-  inset: 'mb-3.25 text-lg font-bold',
-  raised: 'mb-1.75 text-xl leading-normal font-medium',
+  inset: 'mb-3.25 text-card-title font-bold',
+  raised: 'mb-1.75 text-card-title leading-normal font-medium',
 };
 
 /** Form field with label, box, optional icon and editable input. */
@@ -40,7 +40,7 @@ export function TextField({
   name,
   variant = 'inset',
   boxClass = 'h-17.5 gap-4.25 rounded-card pl-5.25',
-  placeholderClass = 'text-lg',
+  placeholderClass = 'text-input',
   className = '',
 }: TextFieldProps) {
   const inputId = useId();
@@ -70,7 +70,7 @@ export function TextField({
             placeholder={placeholder}
             required={required}
             onChange={(event) => onChange(event.target.value)}
-            className={`min-w-0 flex-1 bg-transparent pr-5 text-navy outline-none placeholder:text-placeholder ${placeholderClass}`}
+            className={`min-w-0 flex-1 bg-transparent pr-5 text-navy outline-none placeholder:text-input-placeholder ${placeholderClass}`}
           />
         ) : (
           <span className={`truncate pr-5 text-placeholder ${placeholderClass}`}>{placeholder}</span>

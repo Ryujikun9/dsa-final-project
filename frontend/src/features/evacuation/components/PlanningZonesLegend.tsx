@@ -12,7 +12,7 @@ export function PlanningZonesLegend() {
       <p className="text-label">Planning Areas &amp; Zones:</p>
       <ul className="mt-2.5 flex flex-col gap-2">
         {PLANNING_ZONES.map((zone) => (
-          <li key={zone.id} className="flex items-center gap-1.25 text-2xs leading-none">
+          <li key={zone.id} className="flex items-center gap-1.25 text-caption leading-none">
             <img src={ZONE_DOTS[zone.id]} alt="" className="size-3" />
             {zone.name}
           </li>

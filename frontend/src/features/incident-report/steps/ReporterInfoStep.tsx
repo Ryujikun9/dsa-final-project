@@ -51,7 +51,7 @@ export function ReporterInfoStep() {
       description="Provide your complete name and contact details so barangay dispatchers can verify your report."
       footer={<StepFooter divider onContinue={handleContinue} />}
     >
-      <div className="mt-8.75 grid grid-cols-[328px_262px_293px_139px] gap-6">
+      <div className="grid grid-cols-[1fr_1fr_1fr_112px] gap-x-form-col gap-y-form-row">
         <ReportField label="First Name" htmlFor="report-first-name" required>
           <ReportInput
             id="report-first-name"
@@ -89,7 +89,7 @@ export function ReporterInfoStep() {
           />
         </ReportField>
       </div>
-      <div className="mt-4.75 grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-2 gap-x-form-col gap-y-form-row">
         <ReportField label="Affiliation / Role" htmlFor="report-affiliation" required>
           <ReportSelect
             id="report-affiliation"
@@ -113,9 +113,9 @@ export function ReporterInfoStep() {
       </div>
       <label
         htmlFor="report-confidential"
-        className="mt-6.25 flex h-14.25 cursor-pointer items-center gap-4 rounded-request border border-field-border bg-white pl-5.25"
+        className="flex min-h-control cursor-pointer items-center gap-3 rounded-field border border-field-border bg-white px-control-x py-control-y"
       >
-        <span className="relative flex size-7.5 shrink-0">
+        <span className="relative flex size-5 shrink-0">
           <input
             id="report-confidential"
             type="checkbox"
@@ -126,17 +126,17 @@ export function ReporterInfoStep() {
           <svg
             viewBox="0 0 24 24"
             aria-hidden="true"
-            className="pointer-events-none absolute inset-1.5 hidden fill-none stroke-white stroke-3 peer-checked:block"
+            className="pointer-events-none absolute inset-0.5 hidden fill-none stroke-white stroke-3 peer-checked:block"
           >
             <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
-        <span className="text-base text-black">
+        <span className="type-body text-heading">
           Keep my name confidential on public community logs (visible only to dispatchers)
         </span>
       </label>
       {error && (
-        <p role="alert" className="mt-4 text-base font-semibold text-exit">
+        <p role="alert" className="type-row-title text-exit">
           {error}
         </p>
       )}

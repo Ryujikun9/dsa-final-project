@@ -33,6 +33,9 @@ public class ReliefBatch {
     /** How many households can register in this batch (how many goods can be given out). */
     private Integer capacity;
 
+    /** Inventory bundle (bundles.id) this batch gives out: each claimed request takes one ready bundle. */
+    private Long bundleId;
+
     /** True while registration is open (banner switched on). */
     @Column(nullable = false)
     private boolean active = false;
@@ -46,6 +49,14 @@ public class ReliefBatch {
 
     public Long getId() {
         return id;
+    }
+
+    public Long getBundleId() {
+        return bundleId;
+    }
+
+    public void setBundleId(Long bundleId) {
+        this.bundleId = bundleId;
     }
 
     public Integer getBatchNumber() {

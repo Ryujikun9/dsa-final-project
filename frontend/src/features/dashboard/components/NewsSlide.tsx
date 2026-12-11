@@ -11,7 +11,7 @@ export function NewsSlide({ slide }: NewsSlideProps) {
 
   return (
     <div className="flex w-full flex-col justify-center pr-36 pl-25.5 text-card">
-      <span className="w-fit border-b border-white/50 pb-0.5 font-display text-headline leading-none font-medium tracking-[-0.01em]">
+      <span className="w-fit border-b border-white/50 pb-0.5 font-display text-display leading-none font-medium tracking-[-0.01em]">
         {slide.category}
       </span>
       {slide.url ? (

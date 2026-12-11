@@ -137,11 +137,11 @@ export function TrackStatusPage({ renderAction, tickets: providedTickets }: Trac
     : fetchedTickets;
 
   return (
-    <section aria-labelledby="track-status-title" className="pr-13.75 pl-16.75">
-      <header className="flex items-center">
+    <section aria-labelledby="track-status-title" className="page-canvas">
+      <header className="flex items-center gap-section">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-3">
-            <h1 id="track-status-title" className="font-heading text-[26px] leading-normal font-black tracking-[0.02em] text-navy">
+            <h1 id="track-status-title" className="type-card-title">
               Active &amp; Recent Incident Tickets
             </h1>
             {categoryFilter && (
@@ -152,15 +152,15 @@ export function TrackStatusPage({ renderAction, tickets: providedTickets }: Trac
                   next.delete('category');
                   setSearchParams(next, { replace: true });
                 }}
-                className="cursor-pointer rounded-pill border border-primary/40 bg-white px-3 py-0.5 text-xs font-bold text-primary hover:bg-primary/5"
+                className="cursor-pointer rounded-pill border border-primary/40 bg-white px-3 py-0.5 type-caption font-medium text-primary hover:bg-primary/5"
               >
                 {formatCategoryLabel(categoryFilter)} ×
               </button>
             )}
           </div>
-          <p className="text-base leading-normal font-light text-ticket-ink">Live dispatch updates from Barangay 1 Action Center</p>
+          <p className="type-subtitle">Live dispatch updates from Barangay 1 Action Center</p>
         </div>
-        <div className="ml-auto flex gap-4">
+        <div className="ml-auto flex gap-3">
           <FilterDropdown
             variant="raised"
             label="All Statuses"
@@ -176,17 +176,17 @@ export function TrackStatusPage({ renderAction, tickets: providedTickets }: Trac
           />
         </div>
       </header>
-      <div className={`mt-6 flex flex-col ${renderAction ? 'gap-7.25' : 'gap-5.75'}`}>
+      <div className={'mt-section flex flex-col gap-card-gap'}>
         {loading && visibleTickets.length === 0 ? (
-          <p className="rounded-sheet bg-card px-8 py-6 text-lg font-semibold text-placeholder shadow-raised">
+          <p className="rounded-sheet bg-card p-card type-body font-medium text-placeholder shadow-raised">
             Loading incident tickets...
           </p>
         ) : error ? (
-          <p role="alert" className="rounded-sheet bg-card px-8 py-6 text-lg font-semibold text-exit shadow-raised">
+          <p role="alert" className="rounded-sheet bg-card p-card type-body font-medium text-exit shadow-raised">
             {error}
           </p>
         ) : visibleTickets.length === 0 ? (
-          <p className="rounded-sheet bg-card px-8 py-6 text-lg font-semibold text-placeholder shadow-raised">
+          <p className="rounded-sheet bg-card p-card type-body font-medium text-placeholder shadow-raised">
             No incident tickets found matching your filter.
           </p>
         ) : (

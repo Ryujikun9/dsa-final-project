@@ -15,6 +15,7 @@ import { MobileInfoCenterLayout } from './features/info-center/MobileInfoCenterL
 import { MobileDisasterGuideRoute } from './features/info-center/MobileDisasterGuidePage';
 import { MOBILE_ADMIN_NAV } from './data/mobileAdminNavigation';
 import { MobileAdminDashboardPage } from './admin/dashboard/MobileAdminDashboardPage';
+import { MobileAdminEvacuationPage } from './admin/evacuation/MobileAdminEvacuationPage';
 import { MobileAdminIncidentReportPage } from './admin/incident-report/MobileAdminIncidentReportPage';
 import { MobileAdminQueuePage } from './admin/queue/MobileAdminQueuePage';
 import { MobileInventoryLayout } from './admin/inventory/MobileInventoryLayout';
@@ -39,7 +40,7 @@ export function createMobileRouter() {
       children: [
         { index: true, element: <Navigate to={ADMIN_ROUTES.dashboard} replace /> },
         { path: `${ADMIN_ROUTES.dashboard}/*`, element: <MobileAdminDashboardPage /> },
-        { path: ADMIN_ROUTES.evacuation, element: <MobileEvacuationPage /> },
+        { path: ADMIN_ROUTES.evacuation, element: <MobileAdminEvacuationPage /> },
         { path: ADMIN_ROUTES.records, element: <MobileRecordsPage /> },
         { path: ADMIN_ROUTES.hotlines, element: <Navigate to={`${ADMIN_ROUTES.hotlines}/police`} replace /> },
         { path: `${ADMIN_ROUTES.hotlines}/:agency`, element: <MobileHotlinesPage /> },

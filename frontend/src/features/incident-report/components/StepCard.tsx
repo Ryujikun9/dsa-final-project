@@ -15,16 +15,16 @@ export function StepCard({ stage, title, description, children, footer }: StepCa
   return (
     <section
       aria-labelledby="report-step-title"
-      className="mx-auto mt-3.5 flex min-h-160 w-report-card flex-col rounded-sheet bg-card px-11.5 pt-9 shadow-raised"
+      className="flex flex-col rounded-sheet bg-card px-form-card-x py-form-card-y shadow-raised"
     >
-      <p className="font-heading text-lg leading-normal font-bold text-primary">STEP {stage} OF 3</p>
-      <h2 id="report-step-title" className="mt-2.5 font-heading text-2xl leading-7 font-extrabold text-navy">
+      <p className="type-eyebrow text-primary">STEP {stage} OF 3</p>
+      <h2 id="report-step-title" className="mt-1.5 type-card-title">
         {title}
       </h2>
-      <p className="mt-2.5 text-incident leading-normal text-placeholder">{description}</p>
-      <hr className="mt-6 border-panel-grey" />
-      {children}
-      <div className="mt-auto pb-8.25">{footer}</div>
+      <p className="mt-1 type-subtitle">{description}</p>
+      <hr className="form-divider" />
+      <div className="flex flex-col gap-form-row">{children}</div>
+      <div className="mt-auto">{footer}</div>
     </section>
   );
 }

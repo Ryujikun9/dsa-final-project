@@ -18,7 +18,7 @@ export function YesNoToggle({ value, onChange }: YesNoToggleProps) {
           type="button"
           aria-pressed={option.value === value}
           onClick={() => onChange?.(option.value)}
-          className={`flex flex-1 cursor-pointer items-center justify-center rounded-card font-heading text-base font-extrabold transition ${
+          className={`flex flex-1 cursor-pointer items-center justify-center rounded-card type-button font-bold transition ${
             option.value === value ? option.selected : 'text-black hover:bg-white/70'
           }`}
         >

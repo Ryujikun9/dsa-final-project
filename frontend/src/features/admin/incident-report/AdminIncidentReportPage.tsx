@@ -311,26 +311,26 @@ export function AdminIncidentReportPage() {
   };
 
   return (
-    <section aria-labelledby="admin-tickets-title" className="pt-15.5 pr-24.5 pb-13.25 pl-25.5">
+    <section aria-labelledby="admin-tickets-title" className="page-canvas">
       <header className="flex items-end justify-between">
         <div className="flex flex-col gap-1.75">
-          <h1 id="admin-tickets-title" className="text-step-title font-bold text-navy">
+          <h1 id="admin-tickets-title" className="type-page-title">
             Active &amp; Recent Incident Tickets
           </h1>
-          <p className="text-xl leading-normal text-ticket-ink">Live dispatch updates from Barangay Action Center</p>
+          <p className="text-body leading-normal text-ticket-ink">Live dispatch updates from Barangay Action Center</p>
         </div>
-        <p className="flex h-8.5 items-center rounded-pill bg-showing px-4.5 text-base font-medium text-ticket-ink tabular-nums">
+        <p className="flex h-8.5 items-center rounded-pill bg-showing px-4.5 text-body font-medium text-ticket-ink tabular-nums">
           Showing {shown.length} of {reports.length} reports
         </p>
       </header>
       <ReportFilterBar filters={filters} onChange={setFilters} />
       <div className="mt-4.75 flex flex-col gap-7.25">
         {loading && shown.length === 0 ? (
-          <p className="rounded-search bg-card py-10 text-center text-xl text-ticket-ink shadow-raised">
+          <p className="rounded-search bg-card py-10 text-center text-body text-ticket-ink shadow-raised">
             Loading incident reports...
           </p>
         ) : error ? (
-          <p role="alert" className="rounded-search bg-card py-10 text-center text-xl text-exit shadow-raised">
+          <p role="alert" className="rounded-search bg-card py-10 text-center text-body text-exit shadow-raised">
             {error}
           </p>
         ) : (
@@ -346,7 +346,7 @@ export function AdminIncidentReportPage() {
               );
             })}
             {shown.length === 0 && (
-              <p className="rounded-search bg-card py-10 text-center text-xl text-ticket-ink shadow-raised">
+              <p className="rounded-search bg-card py-10 text-center text-body text-ticket-ink shadow-raised">
                 {reports.length === 0 ? 'No incident reports have been submitted yet.' : 'No reports match these filters.'}
               </p>
             )}

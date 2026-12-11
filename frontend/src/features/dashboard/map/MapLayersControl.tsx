@@ -16,7 +16,7 @@ interface MapLayersControlProps {
 export function MapLayersControl({ open, onToggleOpen, visible, onToggleLayer, size }: MapLayersControlProps) {
   const classes = MAP_SIZES[size];
   return (
-    <div className={`absolute z-500 w-36.5 text-ink ${classes.layers}`}>
+    <div className={`absolute z-500 w-52 text-ink ${classes.layers}`}>
       <button
         type="button"
         onClick={onToggleOpen}
@@ -33,7 +33,7 @@ export function MapLayersControl({ open, onToggleOpen, visible, onToggleLayer, s
         <ul className="overflow-hidden rounded-b-control bg-card shadow-inset">
           {MAP_LAYERS.map((layer) => (
             <li key={layer.key} className="border-t border-ink/56 first:border-t-0">
-              <label className="flex h-5.75 cursor-pointer items-center gap-1 pr-2 pl-2.5 text-layer font-semibold">
+              <label className="flex h-5.75 cursor-pointer items-center gap-1 pr-2 pl-2.5 text-caption font-semibold">
                 <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${layer.dotClass}`} />
                 <span className="flex-1 whitespace-nowrap">{layer.label}</span>
                 <input

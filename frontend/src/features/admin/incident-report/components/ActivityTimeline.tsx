@@ -12,7 +12,7 @@ export function ActivityTimeline({ items }: { items: readonly ReportActivity[] }
               <span className="size-4.75 rounded-full bg-timeline-dot" />
               {!last && <span className="mt-1 h-15 w-0.5 bg-timeline-line" />}
             </span>
-            <div className="flex flex-col text-lg leading-normal">
+            <div className="flex flex-col text-body leading-normal">
               <span className="font-bold text-review-caption">{item.time}</span>
               <span className="font-medium text-black">{item.text}</span>
             </div>

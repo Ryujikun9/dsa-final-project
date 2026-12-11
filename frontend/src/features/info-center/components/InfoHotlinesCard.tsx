@@ -30,7 +30,7 @@ export function InfoHotlinesCard({ className = '' }: InfoHotlinesCardProps) {
       </ul>
       <Link
         to={withBase(hotlinesPath('police'))}
-        className="mt-3.5 flex h-12 items-center justify-center rounded-full bg-ink text-sm font-bold text-white shadow-raised hover:bg-navy"
+        className="mt-3.5 flex h-12 items-center justify-center rounded-full bg-ink text-subtitle font-bold text-white shadow-raised hover:bg-navy"
       >
         See More Hotlines →
       </Link>

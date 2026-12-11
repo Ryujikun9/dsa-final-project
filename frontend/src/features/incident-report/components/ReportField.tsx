@@ -11,20 +11,20 @@ interface ReportFieldProps {
   children: ReactNode;
 }
 
-/** Label (17px bold, red * when required) above a form control (Figma: Incident Report - 01 to 03.2). */
+/** Label (standard 13px label, red * when required) 6px above its form control. */
 export function ReportField({ label, htmlFor, required = false, note, className = '', children }: ReportFieldProps) {
   return (
-    <div className={`flex flex-col gap-3 ${className}`}>
-      <label htmlFor={htmlFor} className="flex items-baseline gap-1.5 font-heading text-incident leading-normal font-bold text-navy">
+    <div className={`flex flex-col gap-field-label ${className}`}>
+      <label htmlFor={htmlFor} className="flex items-baseline gap-1 type-label">
         {label}
         {required && <span className="text-exit">*</span>}
-        {note && <span className="text-sm font-normal text-placeholder">{note}</span>}
+        {note && <span className="type-caption text-placeholder">{note}</span>}
       </label>
       {children}
     </div>
   );
 }
 
-/** Shared look of the white 57px inputs and dropdown triggers. */
+/** Shared look of the white 46px inputs and dropdown triggers (standard control). */
 export const REPORT_CONTROL =
-  'h-14.25 w-full rounded-request border border-field-border bg-white px-5 text-incident text-black outline-none placeholder:text-placeholder focus-visible:border-primary';
+  'h-control w-full rounded-field border border-field-border bg-white px-control-x py-control-y type-input outline-none focus-visible:border-primary';

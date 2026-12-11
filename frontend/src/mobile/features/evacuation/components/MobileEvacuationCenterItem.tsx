@@ -1,9 +1,10 @@
 import homeIcon from '../../../../assets/evacuation/home.svg';
 import { AmenityIcons } from '../../../../features/evacuation/components/AmenityIcons';
-import type { EvacuationCenter } from '../../../../types/dashboard';
+import { CapacityMeter, EvacuationStatusBadge } from '../../../../features/evacuation/components/EvacuationStatusBadge';
+import type { ManagedCenter } from '../../../../lib/evacuationCenters';
 
 interface MobileEvacuationCenterItemProps {
-  center: EvacuationCenter;
+  center: ManagedCenter;
   selected: boolean;
   onSelect: () => void;
 }
@@ -15,17 +16,30 @@ export function MobileEvacuationCenterItem({ center, selected, onSelect }: Mobil
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={`flex w-full cursor-pointer gap-4 rounded-xl px-1 py-1.5 text-left text-ink-soft transition-colors ${
-        selected ? 'bg-primary/10' : 'hover:bg-surface'
+      className={`flex w-full cursor-pointer gap-3 rounded-xl border px-2 py-2 text-left text-ink-soft transition-colors ${
+        selected
+          ? 'border-primary/40 bg-primary/10'
+          : center.isFull
+            ? 'border-danger/25 bg-danger/5 hover:bg-danger/10'
+            : 'border-transparent hover:bg-surface'
       }`}
     >
-      <img src={homeIcon} alt="" className="size-8 shrink-0" />
-      <span className="flex flex-col">
-        <span className="text-sm font-bold">{center.name}</span>
-        <span className="mt-1.5 text-mobile-ticket-detail">
+      <img src={homeIcon} alt="" className="mt-0.5 size-8 shrink-0" />
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex items-start justify-between gap-2">
+          <span className="text-sm leading-snug font-bold text-ink">{center.name}</span>
+          <EvacuationStatusBadge isFull={center.isFull} compact />
+        </span>
+        <span className="text-mobile-ticket-detail">
           {center.address} · {center.distanceKm.toFixed(center.distanceKm < 1 ? 2 : 1)} km
         </span>
-        <span className="mt-3">
+        <span className="text-xs font-medium text-navy">
+          Coverage: <span className="font-normal text-ink-soft">{center.coverageArea}</span>
+        </span>
+        <span className="mt-0.5 w-full">
+          <CapacityMeter evacuees={center.evacuees} capacity={center.capacity} isFull={center.isFull} />
+        </span>
+        <span className="mt-1.5">
           <AmenityIcons amenities={center.amenities} />
         </span>
       </span>

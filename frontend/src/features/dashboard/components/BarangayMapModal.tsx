@@ -18,7 +18,7 @@ export function BarangayMapModal({ onExit }: BarangayMapModalProps) {
       <div className="relative my-6 mr-exit-tab">
         <section className="flex h-modal-h w-modal flex-col overflow-hidden rounded-modal bg-paper shadow-modal">
           <header className="flex h-18 shrink-0 items-center border-b border-navy pl-19">
-            <h2 id={titleId} className="font-display text-map-title font-extrabold tracking-heading text-navy uppercase">
+            <h2 id={titleId} className="text-navy uppercase font-heading text-display">
               Barangay map
             </h2>
           </header>

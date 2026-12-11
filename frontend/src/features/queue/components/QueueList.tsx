@@ -18,7 +18,7 @@ export function QueueList({ entries, state, onRetry }: QueueListProps) {
       aria-busy={state === 'loading'}
       className="flex h-queue-list-h w-full flex-col overflow-hidden rounded-queue bg-white shadow-queue"
     >
-      <div className="mx-6.75 flex border-b-2 border-black/60 pt-10 pr-0.75 pb-4.25 pl-7 text-2xl font-bold text-black">
+      <div className="mx-6.75 flex border-b-2 border-black/60 px-cell-x pt-10 pb-cell-y type-section-header text-black">
         <span>Name</span>
         <span className="ml-auto">Prioritization</span>
       </div>
@@ -50,5 +50,5 @@ export function QueueList({ entries, state, onRetry }: QueueListProps) {
 }
 
 function ListMessage({ children }: { children: ReactNode }) {
-  return <p className="flex flex-1 items-center justify-center px-10 text-center text-xl text-request-muted">{children}</p>;
+  return <p className="flex flex-1 items-center justify-center px-10 text-center text-body text-request-muted">{children}</p>;
 }

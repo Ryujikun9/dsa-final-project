@@ -15,8 +15,8 @@ export function ReporterField({ icon, iconClass, label, value, className = '' }:
         <img src={icon} alt="" className={iconClass} />
       </span>
       <div className="flex flex-col gap-0.75 leading-normal font-bold">
-        <span className="text-base text-review-label uppercase">{label}</span>
-        <span className="text-xl text-ticket-ink">{value}</span>
+        <span className="text-body text-review-label uppercase">{label}</span>
+        <span className="text-body text-ticket-ink">{value}</span>
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ interface ReportInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, '
   onChange: (value: string) => void;
 }
 
-/** White 57px text input used across the desktop report steps. */
+/** White 46px text input used across the desktop report steps. */
 export function ReportInput({ onChange, className = '', ...props }: ReportInputProps) {
   return (
     <input

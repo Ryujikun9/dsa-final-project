@@ -18,10 +18,10 @@ export function DisasterGuidePage({ guide }: DisasterGuidePageProps) {
   const [topImage, bottomImage] = guide.images[phase];
 
   return (
-    <div className="px-8 pt-6 pb-6">
+    <div className="page-canvas">
       <article className="flex h-guide-h flex-col rounded-sheet bg-white pb-4 shadow-raised">
-        <header className="flex h-14.25 shrink-0 items-center border-b border-navy pl-14.5">
-          <h2 className="font-display text-2xl leading-none font-extrabold tracking-heading text-navy uppercase">
+        <header className="flex h-14.25 shrink-0 items-center border-b border-navy px-card">
+          <h2 className="type-section-header text-navy">
             {guide.title}
           </h2>
         </header>

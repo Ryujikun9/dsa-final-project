@@ -58,20 +58,20 @@ export function IncidentsPanel() {
     <Card
       title="Incidents"
       action={
-        <Link to={ROUTES.trackStatus} className="text-xs font-bold text-primary hover:underline">
+        <Link to={ROUTES.trackStatus} className="type-caption font-medium text-primary hover:underline">
           {activeReports !== null ? `${activeReports} Active • Track` : 'Track Status'}
         </Link>
       }
       className="h-panel"
-      bodyClassName="flex flex-col px-6 pt-3 pb-3"
+      bodyClassName="flex flex-col gap-card-gap p-card"
     >
       <ul className="flex flex-col gap-1.5">
         {summaries.map((incident) => (
           <li key={incident.id}>
             <Link to={`${ROUTES.trackStatus}?category=${incident.id}`} className="block rounded-tile focus:outline-2 focus:outline-primary">
-              <Tile className="h-9.5 justify-between rounded-tile pr-5 pl-4 text-incident font-bold transition hover:brightness-95">
+              <Tile className="h-9.5 justify-between rounded-tile px-row-x type-row-title font-bold transition hover:brightness-95">
                 <span>{incident.label}</span>
-                <span className="text-lg tabular-nums">{incident.count}</span>
+                <span className="tabular-nums">{incident.count}</span>
               </Tile>
             </Link>
           </li>
@@ -80,7 +80,7 @@ export function IncidentsPanel() {
       <button
         type="button"
         onClick={handleSubmitReport}
-        className="mt-auto flex h-12.5 cursor-pointer items-center justify-center rounded-tile border border-black/4 bg-navy text-lg font-bold text-white shadow-inset hover:brightness-125"
+        className="mt-auto flex h-control cursor-pointer items-center justify-center rounded-tile border border-black/4 bg-navy type-button text-white shadow-inset hover:brightness-125"
       >
         Submit an Incident Report
       </button>

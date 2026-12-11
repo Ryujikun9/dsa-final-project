@@ -38,7 +38,7 @@ export function QueueBanner({ status, loading = false, queueTo = ROUTES.queue }:
             <p className="flex items-center gap-5">
               <span className="text-display leading-none text-navy">{status.line}</span>
               <span
-                className={`flex h-8.75 w-40 items-center justify-center rounded-card text-3xl leading-none ${priorityPillClass(status.priority)}`}
+                className={`flex h-8.75 w-40 items-center justify-center rounded-card text-kpi-value leading-none ${priorityPillClass(status.priority)}`}
               >
                 {status.priority}
               </span>
@@ -57,7 +57,7 @@ export function QueueBanner({ status, loading = false, queueTo = ROUTES.queue }:
 
       <span aria-hidden className="h-34.75 w-1.75 shrink-0 rounded-card bg-navy" />
 
-      <div className="ml-8 flex min-w-0 flex-1 flex-col pr-6 text-4xl leading-tight text-queue-muted">
+      <div className="ml-8 flex min-w-0 flex-1 flex-col pr-6 text-kpi-value leading-tight text-queue-muted">
         <span>Up next</span>
         <span className="truncate" title={status?.upNext}>
           {status ? status.upNext : '—'}

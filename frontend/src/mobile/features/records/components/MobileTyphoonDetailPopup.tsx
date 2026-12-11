@@ -3,6 +3,7 @@ import hazardIcon from '../../../../assets/records/hazard.svg';
 import locationIcon from '../../../../assets/records/location.svg';
 import locationWhiteIcon from '../../../../assets/records/location-white.svg';
 import { Modal } from '../../../../components/Modal';
+import { DISASTER_TYPE_LABELS } from '../../../../data/records';
 import type { TyphoonRecord } from '../../../../types/dashboard';
 import { CloseIcon } from '../../../components/CloseIcon';
 import { MobileImpactBadge } from './MobileImpactBadge';
@@ -44,9 +45,12 @@ export function MobileTyphoonDetailPopup({ record, onClose }: MobileTyphoonDetai
             <h2 id="mobile-typhoon-title" className="px-14 text-center text-mobile-record-popup-title font-bold text-navy">
               {record.name}
             </h2>
-            <div className="mt-3">
-              <MobileImpactBadge impact={record.impact} size="lg" />
-            </div>
+            <p className="mt-1 text-mobile-ticket-detail font-semibold text-primary">{DISASTER_TYPE_LABELS[record.disasterType]}</p>
+            {record.impact && (
+              <div className="mt-3">
+                <MobileImpactBadge impact={record.impact} size="lg" />
+              </div>
+            )}
             <div className="mt-4 flex w-full flex-wrap justify-center gap-x-4 gap-y-1 px-4">
               <Meta icon={calendarIcon} iconClass="h-5 w-5.5">
                 {record.date}
@@ -69,6 +73,9 @@ export function MobileTyphoonDetailPopup({ record, onClose }: MobileTyphoonDetai
             {record.description && (
               <p className="mt-8 px-8 text-center text-mobile-record-body text-navy">{record.description}</p>
             )}
+            <a href={record.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-3 text-mobile-ticket-detail font-semibold text-primary underline">
+              {record.sourceLabel}
+            </a>
             <button
               type="button"
               onClick={handleViewAreas}

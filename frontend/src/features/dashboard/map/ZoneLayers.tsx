@@ -15,20 +15,26 @@ interface ZoneLayersProps {
   visible: Readonly<Record<MapLayerKey, boolean>>;
 }
 
-/** Safe zones, danger zones and evacuation markers drawn on the map when their layer is checked. */
+/** Planning area overlays (low-risk upland areas, flood-prone coastal areas, and evacuation centers). */
 export function ZoneLayers({ visible }: ZoneLayersProps) {
   return (
     <>
       {visible.safe &&
         SAFE_ZONES.map((zone) => (
           <Polygon key={zone.id} positions={zone.polygon} className={SAFE_CLASS}>
-            <Tooltip>{zone.name}</Tooltip>
+            <Tooltip>
+              <span className="font-semibold">{zone.name}</span>
+              {zone.description && <span className="block text-xs">{zone.description}</span>}
+            </Tooltip>
           </Polygon>
         ))}
       {visible.danger &&
         DANGER_ZONES.map((zone) => (
           <Polygon key={zone.id} positions={zone.polygon} className={DANGER_CLASS}>
-            <Tooltip>{zone.name}</Tooltip>
+            <Tooltip>
+              <span className="font-semibold">{zone.name}</span>
+              {zone.description && <span className="block text-xs">{zone.description}</span>}
+            </Tooltip>
           </Polygon>
         ))}
       {visible.evacuation &&

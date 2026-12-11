@@ -86,11 +86,11 @@ export function IncidentPriorityStep() {
           />
         }
       >
-        <fieldset className="mt-11">
-          <legend className="flex gap-1.5 font-heading text-incident leading-normal font-bold text-navy">
+        <fieldset className="flex flex-col gap-field-label">
+          <legend className="flex gap-1 type-label">
             Select Incident Category <span className="text-exit">*</span>
           </legend>
-          <div className="mt-3 grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-3 gap-form-col">
             {CATEGORY_BUTTONS.map((choice) => (
               <CategoryOption
                 key={choice.value}
@@ -102,10 +102,9 @@ export function IncidentPriorityStep() {
             ))}
           </div>
         </fieldset>
-        <ReportField label="Select Specific Incident (Sub-Category)" htmlFor="report-sub-category" required className="mt-5">
+        <ReportField label="Select Specific Incident (Sub-Category)" htmlFor="report-sub-category" required>
           <ReportSelect
             id="report-sub-category"
-            className="[&>button]:pl-8"
             value={form.subCategory}
             disabled={!form.category}
             options={(form.category ? SUB_CATEGORIES[form.category] : []).map((item) => ({
@@ -118,10 +117,9 @@ export function IncidentPriorityStep() {
           />
         </ReportField>
         {isCustom && (
-          <ReportField label="Specify Custom Issue" htmlFor="report-custom-issue" required className="mt-6">
+          <ReportField label="Specify Custom Issue" htmlFor="report-custom-issue" required>
             <ReportInput
               id="report-custom-issue"
-              className="text-label"
               placeholder="Type the specific incident or hazard here ..."
               value={form.customIssue}
               onChange={(customIssue) => {
@@ -132,15 +130,11 @@ export function IncidentPriorityStep() {
           </ReportField>
         )}
         {selectedSub && (
-          <div className="mt-5">
-            <AutoPriorityCard item={selectedSub} />
-          </div>
+          <AutoPriorityCard item={selectedSub} />
         )}
-        <div className="mt-4">
-          <PriorityCriteria />
-        </div>
+        <PriorityCriteria />
         {error && (
-          <p role="alert" className="mt-3 text-base font-semibold text-exit">
+          <p role="alert" className="type-row-title text-exit">
             {error}
           </p>
         )}
@@ -149,10 +143,10 @@ export function IncidentPriorityStep() {
       {showCriticalAlert && (
         <Modal onClose={() => setShowCriticalAlert(false)} labelledBy="critical-alert-title">
           <div className="flex w-popup flex-col rounded-popup bg-white p-8 shadow-modal">
-            <h2 id="critical-alert-title" className="font-display text-2xl font-extrabold text-exit">
+            <h2 id="critical-alert-title" className="font-heading text-card-title text-exit">
               Critical (Priority 1) Emergency Guidance
             </h2>
-            <p className="mt-2 text-base leading-relaxed text-navy">
+            <p className="mt-2 type-body text-navy">
               {isCallHotlineCategory
                 ? 'For life-threatening Crime, Medical, or urgent emergencies, call the Primary Hotline immediately. If unanswered, try the fallback emergency lines below.'
                 : 'For Critical Fire, Rescue, or Utility emergencies, check Disaster Safeway for immediate evacuation facilities and emergency hotlines.'}

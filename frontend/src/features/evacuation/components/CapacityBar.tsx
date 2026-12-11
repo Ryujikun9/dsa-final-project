@@ -27,7 +27,7 @@ export function CapacityBar({ plan }: CapacityBarProps) {
             style={{ width: `${Math.min(percent, 100)}%` }}
           />
         </span>
-        <span className="text-2xs leading-none">{percent}%</span>
+        <span className="text-caption leading-none">{percent}%</span>
       </span>
     </div>
   );

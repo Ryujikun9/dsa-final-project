@@ -1,3 +1,4 @@
+import { ApiError } from '../../../services/api';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { HouseholdRequest } from '../../../data/admin/queue';
 import {
@@ -79,8 +80,10 @@ export function useAdminQueue() {
       setRequests((current) => current.map((r) => (r.id === id ? { ...r, status: 'claimed', queueNo: '—' } : r)));
       try {
         await markRequestClaimed(id);
-      } catch {
-        setClaimError('Could not mark the request as claimed. Please try again.');
+      } catch (error) {
+        // 409 from the server explains why (no bundle chosen for the batch, or no ready bundles left).
+        const message = error instanceof ApiError ? (error.body as { message?: string } | null)?.message : undefined;
+        setClaimError(message ?? 'Could not mark the request as claimed. Please try again.');
       } finally {
         reload();
       }

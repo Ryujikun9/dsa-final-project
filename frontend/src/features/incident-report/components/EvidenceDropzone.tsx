@@ -67,9 +67,8 @@ export function EvidenceDropzone({ files, onAddFiles, onRemoveFile }: EvidenceDr
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        className={`flex h-78.75 cursor-pointer flex-col items-center justify-center rounded-slide border-2 border-dashed transition ${
-          dragging ? 'border-primary bg-primary/5' : 'border-[#9aa9bb] bg-white hover:border-primary/70'
-        }`}
+        className={`flex h-64 cursor-pointer flex-col items-center justify-center rounded-slide border-2 border-dashed transition ${dragging ? 'border-primary bg-primary/5' : 'border-[#9aa9bb] bg-white hover:border-primary/70'
+          }`}
       >
         <input
           ref={inputRef}
@@ -82,12 +81,12 @@ export function EvidenceDropzone({ files, onAddFiles, onRemoveFile }: EvidenceDr
             event.target.value = '';
           }}
         />
-        <img src={uploadIcon} alt="" className="size-14.25" />
-        <span className="mt-8 font-heading text-lg font-black text-navy">Take Photo, Record Video, or Upload</span>
-        <span className="mt-1.5 text-xs text-placeholder">
+        <img src={uploadIcon} alt="" className="size-12" />
+        <span className="mt-5 font-heading text-card-title text-navy">Take Photo, Record Video, or Upload</span>
+        <span className="mt-1 type-caption text-subtitle-ink">
           Supports JPG, PNG, MP4, MOV (Max 50MB) • Helps dispatch verify faster
         </span>
-        <span className="mt-3.5 flex h-9.5 items-center gap-2 rounded-pill border border-stepper-border bg-surface px-5 font-heading text-xs font-bold text-primary">
+        <span className="mt-3.5 flex h-control-compact items-center gap-2 rounded-pill border border-stepper-border bg-surface px-compact-x type-button text-primary">
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-none stroke-primary stroke-2">
             <rect x="3" y="4" width="18" height="16" rx="2" />
             <circle cx="8.5" cy="9.5" r="1.5" />
@@ -98,7 +97,7 @@ export function EvidenceDropzone({ files, onAddFiles, onRemoveFile }: EvidenceDr
       </div>
 
       {fileError && (
-        <p role="alert" className="text-sm font-semibold text-exit">
+        <p role="alert" className="type-row-title text-exit">
           {fileError}
         </p>
       )}
@@ -108,10 +107,10 @@ export function EvidenceDropzone({ files, onAddFiles, onRemoveFile }: EvidenceDr
           {files.map((file, idx) => (
             <li
               key={`${file.name}-${file.size}-${idx}`}
-              className="flex items-center gap-2 rounded-pill border border-outline bg-white px-3.5 py-1.5 text-sm font-semibold text-navy shadow-chip-sm"
+              className="flex items-center gap-2 rounded-pill border border-outline bg-white px-3.5 py-1.5 type-row-title text-navy shadow-chip-sm"
             >
               <span className="max-w-52 truncate">{file.name}</span>
-              <span className="text-xs text-placeholder">({formatBytes(file.size)})</span>
+              <span className="type-caption text-placeholder tabular-nums">({formatBytes(file.size)})</span>
               <button
                 type="button"
                 onClick={() => onRemoveFile(idx)}
