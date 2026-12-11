@@ -1,21 +1,19 @@
-import hintIcon from '../../../assets/incident-report/hint.png';
 import { SUGGESTED_HOTLINES } from '../../../data/reportStepThree';
 import { SuggestedHotlineCard } from './SuggestedHotlineCard';
 
-/** Step 03.1 suggested hotlines, as in Figma (911 shown highlighted). */
+/** Step 03.1 suggested hotlines (Figma 1:15). The 911 card is dark; the last card spans the row. */
 export function SuggestedHotlines() {
   const last = SUGGESTED_HOTLINES.length - 1;
 
   return (
-    <section aria-labelledby="suggested-hotlines" className="mx-2.5">
-      <div className="flex items-center">
-        <span className="size-2.5 rounded-full bg-success" />
-        <h2 id="suggested-hotlines" className="ml-1.25 text-base font-bold text-navy">
+    <section aria-labelledby="suggested-hotlines" className="mt-3.25">
+      <div className="flex items-baseline">
+        <h3 id="suggested-hotlines" className="font-heading text-[13px] leading-normal font-black text-navy">
           SUGGESTED EMERGENCY HOTLINES (BACACAY &amp; NATIONAL)
-        </h2>
-        <span className="ml-auto text-base font-semibold text-primary">Tap number to call or copy</span>
+        </h3>
+        <span className="ml-auto pr-12.5 font-heading text-xs font-bold tracking-[0.04em] text-navy">Click card to copy number</span>
       </div>
-      <div className="mt-2 grid grid-cols-2 gap-2">
+      <div className="mt-2 grid grid-cols-[537fr_543fr] gap-x-3.5 gap-y-1.75">
         {SUGGESTED_HOTLINES.map((hotline, index) => (
           <SuggestedHotlineCard
             key={hotline.id}
@@ -25,11 +23,6 @@ export function SuggestedHotlines() {
           />
         ))}
       </div>
-      <p className="mt-1.5 flex h-9 items-center gap-2 rounded-search bg-hint pr-6 pl-10 text-sm leading-tight text-placeholder shadow-inset-sm">
-        <img src={hintIcon} alt="" className="size-5.25 shrink-0" />
-        These are possible emergency hotlines you may contact directly depending on the type of incident or disaster,
-        before or after submitting your Barangay report below.
-      </p>
     </section>
   );
 }

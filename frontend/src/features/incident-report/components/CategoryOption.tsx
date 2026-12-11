@@ -1,26 +1,25 @@
-import type { CategoryChoice } from '../../../data/incidentReport';
-
 interface CategoryOptionProps {
-  choice: CategoryChoice;
-  selected?: boolean;
-  onSelect?: () => void;
+  label: string;
+  icon: string;
+  selected: boolean;
+  onSelect: () => void;
 }
 
-/** Interactive incident category tile. */
-export function CategoryOption({ choice, selected = false, onSelect }: CategoryOptionProps) {
+/** Incident category button on step 02 (Figma: FIRE / CRIME / ... buttons in 2066:17641). */
+export function CategoryOption({ label, icon, selected, onSelect }: CategoryOptionProps) {
   return (
     <button
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={`flex h-15.25 cursor-pointer items-center justify-center gap-2.5 rounded-pill border text-base font-bold transition ${
+      className={`flex h-15.25 cursor-pointer items-center justify-center gap-2.5 rounded-search border font-heading text-lg font-extrabold transition ${
         selected
-          ? 'border-primary bg-primary/10 text-primary ring-2 ring-primary/30 shadow-chip'
-          : 'border-field-border bg-white text-navy shadow-chip hover:border-primary/60'
+          ? 'border-primary bg-primary/10 text-primary ring-2 ring-primary/30'
+          : 'border-field-border bg-white text-navy hover:border-primary/60'
       }`}
     >
-      <img src={choice.icon} alt="" className={choice.iconClass} />
-      {choice.label}
+      <img src={icon} alt="" />
+      {label}
     </button>
   );
 }

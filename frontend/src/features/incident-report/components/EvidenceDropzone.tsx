@@ -67,8 +67,8 @@ export function EvidenceDropzone({ files, onAddFiles, onRemoveFile }: EvidenceDr
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        className={`flex h-evidence-h cursor-pointer flex-col items-center justify-center rounded-slide border-2 border-dashed transition ${
-          dragging ? 'border-primary bg-primary/5' : 'border-outline bg-white hover:border-primary/70'
+        className={`flex h-78.75 cursor-pointer flex-col items-center justify-center rounded-slide border-2 border-dashed transition ${
+          dragging ? 'border-primary bg-primary/5' : 'border-[#9aa9bb] bg-white hover:border-primary/70'
         }`}
       >
         <input
@@ -82,10 +82,18 @@ export function EvidenceDropzone({ files, onAddFiles, onRemoveFile }: EvidenceDr
             event.target.value = '';
           }}
         />
-        <img src={uploadIcon} alt="" className="size-13.5" />
-        <span className="mt-4 text-label font-bold text-navy">Take Photo, Record Video, or Upload</span>
-        <span className="mt-1.5 text-caption text-placeholder">
+        <img src={uploadIcon} alt="" className="size-14.25" />
+        <span className="mt-8 font-heading text-lg font-black text-navy">Take Photo, Record Video, or Upload</span>
+        <span className="mt-1.5 text-xs text-placeholder">
           Supports JPG, PNG, MP4, MOV (Max 50MB) • Helps dispatch verify faster
+        </span>
+        <span className="mt-3.5 flex h-9.5 items-center gap-2 rounded-pill border border-stepper-border bg-surface px-5 font-heading text-xs font-bold text-primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-none stroke-primary stroke-2">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="8.5" cy="9.5" r="1.5" />
+            <path d="M21 16l-5-5-9 9" strokeLinejoin="round" />
+          </svg>
+          Choose File or Drag &amp; Drop Here
         </span>
       </div>
 

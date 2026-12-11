@@ -197,6 +197,8 @@ export interface IncidentTicket {
   dispatchUpdate: string;
   reportedAt: string;
   reportedBy: string;
+  /** Responder name and number under the unit, e.g. "Rico N. Mendoza • 0918-442-8810" (no backend field yet). */
+  responder?: string;
   queueingNumber?: string;
   slaTarget?: string;
   timeline?: TicketTimelineItem[];

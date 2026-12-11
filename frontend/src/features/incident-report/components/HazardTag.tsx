@@ -1,23 +1,21 @@
 interface HazardTagProps {
   label: string;
   selected?: boolean;
-  onToggle?: () => void;
+  onClick: () => void;
 }
 
-/** Quick-select hazard tag button on step 03.3. */
-export function HazardTag({ label, selected = false, onToggle }: HazardTagProps) {
+/** Category-matched tag on step 03.3; clicking it inserts the text into the description. */
+export function HazardTag({ label, selected = false, onClick }: HazardTagProps) {
   return (
     <button
       type="button"
-      onClick={onToggle}
+      onClick={onClick}
       aria-pressed={selected}
-      className={`flex h-10.25 w-hazard-tag cursor-pointer items-center justify-center rounded-search border text-label font-extrabold shadow-raised transition ${
-        selected
-          ? 'border-primary bg-primary text-white'
-          : 'border-outline bg-white text-black hover:border-primary/60'
+      className={`flex h-10.25 cursor-pointer items-center gap-2.5 rounded-pill border px-5 text-label whitespace-nowrap transition ${
+        selected ? 'border-primary bg-primary/10 text-primary' : 'border-field-border bg-white text-black hover:border-primary/60'
       }`}
     >
-      {selected ? '✓ ' : '+ '}
+      <span aria-hidden="true">{selected ? '✓' : '+'}</span>
       {label}
     </button>
   );

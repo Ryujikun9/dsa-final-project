@@ -10,7 +10,7 @@ interface SuggestedHotlineCardProps {
   className?: string;
 }
 
-/** Suggested hotline card with click-to-copy and tel: link. */
+/** Suggested hotline card: clicking anywhere copies the number (Figma: "Click card to copy number"). */
 export function SuggestedHotlineCard({ hotline, highlighted, className = '' }: SuggestedHotlineCardProps) {
   const [copied, setCopied] = useState(false);
 
@@ -24,41 +24,32 @@ export function SuggestedHotlineCard({ hotline, highlighted, className = '' }: S
     }
   };
 
-  const primaryTel = hotline.numbers.split('/')[0].trim().replace(/[^\d+]/g, '');
-
   return (
-    <div
-      className={`relative flex flex-col rounded-aid pt-2.25 pr-8 pb-1.5 pl-6.5 shadow-tile ${
-        highlighted ? 'bg-ink-soft' : 'bg-white'
+    <button
+      type="button"
+      onClick={() => void handleCopy()}
+      aria-label={`Copy ${hotline.name} number ${hotline.numbers}`}
+      className={`relative flex min-h-20 cursor-pointer flex-col rounded-search pt-2 pr-5 pb-1.5 pl-5.25 text-left transition hover:brightness-97 ${
+        highlighted ? 'bg-ink-soft shadow-[1px_1px_3px_0_rgb(0_0_0/0.25)]' : 'border border-[#c0c0c0] bg-white'
       } ${className}`}
     >
-      <h3 className={`text-label leading-none font-extrabold ${highlighted ? 'text-white' : 'text-black'}`}>{hotline.name}</h3>
-      <a
-        href={primaryTel ? `tel:${primaryTel}` : undefined}
-        className={`mt-0.5 w-fit text-base leading-none font-extrabold hover:underline ${
-          highlighted ? 'text-success' : 'text-primary'
-        }`}
-      >
+      <span className={`font-heading text-[13px] leading-normal font-extrabold ${highlighted ? 'text-white' : 'text-black'}`}>
+        {hotline.name}
+      </span>
+      <span className={`font-heading text-sm leading-normal font-extrabold ${highlighted ? 'text-success' : 'text-primary'}`}>
         {hotline.numbers}
-      </a>
-      <p
-        className={`mt-0.5 border-t pt-1 text-sm leading-none ${
-          highlighted ? 'border-white/40 text-white' : 'border-divider text-placeholder'
+      </span>
+      <span
+        className={`mt-0.5 mr-5 border-t pt-1 text-[10px] leading-normal ${
+          highlighted ? 'border-white text-white' : 'border-black text-black'
         }`}
       >
         {hotline.appliesTo}
-      </p>
-      <button
-        type="button"
-        onClick={() => void handleCopy()}
-        aria-label={`Copy ${hotline.name} number`}
-        className="absolute top-2.5 right-6 flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 hover:opacity-80"
-      >
-        {copied && (
-          <span className={`text-xs font-bold ${highlighted ? 'text-success' : 'text-primary'}`}>Copied</span>
-        )}
-        <img src={highlighted ? copyOnDark : copyOnLight} alt="" className="size-5.25" />
-      </button>
-    </div>
+      </span>
+      <span className="absolute top-3 right-5 flex items-center gap-1">
+        {copied && <span className={`text-xs font-bold ${highlighted ? 'text-success' : 'text-primary'}`}>Copied</span>}
+        <img src={highlighted ? copyOnDark : copyOnLight} alt="" className="size-5" />
+      </span>
+    </button>
   );
 }
