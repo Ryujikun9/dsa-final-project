@@ -38,6 +38,7 @@ public final class AuthDtos {
             LocalDate birthday,
             Integer age,
             String address,
+            String purok,
             String contactNumber,
             VulnerabilityCategory primaryCategory,
             String recoveryCode,
@@ -67,6 +68,7 @@ public final class AuthDtos {
             LocalDate birthday,
             Integer age,
             String address,
+            String purok,
             String contactNumber,
             VulnerabilityCategory primaryCategory) {
     }
@@ -151,6 +153,7 @@ public final class AuthDtos {
 
     public record UserProfileResponse(
             UUID id,
+            String urn,
             String email,
             String username,
             String fullName,
@@ -175,6 +178,7 @@ public final class AuthDtos {
                     : user.getFamilyMembers().stream().map(FamilyMemberResponse::from).toList();
             return new UserProfileResponse(
                     user.getId(),
+                    user.getUrn(),
                     user.getEmail(),
                     user.getUsername(),
                     user.getFullName(),

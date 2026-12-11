@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '../../routes';
 import { describeApiError } from '../../services/api';
+import { composeAddress, PUROK_OPTIONS } from '../../services/auth';
 import { AuthHeading, SwitchLink } from './components/AuthChrome';
 import {
   AuthCheckbox,
@@ -45,7 +46,8 @@ interface Account {
   password: string;
   birthday: string;
   contact: string;
-  address: string;
+  streetAddress: string;
+  purok: string;
   sectors: VulnerableSector[];
   idType: string;
   idFront: File | null;
@@ -62,7 +64,8 @@ const EMPTY_ACCOUNT: Account = {
   password: '',
   birthday: '',
   contact: '',
-  address: '',
+  streetAddress: '',
+  purok: '',
   sectors: [],
   idType: '',
   idFront: null,
@@ -79,7 +82,8 @@ function accountErrors(account: Account, consent: boolean): AccountErrors {
   if (!account.birthday) errors.birthday = 'Enter your birthday.';
   if (!account.contact.trim()) errors.contact = 'Enter your contact number.';
   else if (!isPhMobile(account.contact)) errors.contact = 'Use a PH mobile number, e.g. 0912 345 6789.';
-  if (!account.address.trim()) errors.address = 'Enter your address.';
+  if (!account.streetAddress.trim()) errors.streetAddress = 'Enter your street address.';
+  if (!account.purok) errors.purok = 'Select your purok.';
   if (!account.idType) errors.idType = 'Choose the ID you are uploading.';
   if (!account.idFront) errors.idFront = 'Upload the front of your ID.';
   if (!account.idBack) errors.idBack = 'Upload the back of your ID.';
@@ -133,7 +137,7 @@ export function RegisterForm() {
             email: account.email.trim(),
             birthday: account.birthday,
             contact: account.contact.trim(),
-            address: account.address.trim(),
+            address: composeAddress(account.streetAddress, account.purok),
             sectors: account.sectors,
             household: members.map((member) => toSavedMember(member)),
           },
@@ -174,7 +178,26 @@ export function RegisterForm() {
         <DateInput label="Birthday" value={account.birthday} onChange={set('birthday')} error={errors.birthday} className="flex-1" />
         <TextInput label="Contact number" type="tel" autoComplete="tel" placeholder="+63 912 345 6789" value={account.contact} onChange={set('contact')} error={errors.contact} className="flex-1" />
       </div>
-      <TextInput label="Address" autoComplete="street-address" placeholder="House no., street, barangay, city, province" value={account.address} onChange={set('address')} error={errors.address} />
+      <div className="flex gap-form-col">
+        <TextInput
+          label="Street address"
+          autoComplete="street-address"
+          placeholder="House no., street / sitio"
+          value={account.streetAddress}
+          onChange={set('streetAddress')}
+          error={errors.streetAddress}
+          className="flex-2"
+        />
+        <SelectInput
+          label="Purok"
+          placeholder="Select purok"
+          options={PUROK_OPTIONS.map((p) => ({ value: p, label: p }))}
+          value={account.purok}
+          onChange={set('purok')}
+          error={errors.purok}
+          className="flex-1"
+        />
+      </div>
       <VulnerableSectors value={account.sectors} onChange={set('sectors')} />
 
       <FormSection title="Valid ID" note="Upload a clear photo of the front and back of one government-issued ID." />

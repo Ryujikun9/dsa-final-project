@@ -34,6 +34,10 @@ public interface UserProfileRepository extends JpaRepository<UserProfile, UUID> 
 
     boolean existsByRole(UserRole role);
 
+    boolean existsByUrnEndingWith(String suffix);
+
+    List<UserProfile> findByUrnIsNullOrUrn(String empty);
+
     @EntityGraph(attributePaths = "familyMembers")
     List<UserProfile> findAllByOrderByCreatedAtDesc();
 }

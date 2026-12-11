@@ -7,6 +7,7 @@ import {
   fetchProfile,
   loginAccount,
   registerAccount,
+  splitAddress,
   updateFamilyMember,
   updateProfile,
   type FamilyMemberDto,
@@ -28,6 +29,7 @@ import type { HouseholdMember } from './household';
 export type SavedMember = Omit<HouseholdMember, 'idFile' | 'key'> & { id?: string; idFileName?: string };
 
 export interface Profile {
+  urn?: string;
   firstName: string;
   middleName: string;
   lastName: string;
@@ -49,6 +51,7 @@ const SESSION_KEY = 'sinag.session';
 const PROFILES_KEY = 'sinag.profiles';
 
 export const emptyProfile = (email = ''): Profile => ({
+  urn: '',
   firstName: '',
   middleName: '',
   lastName: '',
@@ -122,6 +125,7 @@ function dtoMemberToSaved(dto: FamilyMemberDto, prev?: SavedMember): SavedMember
 function dtoToProfile(dto: UserProfileDto, cached?: Profile): Profile {
   const cachedMembers = cached?.household ?? [];
   return {
+    urn: dto.urn ?? cached?.urn ?? '',
     firstName: dto.firstName ?? '',
     middleName: dto.middleName ?? '',
     lastName: dto.lastName ?? '',
@@ -243,6 +247,7 @@ export async function registerUser(profile: Profile, password: string): Promise<
     lastName: profile.lastName.trim(),
     birthday: profile.birthday || null,
     address: profile.address.trim(),
+    purok: splitAddress(profile.address).purok || undefined,
     contactNumber: profile.contact.trim(),
     primaryCategory: toVulnerabilityCategory(profile.sectors),
     familyMembers: profile.household.map(toFamilyMemberInput),
@@ -290,6 +295,7 @@ export async function saveProfile(profile: Profile): Promise<void> {
     lastName: profile.lastName.trim(),
     birthday: profile.birthday || null,
     address: profile.address.trim(),
+    purok: splitAddress(profile.address).purok || undefined,
     contactNumber: profile.contact.trim(),
     primaryCategory: toVulnerabilityCategory(profile.sectors),
   });

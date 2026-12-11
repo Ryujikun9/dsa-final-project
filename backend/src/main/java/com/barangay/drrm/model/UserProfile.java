@@ -31,6 +31,9 @@ public class UserProfile {
     @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
+    @Column(name = "urn", unique = true, length = 16)
+    private String urn;
+
     @Column(name = "email", nullable = false, unique = true, length = 180)
     private String email;
 
@@ -210,6 +213,14 @@ public class UserProfile {
 
     public void setFullName(String fullName) {
         this.fullName = fullName;
+    }
+
+    public String getUrn() {
+        return urn;
+    }
+
+    public void setUrn(String urn) {
+        this.urn = urn;
     }
 
     public String getFirstName() {
