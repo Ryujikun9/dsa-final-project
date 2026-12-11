@@ -17,12 +17,12 @@ export function NowServingCard({ status, loading = false }: NowServingCardProps)
       aria-busy={loading}
       className="flex h-queue-serving-h w-full flex-col rounded-queue bg-white pt-9.75 pr-10 pb-5 pl-11.75 shadow-queue"
     >
-      <h2 className="text-2xl font-bold text-black">NOW SERVING</h2>
+      <h2 className="type-section-header text-black">NOW SERVING</h2>
       {status ? (
         <>
           <p className="mt-1 line-clamp-2 text-now-serving leading-tight break-words text-black">{status.nowServing}</p>
           <span
-            className={`mt-0.5 flex h-10.75 w-39.25 items-center justify-center rounded-search text-2xl ${priorityPillClass(status.priority)}`}
+            className={`mt-0.5 flex h-10.75 w-39.25 items-center justify-center rounded-search type-caption font-medium ${priorityPillClass(status.priority)}`}
           >
             {status.priority}
           </span>
@@ -30,7 +30,7 @@ export function NowServingCard({ status, loading = false }: NowServingCardProps)
       ) : (
         <p className="mt-1 text-now-serving leading-tight text-queue-muted">—</p>
       )}
-      <div className="mt-auto flex items-end justify-between text-3xl">
+      <div className="mt-auto flex items-end justify-between text-kpi-value">
         <span className="ml-0.75 text-navy">
           {status ? status.line : loading ? 'Loading…' : 'No one in line yet'}
         </span>

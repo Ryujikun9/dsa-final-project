@@ -6,8 +6,8 @@ interface ItemsHeaderProps {
 export function ItemsHeader({ count }: ItemsHeaderProps) {
   return (
     <header className="flex flex-col">
-      <h1 className="text-page-title leading-none font-bold text-legend-ink">INVENTORY ITEMS</h1>
-      <p className="mt-1.5 pl-7.5 text-reference leading-tight font-semibold text-black/68">
+      <h1 className="type-page-title">INVENTORY ITEMS</h1>
+      <p className="mt-1 type-subtitle tabular-nums">
         {count} {count === 1 ? 'item' : 'items'} found
       </p>
     </header>

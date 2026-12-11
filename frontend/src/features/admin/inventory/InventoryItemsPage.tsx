@@ -78,7 +78,7 @@ export function InventoryItemsPage() {
   };
 
   return (
-    <div className="flex flex-col px-19.75 pt-11.5 pb-8">
+    <div className="flex flex-col page-canvas">
       <ItemsHeader count={visibleItems.length} />
       <div className="mt-1.75">
         <ItemsToolbar
@@ -93,7 +93,7 @@ export function InventoryItemsPage() {
       </div>
 
       {error && (
-        <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700">
+        <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
           {error}
         </div>
       )}
@@ -102,7 +102,7 @@ export function InventoryItemsPage() {
         <ItemsTableHeader />
       </div>
       {visibleItems.length === 0 ? (
-        <p className="mt-6 text-sm font-medium text-legend-ink/60">
+        <p className="mt-6 text-subtitle font-medium text-legend-ink/60">
           No items found. Click &ldquo;+ Add&rdquo; to register relief supplies.
         </p>
       ) : (

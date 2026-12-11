@@ -102,10 +102,11 @@ export function EvidenceStep() {
         continueDisabled={submitting}
         divider
       >
-        <h3 className="mt-6.25 flex items-baseline gap-1.5 font-heading text-incident font-bold tracking-[0.04em] text-navy">
-          Photo / Video Evidence <span className="text-xs font-normal tracking-normal text-placeholder">(Optional)</span>
+        <div className="flex flex-col gap-field-label">
+        <h3 className="flex items-baseline gap-1.5 type-card-title">
+          Photo / Video Evidence <span className="type-caption text-placeholder">(Optional)</span>
         </h3>
-        <div className="mt-4.5">
+        <div>
           <EvidenceDropzone
             files={form.evidenceFiles}
             onAddFiles={(incoming) => updateForm({ evidenceFiles: [...form.evidenceFiles, ...incoming] })}
@@ -114,8 +115,9 @@ export function EvidenceStep() {
             }
           />
         </div>
+        </div>
         {error && (
-          <div role="alert" className="mt-3 flex items-center gap-3 text-sm font-semibold text-exit">
+          <div role="alert" className="flex items-center gap-3 type-row-title text-exit">
             <span>{error}</span>
             {error.includes('Step ') && (
               <button

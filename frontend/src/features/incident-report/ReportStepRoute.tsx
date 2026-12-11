@@ -42,9 +42,11 @@ export function ReportStepRoute() {
   if (!isReportStepId(step)) return <Navigate to={withBase(reportStepPath('1'))} replace />;
 
   return (
-    <div ref={topRef}>
+    <div ref={topRef} className="form-canvas">
+      <div className="form-column flex flex-col gap-stepper-gap">
       <StepProgress current={progressStageOf(step)} />
       <StepContent key={step} step={step} />
+      </div>
     </div>
   );
 }

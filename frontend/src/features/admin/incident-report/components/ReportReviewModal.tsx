@@ -52,8 +52,8 @@ export function ReportReviewModal({
         <ExitTab onExit={onClose} className="absolute top-11.25 left-full" />
         <div className="scroll-rounded flex h-review-h w-review flex-col overflow-y-auto rounded-review bg-white">
           <header className="flex shrink-0 items-center pt-11.25 pb-9.5 pl-10">
-            <p className="text-base font-black text-review-label">REPORT REVIEW</p>
-            <h2 id={TITLE_ID} className="ml-4.25 text-4xl leading-normal font-black text-ink-soft">
+            <p className="text-body font-bold text-review-label">REPORT REVIEW</p>
+            <h2 id={TITLE_ID} className="ml-4.25 text-ink-soft font-heading text-display">
               {ticket.id}
             </h2>
             <span className="ml-4.75">
@@ -82,7 +82,7 @@ export function ReportReviewModal({
               </div>
               <hr className="mt-8.25 mr-8.75 ml-8 border-ticket-rule" />
               <div className="mt-3.25 flex items-center justify-between pr-6 pl-8">
-                <p className="text-base font-semibold text-review-muted">Public Log Privacy Preference:</p>
+                <p className="text-body font-semibold text-review-muted">Public Log Privacy Preference:</p>
                 <MetaPill className="text-review-pill-ink">{detail.privacy}</MetaPill>
               </div>
             </ReviewSection>
@@ -106,7 +106,7 @@ export function ReportReviewModal({
               </div>
               <hr className="mt-7.5 mr-8.75 ml-8 border-ticket-rule" />
               <div className="mt-3.25 flex items-center pl-8">
-                <p className="w-150.25 text-base font-semibold text-review-muted">
+                <p className="w-150.25 text-body font-semibold text-review-muted">
                   Authorities Notified (Police / 911 / BFP / CDRRMO):
                 </p>
                 <AuthoritiesPill label={detail.authorities} />
@@ -123,9 +123,9 @@ export function ReportReviewModal({
                   ))}
                 </ul>
               ) : (
-                <p className="mt-5 ml-7.25 text-base font-medium text-review-caption">No specific hazard tags selected.</p>
+                <p className="mt-5 ml-7.25 text-body font-medium text-review-caption">No specific hazard tags selected.</p>
               )}
-              <p className="mt-6.5 ml-7.25 min-h-40 w-261.25 rounded-search border border-review-box-border bg-notes px-7.5 py-6 text-xl leading-normal whitespace-pre-line text-black">
+              <p className="mt-6.5 ml-7.25 min-h-40 w-261.25 rounded-search border border-review-box-border bg-notes px-7.5 py-6 text-body leading-normal whitespace-pre-line text-black">
                 {detail.description}
               </p>
             </ReviewSection>
@@ -135,7 +135,7 @@ export function ReportReviewModal({
               title="Photo / Video Evidence"
               aside={
                 detail.evidence && (
-                  <p className="text-lg">
+                  <p className="text-body">
                     <span className="font-bold text-file-link">{detail.evidence.fileName}</span>
                     <span className="ml-4 font-medium text-file-meta">• {detail.evidence.meta}</span>
                   </p>
@@ -148,7 +148,7 @@ export function ReportReviewModal({
                   <EvidencePhoto evidence={detail.evidence} />
                 </div>
               ) : (
-                <p className="mt-6 ml-8.25 text-lg font-medium text-review-caption">No photo or video was attached to this report.</p>
+                <p className="mt-6 ml-8.25 text-card-title font-medium text-review-caption">No photo or video was attached to this report.</p>
               )}
             </ReviewSection>
 

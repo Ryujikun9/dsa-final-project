@@ -12,8 +12,8 @@ export function ReadinessRing({ value }: ReadinessRingProps) {
       <img src={ringOuter} alt="" width={120} height={115} className="absolute top-0 left-0" />
       <img src={ringInner} alt="" width={82} height={80} className="absolute top-4.5 left-4.75" />
       <div className="absolute inset-0 flex flex-col items-center justify-center pt-1.5 font-display text-black">
-        <span className="text-2xl leading-4.5 font-extrabold">{value}</span>
-        <span className="text-xs leading-4.5 font-medium">Ready</span>
+        <span className="font-heading text-page-title leading-4.5 tabular-nums">{value}</span>
+        <span className="text-caption leading-4.5 font-medium">Ready</span>
       </div>
     </div>
   );

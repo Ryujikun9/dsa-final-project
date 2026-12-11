@@ -45,16 +45,16 @@ export function InventoryBundlesPage() {
   };
 
   return (
-    <div className="flex flex-col px-19.5 pt-12.5 pb-8">
+    <div className="flex flex-col page-canvas">
       <ReadyBundlesHero total={totalReady} onAdd={() => setFormBundle('add')} />
       {error && (
-        <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700">
+        <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
           {error}
         </div>
       )}
-      <h2 className="mt-8 text-xl leading-tight font-bold text-navy">Available bundles</h2>
+      <h2 className="mt-8 text-card-title leading-tight font-bold text-navy">Available bundles</h2>
       {bundles.length === 0 ? (
-        <p className="mt-3 text-sm font-medium text-legend-ink/60">
+        <p className="mt-3 text-subtitle font-medium text-legend-ink/60">
           No bundles available yet. Click &ldquo;Add&rdquo; to assemble relief bundles.
         </p>
       ) : (

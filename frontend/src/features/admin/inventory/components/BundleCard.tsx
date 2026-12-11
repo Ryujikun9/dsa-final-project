@@ -19,7 +19,7 @@ export function BundleCard({ bundle, onView }: BundleCardProps) {
     <article className="flex min-h-30 items-center justify-between gap-4 rounded-info border-[0.5px] border-black/22 bg-white py-4 pr-7 pl-10.5 shadow-control">
       <div className="flex flex-col gap-1 text-navy">
         <p className="text-caption leading-tight text-navy/80">{bundle.name}</p>
-        <p className="text-2xl leading-tight font-bold">
+        <p className="font-heading text-card-title">
           {bundle.count} {bundle.count === 1 ? 'bundle' : 'bundles'}
         </p>
         <p className="text-caption leading-tight text-navy/80">{bundle.contents}</p>

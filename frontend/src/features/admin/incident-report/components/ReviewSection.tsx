@@ -16,7 +16,7 @@ export function ReviewSection({ number, title, aside, headerClass = 'pt-6.25', c
   return (
     <section className={`w-276 rounded-sheet bg-card shadow-raised ${className}`}>
       <header className={`flex items-start justify-between pr-8.5 pl-6.5 ${headerClass}`}>
-        <h3 className="text-button leading-normal font-extrabold text-review-section uppercase">
+        <h3 className="text-button leading-normal font-bold text-review-section uppercase">
           {number}. {title}
         </h3>
         {aside}

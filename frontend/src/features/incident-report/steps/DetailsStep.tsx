@@ -9,7 +9,7 @@ import { appendToDescription } from '../reportFormat';
 import { reportStepPath } from '../steps';
 
 const FIELD =
-  'w-full rounded-search border border-field-border bg-card text-label text-navy outline-none placeholder:text-placeholder focus-visible:border-primary';
+  'w-full rounded-field border border-field-border bg-white type-input outline-none focus-visible:border-primary';
 
 /** Step 03.3: Incident Details & Hazards (Figma: Incident Report - 03.3, 1:17 with the <CATEGORY> - Auto-insert tags). */
 export function DetailsStep() {
@@ -44,19 +44,21 @@ export function DetailsStep() {
 
   return (
     <LocationDetailsCard onBack={() => void navigate(withBase(reportStepPath('3-2')))} onContinue={handleContinue}>
-      <div className="mt-5 flex items-baseline gap-1.5">
-        <h3 className="font-heading text-incident font-bold tracking-[0.04em] text-navy">Incident Details &amp; Hazards</h3>
-        <span className="text-xs text-placeholder">(Tap tags to auto-insert into description)</span>
-        <span className="ml-auto font-heading text-[13px] font-bold tracking-[0.04em] text-primary">
+      <div className="flex flex-col gap-field-label">
+      <div className="flex items-baseline gap-1.5">
+        <h3 className="type-card-title">Incident Details &amp; Hazards</h3>
+        <span className="type-caption text-placeholder">(Tap tags to auto-insert into description)</span>
+        <span className="ml-auto type-eyebrow text-primary">
           Matched to: {category.toUpperCase()}
         </span>
       </div>
-      <div className="mt-3 flex flex-wrap justify-between gap-x-1.5 gap-y-2">
+      <div className="flex flex-wrap gap-2">
         {tags.map((tag) => (
           <HazardTag key={tag} label={tag} selected={form.hazardTags.includes(tag)} onClick={() => insertTag(tag)} />
         ))}
       </div>
-      <div className="relative mt-2.5">
+      </div>
+      <div className="relative">
         <textarea
           aria-label="Describe what happened, visible hazards, and estimated number of people affected (required)"
           required
@@ -66,20 +68,20 @@ export function DetailsStep() {
             updateForm({ description: event.target.value });
           }}
           placeholder="Describe what happened, visible hazards, and estimated number of people affected."
-          className={`${FIELD} h-48 resize-none px-6.5 py-6`}
+          className={`${FIELD} h-48 resize-none px-control-x py-control-y`}
         />
-        <span aria-hidden="true" className="absolute top-3 right-6 text-exit">
+        <span aria-hidden="true" className="absolute top-3 right-4 text-exit">
           *
         </span>
       </div>
-      <div className="mt-1.5 grid grid-cols-[1fr_223px] gap-2.5">
+      <div className="grid grid-cols-[1fr_200px] gap-form-col">
         <input
           type="text"
           aria-label="Visible hazards (optional)"
           value={form.visibleHazards}
           onChange={(event) => updateForm({ visibleHazards: event.target.value })}
           placeholder="Visible hazards (Optional)"
-          className={`${FIELD} h-12.5 px-6.5`}
+          className={`${FIELD} h-control px-control-x py-control-y`}
         />
         <div className="relative">
           <input
@@ -93,15 +95,15 @@ export function DetailsStep() {
               updateForm({ estimatedAffectedPeople: event.target.value });
             }}
             placeholder="People Affected"
-            className={`${FIELD} h-12.5 pr-10 pl-5`}
+            className={`${FIELD} h-control pr-control-icon pl-control-x`}
           />
-          <span aria-hidden="true" className="absolute top-2.5 right-6 text-exit">
+          <span aria-hidden="true" className="absolute top-3 right-4 text-exit">
             *
           </span>
         </div>
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-sm font-semibold text-exit">
+        <p role="alert" className="type-row-title text-exit">
           {error}
         </p>
       )}

@@ -18,7 +18,7 @@ export function AuthoritiesStep() {
 
   return (
     <LocationDetailsCard onBack={() => void navigate(withBase(reportStepPath('2')))} onContinue={toLocation}>
-      <div className="mt-4">
+      <div>
         <AuthoritiesPrompt
           notified={form.authoritiesNotified}
           onChange={(authoritiesNotified) => {

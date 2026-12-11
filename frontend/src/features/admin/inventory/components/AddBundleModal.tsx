@@ -28,7 +28,7 @@ interface AddBundleModalProps {
 
 const TITLE_ID = 'add-bundle-title';
 const INPUT_BOX =
-  'h-13 w-full rounded-field border-[0.5px] border-black/17 bg-field-fill px-5 text-base font-bold text-legend-ink shadow-raised outline-none placeholder:text-legend-ink/36 focus:border-navy';
+  'h-control w-full rounded-field border-[0.5px] border-black/17 bg-field-fill px-control-x py-control-y type-input shadow-raised outline-none placeholder:text-input-placeholder focus:border-navy';
 
 /** Add / Edit bundle popup over the Bundles tab, wired to Spring Boot API. */
 export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps) {
@@ -215,13 +215,13 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
         <ExitTab onExit={onClose} className="absolute top-16 left-full" />
 
         <section className="flex w-160 flex-col">
-          <p className="text-base leading-tight font-bold text-legend-ink/57">BUNDLE RECORDS</p>
-          <h2 id={TITLE_ID} className="text-form-title leading-tight font-bold text-legend-ink">
+          <p className="text-body leading-tight font-bold text-legend-ink/57">BUNDLE RECORDS</p>
+          <h2 id={TITLE_ID} className="text-legend-ink font-heading text-display">
             {bundle ? 'Edit bundle' : 'Add bundle'}
           </h2>
 
           {error && (
-            <div className="mt-3 rounded-info border border-red-300 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+            <div className="mt-3 rounded-info border border-red-300 bg-red-50 px-3 py-2 text-subtitle font-medium text-red-700">
               {error}
             </div>
           )}
@@ -268,7 +268,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
               </FormField>
             </div>
             <p
-              className={`-mt-1.5 text-xs ${quantity > maxProducible ? 'font-bold text-red-700' : 'text-catalog-ink'}`}
+              className={`-mt-1.5 text-caption ${quantity > maxProducible ? 'font-bold text-red-700' : 'text-catalog-ink'}`}
             >
               {contents.length === 0
                 ? 'Select items to see how many bundles current stock can make.'
@@ -276,11 +276,11 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
             </p>
           </div>
 
-          <h3 className="mt-6 text-xl leading-tight font-bold text-navy">Bundle contents</h3>
-          <p className="mt-1 text-sm text-catalog-ink">Checked items are included. Quantities are per bundle.</p>
+          <h3 className="mt-6 text-card-title leading-tight font-bold text-navy">Bundle contents</h3>
+          <p className="mt-1 text-subtitle text-catalog-ink">Checked items are included. Quantities are per bundle.</p>
           <ul className="mt-3.5 flex flex-1 flex-col gap-2 overflow-y-auto pr-1">
             {contents.length === 0 ? (
-              <li className="text-sm text-hint-ink">No items selected yet. Check items on the right.</li>
+              <li className="text-subtitle text-hint-ink">No items selected yet. Check items on the right.</li>
             ) : (
               contents.map((item) => (
                 <BundleContentRow
@@ -319,9 +319,9 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
         <div className="mx-8.5 w-px self-stretch bg-catalog-border" />
 
         <section className="flex w-107.5 flex-col">
-          <p className="text-xs leading-tight font-bold text-catalog-ink">INVENTORY</p>
-          <h2 className="mt-1 text-headline leading-tight font-bold text-navy">Item catalog</h2>
-          <p className="mt-2 text-sm text-catalog-ink">Select multiple items. Set quantities per bundle.</p>
+          <p className="text-caption leading-tight font-bold text-catalog-ink">INVENTORY</p>
+          <h2 className="mt-1 text-display leading-tight font-bold text-navy">Item catalog</h2>
+          <p className="mt-2 text-subtitle text-catalog-ink">Select multiple items. Set quantities per bundle.</p>
           <ul className="mt-5 flex flex-1 flex-col gap-3 overflow-y-auto pr-1">
             {catalog.map((item) => (
               <li key={item.id}>
@@ -336,7 +336,7 @@ export function AddBundleModal({ bundle, onClose, onSaved }: AddBundleModalProps
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs text-catalog-ink">Stock shown is current inventory; it is deducted when bundles are assembled.</p>
+          <p className="mt-4 text-caption text-catalog-ink">Stock shown is current inventory; it is deducted when bundles are assembled.</p>
         </section>
       </div>
     </Modal>

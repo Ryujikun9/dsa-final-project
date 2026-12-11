@@ -14,7 +14,7 @@ interface TicketDetailProps {
 export function TicketDetail({ label, value, valueClass, className = '', children }: TicketDetailProps) {
   return (
     <div className={`flex flex-col gap-1 ${className}`}>
-      <span className="text-sm font-medium text-placeholder">{label}</span>
+      <span className="text-subtitle font-medium text-placeholder">{label}</span>
       <span className={`leading-tight ${valueClass}`}>{value}</span>
       {children}
     </div>

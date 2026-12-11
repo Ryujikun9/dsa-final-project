@@ -21,11 +21,11 @@ export function QueueRow({ entry, tinted }: QueueRowProps) {
         onClick={() => setOpen((value) => !value)}
         className="flex h-14.5 w-full cursor-pointer items-center justify-between pr-3.5 pl-7"
       >
-        <span className="min-w-0 truncate pr-4 text-left text-reference text-black" title={entry.name ?? entry.reference}>
+        <span className="min-w-0 truncate pr-4 text-left type-row-title text-black" title={entry.name ?? entry.reference}>
           {entry.name ?? entry.reference}
         </span>
         <span
-          className={`flex h-10.75 w-39.25 shrink-0 items-center justify-center rounded-search text-2xl ${priorityPillClass(entry.prioritization)}`}
+          className={`flex h-10.75 w-39.25 shrink-0 items-center justify-center rounded-search type-caption font-medium ${priorityPillClass(entry.prioritization)}`}
         >
           {entry.prioritization}
         </span>

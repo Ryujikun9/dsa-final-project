@@ -131,18 +131,18 @@ export function RegisterForm() {
   };
 
   return (
-    <form noValidate onSubmit={submit} className="flex w-full flex-col gap-4.5">
+    <form noValidate onSubmit={submit} className="flex w-full flex-col gap-form-row">
       <AuthHeading title="Create your account" subtitle="Fill in your details to register for SINAG" />
 
-      <h2 className="font-heading text-base font-bold text-ink">Personal information</h2>
-      <div className="flex gap-3.5">
+      <h2 className="type-card-title">Personal information</h2>
+      <div className="flex gap-form-col">
         <TextInput label="First name" placeholder="Juan" autoComplete="given-name" value={account.firstName} onChange={set('firstName')} error={errors.firstName} className="flex-1" />
         <TextInput label="Middle name" placeholder="Santos" autoComplete="additional-name" value={account.middleName} onChange={set('middleName')} className="flex-1" />
         <TextInput label="Last name" placeholder="Dela Cruz" autoComplete="family-name" value={account.lastName} onChange={set('lastName')} error={errors.lastName} className="flex-1" />
       </div>
       <TextInput label="Email" type="email" autoComplete="email" placeholder="j.delacruz@tabaco.gov.ph" value={account.email} onChange={set('email')} error={errors.email} />
       <PasswordInput label="Password" autoComplete="new-password" placeholder="At least 8 characters" value={account.password} onChange={set('password')} error={errors.password} />
-      <div className="flex gap-3.5">
+      <div className="flex gap-form-col">
         <DateInput label="Birthday" value={account.birthday} onChange={set('birthday')} error={errors.birthday} className="flex-1" />
         <TextInput label="Contact number" type="tel" autoComplete="tel" placeholder="+63 912 345 6789" value={account.contact} onChange={set('contact')} error={errors.contact} className="flex-1" />
       </div>
@@ -158,7 +158,7 @@ export function RegisterForm() {
         onChange={set('idType')}
         error={errors.idType}
       />
-      <div className="flex gap-3">
+      <div className="flex gap-form-col">
         <IdUpload title="Upload front of ID" file={account.idFront} onChange={set('idFront')} error={errors.idFront} className="flex-1" />
         <IdUpload title="Upload back of ID" file={account.idBack} onChange={set('idBack')} error={errors.idBack} className="flex-1" />
       </div>
@@ -170,7 +170,7 @@ export function RegisterForm() {
         value={String(members.length)}
         onChange={(value) => resize(Number(value))}
       />
-      <p className="font-heading text-xs text-auth-muted">A form appears below for each member you add, not counting yourself.</p>
+      <p className="type-caption text-auth-muted">A form appears below for each member you add, not counting yourself.</p>
       {members.map((member, index) => (
         <HouseholdMemberCard
           key={member.key}
@@ -182,10 +182,10 @@ export function RegisterForm() {
       ))}
 
       <div className="flex flex-col gap-1">
-        <AuthCheckbox checked={consent} onChange={setConsent} className="items-start" textClassName="text-[13px] leading-[1.4]">
+        <AuthCheckbox checked={consent} onChange={setConsent} className="items-start">
           I confirm the information above is true and agree to its use for disaster response.
         </AuthCheckbox>
-        {errors.consent && <p className="pl-6.5 font-heading text-xs text-danger">{errors.consent}</p>}
+        {errors.consent && <p className="pl-6.5 type-caption text-danger">{errors.consent}</p>}
       </div>
       <PrimaryButton>Create Account</PrimaryButton>
       <SwitchLink prompt="Already have an account?" label="Sign In" to={ROUTES.signIn} />

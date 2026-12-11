@@ -33,7 +33,7 @@ interface ItemFormModalProps {
 
 const TITLE_ID = 'item-form-title';
 const INPUT_BOX =
-  'h-13 w-full rounded-field border-[0.5px] border-black/17 bg-field-fill px-5.25 text-base font-bold text-legend-ink/80 shadow-raised outline-none placeholder:text-legend-ink/36 focus:border-navy';
+  'h-control w-full rounded-field border-[0.5px] border-black/17 bg-field-fill px-control-x py-control-y type-input shadow-raised outline-none placeholder:text-input-placeholder focus:border-navy';
 
 const CATEGORY_OPTIONS: { value: BackendItemCategory; label: string }[] = [
   { value: 'FOOD_AND_WATER', label: 'Food & Water' },
@@ -166,13 +166,13 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
     <Modal onClose={onClose} labelledBy={TITLE_ID} tinted contained>
       <div className="relative flex w-177.5 flex-col rounded-form bg-white px-8.75 pt-11.5 pb-12">
         <ExitTab onExit={onClose} className="absolute top-16 left-full" />
-        <p className="text-base leading-tight font-bold text-legend-ink/57">INVENTORY RECORDS</p>
-        <h2 id={TITLE_ID} className="text-form-title leading-tight font-bold text-legend-ink">
+        <p className="text-body leading-tight font-bold text-legend-ink/57">INVENTORY RECORDS</p>
+        <h2 id={TITLE_ID} className="text-legend-ink font-heading text-display">
           {item ? 'Edit item' : 'Add new item'}
         </h2>
 
         {error && (
-          <div className="mt-3 rounded-info border border-red-300 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+          <div className="mt-3 rounded-info border border-red-300 bg-red-50 px-3 py-2 text-subtitle font-medium text-red-700">
             {error}
           </div>
         )}

@@ -16,7 +16,7 @@ export function InfoPanel({ titleId, title, onClose, bodyClassName = 'px-6.75 pt
   return (
     <article className="flex h-first-aid-modal-h w-first-aid-modal flex-col rounded-dialog bg-white shadow-dialog">
       <header className="flex h-19 shrink-0 items-center justify-between border-b border-ink pr-6.75 pl-10.25">
-        <h2 id={titleId} className="font-display text-2xl font-extrabold text-ink uppercase">
+        <h2 id={titleId} className="text-ink uppercase font-heading text-display">
           {title}
         </h2>
         <CloseButton label={`Close ${title}`} onClick={onClose} />

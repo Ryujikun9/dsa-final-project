@@ -29,8 +29,8 @@ export function AuthPage({ mode }: { mode: 'sign-in' | 'register' }) {
       >
         <AuthHero />
         <div ref={panel} className="h-full w-145 shrink-0 overflow-y-auto bg-white">
-          <div className="flex min-h-full flex-col items-center justify-center px-20 pt-18 pb-24">
-            <div className="flex w-full flex-col gap-4.5">
+          <div className="flex min-h-full flex-col items-center justify-center p-auth">
+            <div className={`flex w-full flex-col gap-form-row ${mode === 'sign-in' ? 'max-w-auth-login' : 'max-w-auth-signup'}`}>
               <AuthTabs />
               {mode === 'sign-in' ? (
                 <SignInForm

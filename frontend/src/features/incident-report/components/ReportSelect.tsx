@@ -96,7 +96,7 @@ export function ReportSelect({
         onKeyDown={onKeyDown}
         className={`${REPORT_CONTROL} flex cursor-pointer items-center justify-between gap-3 text-left disabled:cursor-not-allowed disabled:opacity-60`}
       >
-        <span className={`truncate ${selected ? 'text-black' : 'text-placeholder'}`}>{selected?.label ?? placeholder}</span>
+        <span className={`truncate ${selected ? 'text-heading' : 'text-input-placeholder'}`}>{selected?.label ?? placeholder}</span>
         <svg viewBox="0 0 16 16" aria-hidden="true" className={`size-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}>
           <path d="M3 5.5 8 10.5 13 5.5" fill="none" stroke="black" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -105,10 +105,10 @@ export function ReportSelect({
         <ul
           id={listId}
           role="listbox"
-          className="absolute top-full right-0 left-0 z-30 mt-1.5 max-h-90 overflow-y-auto rounded-request border border-field-border bg-white py-2 shadow-modal"
+          className="absolute top-full right-0 left-0 z-30 mt-1.5 max-h-90 overflow-y-auto rounded-field border border-field-border bg-white py-1 shadow-modal"
         >
           {menuHeading && (
-            <li role="presentation" className="px-8 py-2 text-incident text-black/60">
+            <li role="presentation" className="px-control-x py-2 type-caption text-subtitle-ink">
               {menuHeading}
             </li>
           )}
@@ -120,7 +120,7 @@ export function ReportSelect({
               onMouseEnter={() => setActive(index)}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => choose(option)}
-              className={`cursor-pointer px-8 py-2 text-incident text-black ${index === active ? 'bg-surface' : ''} ${
+              className={`cursor-pointer px-control-x py-2.5 type-input ${index === active ? 'bg-surface' : ''} ${
                 option.value === value ? 'font-semibold' : ''
               }`}
             >

@@ -14,7 +14,7 @@ export function InventoryTabs() {
           to={tab.to}
           className={({ isActive }) =>
             [
-              'relative flex h-full items-center gap-1.5 font-tab text-3xl text-navy',
+              'relative flex h-full items-center gap-1.5 font-tab text-kpi-value text-navy',
               'after:absolute after:right-0 after:-bottom-px after:left-7 after:h-0.5',
               isActive ? 'after:bg-navy' : 'after:bg-transparent hover:opacity-80',
             ].join(' ')

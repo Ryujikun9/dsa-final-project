@@ -24,25 +24,25 @@ export function CatalogItemCard({ item, perBundle, maxPerBundle, checked, onTogg
         aria-label={item.name}
         disabled={unavailable && !checked}
         onClick={onToggle}
-        className={`absolute top-3 left-3 flex size-8 cursor-pointer items-center justify-center rounded-control border-[1.5px] bg-white text-2xl leading-none font-bold text-navy disabled:cursor-not-allowed ${checked || !unavailable ? 'border-navy' : 'border-catalog-border'}`}
+        className={`absolute top-3 left-3 flex size-8 cursor-pointer items-center justify-center rounded-control border-[1.5px] bg-white text-page-title leading-none font-bold text-navy disabled:cursor-not-allowed ${checked || !unavailable ? 'border-navy' : 'border-catalog-border'}`}
       >
         {checked && '✓'}
       </button>
       <div className="flex flex-1 flex-col">
-        <p className={`text-base leading-tight font-bold ${unavailable ? 'text-catalog-ink' : 'text-navy'}`}>{item.name}</p>
-        <p className="mt-1 text-layer leading-tight whitespace-pre text-catalog-ink">
+        <p className={`text-body leading-tight font-bold ${unavailable ? 'text-catalog-ink' : 'text-navy'}`}>{item.name}</p>
+        <p className="mt-1 text-caption leading-tight whitespace-pre text-catalog-ink">
           {item.sku}  ·  {category}
         </p>
-        <p className="mt-1 text-xs leading-tight text-catalog-ink">
+        <p className="mt-1 text-caption leading-tight text-catalog-ink">
           {item.quantity} {item.unit} · {ITEM_STATUS_LABEL[item.status]}
         </p>
         {unavailable && !checked ? (
-          <p className="mt-4 text-xs text-catalog-ink">
+          <p className="mt-4 text-caption text-catalog-ink">
             {item.status === 'expired' ? 'Expired · cannot be bundled' : 'Unavailable until restocked'}
           </p>
         ) : (
           <div className="mt-1.5 flex items-center justify-between">
-            <span className="text-xs text-catalog-ink">
+            <span className="text-caption text-catalog-ink">
               {unavailable ? 'Out of stock · uncheck to remove' : 'Qty per bundle'}
             </span>
             <QuantityStepper

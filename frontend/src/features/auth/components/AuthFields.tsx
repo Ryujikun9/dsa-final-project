@@ -5,10 +5,10 @@ import chevronDownIcon from '../../../assets/auth/chevron-down.svg';
 import eyeIcon from '../../../assets/auth/eye.svg';
 import uploadIcon from '../../../assets/auth/upload.svg';
 
-/** Input box of the Auth/Field component (Figma 259:2344): 46px tall, slate border, 8px radius. */
+/** Input box of the Auth/Field component (Figma 259:2344): standard 46px control, 14px side padding, 8px radius. */
 const BOX =
-  'flex h-11.5 w-full items-center gap-2 rounded-lg border bg-white px-3.5 font-heading text-sm text-ink transition-colors focus-within:border-navy focus-within:ring-2 focus-within:ring-navy/15';
-const CONTROL = 'min-w-0 flex-1 bg-transparent outline-none placeholder:text-auth-placeholder';
+  'flex h-control w-full items-center gap-2 rounded-lg border bg-white px-control-x type-input transition-colors focus-within:border-navy focus-within:ring-2 focus-within:ring-navy/15';
+const CONTROL = 'min-w-0 flex-1 bg-transparent outline-none placeholder:text-input-placeholder';
 
 interface FieldProps {
   label: string;
@@ -21,12 +21,12 @@ interface FieldProps {
 export function Field({ label, error, children, className = '' }: FieldProps) {
   const id = useId();
   return (
-    <div className={`flex min-w-0 flex-col gap-2 ${className}`}>
-      <label htmlFor={id} className="font-heading text-[13px] font-medium text-ink">
+    <div className={`flex min-w-0 flex-col gap-field-label ${className}`}>
+      <label htmlFor={id} className="type-label">
         {label}
       </label>
       {children(id)}
-      {error && <p className="-mt-1 font-heading text-xs text-danger">{error}</p>}
+      {error && <p className="type-caption text-danger">{error}</p>}
     </div>
   );
 }
@@ -123,7 +123,7 @@ export function DateInput({ label, value, onChange, error, className }: Omit<Tex
             max={TODAY}
             aria-invalid={error ? true : undefined}
             onChange={(event) => onChange(event.target.value)}
-            className={`${CONTROL} ${value ? '' : 'text-auth-placeholder'} [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3.5 [&::-webkit-calendar-picker-indicator]:size-5 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0`}
+            className={`${CONTROL} ${value ? '' : 'text-input-placeholder'} [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3.5 [&::-webkit-calendar-picker-indicator]:size-5 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0`}
           />
           <img src={calendarIcon} alt="" className="pointer-events-none size-5 shrink-0" />
         </div>
@@ -153,7 +153,7 @@ export function SelectInput({ label, value, onChange, options, placeholder, erro
             value={value}
             aria-invalid={error ? true : undefined}
             onChange={(event) => onChange(event.target.value)}
-            className={`${CONTROL} h-full cursor-pointer appearance-none pr-7 ${value === '' ? 'text-auth-placeholder' : ''}`}
+            className={`${CONTROL} h-full cursor-pointer appearance-none pr-7 ${value === '' ? 'text-input-placeholder' : ''}`}
           >
             {placeholder !== undefined && (
               <option value="" disabled>
@@ -205,7 +205,7 @@ export function AuthCheckbox({ checked, onChange, children, size = 'sm', classNa
           <path d="M6 10.2 8.7 13 14 7.2" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
-      <span className={`font-heading text-ink ${textClassName}`}>{children}</span>
+      <span className={`type-subtitle text-ink ${textClassName}`}>{children}</span>
     </label>
   );
 }
@@ -244,10 +244,10 @@ export function IdUpload({ title, hint = 'JPG or PNG, up to 5 MB', file, onChang
       >
         <input type="file" accept="image/png,image/jpeg" onChange={pick} className="sr-only" />
         <img src={uploadIcon} alt="" className="size-6" />
-        <span className="max-w-full truncate font-heading text-[13px] font-semibold text-ink">{file ? file.name : title}</span>
-        <span className="font-heading text-xs text-auth-muted">{file ? 'Click to replace' : hint}</span>
+        <span className="max-w-full truncate type-label">{file ? file.name : title}</span>
+        <span className="type-caption text-auth-muted">{file ? 'Click to replace' : hint}</span>
       </label>
-      {shownError && <p className="font-heading text-xs text-danger">{shownError}</p>}
+      {shownError && <p className="type-caption text-danger">{shownError}</p>}
     </div>
   );
 }
@@ -276,10 +276,10 @@ export function VulnerableSectors({
   return (
     <div role="group" aria-labelledby={labelId} className="flex w-full flex-col gap-2.5">
       <div className="flex flex-col gap-0.5">
-        <span id={labelId} className="font-heading text-[13px] font-medium text-ink">
+        <span id={labelId} className="type-label">
           Vulnerable sector
         </span>
-        <span className="font-heading text-xs text-auth-muted">Check all that apply</span>
+        <span className="type-caption text-auth-muted">Check all that apply</span>
       </div>
       <div className="flex flex-wrap gap-x-3 gap-y-2.5">
         {SECTORS.map((sector) => (
@@ -288,7 +288,7 @@ export function VulnerableSectors({
             checked={value.includes(sector.id)}
             onChange={(on) => toggle(sector.id, on)}
             className="w-45 items-center"
-            textClassName="text-[13px]"
+            textClassName="type-label"
           >
             {sector.label}
           </AuthCheckbox>
@@ -301,20 +301,20 @@ export function VulnerableSectors({
 /** Divider, bold section title and grey note ("Valid ID", "Household"). */
 export function FormSection({ title, note }: { title: string; note: string }) {
   return (
-    <div className="flex w-full flex-col gap-0.5 pt-2.5">
-      <div className="mb-2.5 h-px w-full bg-auth-line" />
-      <h3 className="font-heading text-base font-bold text-ink">{title}</h3>
-      <p className="font-heading text-[13px] leading-[1.4] text-auth-muted">{note}</p>
+    <div className="flex w-full flex-col gap-1">
+      <div className="mb-divider h-px w-full bg-auth-line" />
+      <h3 className="type-card-title">{title}</h3>
+      <p className="type-subtitle">{note}</p>
     </div>
   );
 }
 
-/** Auth/Primary button: full-width navy, 48px tall. */
+/** Auth/Primary button: full-width navy, standard 46px control. */
 export function PrimaryButton({ children }: { children: ReactNode }) {
   return (
     <button
       type="submit"
-      className="flex h-12 w-full cursor-pointer items-center justify-center rounded-lg bg-navy font-heading text-[15px] font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+      className="flex h-control w-full cursor-pointer items-center justify-center rounded-lg bg-navy type-button text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
     >
       {children}
     </button>

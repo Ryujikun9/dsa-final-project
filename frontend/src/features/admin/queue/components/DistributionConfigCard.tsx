@@ -12,8 +12,8 @@ function ConfigItem({ icon, iconClass, label, value, bold = false }: { icon: str
     <div className="flex gap-2.5">
       <img src={icon} alt="" className={`shrink-0 ${iconClass}`} />
       <div className="flex flex-col">
-        <span className="text-base leading-tight text-black">{label}</span>
-        <span className={`mt-1.5 text-lg leading-tight text-black ${bold ? 'font-bold' : ''}`}>{value}</span>
+        <span className="text-body leading-tight text-black">{label}</span>
+        <span className={`mt-1.5 text-card-title leading-tight text-black ${bold ? 'font-bold' : ''}`}>{value}</span>
       </div>
     </div>
   );
@@ -44,11 +44,11 @@ export function DistributionConfigCard({ distribution, onSaved }: { distribution
     <>
     <section className="relative h-45.5 min-w-0 flex-678 rounded-[19px] border border-aq-config-border bg-aq-config">
       <img src={calendarIcon} alt="" className="absolute top-4.25 left-5.25 size-8.5" />
-      <h2 className="absolute top-4.75 left-16.75 flex items-center gap-3 text-xl font-bold text-black">
+      <h2 className="absolute top-4.75 left-16.75 flex items-center gap-3 text-card-title font-bold text-black">
         Distribution Configuration
         {distribution && (
           <span
-            className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${
+            className={`rounded-full px-2.5 py-0.5 text-subtitle font-bold ${
               distribution.active ? (distribution.full ? 'bg-aq-mid text-aq-mid-ink' : 'bg-aq-claimed text-aq-claimed-ink') : 'bg-aq-unclaimed text-black'
             }`}
           >
@@ -59,7 +59,7 @@ export function DistributionConfigCard({ distribution, onSaved }: { distribution
       <button
         type="button"
         onClick={handleEdit}
-        className="absolute top-4 right-9.75 flex h-8 w-15.25 cursor-pointer items-center gap-0.75 rounded-tile border border-aq-edit-border bg-donated-panel pl-1.75 text-sm text-primary transition hover:bg-aq-edit-border"
+        className="absolute top-4 right-9.75 flex h-8 w-15.25 cursor-pointer items-center gap-0.75 rounded-tile border border-aq-edit-border bg-donated-panel pl-1.75 text-subtitle text-primary transition hover:bg-aq-edit-border"
       >
         <img src={pencilIcon} alt="" className="size-4" />
         Edit

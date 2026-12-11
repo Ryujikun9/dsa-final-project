@@ -44,7 +44,7 @@ export function StockDistributionCard({ categories }: StockDistributionCardProps
     <section className="rounded-info border-[0.5px] border-black/20 bg-white pt-4.5 pr-4 pb-3 pl-7.75 shadow-control">
       <header className="flex items-start justify-between pr-7">
         <div>
-          <h2 className="text-lg leading-none font-extrabold text-legend-ink/65">STOCK DISTRIBUTION</h2>
+          <h2 className="text-card-title leading-none font-bold text-legend-ink/65">STOCK DISTRIBUTION</h2>
           <p className="pl-4.5 text-label leading-tight font-semibold text-legend-ink/80">Stock levels by category</p>
         </div>
         <div ref={menuRef} className="relative">
@@ -54,7 +54,7 @@ export function StockDistributionCard({ categories }: StockDistributionCardProps
             aria-label="Stock distribution options"
             aria-expanded={menuOpen}
             aria-haspopup="menu"
-            className="cursor-pointer px-1 text-lg leading-none font-bold text-legend-ink/65"
+            className="cursor-pointer px-1 text-card-title leading-none font-bold text-legend-ink/65"
           >
             ⋯
           </button>
@@ -62,7 +62,7 @@ export function StockDistributionCard({ categories }: StockDistributionCardProps
             <div
               role="menu"
               aria-label="Stock distribution options"
-              className="absolute top-full right-0 z-20 mt-1 min-w-44 overflow-hidden rounded-card bg-white py-1 text-sm font-semibold text-legend-ink shadow-raised"
+              className="absolute top-full right-0 z-20 mt-1 min-w-44 overflow-hidden rounded-card bg-white py-1 text-subtitle font-semibold text-legend-ink shadow-raised"
             >
               <Link
                 role="menuitem"
@@ -97,7 +97,7 @@ export function StockDistributionCard({ categories }: StockDistributionCardProps
         {categories.map((category) => (
           <li
             key={category.key}
-            className="flex min-w-0 items-center gap-2 px-1 text-xs font-medium text-legend-ink"
+            className="flex min-w-0 items-center gap-2 px-1 text-caption font-medium text-legend-ink"
           >
             <span className={`size-2.75 shrink-0 ${COLOR[category.key]}`} />
             <span className="truncate">{category.label}</span>

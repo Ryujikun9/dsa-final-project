@@ -12,7 +12,7 @@ export function CategoryOption({ label, icon, selected, onSelect }: CategoryOpti
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={`flex h-15.25 cursor-pointer items-center justify-center gap-2.5 rounded-search border font-heading text-lg font-extrabold transition ${
+      className={`flex h-14 cursor-pointer items-center justify-center gap-2.5 rounded-search border font-heading text-card-title transition ${
         selected
           ? 'border-primary bg-primary/10 text-primary ring-2 ring-primary/30'
           : 'border-field-border bg-white text-navy hover:border-primary/60'

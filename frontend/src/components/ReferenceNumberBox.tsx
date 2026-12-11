@@ -6,8 +6,8 @@ interface ReferenceNumberBoxProps {
 }
 
 const SIZES = {
-  md: { box: 'h-24.75 gap-1.5', label: 'text-caption', value: 'text-reference' },
-  lg: { box: 'h-31 gap-2', label: 'text-base', value: 'text-request' },
+  md: { box: 'h-24.75 gap-1.5', label: 'text-caption', value: 'text-page-title' },
+  lg: { box: 'h-31 gap-2', label: 'text-body', value: 'text-display' },
 } as const;
 
 /** Grey box with a small caption and a large blue number. */

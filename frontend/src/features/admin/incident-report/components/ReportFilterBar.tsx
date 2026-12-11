@@ -35,7 +35,7 @@ export function ReportFilterBar({ filters, onChange }: ReportFilterBarProps) {
           onChange={(event) => set('search', event.target.value)}
           placeholder="Search Ticket ID (e.g. BRGY-2026-087) or Purok"
           aria-label="Search Ticket ID or Purok"
-          className="h-full min-w-0 flex-1 bg-transparent pr-2 text-sm text-ink-soft outline-none placeholder:text-filter-border"
+          className="h-full min-w-0 flex-1 bg-transparent pr-2 text-subtitle text-ink-soft outline-none placeholder:text-input-placeholder"
         />
       </label>
       <FilterSelect label="Status" options={STATUS_FILTERS} value={filters.status} onChange={(value) => set('status', value)} />

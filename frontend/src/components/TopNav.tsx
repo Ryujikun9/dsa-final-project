@@ -6,7 +6,7 @@ import { INCIDENT_REPORT_MENU, INFO_CENTER_MENU, TOP_NAV_LINKS, type TopNavLink 
 import { ROUTES } from '../routes';
 
 const LINK =
-  'rounded-sm text-label leading-5 font-medium whitespace-nowrap text-white transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
+  'rounded-sm type-nav whitespace-nowrap text-white transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
 
 interface NavMenuProps {
   label: string;
@@ -56,7 +56,7 @@ function NavMenu({ label, items, activePath, isItemActive }: NavMenuProps) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`${LINK} flex cursor-pointer items-center gap-1 ${isActive ? 'underline underline-offset-8' : ''}`}
+        className={`${LINK} flex cursor-pointer items-center gap-1 ${isActive ? 'font-bold underline underline-offset-8' : ''}`}
       >
         {label}
         <img src={chevronDown} alt="" className={`-my-2 size-6 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -78,7 +78,7 @@ function NavMenu({ label, items, activePath, isItemActive }: NavMenuProps) {
                     role="menuitem"
                     to={item.to}
                     onClick={() => setOpen(false)}
-                    className={`block px-4 py-2.5 text-label font-medium text-navy hover:bg-surface ${active ? 'bg-surface font-semibold' : ''}`}
+                    className={`block px-row-x py-compact-y type-nav text-navy hover:bg-surface ${active ? 'bg-surface font-bold' : ''}`}
                   >
                     {item.label}
                   </NavLink>
@@ -110,7 +110,7 @@ function isInfoItemActive(item: TopNavLink, pathname: string): boolean {
 /** Global top navigation bar (Figma: navy bar at the top of every Desktop frame, e.g. 2066:18635). */
 export function TopNav() {
   return (
-    <header className="relative z-40 flex h-top-nav shrink-0 items-center justify-between bg-navy px-8">
+    <header className="relative z-40 flex h-top-nav shrink-0 items-center justify-between bg-navy page-gutter">
       <nav aria-label="Main" className="flex items-center gap-10">
         <Link to="/" className="flex items-center" aria-label="SINAG home">
           <img src={logo} alt="" className="size-8.75 object-cover" />
@@ -121,7 +121,7 @@ export function TopNav() {
             <li key={item.to}>
               <NavLink
                 to={item.to}
-                className={({ isActive }) => `${LINK} ${isActive ? 'underline underline-offset-8' : ''}`}
+                className={({ isActive }) => `${LINK} ${isActive ? 'font-bold underline underline-offset-8' : ''}`}
               >
                 {item.label}
               </NavLink>
@@ -147,7 +147,7 @@ export function TopNav() {
       </nav>
       <Link
         to={ROUTES.signIn}
-        className="rounded-nav border border-white/70 px-4 py-1.5 text-label leading-5 font-medium whitespace-nowrap text-white transition-colors hover:bg-nav-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="flex h-control-compact items-center rounded-nav border border-white/70 px-compact-x type-button text-white transition-colors hover:bg-nav-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         Log in
       </Link>

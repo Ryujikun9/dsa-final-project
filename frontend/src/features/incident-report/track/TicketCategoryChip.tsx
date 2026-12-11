@@ -1,8 +1,8 @@
 const SIZES = {
   /** Ticket card (Track Status, Figma 653:2071): "Rescue • Swiftwater / Flash Flood Rescue". */
-  ticket: 'h-9.75 rounded-search px-4 font-heading text-base font-black text-navy',
+  ticket: 'h-9.75 rounded-search px-4 font-heading text-body font-bold text-navy',
   /** Admin View report panel header (Figma 1571:11723). */
-  review: 'h-10 min-w-31.75 rounded-search px-4 text-xl font-semibold text-ticket-ink',
+  review: 'h-10 min-w-31.75 rounded-search px-4 text-card-title font-semibold text-ticket-ink',
 } as const;
 
 /** Outlined chip with the incident category and sub-category. */

@@ -22,22 +22,22 @@ export function HouseholdMemberCard({ number, member, errors = {}, onChange }: H
   const set = <K extends keyof HouseholdMember>(key: K) => (value: HouseholdMember[K]) => onChange({ ...member, [key]: value });
 
   return (
-    <section aria-label={`Household member ${number}`} className="flex w-full flex-col gap-3.5 rounded-xl border border-auth-line bg-white p-4">
+    <section aria-label={`Household member ${number}`} className="flex w-full flex-col gap-form-row rounded-xl border border-auth-line bg-white p-card">
       <div className="flex items-center gap-2.5">
-        <span className="flex size-6.5 items-center justify-center rounded-full bg-navy font-heading text-[13px] font-bold text-white">
+        <span className="flex size-6.5 items-center justify-center rounded-full bg-navy font-heading text-label font-bold text-white">
           {number}
         </span>
-        <h3 className="font-heading text-[15px] font-semibold text-ink">Household member {number}</h3>
+        <h3 className="type-card-title">Household member {number}</h3>
       </div>
-      <div className="flex gap-3">
+      <div className="flex gap-form-col">
         <TextInput label="First name" placeholder="Maria" value={member.firstName} onChange={set('firstName')} error={errors.firstName} className="flex-1" />
         <TextInput label="Last name" placeholder="Dela Cruz" value={member.lastName} onChange={set('lastName')} error={errors.lastName} className="flex-1" />
       </div>
-      <div className="flex gap-3">
+      <div className="flex gap-form-col">
         <SelectInput label="Relationship" placeholder="Select" options={RELATIONSHIPS} value={member.relationship} onChange={set('relationship')} error={errors.relationship} className="flex-1" />
         <DateInput label="Birthday" value={member.birthday} onChange={set('birthday')} error={errors.birthday} className="flex-1" />
       </div>
-      <div className="flex gap-3">
+      <div className="flex gap-form-col">
         <SelectInput label="Sex" placeholder="Select" options={SEXES} value={member.sex} onChange={set('sex')} error={errors.sex} className="flex-1" />
         <TextInput label="Contact number (optional)" type="tel" placeholder="+63 9XX XXX XXXX" value={member.contact} onChange={set('contact')} error={errors.contact} className="flex-1" />
       </div>

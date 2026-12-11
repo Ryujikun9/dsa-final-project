@@ -34,10 +34,10 @@ export function SignInForm({ notice }: { notice?: string }) {
   };
 
   return (
-    <form noValidate onSubmit={submit} className="flex w-full flex-col gap-4.5">
+    <form noValidate onSubmit={submit} className="flex w-full flex-col gap-form-row">
       <AuthHeading title="Sign in to SINAG" subtitle="Enter your official DRRMO credentials to continue" />
       {notice && (
-        <p role="status" className="rounded-lg border border-success/30 bg-success/10 px-3.5 py-2.5 font-heading text-[13px] text-success-deep">
+        <p role="status" className="rounded-lg border border-success/30 bg-success/10 px-row-x py-row-y type-subtitle text-success-deep">
           {notice}
         </p>
       )}
@@ -59,21 +59,21 @@ export function SignInForm({ notice }: { notice?: string }) {
         error={errors.password}
       />
       <div className="flex items-center justify-between">
-        <AuthCheckbox checked={remember} onChange={setRemember} size="md" className="items-center" textClassName="text-sm">
+        <AuthCheckbox checked={remember} onChange={setRemember} size="md" className="items-center">
           Remember me
         </AuthCheckbox>
         <button
           type="button"
           aria-expanded={showReset}
           onClick={() => setShowReset((prev) => !prev)}
-          className="cursor-pointer font-heading text-sm font-semibold text-ink underline decoration-from-font underline-offset-2 hover:opacity-80"
+          className="cursor-pointer type-subtitle font-medium text-ink underline decoration-from-font underline-offset-2 hover:opacity-80"
         >
           Forgot password?
         </button>
       </div>
       {/* No password reset flow on the backend yet. */}
       {showReset && (
-        <p className="-mt-2 font-heading text-[13px] text-auth-muted">
+        <p className="type-caption text-auth-muted">
           Contact your barangay DRRM office to reset your password.
         </p>
       )}

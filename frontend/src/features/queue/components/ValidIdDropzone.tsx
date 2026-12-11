@@ -25,7 +25,7 @@ export function ValidIdDropzone({ file, onFile, error }: ValidIdDropzoneProps) {
 
   return (
     <div className="flex flex-col">
-      <span className="ml-0.5 text-lg leading-6 text-black">
+      <span className="ml-0.5 text-body leading-6 text-black">
         Upload proof of Valid ID
         <RequiredMark />
       </span>
@@ -46,13 +46,13 @@ export function ValidIdDropzone({ file, onFile, error }: ValidIdDropzoneProps) {
             <img src={uploadIcon} alt="" className="size-12.25" />
             {file ? (
               <>
-                <span className="mt-2.5 max-w-[90%] truncate text-lg font-bold tracking-wide text-black">{describeFile(file)}</span>
-                <span className="mt-1 text-xs text-request-hint">Click to choose a different file</span>
+                <span className="mt-2.5 max-w-[90%] truncate text-card-title font-bold tracking-wide text-black">{describeFile(file)}</span>
+                <span className="mt-1 text-caption text-request-hint">Click to choose a different file</span>
               </>
             ) : (
               <>
-                <span className="mt-2.5 text-lg font-bold tracking-wide text-black">Click to upload Valid ID</span>
-                <span className="mt-1 text-xs text-request-hint">
+                <span className="mt-2.5 text-card-title font-bold tracking-wide text-black">Click to upload Valid ID</span>
+                <span className="mt-1 text-caption text-request-hint">
                   Barangay ID, PhilSys, Voter&apos;s ID, or Driver&apos;s License (JPG, PNG, PDF · max 5 MB)
                 </span>
               </>
@@ -61,7 +61,7 @@ export function ValidIdDropzone({ file, onFile, error }: ValidIdDropzoneProps) {
         )}
       </FilePicker>
       {error && (
-        <span id="valid-id-error" role="alert" className="mt-1.5 ml-0.5 text-sm text-priority-high-border">
+        <span id="valid-id-error" role="alert" className="mt-1.5 ml-0.5 text-subtitle text-priority-high-border">
           {error}
         </span>
       )}

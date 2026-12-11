@@ -11,7 +11,7 @@ export function HazardTag({ label, selected = false, onClick }: HazardTagProps) 
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`flex h-10.25 cursor-pointer items-center gap-2.5 rounded-pill border px-5 text-label whitespace-nowrap transition ${
+      className={`flex h-control-compact cursor-pointer items-center gap-2 rounded-pill border px-compact-x type-button transition ${
         selected ? 'border-primary bg-primary/10 text-primary' : 'border-field-border bg-white text-black hover:border-primary/60'
       }`}
     >

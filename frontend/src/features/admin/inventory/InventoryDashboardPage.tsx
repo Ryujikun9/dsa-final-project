@@ -134,11 +134,11 @@ export function InventoryDashboardPage() {
   }, []);
 
   return (
-    <div className="flex flex-col px-19.75 pt-11 pb-8">
+    <div className="flex flex-col page-canvas">
       <OverviewHeader />
 
       {error && (
-        <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700">
+        <div className="mt-4 rounded-info border border-red-300 bg-red-50 px-4 py-2.5 text-subtitle font-medium text-red-700">
           Backend offline or unreachable: {error}
         </div>
       )}
@@ -154,13 +154,13 @@ export function InventoryDashboardPage() {
       </div>
 
       <section className="mt-6 flex flex-col">
-        <h2 className="text-lg leading-none font-extrabold text-legend-ink/65">LIVE ACTIVITY</h2>
+        <h2 className="text-card-title leading-none font-bold text-legend-ink/65">LIVE ACTIVITY</h2>
         <p className="mt-2 pl-5 text-label font-semibold text-legend-ink/76">Urgent Alerts &amp; Recent Stock Logs</p>
         <div className="mt-3.5">
           <LowStockAlert title={alert.title} detail={alert.detail} size="inventory" />
         </div>
         {activities.length === 0 ? (
-          <p className="mt-6 text-sm font-medium text-legend-ink/60">No stock transactions recorded yet.</p>
+          <p className="mt-6 text-subtitle font-medium text-legend-ink/60">No stock transactions recorded yet.</p>
         ) : (
           <div className="mt-8.5 grid grid-cols-[581fr_572fr] gap-4.5">
             {activities.map((activity) => (

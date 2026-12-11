@@ -11,7 +11,7 @@ export function ExitTab({ onExit, className = '' }: ExitTabProps) {
     <button
       type="button"
       onClick={onExit}
-      className={`flex h-24 w-exit-tab cursor-pointer flex-col items-center justify-center gap-1.5 rounded-r-tab bg-exit px-2 py-3 text-sm leading-none font-semibold text-white hover:brightness-110 ${className}`}
+      className={`flex h-24 w-exit-tab cursor-pointer flex-col items-center justify-center gap-1.5 rounded-r-tab bg-exit px-2 py-3 text-subtitle leading-none font-semibold text-white hover:brightness-110 ${className}`}
     >
       <img src={closeIcon} alt="" className="size-3" />
       <span className="vertical-text">Exit</span>

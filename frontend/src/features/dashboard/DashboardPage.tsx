@@ -37,12 +37,12 @@ export function DashboardPage() {
 
   return (
     <>
-      <div className="isolate flex flex-col gap-4.5 px-page-x pt-6 pb-4.5">
+      <div className="isolate flex flex-col gap-section page-canvas">
         <DemographicCards base={base} />
         {banner === 'register' && <RegisterBanner />}
         {banner === 'queue' && <QueueBanner status={queue.status} loading={queue.loading} />}
         {banner === 'weather' && <WeatherCard />}
-        <div className="grid grid-cols-[400fr_290fr_504fr] grid-rows-[auto_auto] gap-x-5.5 gap-y-4.5">
+        <div className="grid grid-cols-[400fr_290fr_504fr] grid-rows-[auto_auto] gap-card-gap">
           <HotlinesPanel />
           <IncidentsPanel />
           <BarangayMap base={base} className="row-span-2" />

@@ -49,7 +49,7 @@ export function ItemsToolbar({ onAdd, onSearch, sortMode, onCycleSort }: ItemsTo
           onClick={downloadInventoryExcel}
           className="pl-3"
         />
-        <ToolbarButton label="Add" icon={addIcon} iconClass="h-5.5 w-4.75" onClick={onAdd} className="text-lg" />
+        <ToolbarButton label="Add" icon={addIcon} iconClass="h-5.5 w-4.75" onClick={onAdd} className="text-body" />
       </div>
     </div>
   );
