@@ -16,7 +16,7 @@ import {
 } from './components/AuthFields';
 import { HouseholdMemberCard } from './components/HouseholdMemberCard';
 import { emptyMember, memberErrors, type HouseholdMember, type MemberErrors } from './household';
-import { rememberProfile } from './session';
+import { rememberProfile, toSavedMember } from './session';
 import { isEmail, isPhMobile } from './validation';
 
 const ID_TYPES = [
@@ -132,6 +132,7 @@ export function RegisterForm() {
         contact: account.contact.trim(),
         address: account.address.trim(),
         sectors: account.sectors,
+        household: members.map((member) => toSavedMember(member)),
       });
       void navigate(ROUTES.signIn, { replace: true, state: { registered: account.email.trim() } });
       return;

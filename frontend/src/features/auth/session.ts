@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { VulnerableSector } from './components/AuthFields';
+import type { HouseholdMember } from './household';
 
 /**
  * The one place that knows whether someone is logged in.
@@ -10,7 +11,13 @@ import type { VulnerableSector } from './components/AuthFields';
  * functions and the useSession hook below.
  */
 
-/** Profile fields, the Registration form's personal information (ID uploads and household are left out). */
+/**
+ * A household member as saved. Uploaded ID files can't go in localStorage, so only the file
+ * name is kept; the backend would keep the file itself.
+ */
+export type SavedMember = Omit<HouseholdMember, 'idFile' | 'key'> & { idFileName?: string };
+
+/** Profile fields: the Registration form's personal information and household (the account's own ID uploads are left out). */
 export interface Profile {
   firstName: string;
   middleName: string;
@@ -20,6 +27,8 @@ export interface Profile {
   contact: string;
   address: string;
   sectors: VulnerableSector[];
+  /** Household members besides the account holder. */
+  household: SavedMember[];
 }
 
 export interface Session {
@@ -39,7 +48,17 @@ export const emptyProfile = (email = ''): Profile => ({
   contact: '',
   address: '',
   sectors: [],
+  household: [],
 });
+
+/** Fills in fields added after a profile was saved (e.g. household), so older saves still load. */
+const withDefaults = (profile: Profile): Profile => ({ ...emptyProfile(profile.email), ...profile });
+
+/** Turns a form member into what is saved: the ID file becomes its name and the React key is dropped. */
+export function toSavedMember({ idFile, key: _key, ...member }: HouseholdMember, previous?: SavedMember): SavedMember {
+  const idFileName = idFile?.name ?? previous?.idFileName;
+  return idFileName ? { ...member, idFileName } : member;
+}
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -59,7 +78,12 @@ function write(key: string, value: unknown) {
   }
 }
 
-let session: Session | null = read<Session | null>(SESSION_KEY, null);
+const readSession = (): Session | null => {
+  const stored = read<Session | null>(SESSION_KEY, null);
+  return stored?.user ? { ...stored, user: withDefaults(stored.user) } : null;
+};
+
+let session: Session | null = readSession();
 const listeners = new Set<() => void>();
 
 function setSession(next: Session | null) {
@@ -73,7 +97,7 @@ function subscribe(listener: () => void) {
   // Logging in or out in another tab updates this one too.
   const onStorage = (event: StorageEvent) => {
     if (event.key !== SESSION_KEY) return;
-    session = read<Session | null>(SESSION_KEY, null);
+    session = readSession();
     listener();
   };
   window.addEventListener('storage', onStorage);
@@ -91,7 +115,8 @@ export function useSession(): Session | null {
 const profileKey = (email: string) => email.trim().toLowerCase();
 
 function storedProfile(email: string): Profile | undefined {
-  return read<Record<string, Profile>>(PROFILES_KEY, {})[profileKey(email)];
+  const profile = read<Record<string, Profile>>(PROFILES_KEY, {})[profileKey(email)];
+  return profile ? withDefaults(profile) : undefined;
 }
 
 function storeProfile(profile: Profile) {

@@ -1,11 +1,24 @@
 import { useState, type FormEvent } from 'react';
 import { AuthHeading } from '../auth/components/AuthChrome';
-import { DateInput, PrimaryButton, TextInput, VulnerableSectors } from '../auth/components/AuthFields';
-import { saveProfile, useSession, type Profile } from '../auth/session';
+import { DateInput, FormSection, PrimaryButton, SelectInput, TextInput, VulnerableSectors } from '../auth/components/AuthFields';
+import { HouseholdMemberCard } from '../auth/components/HouseholdMemberCard';
+import { emptyMember, memberErrors, type HouseholdMember, type MemberErrors } from '../auth/household';
+import { saveProfile, toSavedMember, useSession, type Profile, type SavedMember } from '../auth/session';
 import { isEmail, isPhMobile } from '../auth/validation';
 import { AccountShell, Notice, SecondaryButton } from './AccountShell';
 
 type ProfileErrors = Partial<Record<keyof Profile, string>>;
+
+/** Members besides the account holder, as on the Registration form. */
+const MAX_MEMBERS = 10;
+const HOUSEHOLD_SIZES = Array.from({ length: MAX_MEMBERS + 1 }, (_, count) => ({
+  value: String(count),
+  label: count === 0 ? '0 (just me)' : String(count),
+}));
+
+/** Saved members back into form members: a fresh React key and no picked file yet. */
+const toFormMembers = (saved: readonly SavedMember[]): HouseholdMember[] =>
+  saved.map((member) => ({ ...emptyMember(), ...member, idFile: null }));
 
 /** Same rules as the Registration form's personal information. */
 function profileErrors(profile: Profile): ProfileErrors {
@@ -33,7 +46,7 @@ const trimmed = (profile: Profile): Profile => ({
 
 type Status = { tone: 'success' | 'error'; text: string } | null;
 
-/** Edit Profile, from the profile menu: the Registration form's personal fields, prefilled and saved to the session. */
+/** Edit Profile, from the profile menu: the Registration form's personal fields and household, prefilled and saved to the session. */
 export function EditProfilePage() {
   const session = useSession();
   if (!session) return null;
@@ -42,22 +55,50 @@ export function EditProfilePage() {
 
 function EditProfileForm({ saved }: { saved: Profile }) {
   const [profile, setProfile] = useState<Profile>(saved);
+  const [members, setMembers] = useState<HouseholdMember[]>(() => toFormMembers(saved.household));
   const [errors, setErrors] = useState<ProfileErrors>({});
+  const [membersErrors, setMembersErrors] = useState<MemberErrors[]>([]);
   const [status, setStatus] = useState<Status>(null);
   const [saving, setSaving] = useState(false);
-  const dirty = JSON.stringify(trimmed(profile)) !== JSON.stringify(saved);
+
+  /** What Save would store: trimmed details plus the household, keeping ID names already on file. */
+  const next: Profile = {
+    ...trimmed(profile),
+    household: members.map((member, index) => toSavedMember(member, saved.household[index])),
+  };
+  const dirty = JSON.stringify(next) !== JSON.stringify(saved);
+
+  const resize = (count: number) => {
+    setMembers((prev) =>
+      count <= prev.length ? prev.slice(0, count) : [...prev, ...Array.from({ length: count - prev.length }, emptyMember)],
+    );
+    setMembersErrors((prev) => prev.slice(0, count));
+    setStatus(null);
+  };
+
+  const updateMember = (index: number, member: HouseholdMember) => {
+    setMembers((prev) => prev.map((current, i) => (i === index ? member : current)));
+    setStatus(null);
+  };
 
   const set = <K extends keyof Profile>(key: K) => (value: Profile[K]) => {
     setProfile((prev) => ({ ...prev, [key]: value }));
     setStatus(null);
   };
 
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const next = profileErrors(profile);
-    setErrors(next);
-    if (Object.keys(next).length > 0) {
+    const form = event.currentTarget;
+    const nextErrors = profileErrors(profile);
+    const nextMemberErrors = members.map(memberErrors);
+    setErrors(nextErrors);
+    setMembersErrors(nextMemberErrors);
+    if (Object.keys(nextErrors).length > 0 || nextMemberErrors.some((e) => Object.keys(e).length > 0)) {
       setStatus({ tone: 'error', text: 'Some details need fixing. Check the fields marked in red.' });
+      // Bring the first problem into view, as on the Registration form.
+      requestAnimationFrame(() => {
+        form.querySelector<HTMLElement>('[aria-invalid="true"], .text-danger')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      });
       return;
     }
     if (!dirty) {
@@ -66,9 +107,10 @@ function EditProfileForm({ saved }: { saved: Profile }) {
     }
     setSaving(true);
     try {
-      const clean = trimmed(profile);
-      await saveProfile(clean);
-      setProfile(clean);
+      await saveProfile(next);
+      setProfile(next);
+      // Picked files are now on file by name; clear them so the form matches what was saved.
+      setMembers((prev) => prev.map((member) => ({ ...member, idFile: null })));
       setStatus({ tone: 'success', text: 'Profile saved. Your changes are now on your account.' });
     } catch (error) {
       setStatus({ tone: 'error', text: error instanceof Error ? error.message : 'Your profile could not be saved. Try again.' });
@@ -79,7 +121,9 @@ function EditProfileForm({ saved }: { saved: Profile }) {
 
   const discard = () => {
     setProfile(saved);
+    setMembers(toFormMembers(saved.household));
     setErrors({});
+    setMembersErrors([]);
     setStatus(null);
   };
 
@@ -105,6 +149,27 @@ function EditProfileForm({ saved }: { saved: Profile }) {
         </div>
         <TextInput label="Address" autoComplete="street-address" placeholder="House no., street, barangay, city, province" value={profile.address} onChange={set('address')} error={errors.address} />
         <VulnerableSectors value={profile.sectors} onChange={set('sectors')} />
+
+        <FormSection title="Household" note="Tell us who lives with you so responders can plan for everyone during an evacuation." />
+        <SelectInput
+          label="Number of household members"
+          options={HOUSEHOLD_SIZES}
+          value={String(members.length)}
+          onChange={(value) => resize(Number(value))}
+        />
+        <p className="type-caption text-auth-muted">
+          Lowering the number removes members from the end of the list. Nothing changes until you save.
+        </p>
+        {members.map((member, index) => (
+          <HouseholdMemberCard
+            key={member.key}
+            number={index + 1}
+            member={member}
+            errors={membersErrors[index]}
+            onChange={(updated) => updateMember(index, updated)}
+            savedIdName={saved.household[index]?.idFileName}
+          />
+        ))}
 
         <div className="flex gap-form-col">
           <div className="flex-1">
