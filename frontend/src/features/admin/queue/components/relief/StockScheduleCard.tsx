@@ -19,7 +19,8 @@ interface StockScheduleCardProps {
 
 /**
  * STOCK & SCHEDULE (Figma 2221:17189): available relief packs, distribution date and time, and location,
- * with Edit Details (2252:17508) opening Edit Stock & Schedule.
+ * with Edit Details (2252:17508) opening Edit Stock & Schedule. On the admin page it also shows the Inventory
+ * bundle this batch gives out and how many are ready (each claim takes one).
  */
 export function StockScheduleCard({
   distribution,
@@ -75,6 +76,17 @@ export function StockScheduleCard({
           <p className="font-body text-page-title font-semibold text-black tabular-nums">
             {packs}
           </p>
+          {onEdit && distribution && (
+            <p
+              className={`font-body text-label font-semibold ${
+                !distribution.bundleName || (distribution.bundleReady ?? 0) === 0 ? "text-aq-high-title" : "text-rq-meta"
+              }`}
+            >
+              {distribution.bundleName
+                ? `${distribution.bundleName} · ${(distribution.bundleReady ?? 0).toLocaleString("en-US")} ready in Inventory`
+                : "No relief bundle chosen. Click Edit Details."}
+            </p>
+          )}
         </div>
       </div>
 
