@@ -60,3 +60,23 @@ export async function fetchSponsors(signal?: AbortSignal): Promise<Sponsor[]> {
   const data = await apiFetch<SponsorDto[]>('/sponsors', { method: 'GET', signal });
   return data.map(toSponsor);
 }
+
+/** Body of POST /api/sponsors and PUT /api/sponsors/{code} (admin Manage Relief Sponsors & Donations). */
+export interface SponsorInput {
+  name: string;
+  description: string;
+  items: readonly DonatedItem[];
+}
+
+/** Adds a sponsor. Field errors come back as ApiError body { message, errors }. */
+export async function createSponsor(input: SponsorInput): Promise<Sponsor> {
+  return toSponsor(await apiFetch<SponsorDto>('/sponsors', { method: 'POST', body: JSON.stringify(input) }));
+}
+
+/** Replaces a sponsor's name, tagline and items. */
+export async function updateSponsor(code: string, input: SponsorInput): Promise<Sponsor> {
+  return toSponsor(await apiFetch<SponsorDto>(`/sponsors/${encodeURIComponent(code)}`, { method: 'PUT', body: JSON.stringify(input) }));
+}
+
+/** Removes a sponsor and its items. */
+export const deleteSponsor = (code: string) => apiFetch<void>(`/sponsors/${encodeURIComponent(code)}`, { method: 'DELETE' });

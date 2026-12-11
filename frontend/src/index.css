@@ -321,6 +321,76 @@
   --color-aq-claim: #00c407;
   --color-aq-claim-pressed: #007c04;
 
+  /* Relief Goods Distribution (admin queue), Figma 2221:16988 and its popups. */
+  --color-rq-card-border: #ced2d7;
+  --color-rq-label: #616161;
+  --color-rq-tile: #f8f8f8;
+  --color-rq-tile-border: #dfdfdf;
+  --color-rq-icon-border: #d7d7d7;
+  --color-rq-meta: #8d8d8d;
+  --color-rq-up-next: #414040;
+  --color-rq-hover: #133d68;
+  --color-rq-banner: #1a486b;
+  --color-rq-banner-on: #37bb81;
+  --color-rq-banner-on-hover: #28855d;
+  --color-rq-outline: #d5d5d5;
+  --color-rq-outline-hover: #cccccc;
+  --color-rq-skip: #f6f6f6;
+  --color-rq-skip-hover: #d6d6d6;
+  --color-rq-skip-ink: #727272;
+  --color-rq-skip-ink-hover: #5d5d5d;
+  --color-rq-view: #fbfbfb;
+  --color-rq-view-border: #d0d0d0;
+  --color-rq-view-ink: #4a4a4a;
+  --color-rq-view-hover: #d8d8d8;
+  --color-rq-header-ink: rgb(0 0 0 / 0.71);
+  --color-rq-tab-ink: rgb(0 0 0 / 0.5);
+  --color-rq-menu-active: #1778e7;
+  --color-rq-high: #fff1f2;
+  --color-rq-high-border: rgb(207 74 79 / 0.22);
+  --color-rq-high-ink: #cf4a4f;
+  --color-rq-mid: #fffbeb;
+  --color-rq-mid-border: rgb(202 118 9 / 0.24);
+  --color-rq-mid-ink: #ca7609;
+  --color-rq-low: #f0f9ff;
+  --color-rq-low-border: #bce7fd;
+  --color-rq-low-ink: #0369b6;
+  --color-rq-claimed: #ecfdf5;
+  --color-rq-claimed-border: rgb(4 120 87 / 0.18);
+  --color-rq-claimed-ink: #047857;
+  --color-rq-unclaimed: #fff9e7;
+  --color-rq-unclaimed-border: rgb(175 85 20 / 0.11);
+  --color-rq-unclaimed-ink: #a9591d;
+  --color-rq-panel: #f6f6f6;
+  --color-rq-rule: #e2e2e2;
+  --color-rq-member-border: #e1e1e1;
+  --color-rq-faint: #a9a9a9;
+  --color-rq-member-ink: rgb(11 42 74 / 0.71);
+  --color-rq-member-muted: rgb(104 104 104 / 0.71);
+  --color-rq-senior-border: #f5e3c2;
+  --color-rq-pwd-border: #f4ccce;
+  --color-rq-package-label: #7e7e7e;
+  --color-rq-package-note: #484848;
+  --color-rq-field: #f3f3f3;
+  --color-rq-field-border: #939393;
+  --color-rq-cancel: #f9f9f9;
+  --color-rq-cancel-ink: #808080;
+  --color-rq-cancel-ink-hover: #5e5e5e;
+  --color-rq-sponsor-navy: #0b2647;
+  --color-rq-sponsor-badge: #304965;
+  --color-rq-sponsor-chip: #edf2f8;
+  --color-rq-sponsor-ink: #344259;
+  --color-rq-sponsor-muted: #8e8e8e;
+  --color-rq-sponsor-border: #eaeaea;
+  --color-rq-sponsor-sub: #cdd9e8;
+  --color-rq-sponsor-logo-ink: #6b809d;
+  --color-rq-sponsor-field: #6b6b6b;
+  --color-rq-sponsor-row: #dadada;
+  --color-rq-sponsor-frame: #e3eaf3;
+  --color-rq-danger: #e11d48;
+  --color-rq-danger-soft: #fff1f2;
+  --color-rq-danger-border: #fecdd3;
+
 
   /* ------------------------------------------------------------------
    * Standard spacing system (Standard.md). Desktop values; the desktop
@@ -604,6 +674,9 @@
   --text-inv-title: 29px;
   --text-inv-title--line-height: 33px;
   --text-aq-now: 32px;
+  /* Now Serving reference on the admin Relief Goods Distribution card (Figma 2221:17362). */
+  --text-rq-serving: 40px;
+  --text-rq-serving--line-height: 48px;
   --text-brand: 64px;
   /* Scraped summaries run longer than the design's headlines, hence smaller than Figma's 45px. */
   --text-news: 32px;

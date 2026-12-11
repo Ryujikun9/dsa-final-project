@@ -56,6 +56,10 @@ interface AdminRequestDto {
   id: number;
   referenceNumber: string;
   representativeName: string;
+  firstName?: string | null;
+  middleInitial?: string | null;
+  lastName?: string | null;
+  batchNumber?: number | null;
   priorityLevel: string;
   /** Current place in line; null once claimed. */
   queueNumber: number | null;
@@ -202,6 +206,13 @@ export function toHouseholdRequest(dto: AdminRequestDto): HouseholdRequest {
     id: dto.id,
     referenceNo: dto.referenceNumber,
     representative: dto.representativeName,
+    firstName: dto.firstName ?? undefined,
+    middleInitial: dto.middleInitial ?? undefined,
+    lastName: dto.lastName ?? undefined,
+    batchNumber: dto.batchNumber ?? undefined,
+    scheduleIso: dto.scheduleDate,
+    age: dto.age,
+    householdSize: dto.householdSize,
     priority: toQueuePriority(dto.priorityLevel),
     queueNo: status === 'claimed' ? '—' : queueLabel(dto.queueNumber),
     submittedAt: localStamp(dto.submittedAt),
