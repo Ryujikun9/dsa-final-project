@@ -21,6 +21,7 @@ import {
   type BackendBundleWithCalc,
   type BackendInventoryItem,
   type BackendStockTransaction,
+  type InventoryStatKey,
 } from '../../services/inventoryApi';
 
 const DISPATCH_STORE = 'sinag.mayor.dispatches';
@@ -162,13 +163,12 @@ export interface MayorDashboardData {
   /** False until the inventory API answers; sample (Figma) content is shown meanwhile and when offline. */
   live: boolean;
   error: string | null;
-  totalItems: number;
-  totalNote: string;
+  /** The four Inventory overview figures (GET dashboard/summary), sample figures while offline. */
+  overview: { total: number; ready: number; lowStock: number; deployed: number };
   shortfalls: Shortfall[];
   shares: DistributionShare[];
   activity: ActivityEntry[];
   bundles: BundleSummary[];
-  readyBundles: number;
   logsFor: (row: Shortfall) => MovementLog[];
   dispatches: Dispatch[];
   setDispatches: (update: (prev: Dispatch[]) => Dispatch[]) => void;
@@ -179,7 +179,7 @@ export function useMayorDashboard(): MayorDashboardData {
   const [items, setItems] = useState<BackendInventoryItem[] | null>(null);
   const [bundles, setBundles] = useState<BackendBundleWithCalc[] | null>(null);
   const [transactions, setTransactions] = useState<BackendStockTransaction[]>([]);
-  const [stats, setStats] = useState<{ total: number; ready: number; note: string } | null>(null);
+  const [stats, setStats] = useState<Record<InventoryStatKey, number> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   const [dispatches, setDispatchState] = useState<Dispatch[]>(loadDispatches);
@@ -192,14 +192,7 @@ export function useMayorDashboard(): MayorDashboardData {
         setItems(itemList);
         setBundles(bundleList);
         setTransactions([...txList].sort((a, b) => b.timestamp.localeCompare(a.timestamp)));
-        // "↑ 5% this month": share of the catalog added this calendar month (as on the Inventory overview).
-        const now = new Date();
-        const added = itemList.filter((i) => {
-          const created = i.createdAt ? new Date(i.createdAt) : null;
-          return created && created.getFullYear() === now.getFullYear() && created.getMonth() === now.getMonth();
-        }).length;
-        const growth = itemList.length > 0 ? Math.round((added / itemList.length) * 100) : 0;
-        setStats({ total: values.total, ready: values.ready, note: `${growth}% this month` });
+        setStats(values);
         setError(null);
       })
       .catch((err: unknown) => {
@@ -236,13 +229,16 @@ export function useMayorDashboard(): MayorDashboardData {
     return {
       live,
       error,
-      totalItems: stats?.total ?? (live ? items.length : 2742),
-      totalNote: stats?.note ?? '5% this month',
+      overview: {
+        total: stats?.total ?? (live ? items.length : 2742),
+        ready: stats?.ready ?? (bundles ? bundles.reduce((sum, b) => sum + (b.assembledCount ?? 0), 0) : 380),
+        lowStock: stats?.['low-stock'] ?? shortfalls.filter((row) => row.level !== 'in-stock').length,
+        deployed: stats?.deployed ?? new Set(dispatches.filter((d) => d.stage !== 'delivered').map((d) => d.centerId)).size,
+      },
       shortfalls,
       shares: live ? stockShares(shortfalls) : SAMPLE_SHARES,
       activity: live ? transactions.slice(0, 3).map((tx) => toLog(tx, units)) : [...SAMPLE_ACTIVITY],
       bundles: bundleRows.slice(0, 4),
-      readyBundles: stats?.ready ?? (bundles ? bundles.reduce((sum, b) => sum + (b.assembledCount ?? 0), 0) : 380),
       logsFor: (row: Shortfall) =>
         row.id === null ? [...SAMPLE_LOGS] : transactions.filter((tx) => tx.itemId === row.id).slice(0, 3).map((tx) => toLog(tx, units)),
       dispatches,

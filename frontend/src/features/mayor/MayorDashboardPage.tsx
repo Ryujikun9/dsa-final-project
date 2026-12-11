@@ -1,41 +1,16 @@
 import { useState } from 'react';
-import kpiBundles from '../../assets/mayor/kpi-bundles.svg';
-import kpiDeployed from '../../assets/mayor/kpi-deployed.svg';
-import kpiLow from '../../assets/mayor/kpi-low.svg';
-import kpiTotal from '../../assets/mayor/kpi-total.svg';
+import deployedIllustration from '../../assets/admin/dashboard/deployed.svg';
+import lowStockIllustration from '../../assets/admin/dashboard/low-stock.svg';
+import readyBundlesIllustration from '../../assets/admin/dashboard/ready-bundles.svg';
+import totalItemsIllustration from '../../assets/admin/dashboard/total-items.svg';
 import { PageHeader } from '../../components/PageHeader';
+import type { OverviewStat } from '../../data/admin/inventory';
 import { EVACUATION_CENTERS, type EvacuationCenterRelief } from '../../data/mayor/dashboard';
+import { OverviewStatCard } from '../admin/inventory/components/OverviewStatCard';
 import { EvacuationCenterModal } from './components/MayorPopups';
 import { ReliefReceivedCard } from './components/ReliefReceivedCard';
 import { ShortfallsCard } from './components/ShortfallsCard';
-import { formatNumber } from './format';
 import { useMayorDashboard } from './useMayorDashboard';
-
-interface KpiProps {
-  label: string;
-  value: string;
-  note: string;
-  noteClass: string;
-  illustration: string;
-  trendUp?: boolean;
-}
-
-/** KPI card (Figma 282:2856): label, number and colored note, illustration on the right. */
-function KpiCard({ label, value, note, noteClass, illustration, trendUp }: KpiProps) {
-  return (
-    <div className="flex items-center gap-3 rounded-info border border-surface bg-white p-section shadow-raised">
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <p className="font-heading text-card-title font-bold text-mayor-title">{label}</p>
-        <p className="font-heading text-[40px] leading-tight font-semibold text-ink tabular-nums">{value}</p>
-        <p className={`font-heading text-body font-bold ${noteClass}`}>
-          {trendUp && <span aria-hidden>↑ </span>}
-          {note}
-        </p>
-      </div>
-      <img src={illustration} alt="" width={76} height={77} className="shrink-0" />
-    </div>
-  );
-}
 
 /**
  * Mayor's Command Center (Figma 282:2832): what's lacking in the inventory and relief received.
@@ -47,12 +22,49 @@ export function MayorDashboardPage() {
   const centers = EVACUATION_CENTERS;
   const [openCenter, setOpenCenter] = useState<EvacuationCenterRelief | null>(null);
 
-  const lacking = data.shortfalls.filter((row) => row.level !== 'in-stock');
   const activeDispatches = data.dispatches.filter((d) => d.stage !== 'delivered');
-  const servedTotal = centers.reduce((sum, c) => sum + c.served, 0);
   const evacuees = centers.reduce((sum, c) => sum + c.registered, 0);
 
-  const enRoute = new Set(activeDispatches.map((d) => d.centerId)).size;
+  /** The Inventory overview cards (Figma 2370:6126), with this dashboard's figures. */
+  const stats: OverviewStat[] = [
+    {
+      key: 'total',
+      label: 'Total Items',
+      value: data.overview.total,
+      note: 'In catalog',
+      noteClass: 'text-trend-up',
+      trendUp: true,
+      illustration: totalItemsIllustration,
+      illustrationClass: 'h-21.75 w-25',
+    },
+    {
+      key: 'ready',
+      label: 'Ready Bundles',
+      value: data.overview.ready,
+      note: 'For deployment',
+      noteClass: 'text-ready-ink',
+      illustration: readyBundlesIllustration,
+      illustrationClass: 'h-17.5 w-22',
+    },
+    {
+      key: 'low-stock',
+      label: 'Low Stock Alert',
+      value: data.overview.lowStock,
+      note: 'Needs attention',
+      noteClass: 'text-attention-ink',
+      illustration: lowStockIllustration,
+      illustrationClass: 'h-15.5 w-20',
+    },
+    {
+      key: 'deployed',
+      label: 'Deployed',
+      value: data.overview.deployed,
+      note: 'Active locations',
+      noteClass: 'text-deployed-ink',
+      illustration: deployedIllustration,
+      illustrationClass: 'h-20.5 w-24.25',
+    },
+  ];
 
   return (
     <div className="flex min-h-full flex-col bg-white">
@@ -68,36 +80,11 @@ export function MayorDashboardPage() {
           </p>
         )}
 
-        <div className="grid grid-cols-4 gap-section">
-          <KpiCard
-            label="Total Items"
-            value={formatNumber(data.totalItems)}
-            note={data.totalNote}
-            noteClass="text-mayor-trend"
-            illustration={kpiTotal}
-            trendUp
-          />
-          <KpiCard
-            label="Items Lacking"
-            value={formatNumber(lacking.length)}
-            note={lacking.length > 0 ? 'Needs restock now' : 'All needs covered'}
-            noteClass="text-mayor-warning"
-            illustration={kpiLow}
-          />
-          <KpiCard
-            label="Active Dispatches"
-            value={formatNumber(activeDispatches.length)}
-            note={`En route to ${enRoute} barangay${enRoute === 1 ? '' : 's'}`}
-            noteClass="text-mayor-dispatch-ink"
-            illustration={kpiDeployed}
-          />
-          <KpiCard
-            label="People Served"
-            value={formatNumber(servedTotal)}
-            note={`${evacuees > 0 ? Math.round((servedTotal / evacuees) * 100) : 0}% of ${formatNumber(evacuees)} evacuees`}
-            noteClass="text-mayor-served"
-            illustration={kpiBundles}
-          />
+        {/* Same four cards as the Inventory overview (Kath, 11 Dec). */}
+        <div className="grid grid-cols-4 gap-2.25">
+          {stats.map((stat) => (
+            <OverviewStatCard key={stat.key} stat={stat} />
+          ))}
         </div>
 
         <ShortfallsCard rows={data.shortfalls} totalEvacuees={evacuees} />
