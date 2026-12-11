@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "inventory_category_options", uniqueConstraints = @UniqueConstraint(
-        name = "uk_inventory_category_option", columnNames = {"category", "depth", "parent_value", "option_value"}))
+        name = "uk_inventory_category_option", columnNames = {"category", "depth", "parent_value", "`value`"}))
 public class CategoryOption {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -14,7 +14,8 @@ public class CategoryOption {
     private Integer depth;
     @Column(name = "parent_value", nullable = false, length = 255)
     private String parentValue = "";
-    @Column(name = "option_value", nullable = false, length = 255)
+    // Existing databases call this column "value"; quoted because H2 reserves the word.
+    @Column(name = "`value`", nullable = false, length = 255)
     private String value;
     public CategoryOption() { }
     public CategoryOption(ItemCategory category, Integer depth, String parentValue, String value) {
