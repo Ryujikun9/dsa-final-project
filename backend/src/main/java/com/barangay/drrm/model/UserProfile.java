@@ -87,6 +87,8 @@ public class UserProfile {
 
     @OneToMany(mappedBy = "userProfile", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("createdAt ASC")
+    // The relief list reads every household's family at once: load them in groups, not one query each.
+    @org.hibernate.annotations.BatchSize(size = 200)
     private List<FamilyMember> familyMembers = new ArrayList<>();
 
     @Column(name = "created_at", nullable = false, updatable = false)

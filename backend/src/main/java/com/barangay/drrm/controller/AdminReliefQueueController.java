@@ -197,15 +197,16 @@ public class AdminReliefQueueController {
         }
         List<ReliefRequest> line = queueOrder.servingOrder();
         Map<Integer, ReliefBatch> batchMap = batches.batchesByNumber();
+        Map<Long, ReliefBundleService.PackageView> packs = new HashMap<>();
         List<RequestRow> rows = new ArrayList<>();
         for (int i = 0; i < line.size(); i++) {
-            rows.add(toRow(line.get(i), i + 1, batchMap));
+            rows.add(toRow(line.get(i), i + 1, batchMap, packs));
         }
         reliefRequestRepository.findAll().stream()
                 .filter(r -> !r.isArchived() && !QueueOrderService.isWaiting(r))
                 .sorted(Comparator.comparing(ReliefRequest::getSubmittedAt,
                         Comparator.nullsLast(Comparator.<OffsetDateTime>naturalOrder())).reversed())
-                .forEach(r -> rows.add(toRow(r, null, batchMap)));
+                .forEach(r -> rows.add(toRow(r, null, batchMap, packs)));
         return rows;
     }
 
@@ -309,6 +310,7 @@ public class AdminReliefQueueController {
         for (int i = 0; i < line.size(); i++) {
             placeInLine.put(line.get(i).getId(), i + 1);
         }
+        Map<Long, ReliefBundleService.PackageView> packs = new HashMap<>();
         List<RequestRow> rows = new ArrayList<>();
         reliefRequestRepository.findAll().stream()
                 .filter(r -> r.batchOrFirst() == batchNumber)
@@ -316,7 +318,7 @@ public class AdminReliefQueueController {
                         .comparing((ReliefRequest r) -> placeInLine.getOrDefault(r.getId(), Integer.MAX_VALUE))
                         .thenComparing(ReliefRequest::getSubmittedAt,
                                 Comparator.nullsLast(Comparator.<OffsetDateTime>naturalOrder())))
-                .forEach(r -> rows.add(toRow(r, placeInLine.get(r.getId()), batchMap)));
+                .forEach(r -> rows.add(toRow(r, placeInLine.get(r.getId()), batchMap, packs)));
         return rows;
     }
 
@@ -392,7 +394,8 @@ public class AdminReliefQueueController {
         };
     }
 
-    private RequestRow toRow(ReliefRequest r, Integer queueNumber, Map<Integer, ReliefBatch> batchMap) {
+    private RequestRow toRow(ReliefRequest r, Integer queueNumber, Map<Integer, ReliefBatch> batchMap,
+                             Map<Long, ReliefBundleService.PackageView> packs) {
         ReliefBatchService.Schedule schedule = ReliefBatchService.scheduleFor(r, batchMap);
         List<String> vulnerabilities = new ArrayList<>();
         if (r.isPwd()) vulnerabilities.add("pwd");
@@ -409,7 +412,9 @@ public class AdminReliefQueueController {
         addDocument(documents, r, "validId", "Valid ID", r.getValidIdFile());
 
         ReliefBatch batch = batchMap.get(r.batchOrFirst());
-        ReliefBundleService.PackageView pack = bundles.describe(batch == null ? null : batch.getBundleId());
+        // Looked up once per bundle, not once per household.
+        ReliefBundleService.PackageView pack = batch == null || batch.getBundleId() == null
+                ? null : packs.computeIfAbsent(batch.getBundleId(), bundles::describe);
 
         return new RequestRow(
                 r.getId(), r.getDisplayReference(), ReliefBatchService.toNameCase(r.getRepresentativeName()),
