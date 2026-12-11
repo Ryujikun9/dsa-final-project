@@ -8,7 +8,7 @@ import { Note, PillButton, ProgressBar, StatTile, StatusPill } from './ui';
 
 type ClaimFilter = 'all' | 'claimed' | 'unclaimed';
 
-const CLAIM_COLS = 'grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1fr)] items-center gap-3';
+const CLAIM_COLS = 'grid grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] items-center gap-3';
 
 /** Households on the purok's relief list and whether each has claimed (sample data for now). */
 function ClaimsTable({ rows }: { rows: readonly PurokClaim[] }) {
@@ -48,7 +48,7 @@ function ClaimsTable({ rows }: { rows: readonly PurokClaim[] }) {
           <span role="columnheader" className="text-center">HOUSEHOLD</span>
           <span role="columnheader" className="text-center">STATUS</span>
         </div>
-        <div className="max-h-64 overflow-y-auto">
+        <div className="max-h-[420px] overflow-y-auto">
           {visible.length === 0 ? (
             <p className="px-4 py-3 type-body text-muted">No households in this list.</p>
           ) : (
@@ -94,7 +94,7 @@ export function EvacuationCenterModal({
     <MayorModal
       title={center.barangay}
       subtitle={`${center.site} · ${formatNumber(center.registered)} registered evacuees`}
-      width="wide"
+      width="xl"
       onClose={onClose}
       footer={<PillButton onClick={onClose}>Close</PillButton>}
     >
@@ -105,44 +105,51 @@ export function EvacuationCenterModal({
         </span>
       </p>
       <ProgressBar percent={percent} fill={servedFill(center.served, center.registered)} height="h-3" label="Evacuees served" />
-      <div className="flex gap-2.5">
-        <StatTile label="Families" value={formatNumber(center.families)} />
-        <StatTile label="Seniors" value={formatNumber(center.seniors)} />
-        <StatTile label="PWD" value={formatNumber(center.pwd)} />
-        <StatTile label="Pregnant" value={formatNumber(center.pregnant)} />
+      {/* Wide panel: who is here on the left, what they received on the right. */}
+      <div className="grid grid-cols-2 items-start gap-section">
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-2.5">
+            <StatTile label="Families" value={formatNumber(center.families)} />
+            <StatTile label="Seniors" value={formatNumber(center.seniors)} />
+            <StatTile label="PWD" value={formatNumber(center.pwd)} />
+            <StatTile label="Pregnant" value={formatNumber(center.pregnant)} />
+          </div>
+          {waiting > 0 && (
+            <Note>
+              {formatNumber(waiting)} evacuees have not received relief yet. Next distribution: {center.nextDistribution}.
+            </Note>
+          )}
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="font-heading text-body font-bold text-mayor-title">Supplies received</h3>
+          {center.received.length === 0 && inTransit.length === 0 ? (
+            <p className="type-body text-muted">No supplies have been sent here yet.</p>
+          ) : (
+            <ul className="flex flex-col gap-2.5">
+              {center.received.map((supply) => (
+                <li key={`${supply.item}-${supply.amount}`} className="flex items-center gap-2.5 rounded-card bg-mayor-tile px-3.5 py-2.5">
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5 font-heading">
+                    <span className="truncate text-subtitle font-bold text-navy">{supply.item}</span>
+                    <span className="text-caption font-medium text-muted">{supply.amount}</span>
+                  </span>
+                  <StatusPill tone="delivered" />
+                </li>
+              ))}
+              {inTransit.map((dispatch) => (
+                <li key={dispatch.code} className="flex items-center gap-2.5 rounded-card bg-mayor-tile px-3.5 py-2.5">
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5 font-heading">
+                    <span className="truncate text-subtitle font-bold text-navy">{dispatch.item}</span>
+                    <span className="text-caption font-medium text-muted">
+                      {formatNumber(dispatch.quantity)} {dispatch.unit}
+                    </span>
+                  </span>
+                  <StatusPill tone={dispatch.stage} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
-      <h3 className="font-heading text-body font-bold text-mayor-title">Supplies received</h3>
-      {center.received.length === 0 && inTransit.length === 0 ? (
-        <p className="type-body text-muted">No supplies have been sent here yet.</p>
-      ) : (
-        <ul className="flex flex-col gap-5">
-          {center.received.map((supply) => (
-            <li key={`${supply.item}-${supply.amount}`} className="flex items-center gap-2.5 rounded-card bg-mayor-tile px-3.5 py-2.5">
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5 font-heading">
-                <span className="truncate text-subtitle font-bold text-navy">{supply.item}</span>
-                <span className="text-caption font-medium text-muted">{supply.amount}</span>
-              </span>
-              <StatusPill tone="delivered" />
-            </li>
-          ))}
-          {inTransit.map((dispatch) => (
-            <li key={dispatch.code} className="flex items-center gap-2.5 rounded-card bg-mayor-tile px-3.5 py-2.5">
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5 font-heading">
-                <span className="truncate text-subtitle font-bold text-navy">{dispatch.item}</span>
-                <span className="text-caption font-medium text-muted">
-                  {formatNumber(dispatch.quantity)} {dispatch.unit}
-                </span>
-              </span>
-              <StatusPill tone={dispatch.stage} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {waiting > 0 && (
-        <Note>
-          {formatNumber(waiting)} evacuees have not received relief yet. Next distribution: {center.nextDistribution}.
-        </Note>
-      )}
       <ClaimsTable rows={PUROK_CLAIMS[center.id] ?? []} />
     </MayorModal>
   );
