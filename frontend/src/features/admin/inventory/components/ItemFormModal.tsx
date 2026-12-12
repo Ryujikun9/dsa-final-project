@@ -40,16 +40,6 @@ const TITLE_ID = 'item-form-title';
 const INPUT_BOX =
   'h-control w-full rounded-field border-[0.5px] border-black/17 bg-field-fill px-control-x py-control-y type-input font-bold text-legend-ink/80 shadow-raised outline-none placeholder:text-legend-ink/36 focus:border-navy disabled:opacity-60';
 
-/** The category schema rarely changes, so it is loaded once per page visit. */
-let optionsRequest: Promise<CategoryOptions> | null = null;
-function loadCategoryOptions(): Promise<CategoryOptions> {
-  optionsRequest ??= fetchCategoryOptions().catch((err) => {
-    optionsRequest = null;
-    throw err;
-  });
-  return optionsRequest;
-}
-
 type Levels = Record<LevelField, string>;
 const EMPTY_LEVELS: Levels = { SUBCATEGORY: '', PRODUCT_TYPE: '', VARIANT: '', BRAND: '' };
 
@@ -129,7 +119,8 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
 
   useEffect(() => {
     let active = true;
-    loadCategoryOptions()
+    // Loaded fresh each time the form opens, so values just saved (typed in as a new option) are offered.
+    fetchCategoryOptions()
       .then((loaded) => {
         if (active) setSchema(loaded);
       })
@@ -144,9 +135,14 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
   const categorySchema = schema?.categories.find((c) => c.value === category);
   const categoryLevels = useMemo(() => categorySchema?.levels ?? [], [categorySchema]);
   const baseUnits = categorySchema?.baseUnits ?? [];
+  // Rice is always counted per sack (rows of loose kg, left from sacks opened for bundles, keep kg).
+  const riceBySack = category === 'FOOD' && levels.SUBCATEGORY.trim().toLowerCase() === 'rice' && raw?.unit !== 'kg';
   // A new item uses the category's first unit until one is picked.
-  const unit =
-    !item && categorySchema && !baseUnits.some((r) => r.baseUnit === unitChoice) ? (baseUnits[0]?.baseUnit ?? '') : unitChoice;
+  const unit = riceBySack
+    ? 'sack'
+    : !item && categorySchema && !baseUnits.some((r) => r.baseUnit === unitChoice)
+      ? (baseUnits[0]?.baseUnit ?? '')
+      : unitChoice;
   const rule = baseUnits.find((r) => r.baseUnit === unit);
   const needs = (field: PackagingField) => Boolean(rule?.requires.includes(field));
   // Boxes or cases were picked; Per piece (or nothing yet chosen) counts single units.
@@ -517,7 +513,7 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
           {/* With a container, the amount of stock sits beside it. */}
           {needs('CONTAINER') && stockQuantityField}
           <FormField label="Unit" required>
-            <SelectPicker value={unit} onChange={setUnit}>
+            <SelectPicker value={unit} onChange={setUnit} disabled={riceBySack}>
               {unitChoices.map((u) => (
                 <option key={u} value={u}>
                   {u}

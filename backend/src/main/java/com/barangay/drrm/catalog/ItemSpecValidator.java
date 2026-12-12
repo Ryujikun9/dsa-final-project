@@ -63,6 +63,13 @@ public final class ItemSpecValidator {
             return errors;
         }
 
+        // Rice is counted per sack; kg is only for loose rice left from a sack opened for bundles.
+        if (category == ItemCategory.FOOD && item.getSubcategory() != null
+                && "rice".equals(item.getSubcategory().trim().toLowerCase(Locale.ROOT))
+                && !List.of("sack", "kg").contains(rule.baseUnit())) {
+            errors.add("Rice must be counted per sack");
+        }
+
         if (category == ItemCategory.MEDICINE && item.getSubcategory() != null) {
             String expected = MEDICINE_FORM_UNIT.get(item.getSubcategory().trim().toLowerCase(Locale.ROOT));
             if (expected != null && !expected.equals(rule.baseUnit()))

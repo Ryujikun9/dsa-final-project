@@ -119,6 +119,8 @@ export interface BackendBundleItem {
 export interface BackendRecipePool {
   itemId: number;
   label: string;
+  /** Unit of quantityRequired and usableStock: kg for rice, else the item's unit. */
+  unit?: string;
   quantityRequired: number;
   usableStock: number;
 }
@@ -204,6 +206,8 @@ export interface BackendStockTransaction {
   sourceSubsystem: string | null;
   remarks: string | null;
   timestamp: string;
+  /** Logged-in admin who made the movement; null for system moves. */
+  performedBy?: string | null;
 }
 
 /* ---------- Category schema (GET /category-options) ---------- */
@@ -387,7 +391,7 @@ export function toUiBundle(bundle: BackendBundleWithCalc): UiReliefBundle & {
   const pools = bundle.recipePools ?? [];
   const contentsSummary =
     pools.length > 0
-      ? pools.map((pool) => `${pool.quantityRequired}× ${pool.label}`).join(', ')
+      ? pools.map((pool) => (pool.unit === 'kg' ? `${pool.quantityRequired} kg ${pool.label}` : `${pool.quantityRequired}× ${pool.label}`)).join(', ')
       : bundle.recipeItems && bundle.recipeItems.length > 0
         ? bundle.recipeItems.map((ri) => `${ri.quantityRequired}× ${ri.item?.name ?? 'Item'}`).join(', ')
         : bundle.description || 'No recipe items';
@@ -442,6 +446,7 @@ export function toStockActivity(tx: BackendStockTransaction, unitByItemId?: Read
     change: `${tx.quantityChanged > 0 ? '+' : ''}${tx.quantityChanged}${unit ? ` ${unit}` : ''}`,
     direction: isOut ? 'out' : 'in',
     icon: isMedical ? firstAidKitIcon : foodPackIcon,
+    performedBy: tx.performedBy ?? undefined,
   };
 }
 
