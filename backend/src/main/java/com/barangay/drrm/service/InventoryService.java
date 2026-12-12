@@ -747,10 +747,13 @@ public class InventoryService {
         spec.setExpirationDate(expiry);
         ItemSpecValidator.normalize(spec);
 
-        InventoryItem row = itemRepository.findByDeletedFalseAndCategoryAndNameIgnoreCase(spec.getCategory(), spec.getName())
-                .stream().filter(other -> sameSupply(other, spec)).findFirst()
+        // Reuse the loose row of this supply, also one archived when it was emptied (brought back quietly).
+        InventoryItem row = itemRepository.findByCategory(spec.getCategory()).stream()
+                .filter(other -> sameText(other.getName(), spec.getName()) && sameSupply(other, spec))
+                .min(Comparator.comparing(InventoryItem::isDeleted).thenComparing(InventoryItem::getId))
                 .map(other -> getItemForUpdate(other.getId()))
                 .orElse(null);
+        if (row != null && row.isDeleted()) restoreQuietly(row);
         if (row == null) {
             ItemSpecValidator.validate(spec);
             spec.setSku(generateSku(spec.getCategory(), nonBlank(spec.getProductType(), nonBlank(spec.getSubcategory(), spec.getName()))));
@@ -808,7 +811,10 @@ public class InventoryService {
                         && java.util.Objects.equals(other.getExpirationDate(), expiry))
                 .sorted(Comparator.comparing(ProductPool::kgPerUnit).reversed())
                 .toList();
-        if (sacks.isEmpty()) return;
+        if (sacks.isEmpty()) {
+            tidyLooseRow(loose);
+            return;
+        }
 
         List<StockLot> lots = stockLotRepository.findByItemId(loose.getId()).stream()
                 .filter(lot -> lot.getQuantity() != null && lot.getQuantity() > 0)
@@ -837,6 +843,40 @@ public class InventoryService {
             addStockLot(sack, count, expiry);
             changeStock(sack, count, TransactionType.ADD_STOCK, "RICE_REPACK", remarks, bundleId, bundleName);
         }
+        tidyLooseRow(loose);
+    }
+
+    /**
+     * Keeps the item list free of empty loose rice rows: an emptied row is archived, and an archived one that
+     * got rice back is quietly brought back to active inventory.
+     */
+    private void tidyLooseRow(InventoryItem loose) {
+        int quantity = loose.getQuantity() == null ? 0 : loose.getQuantity();
+        if (quantity == 0 && !loose.isDeleted()) {
+            deleteItem(loose.getId());
+        } else if (quantity > 0 && loose.isDeleted()) {
+            restoreQuietly(loose);
+        }
+    }
+
+    /** Archives loose rice rows that are already empty (e.g. emptied before empty rows were archived). */
+    public void archiveEmptyLooseRice() {
+        itemRepository.findAllByDeletedFalse().stream()
+                .filter(InventoryService::isLooseRice)
+                .filter(item -> item.getQuantity() == null || item.getQuantity() == 0)
+                .map(InventoryItem::getId)
+                .toList()
+                .forEach(this::deleteItem);
+    }
+
+    /** Brings an archived row back to active inventory without logging a recovery (used for loose rice rows). */
+    private void restoreQuietly(InventoryItem item) {
+        archivedItemRecordRepository.findAllByOriginalItemIdAndRestoredAtIsNull(item.getId())
+                .forEach(record -> { record.markRestored(); archivedItemRecordRepository.save(record); });
+        item.restore();
+        InventoryItem saved = itemRepository.save(item);
+        indexItem(saved);
+        refreshProductStock(saved, null);
     }
 
     /** Changes an item's quantity by delta (its lots already updated) and logs it in the Stock Log. */

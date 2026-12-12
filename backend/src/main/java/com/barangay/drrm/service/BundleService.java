@@ -476,6 +476,7 @@ public class BundleService {
      */
     @EventListener(ApplicationReadyEvent.class)
     public void convertRiceLinesToKg() {
+        inventoryService.archiveEmptyLooseRice();
         for (Bundle bundle : bundleRepository.findAll()) {
             boolean changed = false;
             for (BundleItem line : bundle.getItems()) {
