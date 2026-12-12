@@ -10,7 +10,7 @@ import {
   type ItemStatus as UiItemStatus,
   type ReliefBundle as UiReliefBundle,
 } from '../data/admin/inventory';
-import { apiFetch, apiUrl } from './api';
+import { apiFetch, apiUrl, getAuthToken } from './api';
 
 export type BackendItemCategory = BackendCategoryKey;
 
@@ -594,7 +594,14 @@ export async function fetchAllTransactions(): Promise<BackendStockTransaction[]>
  * (the old new-tab download failed silently).
  */
 export async function downloadInventoryExcel(): Promise<void> {
-  const response = await fetch(apiUrl('/v1/inventory/export/excel'));
+  // The export needs an admin or mayor login, so the session token goes with it.
+  const token = getAuthToken();
+  const response = await fetch(apiUrl('/v1/inventory/export/excel'), {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (response.status === 401 || response.status === 403) {
+    throw new Error('Log in as an admin or the mayor to export the inventory.');
+  }
   if (!response.ok) throw new Error(`The Excel export failed (server error ${response.status}). Please try again.`);
   const blob = await response.blob();
   const named = /filename="?([^";]+)"?/i.exec(response.headers.get('Content-Disposition') ?? '')?.[1];
