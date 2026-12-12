@@ -135,20 +135,22 @@ export function ItemFormModal({ item, onClose, onSaved }: ItemFormModalProps) {
   const categorySchema = schema?.categories.find((c) => c.value === category);
   const categoryLevels = useMemo(() => categorySchema?.levels ?? [], [categorySchema]);
   const baseUnits = categorySchema?.baseUnits ?? [];
+  const isRice = category === 'FOOD' && levels.SUBCATEGORY.trim().toLowerCase() === 'rice';
   // Rice is always counted per sack (rows of loose kg, left from sacks opened for bundles, keep kg).
-  const riceBySack = category === 'FOOD' && levels.SUBCATEGORY.trim().toLowerCase() === 'rice' && raw?.unit !== 'kg';
+  const riceBySack = isRice && raw?.unit !== 'kg';
+  // Sack as a unit is for rice only; other food packed in sacks picks sack as its container.
+  const unitChoices = baseUnits.map((r) => r.baseUnit).filter((u) => !(category === 'FOOD' && u === 'sack' && !isRice));
   // A new item uses the category's first unit until one is picked.
   const unit = riceBySack
     ? 'sack'
-    : !item && categorySchema && !baseUnits.some((r) => r.baseUnit === unitChoice)
-      ? (baseUnits[0]?.baseUnit ?? '')
+    : (!item && categorySchema && !baseUnits.some((r) => r.baseUnit === unitChoice)) || (category === 'FOOD' && !isRice && unitChoice === 'sack')
+      ? (unitChoices[0] ?? '')
       : unitChoice;
   const rule = baseUnits.find((r) => r.baseUnit === unit);
   const needs = (field: PackagingField) => Boolean(rule?.requires.includes(field));
   // Boxes or cases were picked; Per piece (or nothing yet chosen) counts single units.
   const inContainers = needs('CONTAINER') && containerType !== '' && containerType !== PER_PIECE;
   const needsExpiration = categorySchema?.requiresExpiration ?? false;
-  const unitChoices = baseUnits.map((r) => r.baseUnit);
   if (unit && !unitChoices.includes(unit)) unitChoices.unshift(unit);
 
   /** Options for a level: saved values of this category at this depth, narrowed by the parent level's value. */

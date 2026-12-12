@@ -670,6 +670,7 @@ export function computeStockDistribution(items: BackendInventoryItem[]): Distrib
     key,
     label,
     share: counts[key],
-    percent: total > 0 ? Math.round((counts[key] / total) * 100) : 0,
+    // One decimal place (e.g. 12.5%) so small shares still show.
+    percent: total > 0 ? Math.round((counts[key] / total) * 1000) / 10 : 0,
   }));
 }

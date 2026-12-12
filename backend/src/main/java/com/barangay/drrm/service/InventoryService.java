@@ -780,6 +780,65 @@ public class InventoryService {
         return addLooseRice(sack, kg, lotExpiry, source, remarks, bundleId, bundleName).getItem().getId();
     }
 
+    /** True for a loose-kg rice row (kg left from sacks opened for bundles). */
+    public static boolean isLooseRice(InventoryItem item) {
+        return item != null && "kg".equals(CategorySchema.normalizeUnit(item.getUnit()))
+                && Integer.valueOf(1).equals(ProductPool.kgPerUnit(item));
+    }
+
+    /**
+     * Puts whole sacks back from a loose-kg rice row: when it holds at least one sack's worth, that much
+     * goes back to the sack row of the same rice (same name, product, variant, brand, supplier and expiry),
+     * largest sack first. Used after a bundle returns rice, so an opened sack that comes back whole is a
+     * sack again instead of loose kg.
+     */
+    public void resealLooseRice(Long looseItemId, Long bundleId, String bundleName) {
+        InventoryItem loose = getItemForUpdate(looseItemId);
+        if (!isLooseRice(loose)) return;
+        migrateLegacyStock(loose);
+        LocalDate expiry = loose.getExpirationDate();
+        List<InventoryItem> sacks = itemRepository.findByDeletedFalseAndCategoryAndNameIgnoreCase(loose.getCategory(), loose.getName())
+                .stream()
+                .filter(other -> "sack".equals(CategorySchema.normalizeUnit(other.getUnit())))
+                .filter(other -> ProductPool.kgPerUnit(other) != null)
+                .filter(other -> sameText(other.getProductType(), loose.getProductType())
+                        && sameText(other.getProductVariant(), loose.getProductVariant())
+                        && sameText(other.getBrand(), loose.getBrand())
+                        && sameText(other.getSupplier(), loose.getSupplier())
+                        && java.util.Objects.equals(other.getExpirationDate(), expiry))
+                .sorted(Comparator.comparing(ProductPool::kgPerUnit).reversed())
+                .toList();
+        if (sacks.isEmpty()) return;
+
+        List<StockLot> lots = stockLotRepository.findByItemId(loose.getId()).stream()
+                .filter(lot -> lot.getQuantity() != null && lot.getQuantity() > 0)
+                .filter(lot -> java.util.Objects.equals(lot.getExpirationDate(), expiry))
+                .sorted(Comparator.comparing(StockLot::getId))
+                .toList();
+        int availableKg = lots.stream().mapToInt(StockLot::getQuantity).sum();
+        for (InventoryItem candidate : sacks) {
+            int kgPerSack = ProductPool.kgPerUnit(candidate);
+            int count = availableKg / kgPerSack;
+            if (count == 0) continue;
+            int kg = count * kgPerSack;
+            int toTake = kg;
+            for (StockLot lot : lots) {
+                if (toTake == 0) break;
+                int used = Math.min(lot.getQuantity(), toTake);
+                lot.setQuantity(lot.getQuantity() - used);
+                stockLotRepository.save(lot);
+                toTake -= used;
+            }
+            availableKg -= kg;
+            String remarks = "Re-sealed " + count + " × " + kgPerSack + " kg sack(s) from returned loose rice";
+            changeStock(loose, -kg, TransactionType.REMOVE_STOCK, "RICE_REPACK", remarks, bundleId, bundleName);
+            InventoryItem sack = getItemForUpdate(candidate.getId());
+            migrateLegacyStock(sack);
+            addStockLot(sack, count, expiry);
+            changeStock(sack, count, TransactionType.ADD_STOCK, "RICE_REPACK", remarks, bundleId, bundleName);
+        }
+    }
+
     /** Changes an item's quantity by delta (its lots already updated) and logs it in the Stock Log. */
     private void changeStock(InventoryItem item, int delta, TransactionType type, String source, String remarks,
                              Long bundleId, String bundleName) {

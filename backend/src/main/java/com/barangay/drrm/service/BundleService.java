@@ -418,6 +418,8 @@ public class BundleService {
     private void returnUnits(Bundle bundle, InventoryItem lineItem, int quantity, String source, String remarks) {
         // quantity is in bundle units (kg for rice); each draw is in its source item's own units.
         int remaining = quantity;
+        // Loose rice rows that got rice back; whole sacks' worth is re-sealed into sacks at the end.
+        Set<Long> looseRows = new java.util.LinkedHashSet<>();
         for (BundleConsumption draw : consumptionRepository.findByBundleIdAndComponentItemIdOrderByIdDesc(bundle.getId(), lineItem.getId())) {
             if (remaining == 0) break;
             InventoryItem drawn = inventoryItemRepository.findById(draw.getSourceItemId()).orElse(null);
@@ -428,6 +430,7 @@ public class BundleService {
                         source, remarks, bundle.getId(), bundle.getName());
                 remaining -= back * perUnit;
                 shrinkDraw(draw, back);
+                if (InventoryService.isLooseRice(drawn)) looseRows.add(drawn.getId());
             }
             // Rice: less than one drawn sack comes back. It returns as loose kg, and the bundle keeps the
             // rest of that sack as loose kg drawn from the same expiry.
@@ -436,6 +439,7 @@ public class BundleService {
                         source, remarks, bundle.getId(), bundle.getName());
                 consumptionRepository.save(new BundleConsumption(bundle.getId(), lineItem.getId(), looseId,
                         draw.getExpirationDate(), perUnit - remaining));
+                looseRows.add(looseId);
                 shrinkDraw(draw, 1);
                 remaining = 0;
             }
@@ -448,10 +452,11 @@ public class BundleService {
                         bundle.getId(), bundle.getName());
             }
             if (remaining % perUnit > 0) {
-                inventoryService.returnLooseRice(lineItem.getId(), remaining % perUnit, null, source, remarks,
-                        bundle.getId(), bundle.getName());
+                looseRows.add(inventoryService.returnLooseRice(lineItem.getId(), remaining % perUnit, null, source, remarks,
+                        bundle.getId(), bundle.getName()));
             }
         }
+        for (Long looseId : looseRows) inventoryService.resealLooseRice(looseId, bundle.getId(), bundle.getName());
     }
 
     /** Takes units off a consumption record, deleting it when none are left. */
